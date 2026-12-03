@@ -27,6 +27,8 @@ Press **P** to pause. Your progress saves in the browser.
 
 ## Credits
 
-- Character design, concept art, buttons and outfits: Ycaro Ryosuke Tanimoto (Ikiri)
+- Character design and concept art: Ycaro Ryosuke Tanimoto (Ikiri)
+- Button art: Ikiri (made with AI image tools)
 - Music: generated with Seed Audio
+- 3D models and code: made with Claude
 - Built with [three.js](https://threejs.org/)
