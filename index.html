@@ -176,6 +176,18 @@
   .collHead.winter .collBar i { background: linear-gradient(180deg, #9fd3ff, #4c8fe0); }
   .collTabs button.win { color: #c42a2a; } .collTabs button.win.on { color: #fff; background: linear-gradient(180deg, #ff6b6b, #c9362f); }
   .dQuest.orn .dQName { font-size: 13.5px; } .ornDots { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 4px; } .ornDot { width: 22px; height: 22px; border-radius: 50%; background: rgba(255,255,255,.7); border: 1.5px dashed #f2b6d2; display: inline-flex; align-items: center; justify-content: center; font-size: 13px; color: #d9a0bf; } .ornDot.got { border-style: solid; border-color: #fff; background: #fff6d9; }
+  #gbOv { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; z-index: 30; background: rgba(60,20,40,.25); }
+  #gbOv.show { display: flex; }
+  .gbWin { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 16px 18px 14px; max-width: 94vw; }
+  .gbTitle { font-size: 18px; color: #c2276f; } .gbSub { font-size: 12.5px; font-weight: 600; color: #b04a7e; margin-top: -4px; }
+  .gbRow { display: flex; gap: 14px; align-items: flex-start; }
+  #gbCv { width: min(240px, 46vw); aspect-ratio: 4 / 5; border-radius: 16px; background: repeating-conic-gradient(#fff 0 25%, #fdeef5 0 50%) 0 0 / 20px 20px; border: 2px solid #fff; box-shadow: 0 3px 10px rgba(170,30,100,.2); cursor: crosshair; touch-action: none; }
+  .gbTools { display: flex; flex-direction: column; gap: 6px; width: 160px; } .gbLbl { font-size: 12px; font-weight: 800; color: #b04a7e; }
+  .gbCols, .gbStamps { display: flex; flex-wrap: wrap; gap: 6px; }
+  .gbCol { width: 30px; height: 30px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 2px 5px rgba(170,30,100,.3); cursor: pointer; padding: 0; }
+  .gbStamp { width: 38px; height: 38px; border-radius: 12px; border: 2px solid #fff; background: rgba(255,255,255,.75); font-size: 20px; cursor: pointer; padding: 0; box-shadow: 0 2px 5px rgba(170,30,100,.2); }
+  .gbCol.on, .gbStamp.on { outline: 3px solid #f0559a; outline-offset: 1px; transform: scale(1.08); }
+  #gbSize { accent-color: #f0559a; } .gbBtns { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
   .dTabs { position: relative; display: flex; gap: 8px; margin: 4px 0 2px; }
   .dTabs button { flex: 1; border: 2px solid #fff; border-radius: 999px; padding: 8px 10px; font: bold 14px inherit; font-family: inherit; color: #b04a7e; cursor: pointer; background: linear-gradient(180deg, #ffffff, #ffe0ee); box-shadow: 0 2px 8px rgba(240,106,168,.22); }
   .dTabs button.on { color: #fff; background: linear-gradient(180deg, #ffa8cf, #f0559a); text-shadow: 0 1px 2px rgba(140,20,80,.55); }
@@ -3135,14 +3147,34 @@ cdecor('garland', 'living', 'Mantel garland', '🌿', 35, 'twinkly lights, extra
   for (let i = 0; i < 9; i++) { const x = -1.2 + i * 0.3, b = mesh(new THREE.SphereGeometry(0.045, 8, 6), new THREE.MeshBasicMaterial({ color: [0xff5a5a, 0xffd86b, 0x7fd0ff, 0x9fe08a][i % 4] }), { x, y: -Math.sin((i + 0.5) / 9 * Math.PI) * 0.12 - 0.08, z: 0.1, shadow: false }); b.userData.c = b.material.color.getHex(); g.add(b); garlandBulbs.push(b); }
 });
 // kitchen
-cdecor('gingerbread', 'kitchen', 'Gingerbread house', '🏠', 40, 'he decorates it with icing and sprinkles', g => {
+// the gingerbread house: its front is a canvas the player decorates (saved with the game)
+const GB_W = 240, GB_H = 300;
+const gbTex = canvasTex(GB_W, GB_H, () => {});
+function gbBase(c) { // the plain house front, before any icing
+  c.clearRect(0, 0, GB_W, GB_H);
+  c.fillStyle = '#b9703f'; c.beginPath(); c.moveTo(0, 104); c.lineTo(GB_W / 2, 0); c.lineTo(GB_W, 104); c.lineTo(GB_W, GB_H); c.lineTo(0, GB_H); c.closePath(); c.fill();
+  c.fillStyle = 'rgba(120,60,25,.18)'; for (let i = 0; i < 60; i++) { c.beginPath(); c.arc(Math.random() * GB_W, 110 + Math.random() * 185, 2, 0, 7); c.fill(); }
+  c.fillStyle = '#7a4426'; c.beginPath(); c.roundRect(GB_W / 2 - 28, GB_H - 92, 56, 92, [26, 26, 0, 0]); c.fill();
+  c.fillStyle = '#ffd98a'; [[44, 150], [GB_W - 80, 150]].forEach(([x, y]) => { c.fillRect(x, y, 36, 36); });
+}
+function drawGbTex() {
+  const c = gbTex.image.getContext('2d'); gbBase(c);
+  if (W.gbArt) { const im = new Image(); im.onload = () => { c.drawImage(im, 0, 0); gbTex.needsUpdate = true; }; im.src = W.gbArt; }
+  gbTex.needsUpdate = true;
+}
+cdecor('gingerbread', 'kitchen', 'Gingerbread house', '🏠', 40, 'decorate it yourself with icing and candy!', g => {
   g.position.set(2.5, 1.06, 1.15); g.rotation.y = -0.4;
-  g.add(mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.03, 20), M(0xffffff), { y: 0.015, line: 1.05 }));
-  g.add(mesh(new THREE.BoxGeometry(0.46, 0.32, 0.36), M(0xb9703f), { y: 0.19, line: 1.05 }));
-  [-1, 1].forEach(s => { const r = mesh(new THREE.BoxGeometry(0.52, 0.04, 0.28), M(0xb9703f), { y: 0.43, z: 0.1 * s, line: 1.06 }); r.rotation.x = -0.75 * s; g.add(r); const ic = mesh(new THREE.BoxGeometry(0.54, 0.02, 0.08), M(0xffffff), { y: 0.43, z: 0.1 * s + 0.12 * s }); ic.rotation.x = -0.75 * s; ic.position.y = 0.33; g.add(ic); });
-  g.add(mesh(new THREE.PlaneGeometry(0.1, 0.16), M(0x7a4426), { y: 0.11, z: 0.185, shadow: false }));
-  const drops = new THREE.Group(); g.add(drops); g.userData.drops = drops;
-  for (let i = 0; i < 10; i++) drops.add(mesh(new THREE.SphereGeometry(0.022, 6, 4), M(pick([0xff5a5a, 0x7fd0ff, 0x9fe08a, 0xffd86b, 0xff9fd8])), { x: rand(-0.2, 0.2), y: rand(0.08, 0.3), z: 0.19, shadow: false }));
+  const gb = M(0xb9703f), ic = M(0xffffff);
+  g.add(mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.03, 20), ic, { y: 0.015, line: 1.05 }));
+  g.add(mesh(new THREE.BoxGeometry(0.46, 0.32, 0.36), gb, { y: 0.19, line: 1.05 }));
+  const gable = new THREE.Shape(); gable.moveTo(-0.23, 0); gable.lineTo(0, 0.17); gable.lineTo(0.23, 0); gable.closePath();
+  [-1, 1].forEach(s => { const gm = new THREE.Mesh(new THREE.ShapeGeometry(gable), new THREE.MeshToonMaterial({ color: 0xb9703f, side: THREE.DoubleSide })); gm.position.set(0, 0.35, 0.18 * s); g.add(gm); });
+  [-1, 1].forEach(s => { // roof panels slope down to the sides, so the decorated gable faces front
+    const r = mesh(new THREE.BoxGeometry(0.3, 0.04, 0.44), gb, { x: 0.115 * s, y: 0.44, line: 1.06 }); r.rotation.z = -0.62 * s; g.add(r);
+    const e = mesh(new THREE.BoxGeometry(0.05, 0.035, 0.46), ic, { x: 0.235 * s, y: 0.355 }); e.rotation.z = -0.62 * s; g.add(e);
+  });
+  g.add(mesh(new THREE.BoxGeometry(0.05, 0.04, 0.46), ic, { y: 0.53 }));
+  g.add(mesh(new THREE.PlaneGeometry(0.46, 0.49), new THREE.MeshToonMaterial({ map: gbTex, transparent: true, alphaTest: 0.1 }), { y: 0.03 + 0.245, z: 0.183, shadow: false })); // bottom on the plate, gable tip at the ridge
 });
 cdecor('cocoa', 'kitchen', 'Hot cocoa station', '☕', 35, 'a warm mug with marshmallows', g => {
   g.position.set(4.7, 1.0, -2.6); g.rotation.y = -Math.PI / 2;
@@ -6931,12 +6963,11 @@ Object.assign(ACTIVITIES, {
     end() { head.rotation.x = 0; say(pick(['so pretty…', 'a tiny winter', 'I wish I could live in there']), 2); state.fun = clamp(state.fun + 4, 0, statMax()); },
   },
   gingerbread: {
-    ok: () => DECOR.gingerbread.g.visible, say: ['decorating time!', 'more icing!'],
-    spot: () => v3(2.5, 0, 2.5), look: () => v3(2.5, 0, 1.15), dur: [5, 5.5],
-    begin() { act.nextFx = clock.elapsedTime + 0.5; },
-    update(dt, t) { arms[1].pivot.rotation.x = -1.5 + Math.sin(t * 8) * 0.2; arms[1].pivot.rotation.z = -0.2 + Math.cos(t * 8) * 0.15; head.rotation.x = 0.25;
-      if (t > act.nextFx) { act.nextFx = t + 0.7; sfx.plop(); const d = DECOR.gingerbread.g.userData.drops.children[Math.floor(Math.random() * 10)]; d.material = M(pick([0xff5a5a, 0x7fd0ff, 0x9fe08a, 0xffd86b, 0xff9fd8])); popAt(v3(2.5, 1.7, 1.15), pick(['🍬', '✨', '🎨'])); } },
-    end() { head.rotation.x = 0; say(pick(['a masterpiece!', 'I want to live in it', 'don\'t eat it… yet']), 2); state.fun = clamp(state.fun + 8, 0, statMax()); },
+    ok: () => DECOR.gingerbread.g.visible, say: ['decorating time!', 'more icing!'], noAuto: true,
+    spot: () => v3(2.5, 0, 2.5), look: () => v3(2.5, 0, 1.15), dur: [600, 600],
+    begin() { openGbGame(); },
+    update(dt, t) { arms[1].pivot.rotation.x = -1.5 + Math.sin(t * 8) * 0.2; arms[1].pivot.rotation.z = -0.2 + Math.cos(t * 8) * 0.15; head.rotation.x = 0.25; if (!gbGame) stopActivity(); },
+    end() { head.rotation.x = 0; if (gbGame) closeGbGame(false); },
   },
   cocoadrink: {
     ok: () => DECOR.cocoa.g.visible, say: ['cocoa time!', 'something warm…'],
@@ -6986,6 +7017,59 @@ ACTIVITIES.towntree = {
 };
 Object.assign(ACTIVITY_ROOM, { towntree: 'outside', hangorn: 'living', snowglobe: 'living', gingerbread: 'kitchen', cocoadrink: 'kitchen', candyjar: 'kitchen', penguinhug: 'bedroom', snowman: 'outside' });
 TOY_ACTS.push('snowglobe', 'gingerbread', 'cocoadrink', 'candyjar', 'penguinhug', 'snowman');
+
+// ---------- decorate the gingerbread house: a little drawing minigame ----------
+const gbOv = document.createElement('div'); gbOv.id = 'gbOv';
+gbOv.innerHTML = `<div class="gbWin aeroPanel"><b class="gbTitle">🏠 Decorate the gingerbread house!</b><span class="gbSub">Draw with icing, then tap a candy to stamp it.</span>
+  <div class="gbRow"><canvas id="gbCv" width="${GB_W}" height="${GB_H}"></canvas>
+  <div class="gbTools"><div class="gbLbl">Icing</div><div class="gbCols">${['#ffffff', '#ff9fc8', '#ff5a5a', '#7fd36a', '#6ab8ff', '#ffd34a'].map((c, i) => `<button class="gbCol${i ? '' : ' on'}" data-gbc="${c}" style="background:${c}"></button>`).join('')}</div>
+  <div class="gbLbl">Candy</div><div class="gbStamps">${['🍬', '🍭', '⭐', '❤️', '🟣', '❄️'].map(e => `<button class="gbStamp" data-gbs="${e}">${e}</button>`).join('')}</div>
+  <div class="gbLbl">Size</div><input type="range" id="gbSize" min="3" max="16" value="7">
+  <div class="gbBtns"><button id="gbUndo">↩️ Undo</button><button id="gbClear">🧽 Clear</button></div></div></div>
+  <div class="gbBtns"><button id="gbCancel">Cancel</button><button id="gbDone" class="primary">Done! ✨</button></div></div>`;
+$('app').appendChild(gbOv);
+let gbGame = null;
+const gbCv = $('gbCv'), gbG = gbCv.getContext('2d');
+function gbRender() { gbBase(gbG); gbG.drawImage(gbGame.art, 0, 0); }
+function openGbGame() {
+  const art = document.createElement('canvas'); art.width = GB_W; art.height = GB_H;
+  gbGame = { art, ctx: art.getContext('2d'), col: '#ffffff', stamp: null, undo: [], down: false, last: null };
+  const done = () => { gbRender(); gbOv.classList.add('show'); };
+  if (W.gbArt) { const im = new Image(); im.onload = () => { gbGame.ctx.drawImage(im, 0, 0); done(); }; im.src = W.gbArt; } else done();
+  gbOv.querySelectorAll('.gbCol').forEach(b => b.classList.toggle('on', b.dataset.gbc === '#ffffff')); gbOv.querySelectorAll('.gbStamp').forEach(b => b.classList.remove('on'));
+}
+function closeGbGame(keep) {
+  const G = gbGame; gbGame = null; gbOv.classList.remove('show'); if (!G) return;
+  if (keep) {
+    W.gbArt = G.art.toDataURL('image/png'); save(); drawGbTex();
+    sfx.fanfare(); popAt(DECOR.gingerbread.g.position.clone().add(v3(0, 0.8, 0)), '✨');
+    say(pick(['a masterpiece!', 'I want to live in it', 'don\'t eat it… yet', 'best gingerbread house in town!']), 2.4); setTempExpr('happy', 3); hopT = 0.35;
+    state.fun = clamp(state.fun + 10, 0, statMax()); gainXP(3);
+  }
+  if (act && act.id === 'gingerbread') stopActivity();
+}
+function gbPos(e) { const r = gbCv.getBoundingClientRect(); return [(e.clientX - r.left) * GB_W / r.width, (e.clientY - r.top) * GB_H / r.height]; }
+function gbSnap() { const G = gbGame; G.undo.push(G.ctx.getImageData(0, 0, GB_W, GB_H)); if (G.undo.length > 25) G.undo.shift(); }
+gbCv.addEventListener('pointerdown', e => {
+  const G = gbGame; if (!G) return; gbSnap(); const [x, y] = gbPos(e);
+  if (G.stamp) { G.ctx.font = `${+$('gbSize').value * 4 + 8}px sans-serif`; G.ctx.textAlign = 'center'; G.ctx.textBaseline = 'middle'; G.ctx.fillText(G.stamp, x, y); sfx.plop(); gbRender(); return; }
+  G.down = true; G.last = [x, y]; G.ctx.fillStyle = G.col; G.ctx.beginPath(); G.ctx.arc(x, y, +$('gbSize').value / 2, 0, 7); G.ctx.fill(); gbRender();
+});
+gbCv.addEventListener('pointermove', e => {
+  const G = gbGame; if (!G || !G.down) return; const [x, y] = gbPos(e), c = G.ctx;
+  c.strokeStyle = G.col; c.lineWidth = +$('gbSize').value; c.lineCap = 'round'; c.lineJoin = 'round';
+  c.beginPath(); c.moveTo(G.last[0], G.last[1]); c.lineTo(x, y); c.stroke();
+  c.strokeStyle = 'rgba(255,255,255,.45)'; c.lineWidth = Math.max(1, +$('gbSize').value / 4); c.beginPath(); c.moveTo(G.last[0] - 1, G.last[1] - 1); c.lineTo(x - 1, y - 1); c.stroke(); // a glossy icing highlight
+  G.last = [x, y]; gbRender();
+});
+addEventListener('pointerup', () => { if (gbGame) gbGame.down = false; });
+gbOv.querySelectorAll('.gbCol').forEach(b => b.onclick = () => { gbGame.col = b.dataset.gbc; gbGame.stamp = null; gbOv.querySelectorAll('.gbCol, .gbStamp').forEach(x => x.classList.toggle('on', x === b)); sfx.click(); });
+gbOv.querySelectorAll('.gbStamp').forEach(b => b.onclick = () => { gbGame.stamp = b.dataset.gbs; gbOv.querySelectorAll('.gbCol, .gbStamp').forEach(x => x.classList.toggle('on', x === b)); sfx.click(); });
+$('gbUndo').onclick = () => { const G = gbGame; if (G && G.undo.length) { G.ctx.putImageData(G.undo.pop(), 0, 0); gbRender(); } };
+$('gbClear').onclick = () => { const G = gbGame; if (G) { gbSnap(); G.ctx.clearRect(0, 0, GB_W, GB_H); gbRender(); } };
+$('gbCancel').onclick = () => closeGbGame(false);
+$('gbDone').onclick = () => closeGbGame(true);
+drawGbTex();
 
 // ---------- he won't go out in the cold without something warm ----------
 var wardrobeFilter = null;
