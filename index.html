@@ -149,6 +149,11 @@
   .card.coll { position: relative; }
   .collBadge { position: absolute; top: 6px; right: 8px; font-size: 16px; }
   .card.wantIt { box-shadow: 0 0 0 3px #ffb0d4, 0 4px 14px rgba(240,106,168,.35); }
+  #careDot { position: absolute; top: 4px; right: 4px; width: 14px; height: 14px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #ffb0a8, #e83a2f 60%); border: 2px solid #fff; display: none; pointer-events: none; }
+  #careDot.show { display: block; animation: wiggle .7s ease-in-out infinite alternate; }
+  #b-care { position: relative; }
+  .tabDot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: #ff3b6b; border: 2px solid #fff; vertical-align: 1px; }
+  .dCnt { font-size: 12px; font-weight: 600; opacity: .7; margin-left: 4px; }
   .dTabs { position: relative; display: flex; gap: 8px; margin: 4px 0 2px; }
   .dTabs button { flex: 1; border: 2px solid #fff; border-radius: 999px; padding: 8px 10px; font: bold 14px inherit; font-family: inherit; color: #b04a7e; cursor: pointer; background: linear-gradient(180deg, #ffffff, #ffe0ee); box-shadow: 0 2px 8px rgba(240,106,168,.22); }
   .dTabs button.on { color: #fff; background: linear-gradient(180deg, #ffa8cf, #f0559a); text-shadow: 0 1px 2px rgba(140,20,80,.55); }
@@ -355,7 +360,7 @@
   <div id="bar" class="box">
     <button id="b-play" class="pic" title="Play"><img id="i-play" alt="Play"></button>
     <button id="b-feed" class="pic" title="Feed"><img id="i-feed" alt="Feed"></button>
-    <button id="b-care" class="pic" title="Care"><img id="i-care" alt="Care"></button>
+    <button id="b-care" class="pic" title="Care"><img id="i-care" alt="Care"><span id="careDot"></span></button>
     <button id="b-work" class="pic" title="Homework"><img id="i-work" alt="Homework"></button>
     <button id="b-sleep" class="pic" title="Sleep"><img id="i-sleep" alt="Sleep"></button>
     <button id="b-shop" class="pic" title="Shop"><img id="i-shop" alt="Shop"></button>
@@ -2881,7 +2886,7 @@ const magnetTex = canvasTex(256, 128, () => {});
 function drawMagnets(word) {
   const c = magnetTex.image.getContext('2d'); c.clearRect(0, 0, 256, 128);
   const cols = ['#e0603f', '#f2c14e', '#4c8fe0', '#6cc070', '#c77de0', '#ff8fb0'];
-  [...word].forEach((ch, i) => { c.save(); c.translate(26 + i * 38, 66 + ((i * 13) % 5 - 2) * 3); c.rotate(((i * 29) % 7 - 3) / 14); c.font = 'bold 44px sans-serif'; c.lineWidth = 6; c.strokeStyle = '#3a2622'; c.strokeText(ch, -14, 16); c.fillStyle = cols[i % cols.length]; c.fillText(ch, -14, 16); c.restore(); });
+  const x0 = 128 - word.length * 19 + 19; [...word].forEach((ch, i) => { c.save(); c.translate(x0 + i * 38, 66 + ((i * 13) % 5 - 2) * 3); c.rotate(((i * 29) % 7 - 3) / 14); c.font = 'bold 44px sans-serif'; c.lineWidth = 6; c.strokeStyle = '#3a2622'; c.strokeText(ch, -14, 16); c.fillStyle = cols[i % cols.length]; c.fillText(ch, -14, 16); c.restore(); });
   magnetTex.needsUpdate = true;
 }
 cdecor('magnets', 'kitchen', 'Fridge magnets', '🔤', 15, 'letters that spell silly words', g => {
@@ -3337,8 +3342,8 @@ function renderDecor(roomTab) {
     ${bedroom ? `<div class="section">Bed</div><div class="chips">${chip('bed', 'bed', '🛏️ Bed', d.bed !== 'crib')}${chip('bed', 'crib', '🍼 Crib (baby Claude)', d.bed === 'crib')}</div>
     <div class="chips">${d.bed !== 'crib' ? Object.entries(BED_STYLES).filter(([k]) => ownedStyle('bed_', BED_STYLES, k)).map(([k, b]) => chip('bstyle', k, `${b.emoji} ${b.name}`, d.bedStyle === k)).join('') : Object.entries(CRIB_STYLES).filter(([k]) => ownedStyle('crib_', CRIB_STYLES, k)).map(([k, b]) => chip('cstyle', k, `${b.emoji} ${b.name}`, d.cribStyle === k)).join('')}</div>
     <div class="section">Wardrobe</div><div class="chips">${Object.entries(WARDROBES).filter(([k]) => ownedStyle('wd_', WARDROBES, k)).map(([k, w]) => chip('wd', k, `${w.emoji} ${w.name}`, d.wardrobe === k)).join('')}</div>
-    <div class="section">Decorations</div><div class="chips">${Object.entries(DECOR).filter(([k, o]) => (o.room || 'bedroom') === 'bedroom' && (!o.cost || state.owned.includes('f_' + k))).map(([k, o]) => chip('item', k, `${o.emoji} ${o.name}${o.coll ? ' ✨' : ''}`, !!d.items[k])).join('')}</div>` : ''}
-    ${!bedroom ? `<div class="section">Decorations</div><div class="chips">${Object.entries(DECOR).filter(([k, o]) => o.room === decorRoom && state.owned.includes('f_' + k)).map(([k, o]) => chip('item', k, `${o.emoji} ${o.name}${o.coll ? ' ✨' : ''}`, !!d.items[k])).join('') || '<span class="sub" style="margin:0">Nothing here yet. Find the 🦀 Claude Collection at the mall!</span>'}</div>` : ''}
+    <div class="section">Decorations <span class="dCnt">${decorCount('bedroom')}/${DECOR_LIMIT}</span></div><div class="chips">${Object.entries(DECOR).filter(([k, o]) => (o.room || 'bedroom') === 'bedroom' && (!o.cost || state.owned.includes('f_' + k))).map(([k, o]) => chip('item', k, `${o.emoji} ${o.name}${o.coll ? ' ✨' : ''}`, !!d.items[k])).join('')}</div>` : ''}
+    ${!bedroom ? `<div class="section">Decorations <span class="dCnt">${decorCount(decorRoom)}/${DECOR_LIMIT}</span></div><div class="chips">${Object.entries(DECOR).filter(([k, o]) => o.room === decorRoom && state.owned.includes('f_' + k)).map(([k, o]) => chip('item', k, `${o.emoji} ${o.name}${o.coll ? ' ✨' : ''}`, !!d.items[k])).join('') || '<span class="sub" style="margin:0">Nothing here yet. Find the 🦀 Claude Collection at the mall!</span>'}</div>` : ''}
     ${more ? '<p class="sub">More wallpapers, floors and furniture at the mall in town 🛍️</p>' : ''}`, true);
   $('panel').scrollTop = keep;
   const bind = (attr, fn) => $('panel').querySelectorAll(`[data-${attr}]`).forEach(b => b.onclick = () => { fn(b.dataset[attr]); applyDecor(); save(); renderDecor(); });
@@ -3353,7 +3358,7 @@ function renderDecor(roomTab) {
   bind('bstyle', k => d.bedStyle = k);
   bind('cstyle', k => d.cribStyle = k);
   bind('wd', k => d.wardrobe = k);
-  bind('item', k => { d.items[k] = !d.items[k]; if (d.items[k] && !state.sleeping) { say(pick(['ooh, new stuff!', 'I love it here', 'cozy'])); setTempExpr('happy', 1.5); } });
+  bind('item', k => { if (!d.items[k] && decorCount(DECOR[k].room || 'bedroom') >= DECOR_LIMIT) { toast(`🏠 This room is full! (${DECOR_LIMIT}/${DECOR_LIMIT})<small>Put something away first to make space.</small>`, 3500); sfx.bleh && sfx.bleh(); return; } d.items[k] = !d.items[k]; if (d.items[k] && !state.sleeping) { say(pick(['ooh, new stuff!', 'I love it here', 'cozy'])); setTempExpr('happy', 1.5); } });
 }
 
 $('b-decor').onclick = () => { // the button toggles the side panel
@@ -4150,7 +4155,7 @@ function openStore(where, tab) {
 function HOME_GOODS() {
   const d = state.decor, out = [];
   const add = (head, list) => list.forEach((x, i) => out.push(Object.assign(x, { head: i === 0 ? head : null })));
-  add('Decorations', Object.values(DECOR).filter(o => o.cost && !o.coll).map(o => ({ key: 'f_' + o.id, icon: ['decor', o.id], name: o.name, emoji: o.emoji, desc: o.desc, cost: o.cost, use: () => d.items[o.id] = true, msg: 'It\'s in his bedroom now. Turn it on and off in Decorate.' })));
+  add('Decorations', Object.values(DECOR).filter(o => o.cost && !o.coll).map(o => ({ key: 'f_' + o.id, icon: ['decor', o.id], name: o.name, emoji: o.emoji, desc: o.desc, cost: o.cost, use: () => { if (pv || decorCount('bedroom') < DECOR_LIMIT) d.items[o.id] = true; }, msg: decorCount('bedroom') < DECOR_LIMIT ? 'It\'s in his bedroom now. Turn it on and off in Decorate.' : 'The bedroom is full, so it\'s waiting in Decorate.' })));
   add('Beds & cribs', [
     ...Object.entries(BED_STYLES).filter(([, b]) => b.cost).map(([k, b]) => ({ key: 'bed_' + k, icon: ['bed', k], name: b.name, emoji: b.emoji, desc: b.desc, cost: b.cost, use: () => { d.bed = 'bed'; d.bedStyle = k; }, msg: 'It\'s in his bedroom now. Switch beds in Decorate.' })),
     ...Object.entries(CRIB_STYLES).filter(([, b]) => b.cost).map(([k, b]) => ({ key: 'crib_' + k, icon: ['crib', k], name: b.name, emoji: b.emoji, desc: b.desc, cost: b.cost, use: () => { d.bed = 'crib'; d.cribStyle = k; }, msg: 'It\'s in his bedroom now. Switch cribs in Decorate.' })),
@@ -4427,14 +4432,22 @@ function careAvailable(c) {
   if (state.coins < c.cost) return 'not enough coins';
   return '';
 }
-function openCare() {
-  openPanel(`<h2>Care</h2><p class="sub">Health ${Math.round(state.health)}%${state.virus ? ' · 🦠 infected' : ''}${state.crashed ? ' · 💥 crashed' : ''}. Keep him and his home happy!</p>` + (homeReady ? homeCareHtml() + '<div class="section">💻 Systems</div>' : '') + `<div class="grid">` +
-    `<div class="card"><div class="big">⏳</div><div class="name">Time-out</div><div class="desc">Sends him to the corner for 20 seconds. Just for fun… his fun goes down.</div><button id="careTimeout">Time-out!</button></div>` +
-    CARE.map(c => { const why = careAvailable(c); return `<div class="card ${why ? 'off' : ''}"><div class="big">${c.emoji}</div><div class="name">${c.name}</div><div class="desc">${c.desc}</div>
+var careTab = null;
+function openCare(tab) {
+  const pending = homeReady ? choresPending() : 0;
+  careTab = !homeReady ? 'systems' : tab || (pending ? 'chores' : careTab || 'chores');
+  const head = `<h2>Care</h2><p class="sub">Health ${Math.round(state.health)}%${state.virus ? ' · 🦠 infected' : ''}${state.crashed ? ' · 💥 crashed' : ''}. Keep him and his home happy!</p>` +
+    (homeReady ? `<div class="tabs"><button data-ct="chores" class="${careTab === 'chores' ? 'on' : ''}">🫧 Bath & chores${pending ? ' <i class="tabDot"></i>' : ''}</button><button data-ct="systems" class="${careTab === 'systems' ? 'on' : ''}">💻 Systems</button></div>` : '');
+  if (careTab === 'chores') { openPanel(head + homeCareHtml()); homeCareBind(); }
+  else {
+    openPanel(head + `<div class="grid">` +
+      `<div class="card"><div class="big">⏳</div><div class="name">Time-out</div><div class="desc">Sends him to the corner for 20 seconds. Just for fun… his fun goes down.</div><button id="careTimeout">Time-out!</button></div>` +
+      CARE.map(c => { const why = careAvailable(c); return `<div class="card ${why ? 'off' : ''}"><div class="big">${c.emoji}</div><div class="name">${c.name}</div><div class="desc">${c.desc}</div>
       <button data-care="${c.id}" ${why ? 'disabled' : ''}>${why || (c.cost ? '🪙 ' + c.cost : 'Free')}</button></div>`; }).join('') + `</div>`);
-  $('panel').querySelectorAll('[data-care]').forEach(b => b.onclick = () => startCare(b.dataset.care));
-  $('careTimeout').onclick = sendToTimeout;
-  if (homeReady) homeCareBind();
+    $('panel').querySelectorAll('[data-care]').forEach(b => b.onclick = () => startCare(b.dataset.care));
+    $('careTimeout').onclick = sendToTimeout;
+  }
+  $('panel').querySelectorAll('[data-ct]').forEach(b => b.onclick = () => { sfx.click(); openCare(b.dataset.ct); });
 }
 function startCare(id) {
   if (typeof stopActivity === 'function') stopActivity();
@@ -4490,7 +4503,7 @@ function updateCare(dt, t) {
   if (careType === 'scan' && t > lastBeep + 0.35) { lastBeep = t; sfx.beep(); }
   if (t > careEnd) finishCare();
 }
-$('b-care').onclick = openCare;
+$('b-care').onclick = () => openCare();
 
 // ---------- minigames ----------
 let game = null;
@@ -5247,6 +5260,8 @@ function iconFor(kind, id, extra) {
     else if (kind === 'decor') {
       obj = id === 'disco' ? DECOR.disco.g.userData.ball.clone(true) : DECOR[id].g.clone(true);
       if (id === 'catlamp') obj.children[0].children[0].visible = false; // the hanging string
+      if (id === 'glowstars') { obj = new THREE.Group(); [[0, 0, 1.3], [0.42, 0.25, 0.8], [-0.35, 0.3, 0.7], [0.15, -0.38, 0.6]].forEach(([x, y, sc]) => { const m = DECOR.glowstars.g.children[0].clone(); m.material = new THREE.MeshBasicMaterial({ color: 0xf5d76e }); m.position.set(x, y, 0); m.rotation.set(0, 0, x); m.scale.setScalar(sc); obj.add(m); }); }
+      if (id === 'magnets') { const f = mesh(new RoundedBoxGeometry(1.4, 0.85, 0.1, 2, 0.04), M(0xe9f2f7), { z: -0.07, line: 1.03 }); obj.add(f); }
       if (id === 'sweetsign') obj.children.slice(2).forEach(c => c.visible = false); // just the sign, not the picture on the other wall
     }
     else if (kind === 'wd') obj = wardrobeStyles[id].clone(true);
@@ -5872,7 +5887,7 @@ function homeCareHtml() {
   const dn = totalDust();
   const vacCard = `<div class="card ${dn ? '' : 'off'}"><div class="big">🧹</div><div class="name">Vacuum</div><div class="desc">${dn ? `${dn} dust bunn${dn > 1 ? 'ies' : 'y'} around the house · +2 🪙 each` : 'No dust bunnies ✨'}</div><button id="careVac" ${dn ? '' : 'disabled'}>Ride the vacuum</button></div>`;
   const brushCard = `<div class="card"><div class="big">🪥</div><div class="name">Brush his screen</div><div class="desc">A quick polish at the sink. Free!</div><button id="careBrush">Brush</button></div>`;
-  return `<div class="section">🫧 Bath & chores <span style="font-weight:500;font-size:12px;opacity:.7">chores earn coins</span></div><div class="grid">${bathCard}${brushCard}${ch}${vacCard}</div>`;
+  return `<p class="sub" style="margin-top:2px">Keep him clean and the house tidy. Chores earn coins! 🪙</p><div class="grid">${bathCard}${brushCard}${ch}${vacCard}</div>`;
 }
 function homeCareBind() {
   $('careBath').onclick = startBath;
@@ -6134,6 +6149,7 @@ function homeFrame(dt, t) {
     if (DECOR.cranes.g.visible) DECOR.cranes.g.userData.cranes.forEach((c, i) => { c.rotation.z = Math.sin(t * 1.3 + i) * 0.12; c.rotation.y += dt * 0.25 * (i % 2 ? 1 : -1); });
     if (DECOR.glowstars.g.visible) glowMat.color.set(dark ? 0xc8ffb8 : 0xfff6c8), glowMat.opacity = dark ? 1 : 0.75;
   }
+  homeHints(t);
   if (bath.visible) { bathDuckG.visible && (bathDuckG.rotation.z = Math.sin(t * 3) * 0.1); bathExtrasFrame(dt, t); }
   HOUSE_ROOMS.forEach(r => { if (ROOM_GROUP[r].visible) dustMeshes[r].forEach((b, i) => { if (!(vac && vac.suck && vac.suck.mesh === b)) b.position.y = Math.abs(Math.sin(t * 2 + i)) * 0.03; }); });
 }
@@ -6152,7 +6168,7 @@ function homeApplyDecor() {
 STORE_INFO.online.tabs.splice(2, 0, 'claude'); STORE_INFO.mall.tabs.push('claude');
 TAB_LABEL.claude = '✨ Collections';
 function homeGoods(add, d) {
-  const item = (o, extra) => ({ key: 'f_' + o.id, icon: ['decor', o.id], name: o.name, emoji: o.emoji, desc: o.desc, cost: o.cost, coll: 'claude', use: () => d.items[o.id] = true, msg: `It's in the ${ROOM_NAMES[o.room].toLowerCase()} now.${extra || ''}` });
+  const item = (o, extra) => ({ key: 'f_' + o.id, icon: ['decor', o.id], name: o.name, emoji: o.emoji, desc: o.desc, cost: o.cost, coll: 'claude', use: () => { if (pv || decorCount(o.room) < DECOR_LIMIT) d.items[o.id] = true; }, msg: decorCount(o.room) < DECOR_LIMIT ? `It's in the ${ROOM_NAMES[o.room].toLowerCase()} now.${extra || ''}` : `The ${ROOM_NAMES[o.room].toLowerCase()} is full, so it's waiting in Decorate.` });
   ['living', 'kitchen', 'bedroom', 'bathroom'].forEach(r => add(ROOM_LABEL[r], collItems().filter(o => o.room === r && !['crabrug', 'clawd'].includes(o.id)).map(o => item(o))));
   add('🦀 Extras', [{ key: 'w_crab', name: WALLS.crab.name, sw: WALLS.crab.base, emoji: '🦀', desc: 'tiny crabs all over the walls', cost: WALLS.crab.cost, coll: 'claude', use: () => {}, msg: 'Put it up in any room from Decorate.' }, item(DECOR.crabrug), item(DECOR.clawd)]);
 }
@@ -6324,6 +6340,23 @@ function bathExtrasFrame(dt, t) {
   airBubbles.children.forEach(b => { const u = b.userData, k = (t * u.sp + u.ph) % 1; b.position.set(u.x + Math.sin(t + u.ph * 9) * 0.15, 1.4 + k * 2.4, u.z); b.scale.setScalar(Math.sin(k * Math.PI) + 0.05); });
   const fogOn = t < fogUntil || (act && act.id === 'fogheart');
   fogMat.opacity = fogOn ? Math.min(0.95, (fogUntil - t) / 6 + (act && act.id === 'fogheart' ? 1 : 0)) : 0;
+}
+const DECOR_LIMIT = 12;
+function decorCount(r) { return Object.values(DECOR).filter(o => (o.room || 'bedroom') === r && state.decor.items[o.id] && (!o.cost || state.owned.includes('f_' + o.id))).length; }
+function choresPending() {
+  return ((state.dirt || 0) >= 60 ? 1 : 0) + (state.dishes ? 1 : 0) + (state.grime.stove ? 1 : 0) + (state.grime.table ? 1 : 0) + (state.grime.tv > 0.35 ? 1 : 0) + (totalDust() ? 1 : 0);
+}
+state.hints ||= {};
+let careDotT = 0;
+function homeHints(t) {
+  if (t < careDotT) return; careDotT = t + 1;
+  const n = choresPending(); $('careDot').classList.toggle('show', n > 0 && !state.gone);
+  if (!state.hints.bath && state.room === 'bedroom' && mode === 'free' && t > 5 && !state.sleeping) {
+    state.hints.bath = 1; save(); toast('🛁 New: a bathroom!<small>It\'s through the new door in the bedroom.</small>', 5000);
+    claude.rotation.y = yawTo(claude.position, v3(-6, 0, BDOOR_Z)); say('psst… we have a bathroom now!', 3); setTempExpr('wow', 2); arms[1].pivot.rotation.x = -2.2;
+  } else if (n && !state.hints.chores && mode === 'free' && t > 8 && state.hints.bath) { state.hints.chores = 1; save(); toast('🧹 Chores to do!<small>Find them in Care. They earn coins!</small>', 4500); }
+  const glow = !state.hints.bathSeen; bathDoor.children.forEach(ch => { if (ch.material && ch.material.map === bSignTex) ch.material.emissive.set(glow ? (Math.sin(t * 4) > 0 ? 0x6a4a10 : 0x000000) : 0x000000); });
+  if (state.room === 'bathroom') state.hints.bathSeen = 1;
 }
 drawMagnets(state.magnetWord || 'HI'); drawRecipeBoard();
 var homeReady = true;
