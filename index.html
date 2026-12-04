@@ -3295,7 +3295,8 @@ const townSnow = new THREE.Group(); townSnow.visible = false; town.add(townSnow)
 {
   const sm = M(0xffffff), patch = canvasTex(256, 256, (c, w, h) => { for (let i = 0; i < 160; i++) { c.fillStyle = `rgba(255,255,255,${rand(0.5, 0.95)})`; c.beginPath(); c.ellipse(Math.random() * w, Math.random() * h, rand(8, 30), rand(6, 20), Math.random() * 3, 0, 7); c.fill(); } });
   patch.wrapS = patch.wrapT = THREE.RepeatWrapping; patch.repeat.set(10, 10);
-  const blanket = mesh(new THREE.PlaneGeometry(70, 70), new THREE.MeshBasicMaterial({ map: patch, transparent: true, depthWrite: false, color: 0xf4f9ff }), { y: 0.015, shadow: false }); blanket.rotation.x = -Math.PI / 2; townSnow.add(blanket);
+  const snowTex = canvasTex(256, 256, (c, w, h) => { c.fillStyle = '#f4f8fc'; c.fillRect(0, 0, w, h); for (let i = 0; i < 900; i++) { c.fillStyle = pick(['rgba(200,215,235,.35)', 'rgba(255,255,255,.9)', 'rgba(215,228,245,.4)']); c.beginPath(); c.arc(Math.random() * w, Math.random() * h, rand(1, 5), 0, 7); c.fill(); } }); snowTex.wrapS = snowTex.wrapT = THREE.RepeatWrapping; snowTex.repeat.set(12, 12);
+  const blanket = mesh(new THREE.PlaneGeometry(70, 70), M(0xffffff, { map: snowTex }), { y: 0.005, shadow: false }); blanket.rotation.x = -Math.PI / 2; townSnow.add(blanket);
   Object.values(TOWN.shops).forEach(b => { const box = b.children[1].geometry.parameters; townSnow.add(mesh(new RoundedBoxGeometry(box.width + 0.1, 0.22, box.depth + 0.1, 2, 0.08), sm, { x: b.position.x, y: b.children[1].position.y + 0.22, z: b.position.z, line: 1.02 })); });
   const cap = mesh(new THREE.ConeGeometry(1.6, 0.85, 4), sm, { x: TOWN.home.position.x, y: 4.62, z: TOWN.home.position.z, line: 1.03 }); cap.rotation.y = Math.PI / 4; cap.scale.set(0.8, 1, 1.05); townSnow.add(cap);
   TOWN.benches.forEach(b => { const s = mesh(new RoundedBoxGeometry(1.7, 0.1, 0.5, 2, 0.04), sm, { line: 1.03 }); s.position.copy(b.position).add(new THREE.Vector3(0, 0.65, 0)); s.rotation.y = b.rotation.y; townSnow.add(s); });
@@ -6723,10 +6724,78 @@ function accIcon(k) {
   return accImg[k] = iconFrom(obj);
 }
 
+// ---------- festive town: decorations, a big tree, snowmen, snow angels, winter clothes for everyone ----------
+const townFest = new THREE.Group(); townFest.visible = false; town.add(townFest);
+const townBulbs = [];
+{
+  const red = M(0xc9362f), green = M(0x3e8a55), white = M(0xffffff);
+  const wreath = (x, y, z, s = 1) => { const w = new THREE.Group(); w.position.set(x, y, z); w.scale.setScalar(s); townFest.add(w); w.add(mesh(new THREE.TorusGeometry(0.32, 0.11, 8, 20), green, { line: 1.05 })); for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2; w.add(mesh(new THREE.SphereGeometry(0.05, 6, 4), red, { x: Math.cos(a) * 0.32, y: Math.sin(a) * 0.32, z: 0.1 })); } w.add(mesh(new THREE.BoxGeometry(0.22, 0.12, 0.06), red, { y: -0.3, z: 0.1 })); return w; };
+  const bulbCols = [0xff5a5a, 0xffd86b, 0x7fd0ff, 0x9fe08a, 0xff9fd8];
+  townBulbs.length = 0;
+  Object.values(TOWN.shops).forEach(b => {
+    const w = b.children[0].geometry.parameters.width, h = b.children[0].geometry.parameters.height;
+    wreath(b.position.x, 1.55, b.position.z + 1.8, 0.85);
+    for (let i = 0; i <= 14; i++) { const x = b.position.x - w / 2 + 0.1 + i * (w - 0.2) / 14, y = h - 0.05 - Math.sin(i / 14 * Math.PI * 3) ** 2 * 0.25; const bl = mesh(new THREE.SphereGeometry(0.06, 6, 4), new THREE.MeshBasicMaterial({ color: bulbCols[i % 5] }), { x, y, z: b.position.z + 1.82, shadow: false }); bl.userData.c = bulbCols[i % 5]; townFest.add(bl); townBulbs.push(bl); }
+  });
+  wreath(TOWN.home.position.x + 1.78, 2.55, TOWN.home.position.z, 0.85).rotation.y = Math.PI / 2;
+  [[-3.0, -3.3], [3.8, -3.3], [-4.6, 5.6], [6.4, 2.6]].forEach(([x, z]) => { // candy-stripe lamp posts with bows
+    for (let i = 0; i < 6; i++) townFest.add(mesh(new THREE.TorusGeometry(0.1, 0.03, 6, 12), i % 2 ? red : white, { x, y: 0.4 + i * 0.4, z }).rotateX(Math.PI / 2));
+    const bow = new THREE.Group(); bow.position.set(x, 2.75, z + 0.08); townFest.add(bow);
+    [-1, 1].forEach(s => { const l = mesh(new THREE.SphereGeometry(0.12, 8, 6), red, { x: 0.12 * s, line: 1.08 }); l.scale.set(1, 0.6, 0.4); bow.add(l); const t = mesh(new THREE.BoxGeometry(0.06, 0.3, 0.03), red, { x: 0.06 * s, y: -0.18 }); t.rotation.z = 0.3 * s; bow.add(t); });
+    bow.add(mesh(new THREE.SphereGeometry(0.06, 6, 4), red, {}));
+  });
+  // giant candy canes at the plaza
+  const stripe = canvasTex(16, 128, c => { for (let y = 0; y < 128; y += 16) { c.fillStyle = '#fff'; c.fillRect(0, y, 16, 8); c.fillStyle = '#e03b3b'; c.fillRect(0, y + 8, 16, 8); } });
+  [[-2.4, 3.9, 0.3], [4.6, 3.9, Math.PI - 0.3]].forEach(([x, z, r]) => { const cc = new THREE.Group(); cc.position.set(x + 0.8 * Math.sign(x), 0, z - 1.0); cc.rotation.y = r; townFest.add(cc);
+    cc.add(mesh(new THREE.CylinderGeometry(0.1, 0.1, 1.9, 10), M(0xffffff, { map: stripe }), { y: 0.95, line: 1.06 }));
+    cc.add(mesh(new THREE.TorusGeometry(0.28, 0.1, 8, 14, Math.PI), M(0xffffff, { map: stripe }), { x: 0.28, y: 1.9, line: 1.06 })); });
+  // snow caps on the round trees
+  town.children.filter(c => c.isGroup && c.children.length === 4 && c.children[1].geometry && c.children[1].geometry.type === 'SphereGeometry').forEach(tr => {
+    tr.children.slice(1).forEach(sp => { const cap = mesh(new THREE.SphereGeometry(sp.geometry.parameters.radius * 0.9, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2.6), white, { line: 1.04 }); cap.position.copy(sp.position).add(tr.position); cap.position.y += sp.geometry.parameters.radius * 0.25; townFest.add(cap); });
+  });
+  // more snowmen and snow angels
+  const miniSnowman = (x, z, r, s) => { const m = snowman.clone(true); m.position.set(x, 0, z); m.rotation.y = r; m.scale.setScalar(s); m.visible = true; m.children.forEach(ch => { ch.visible = true; ch.scale.setScalar(1); }); townFest.add(m); return m; };
+  miniSnowman(7.4, 4.6, -0.8, 0.85); miniSnowman(-5.6, 4.2, 0.7, 0.75); miniSnowman(9.6, 1.6, -1.2, 0.7);
+  const angelTex = canvasTex(128, 160, (c, w, h) => {
+    c.fillStyle = 'rgba(180,200,225,.55)'; c.beginPath(); c.arc(64, 28, 16, 0, 7); c.fill();
+    c.beginPath(); c.moveTo(64, 40); c.quadraticCurveTo(8, 40, 6, 92); c.quadraticCurveTo(40, 70, 52, 84); c.lineTo(24, 156); c.quadraticCurveTo(64, 132, 104, 156); c.lineTo(76, 84); c.quadraticCurveTo(88, 70, 122, 92); c.quadraticCurveTo(120, 40, 64, 40); c.fill();
+  });
+  [[3.4, 6.0, 0.4], [-4.2, 2.2, -0.5], [6.6, -1.0, 1.2], [-1.2, 6.6, 2.8]].forEach(([x, z, r]) => { const a = mesh(new THREE.PlaneGeometry(1.3, 1.65), new THREE.MeshBasicMaterial({ map: angelTex, transparent: true, depthWrite: false }), { x, y: 0.02, z, shadow: false }); a.rotation.set(-Math.PI / 2, 0, r); townFest.add(a); });
+}
+// the town's big Christmas tree
+const bigTree = new THREE.Group(); bigTree.position.set(-8.6, 0, -4.3); townFest.add(bigTree);
+const bigTreeBulbs = [];
+{
+  bigTree.add(mesh(new THREE.CylinderGeometry(0.35, 0.45, 1.2, 10), M(0x6b4430), { y: 0.6, line: 1.04 }));
+  [[2.6, 2.4, 2.0], [2.1, 2.2, 3.6], [1.6, 2.0, 5.0], [1.05, 1.7, 6.2]].forEach(([r, h, y]) => { bigTree.add(mesh(new THREE.ConeGeometry(r, h, 18), M(0x2f7a48), { y, line: 1.02 })); bigTree.add(mesh(new THREE.ConeGeometry(r * 0.75, h * 0.25, 18), M(0xffffff), { y: y + h * 0.36 })); });
+  const cols = [0xff5a5a, 0xffd86b, 0x7fd0ff, 0x9fe08a, 0xff9fd8];
+  for (let i = 0; i < 46; i++) { const y = rand(1.4, 6.6), r = (7.3 - y) * 0.42 + 0.05, a = rand(-0.4, Math.PI * 1.1); const b = mesh(new THREE.SphereGeometry(0.11, 8, 6), new THREE.MeshBasicMaterial({ color: pick(cols) }), { x: Math.cos(a) * r, y, z: Math.sin(a) * r, shadow: false }); b.userData.c = b.material.color.getHex(); b.userData.ph = Math.random() * 7; bigTree.add(b); bigTreeBulbs.push(b); }
+  const st = mesh(new THREE.OctahedronGeometry(0.5), new THREE.MeshBasicMaterial({ color: 0xffd34a }), { y: 7.35, line: 1.08 }); st.scale.set(1, 1, 0.45); bigTree.add(st); bigTree.userData.star = st;
+  for (let i = 0; i < 5; i++) bigTree.add(mesh(new THREE.BoxGeometry(0.6, 0.5, 0.6), M(pick([0xc9362f, 0x6aa0d8, 0xf2c14e, 0x9fe08a])), { x: rand(-1.5, 1.8), y: 0.25, z: rand(0.5, 1.8), line: 1.04 }));
+}
+const oldTreeAtBig = town.children.find(c => c.isGroup && Math.abs(c.position.x + 8.5) < 0.01 && Math.abs(c.position.z + 3.5) < 0.01);
+// winter clothes for the townspeople, robots and pets
+const FEST = [0xc9362f, 0x3e8a55, 0x4c8fe0, 0xf2c14e, 0xff8fb0, 0xffffff, 0x8a5cd6];
+npcs.filter(n => n.scene3 === town).forEach(n => {
+  const gear = new THREE.Group(); n.body.add(gear); n.wgear = gear; const c1 = M(pick(FEST)), c2 = M(pick(FEST));
+  const scarf = (y, r) => { const s = mesh(new THREE.TorusGeometry(r, r * 0.38, 8, 18), c1, { y, line: 1.05 }); s.rotation.x = Math.PI / 2; gear.add(s); const t = mesh(new RoundedBoxGeometry(r * 0.7, r * 1.9, r * 0.3, 2, r * 0.12), c1, { x: r * 0.5, y: y - r * 1.1, z: r * 0.9, line: 1.06 }); t.rotation.z = 0.2; gear.add(t); };
+  const beanie = (y, r) => { const b = mesh(new THREE.SphereGeometry(r, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2), c2, { y, line: 1.05 }); b.scale.y = 0.8; gear.add(b); gear.add(mesh(new THREE.CylinderGeometry(r * 1.02, r * 1.02, r * 0.3, 14, 1, true), M(0xffffff), { y: y + 0.02 })); gear.add(mesh(new THREE.SphereGeometry(r * 0.3, 8, 6), M(0xffffff), { y: y + r * 0.85, line: 1.1 })); };
+  if (n.dog) { // a little sweater and booties
+    const coat = mesh(new THREE.CapsuleGeometry(0.19, 0.3, 4, 10), c1, { y: 0.44, z: -0.02, line: 1.05 }); coat.rotation.x = Math.PI / 2; gear.add(coat);
+    gear.add(mesh(new THREE.TorusGeometry(0.14, 0.05, 6, 14), M(0xffffff), { y: 0.5, z: 0.2 }));
+    n.legs.forEach(l => gear.add(mesh(new RoundedBoxGeometry(0.11, 0.1, 0.13, 2, 0.03), c2, { x: l.position.x, y: 0.05, z: l.position.z + 0.02, line: 1.1 })));
+  } else if (n.robot) { scarf(0.98, 0.3); beanie(1.42, 0.27); }
+  else if (n.tvbot) { scarf(0.9, 0.24); beanie(1.48, 0.33); }
+  else if (n.body.children.some(ch => Math.abs(ch.position.y - 1.66) < 0.01)) { scarf(1.18, 0.32); } // aliens just need a scarf
+  else { scarf(1.3, 0.2); if (Math.random() < 0.7) beanie(1.66, 0.29); else { gear.add(mesh(new THREE.TorusGeometry(0.29, 0.03, 6, 16, Math.PI), M(0xd9d9e6), { y: 1.6 })); [-1, 1].forEach(s => gear.add(mesh(new THREE.SphereGeometry(0.1, 10, 8), c2, { x: 0.28 * s, y: 1.56, line: 1.08 }))); } }
+  gear.visible = false;
+});
+
 // ---------- seasonal visibility ----------
 function winterApply() {
   const on = isWinter();
-  xtree.visible = on; townSnow.visible = on; snowFall.visible = on; stationFest.visible = on;
+  xtree.visible = on; townSnow.visible = on; snowFall.visible = on; stationFest.visible = on; townFest.visible = on; if (oldTreeAtBig) oldTreeAtBig.visible = !on;
+  npcs.forEach(n => { if (n.wgear) n.wgear.visible = on; });
   snowman.visible = on;
   if (!(act && act.id === 'snowman')) snowman.children.forEach((c, i) => { if (W.snowman) { c.visible = true; c.scale.setScalar(1); } else { c.visible = i === 0; if (i === 0) c.scale.set(0.75, 0.45, 0.75); } }); // a snow pile until he builds it
   ORNAMENTS.forEach((o, i) => treeOrns.children[i].visible = W.orn.found.includes(o.id) && !W.orn.hang.includes(o.id));
@@ -6751,6 +6820,7 @@ function winterFrame(dt, t) {
     snowFall.geometry.attributes.position.needsUpdate = true;
     if (state.room === 'outside' && t > puffT && !state.sleeping) { puffT = t + 2.4; const pf = puffs.children.find(x => x.userData.life <= 0); if (pf) { pf.userData.life = 1.6; const f = v3(Math.sin(claude.rotation.y), 0, Math.cos(claude.rotation.y)); pf.position.copy(claude.position).add(v3(0, 1.75 * claude.scale.y, 0)).addScaledVector(f, 0.6 * claude.scale.x); pf.userData.v = f.multiplyScalar(0.35); } }
   }
+  if (on && town.visible && outside.visible) { townBulbs.forEach((b, i) => b.material.color.setHex(b.userData.c).multiplyScalar(0.65 + (Math.sin(t * 3 + i) + 1) * 0.25)); bigTreeBulbs.forEach(b => b.material.color.setHex(b.userData.c).multiplyScalar(0.6 + (Math.sin(t * 2.4 + b.userData.ph) + 1) * 0.3)); bigTree.userData.star.rotation.y = t * 0.6; }
   puffs.children.forEach(pf => { if (pf.userData.life > 0) { pf.userData.life -= dt; const k = pf.userData.life / 1.6; pf.position.addScaledVector(pf.userData.v, dt); pf.position.y += dt * 0.25; pf.scale.setScalar(0.6 + (1 - k) * 1.6); pf.material.opacity = k * 0.6; } else pf.material.opacity = 0; });
   const dark = lightsDark();
   if (living.visible && DECOR.garland.g.visible) garlandBulbs.forEach((b, i) => { const tw = (Math.sin(t * 3 + i * 1.7) + 1) / 2; b.material.color.setHex(b.userData.c).multiplyScalar(dark ? 0.7 + tw * 0.6 : 0.6 + tw * 0.3); });
@@ -6784,6 +6854,7 @@ function winterClick() {
   const hit = o => o && o.visible && ray.intersectObject(o, true).length > 0;
   if (huntOrn.visible && hit(huntOrn)) return { id: 'home2', arg: collectOrnament };
   if (state.room === 'outside' && themeOf('living') !== 'space' && hit(snowman)) return { id: 'snowman' };
+  if (state.room === 'outside' && themeOf('living') !== 'space' && hit(bigTree)) return { id: 'towntree' };
   if (state.room === 'living') {
     if (hit(santaPlate)) return { id: 'home2', arg: openSantaNote };
     if (hit(DECOR.stockings.g)) return { id: 'home2', arg: openStocking };
@@ -6901,7 +6972,14 @@ Object.assign(ACTIVITIES, {
     end() { snowman.children.forEach(c => c.scale.setScalar(1)); snowman.rotation.z = 0; state.fun = clamp(state.fun + 8, 0, statMax()); if (act && act.build) say('he\'s perfect!!', 2); },
   },
 });
-Object.assign(ACTIVITY_ROOM, { hangorn: 'living', snowglobe: 'living', gingerbread: 'kitchen', cocoadrink: 'kitchen', candyjar: 'kitchen', penguinhug: 'bedroom', snowman: 'outside' });
+ACTIVITIES.towntree = {
+  ok: () => isWinter() && themeOf('living') !== 'space', say: null,
+  spot: () => v3(-5.2, 0, -1.4), look: () => v3(-8.6, 0, -4.3), dur: [4.5, 5],
+  begin() { say(pick(['the town\'s tree is so pretty!', 'look how tall it is!!', 'so many lights…']), 2.6); setTempExpr('wow', 3); act.nextFx = clock.elapsedTime + 0.8; },
+  update(dt, t) { head.rotation.x = -0.45; arms.forEach((a, i) => { a.pivot.rotation.x = -0.4; a.pivot.rotation.z = 0.5 * a.s; }); if (t > act.nextFx) { act.nextFx = t + 1.1; popAt(v3(-8.6, rand(3, 7), -4.3), pick(['✨', '⭐', '🎄'])); } },
+  end() { head.rotation.x = 0; state.fun = clamp(state.fun + 5, 0, statMax()); },
+};
+Object.assign(ACTIVITY_ROOM, { towntree: 'outside', hangorn: 'living', snowglobe: 'living', gingerbread: 'kitchen', cocoadrink: 'kitchen', candyjar: 'kitchen', penguinhug: 'bedroom', snowman: 'outside' });
 TOY_ACTS.push('snowglobe', 'gingerbread', 'cocoadrink', 'candyjar', 'penguinhug', 'snowman');
 
 // ---------- he won't go out in the cold without something warm ----------
