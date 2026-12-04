@@ -4182,7 +4182,7 @@ function decay(sec) {
 refreshLeftovers();
 setRoom(state.sleeping ? 'bedroom' : (state.room || 'bedroom'));
 applyOutfit(state.outfit);
-if (state.gone) showGoodbye(true); else if (state.sleeping) goToSleep(); else say('hi! welcome home', 3);
+setTimeout(() => { if (state.gone) showGoodbye(true); else if (state.sleeping) goToSleep(); else say('hi! welcome home', 3); }, 0);
 
 // ---------- loop ----------
 function resize() {
@@ -4354,7 +4354,7 @@ loop();
 addEventListener('beforeunload', save);
 
 // ---------- daily rewards & quests ----------
-const dayKey = (off = 0) => { const d = new Date(); d.setDate(d.getDate() + off); return d.toLocaleDateString('en-CA'); };
+function dayKey(off = 0) { const d = new Date(); d.setDate(d.getDate() + off); return d.toLocaleDateString('en-CA'); }
 const LOGIN_REWARDS = [10, 15, 20, 25, 30, 40, 60];
 const QUESTS = {
   pet:     { t: n => `Pet Mini Claude ${n} times`, n: [10, 15, 20], e: '💛', coins: 15 },
@@ -4382,12 +4382,14 @@ function dailyState() {
 function canClaimLogin() { return dailyState().last !== dayKey(); }
 function loginDay() { const D = dailyState(); return D.last === dayKey(-1) ? D.streak % 7 : 0; } // index of today's reward
 function questEvent(id, n = 1) {
+  if (!dailyReady) return;
   const D = dailyState(); let done = false;
   D.quests.forEach(q => { if (q.id === id && q.have < q.need) { q.have = Math.min(q.need, q.have + n); if (q.have >= q.need) done = true; } });
   if (done) { toast(`${QUESTS[id].e} Quest complete!<small>Claim your reward in the Daily menu.</small>`); sfx.perfect(); }
   updateDailyBadge(); if ($('dailyOv').classList.contains('show')) renderDaily();
 }
 function updateDailyBadge() {
+  if (!dailyReady) return;
   const D = dailyState();
   $('dailyDot').classList.toggle('show', canClaimLogin() || D.quests.some(q => q.have >= q.need && !q.claimed) || (!D.bonus && D.quests.every(q => q.claimed)));
 }
@@ -4438,6 +4440,7 @@ function openDaily() { renderDaily(); $('dailyOv').classList.add('show'); sfx.cl
 function closeDaily() { $('dailyOv').classList.remove('show'); }
 $('b-daily').onclick = () => $('dailyOv').classList.contains('show') ? closeDaily() : openDaily();
 $('dailyOv').addEventListener('click', e => { if (e.target.id === 'dailyOv') closeDaily(); });
+var dailyReady = true; updateDailyBadge();
 setInterval(updateDailyBadge, 30000); // notices midnight
 
 // ---------- trust: he forgives once, then leaves for good ----------
