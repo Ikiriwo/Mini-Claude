@@ -19,10 +19,32 @@
   @keyframes wiggle { from { rotate: -8deg; } to { rotate: 8deg; } }
   #pauseOv { position: absolute; inset: 0; background: rgba(30,18,15,.45); display: none; align-items: center; justify-content: center; z-index: 7; }
   #pauseOv.show { display: flex; }
-  #pauseOv .box { padding: 18px 28px; text-align: center; }
-  #pauseOv h2 { margin: 0 0 4px; font-size: 26px; }
-  #pauseOv p { margin: 0 0 12px; font-size: 14px; opacity: .8; }
-  #pauseOv button { font: inherit; font-weight: 700; font-size: 16px; padding: 8px 18px; border: 3px solid #3a2622; border-radius: 12px; background: #ffd9b8; box-shadow: 0 3px 0 #3a2622; cursor: var(--cur-arrow), pointer; }
+  #pauseOv { background: rgba(90,20,60,.28); }
+  .pWin { position: relative; width: min(400px, 90vw); padding: 20px 22px 16px; border-radius: 30px; text-align: center; color: #6a1a45;
+    background: radial-gradient(circle at 12% 88%, rgba(255,240,250,.7), transparent 35%), radial-gradient(circle at 92% 8%, rgba(255,255,255,.9), transparent 30%), linear-gradient(180deg, #fff0f7 0%, #ffcfe5 45%, #ff9ccb 100%);
+    border: 2px solid rgba(255,255,255,.95); box-shadow: 0 18px 40px rgba(150,30,90,.4), inset 0 2px 0 #fff, inset 0 -10px 30px rgba(230,80,150,.25); }
+  .pWin::before { content: ''; position: absolute; left: 4%; right: 4%; top: 4px; height: 60px; border-radius: 26px 26px 50% 50%; background: linear-gradient(180deg, rgba(255,255,255,.85), rgba(255,255,255,0)); pointer-events: none; }
+  .pWin > * { position: relative; }
+  .pWin h2 { margin: 0 0 4px; font-size: 26px; color: #c2276f; text-shadow: 0 1px 0 #fff, 0 2px 6px rgba(255,255,255,.9); }
+  .pWin p { margin: 0 0 14px; font-size: 13.5px; color: #9a4a76; }
+  .pTiles { display: flex; justify-content: center; gap: 12px; }
+  .gTile { position: relative; width: 84px; height: 84px; border-radius: 24px; border: 2px solid rgba(255,255,255,.9); cursor: pointer; padding: 0; overflow: hidden; font-family: inherit;
+    background: radial-gradient(circle at 30% 110%, rgba(255,214,240,.95), transparent 55%), linear-gradient(180deg, #ffc2df 0%, #ff7fb8 55%, #e84a94 100%);
+    box-shadow: 0 6px 14px rgba(170,30,100,.35), inset 0 -6px 12px rgba(150,20,80,.25), inset 0 2px 0 rgba(255,255,255,.8); transition: transform .15s; }
+  .gTile:hover { transform: translateY(-2px) scale(1.04); }
+  .gTile.big { width: 108px; height: 108px; border-radius: 30px; }
+  .pBars { position: absolute; left: 0; right: 0; top: 22px; display: flex; justify-content: center; gap: 12px; }
+  .pBars i { width: 15px; height: 44px; border-radius: 6px; background: linear-gradient(180deg, #ffffff, #ffe3f0); box-shadow: 0 2px 3px rgba(150,20,80,.45); }
+  .gTile .dGlow { position: absolute; left: 6%; right: 6%; top: 3px; height: 46%; border-radius: 20px 20px 50% 50%; background: linear-gradient(180deg, rgba(255,255,255,.95), rgba(255,255,255,.15)); }
+  .gTile .dEmo { position: absolute; left: 0; right: 0; top: 12px; font-size: 32px; text-align: center; filter: drop-shadow(0 2px 2px rgba(150,20,80,.4)); }
+  .gTile.big .dEmo { font-size: 42px; top: 14px; }
+  .gTile .dLbl { position: absolute; left: 0; right: 0; bottom: 8px; text-align: center; font: bold 13px sans-serif; color: #fff; text-shadow: 0 1px 2px rgba(140,20,80,.7); }
+  .gTile.big .dLbl { font-size: 15px; bottom: 10px; }
+  .pTiles .gTile:not(.big) { margin-top: 10px; }
+  .pVol { display: flex; flex-direction: column; gap: 6px; margin: 16px 6px 6px; padding: 10px 14px; border-radius: 18px; background: rgba(255,255,255,.55); border: 2px solid #fff; }
+  .pVol label { display: flex; align-items: center; gap: 10px; font-weight: bold; font-size: 13.5px; color: #b04a7e; }
+  .pVol input { flex: 1; accent-color: #f0559a; } .pVol b { width: 38px; text-align: right; font-size: 12.5px; }
+  .pTip { font-size: 12px; color: #9a4a76; margin-top: 6px; } .pTip kbd { display: inline-block; padding: 0 6px; border-radius: 6px; background: #fff; border: 1px solid #f2b6d2; font: bold 11px inherit; }
   #fade { position: absolute; inset: 0; background: #1a0f0c; opacity: 0; pointer-events: none; transition: opacity .3s; z-index: 4; }
   #fade.on { opacity: 1; }
   #heldTip { position: absolute; top: 70px; left: 50%; transform: translateX(-50%); padding: 6px 12px; font-size: 13px; font-weight: bold; display: none; }
@@ -83,6 +105,11 @@
   /* qol: what's new button, try-it bar, photo mode, 3D icons */
   button#b-news { top: 282px; }
   .nDesc { font-size: 12.5px; opacity: .85; } details.nOld { margin-top: 12px; } details.nOld summary { cursor: pointer; font-weight: bold; color: #c2276f; }
+  .pIco { display: inline-flex; align-items: center; justify-content: center; gap: 3px; width: 26px; height: 26px; border-radius: 8px; vertical-align: middle; border: 1.5px solid rgba(255,255,255,.95);
+    background: linear-gradient(180deg, #ffc2df 0%, #ff7fb8 55%, #e84a94 100%); box-shadow: 0 2px 4px rgba(170,30,100,.35), inset 0 1px 0 rgba(255,255,255,.8); }
+  .pIco i { width: 4px; height: 12px; border-radius: 2px; background: #fff; box-shadow: 0 1px 1px rgba(150,20,80,.4); }
+  #t-pause.paused .pIco i:first-child { width: 0; height: 0; border-radius: 0; background: none; box-shadow: none; border-left: 10px solid #fff; border-top: 6.5px solid transparent; border-bottom: 6.5px solid transparent; margin-left: 2px; }
+  #t-pause.paused .pIco i:last-child { display: none; }
   #t-light.on { background: #3a2622; border-radius: 8px; }
   #pvBar { position: absolute; left: 50%; bottom: 22px; transform: translateX(-50%); display: none; gap: 10px; align-items: center; padding: 10px 14px; z-index: 25; font-size: 15px; }
   #pvBar.show { display: flex; }
@@ -107,6 +134,43 @@
     box-shadow: 0 10px 26px rgba(150,30,90,.35), inset 0 2px 0 #fff, inset 0 -8px 20px rgba(230,80,150,.2); }
   .aeroPanel::before { content: ''; position: absolute; left: 4%; right: 4%; top: 3px; height: 40%; border-radius: 22px 22px 50% 50%; background: linear-gradient(180deg, rgba(255,255,255,.75), rgba(255,255,255,0)); pointer-events: none; }
   .aeroPanel > * { position: relative; }
+  #homeHud { position: absolute; left: 50%; top: 14px; transform: translateX(-50%); display: none; gap: 10px; align-items: center; padding: 9px 14px; z-index: 25; font-size: 14px; white-space: nowrap; }
+  #homeHud.show { display: flex; }
+  #homeHud #hhMsg { color: #b04a7e; font-weight: 600; }
+  .hhBar { width: 120px; height: 12px; border-radius: 99px; background: rgba(255,255,255,.7); border: 2px solid #fff; overflow: hidden; box-shadow: inset 0 1px 3px rgba(160,40,100,.25); }
+  .hhBar i { display: block; height: 100%; width: 0; border-radius: 99px; background: linear-gradient(180deg, #ffb0d4, #f06aa8); transition: width .15s; }
+  #scrubOv { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; z-index: 30; background: rgba(60,20,40,.25); }
+  #scrubOv.show { display: flex; }
+  .scrubWin { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 16px 18px 14px; }
+  .scrubWin #scTitle { font-size: 19px; color: #c2276f; }
+  .scrubWin #scMsg { font-size: 13px; font-weight: 600; color: #b04a7e; }
+  #scCv { width: min(360px, 80vw); aspect-ratio: 6 / 5; border-radius: 18px; background: rgba(255,255,255,.55); border: 2px solid #fff; cursor: grab; touch-action: none; }
+  .scrubWin .hhBar { width: 220px; }
+  .card.coll { position: relative; }
+  .collBadge { position: absolute; top: 6px; right: 8px; font-size: 16px; }
+  .card.wantIt { box-shadow: 0 0 0 3px #ffb0d4, 0 4px 14px rgba(240,106,168,.35); }
+  #careDot { position: absolute; top: 4px; right: 4px; width: 14px; height: 14px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #ffb0a8, #e83a2f 60%); border: 2px solid #fff; display: none; pointer-events: none; }
+  #careDot.show { display: block; animation: wiggle .7s ease-in-out infinite alternate; }
+  #b-care { position: relative; }
+  .tabDot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: #ff3b6b; border: 2px solid #fff; vertical-align: 1px; }
+  .dCnt { font-size: 12px; font-weight: 600; opacity: .7; margin-left: 4px; }
+  .dTabs { position: relative; display: flex; gap: 8px; margin: 4px 0 2px; }
+  .dTabs button { flex: 1; border: 2px solid #fff; border-radius: 999px; padding: 8px 10px; font: bold 14px inherit; font-family: inherit; color: #b04a7e; cursor: pointer; background: linear-gradient(180deg, #ffffff, #ffe0ee); box-shadow: 0 2px 8px rgba(240,106,168,.22); }
+  .dTabs button.on { color: #fff; background: linear-gradient(180deg, #ffa8cf, #f0559a); text-shadow: 0 1px 2px rgba(140,20,80,.55); }
+  .dDotIn { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: #ff3b6b; border: 2px solid #fff; vertical-align: 1px; }
+  .aIntro { position: relative; margin: -2px 2px 4px; font-size: 12.5px; color: #9a4a76; }
+  .dQuest.ach .aDesc { font-size: 12px; color: #9a4a76; margin: -3px 0 5px; }
+  .aStars { font-size: 13px; letter-spacing: 1px; color: #f2c6dc; } .aStars .got { color: #f5b301; text-shadow: 0 0 4px rgba(255,200,60,.7); }
+  .dQuest.ach.maxed { background: linear-gradient(180deg, #fff9e6, #ffeec2); }
+  .collTabs { display: flex; gap: 8px; flex-wrap: wrap; }
+  .collTabs button { border: 2px solid #fff; border-radius: 999px; padding: 6px 14px; font: bold 13px inherit; font-family: inherit; color: #b04a7e; background: linear-gradient(180deg, #fff, #ffe6f1); box-shadow: 0 2px 6px rgba(240,106,168,.2); cursor: pointer; }
+  .collTabs button.on { color: #fff; background: linear-gradient(180deg, #ffb27a, #e0703f); text-shadow: 0 1px 2px rgba(120,40,10,.5); }
+  .collTabs button:disabled { opacity: .55; cursor: default; } .collTabs small { font-weight: 600; opacity: .8; }
+  .collHead { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 10px 14px; border-radius: 18px; background: linear-gradient(180deg, #fff4ea, #ffe4d2); border: 2px solid #fff; box-shadow: 0 3px 10px rgba(217,100,63,.18); }
+  .collHead b { display: block; color: #c4502a; font-size: 16px; } .collHead span { font-size: 12.5px; color: #8a4a30; }
+  .collBar { position: relative; width: 150px; height: 18px; border-radius: 99px; background: #fff; border: 2px solid #fff; overflow: hidden; flex: none; box-shadow: inset 0 1px 3px rgba(160,60,30,.25); }
+  .collBar i { position: absolute; left: 0; top: 0; bottom: 0; background: linear-gradient(180deg, #ffb27a, #e0703f); border-radius: 99px; }
+  .collBar em { position: relative; display: block; text-align: center; font: bold 11.5px/14px inherit; color: #5a2a18; font-style: normal; }
   .aeroPanel .pRow > span { color: #c2276f; }
   .aeroPanel button, .psCard button { border: 2px solid #fff; border-radius: 999px; padding: 5px 11px; font: bold 13px inherit; font-family: inherit; cursor: pointer; color: #b04a7e;
     background: linear-gradient(180deg, #ffffff, #ffe0ee); box-shadow: 0 2px 5px rgba(170,40,100,.18), inset 0 -3px 6px rgba(240,120,170,.15); }
@@ -261,7 +325,10 @@
 <body>
 <div id="app">
   <div id="fade"></div>
-  <div id="pauseOv"><div class="box"><h2>⏸️ Paused</h2><p>Mini Claude is frozen in time. His stats won't change.</p><button id="resume">▶️ Resume</button></div></div>
+  <div id="pauseOv"><div class="pWin"><h2>Paused</h2><p>Mini Claude is frozen in time. His stats won't change.</p>
+    <div class="pTiles"><button class="gTile big" id="resume" title="Resume"><span class="dGlow"></span><span class="pBars"><i></i><i></i></span><span class="dLbl">Resume</span></button></div>
+    <div class="pVol"><label>🎵 Music <input type="range" min="0" max="100" id="pv-music"><b id="pvv-music"></b></label><label>🔊 Effects <input type="range" min="0" max="100" id="pv-sfx"><b id="pvv-sfx"></b></label></div>
+    <div class="pTip">press <kbd>P</kbd> to pause or resume</div></div></div>
   <div id="loading">Loading Mini Claude's house…</div>
   <script>
     (function () {
@@ -283,7 +350,7 @@
   </div>
   <button id="b-daily" title="Daily rewards & quests"><span class="dGlow"></span><span class="dEmo">☀️</span><span class="dLbl">Daily</span><span id="dailyDot"></span></button>
   <div id="dailyOv"><div id="dailyWin"></div></div>
-  <div id="topright"><div id="sound" class="box"><button id="t-pause" title="Pause (P)">⏸️</button><button id="t-light" title="Lights on/off">💡</button><button id="t-photo" title="Photo mode">📷</button><button id="t-music" title="Volume">🎵</button><button id="t-sfx" title="Volume">🔊</button>
+  <div id="topright"><div id="sound" class="box"><button id="t-pause" title="Pause (P)"><span class="pIco"><i></i><i></i></span></button><button id="t-light" title="Lights on/off">💡</button><button id="t-photo" title="Photo mode">📷</button><button id="t-music" title="Volume">🎵</button><button id="t-sfx" title="Volume">🔊</button>
     <div id="volPop" class="box">
       <label><span>Music</span><input id="v-music" type="range" min="0" max="100" step="1"><span class="val" id="vv-music"></span></label>
       <label><span>Effects</span><input id="v-sfx" type="range" min="0" max="100" step="1"><span class="val" id="vv-sfx"></span></label>
@@ -293,7 +360,7 @@
   <div id="bar" class="box">
     <button id="b-play" class="pic" title="Play"><img id="i-play" alt="Play"></button>
     <button id="b-feed" class="pic" title="Feed"><img id="i-feed" alt="Feed"></button>
-    <button id="b-care" class="pic" title="Care"><img id="i-care" alt="Care"></button>
+    <button id="b-care" class="pic" title="Care"><img id="i-care" alt="Care"><span id="careDot"></span></button>
     <button id="b-work" class="pic" title="Homework"><img id="i-work" alt="Homework"></button>
     <button id="b-sleep" class="pic" title="Sleep"><img id="i-sleep" alt="Sleep"></button>
     <button id="b-shop" class="pic" title="Shop"><img id="i-shop" alt="Shop"></button>
@@ -340,6 +407,7 @@ try {
 {
   const d = state.decor;
   if (!d.rooms) d.rooms = Object.fromEntries(['bedroom', 'living', 'kitchen'].map(r => [r, { theme: d.theme || 'cozy', wall: d.wall || 'peach', floor: d.floor || 'wood' }]));
+  d.rooms.bathroom ||= { theme: 'cozy', wall: 'tile', floor: 'tiles' };
   d.bedStyle ||= 'wood'; d.cribStyle ||= 'wood'; d.wardrobe ||= 'classic';
   for (const r in d.rooms) if (d.rooms[r].theme === 'kitty') {
     d.rooms[r].theme = 'cozy';
@@ -383,6 +451,7 @@ addEventListener('keydown', initAudio, true);
 function wantedTrack() {
   if (state.sleeping || state.gone) return 'bedtime';
   if (mode === 'game') return 'minigames';
+  if (homeReady) { const rt = recordTrack(); if (rt) return rt; }
   if (curTheme() === 'space') return 'space';
   return 'base';
 }
@@ -610,6 +679,21 @@ function wallTexFor(k) {
         g.fillStyle = '#d3deee'; g.fillRect(x + 4, y + 4, 120, 120);
         g.fillStyle = W.stripe; g.fillRect(x, y, 128, 4); g.fillRect(x, y, 4, 128);
         g.fillStyle = W.dot; g.fillRect(x + 20, y + 100, 88, 6);
+      }
+      return;
+    }
+    if (W.pat === 'tiles') {
+      g.fillStyle = W.stripe; for (let x = 0; x < w; x += 32) g.fillRect(x, 0, 3, h); for (let y = 0; y < h; y += 32) g.fillRect(0, y, w, 3);
+      return;
+    }
+    if (W.pat === 'crabs') {
+      g.fillStyle = W.stripe; for (let x = 0; x < w; x += 64) g.fillRect(x, 0, 26, h);
+      for (let y = 32; y < h; y += 64) for (let x = 32; x < w; x += 64) {
+        const cx = x + (y % 128 ? 0 : 0); g.fillStyle = W.dot;
+        g.beginPath(); g.ellipse(cx, y, 10, 7, 0, 0, 7); g.fill();
+        [-1, 1].forEach(sd => { g.beginPath(); g.arc(cx + sd * 13, y - 8, 4.5, 0, 7); g.fill(); g.fillRect(cx + sd * 8 - 1, y + 4, 2, 5); g.fillRect(cx + sd * 4 - 1, y + 5, 2, 5); });
+        g.fillStyle = '#fff'; g.beginPath(); g.arc(cx - 4, y - 3, 2.4, 0, 7); g.arc(cx + 4, y - 3, 2.4, 0, 7); g.fill();
+        g.fillStyle = '#2a1a16'; g.beginPath(); g.arc(cx - 4, y - 3, 1.2, 0, 7); g.arc(cx + 4, y - 3, 1.2, 0, 7); g.fill();
       }
       return;
     }
@@ -2057,16 +2141,16 @@ function freeOutsideSpot() {
 }
 
 // ---------- rooms ----------
-const ROOM_NAMES = { bedroom: 'Bedroom', living: 'Living room', kitchen: 'Kitchen', outside: 'Town' };
+const ROOM_NAMES = { bedroom: 'Bedroom', living: 'Living room', kitchen: 'Kitchen', bathroom: 'Bathroom', outside: 'Town' };
 const ROOM_BLOCKERS = {
   bedroom: [[2.75, 5.3, -5.8, -2.1], [-5.8, -3.4, -3.8, -1.0], [-5.8, -4.6, -5.8, -4.6], [0.35, 1.65, -5.9, -5.1]], // bed, desk+chair, plant, wardrobe
   kitchen: [[-5.9, -4.2, -6, -4.5], [-6, -5.1, -3.4, -1.4], [-4.3, 3.7, -6, -4.95], [0.5, 3.3, 0.1, 2.5], [-5.5, -4.6, 4.7, 5.7]], // fridge, pantry, counter, table+chairs, plant
   living: [[-1.2, 2.2, -2.1, -0.7], [-1.1, 2.1, -6, -4.9], [-0.5, 1.5, -3.85, -2.75], [-6, -5.2, -3.6, -1.6], [-5.5, -4.3, 4.8, 6], [2.5, 4.9, -6, -4.9], [4.4, 5.7, -0.4, 1.8], [-2.25, -1.25, -5.8, -4.7], [-2.4, -1.2, -1.9, -0.9], [3.8, 5.4, 2.05, 3.65]], // couch, tv, table, shelf, plant, fireplace, aquarium, lamp
 };
-const blockers = () => state.room === 'outside' ? OUT_BLOCKERS : ROOM_BLOCKERS[state.room] || [];
+const blockers = () => state.room === 'outside' ? OUT_BLOCKERS : (ROOM_BLOCKERS[state.room] || []).concat(homeReady ? extraBlockers() : []);
 function setRoom(r) {
   state.room = r;
-  room.visible = r === 'bedroom'; living.visible = r === 'living'; kitchen.visible = r === 'kitchen';
+  room.visible = r === 'bedroom'; living.visible = r === 'living'; kitchen.visible = r === 'kitchen'; bath.visible = r === 'bathroom';
   if ((r === 'outside') !== outside.visible) { // step back for a wider view of the street
     if (r === 'outside') { camera.position.set(4.5, 6.8, 16); controls.target.set(0.6, 2.4, -1.2); }
     else { camera.position.set(7.5, 6.5, 10); controls.target.set(-0.3, 1.2, -0.8); }
@@ -2314,6 +2398,10 @@ function drawFace(expr, night, baby = false) {
       g.fillStyle = `rgba(${pick(['255,80,80', '80,255,160', '255,255,255'])},.18)`; g.fillRect(0, y, w, hh);
     }
   }
+  if (faceFx.smudge && expr !== 'sleep') { // dirt on his screen
+    g.fillStyle = 'rgba(120,85,50,.28)';
+    [[120, 90, 46, 30], [380, 250, 52, 34], [300, 80, 30, 20], [90, 270, 36, 24]].slice(0, faceFx.smudge * 2).forEach(([x, y, a, b]) => { g.beginPath(); g.ellipse(x, y, a, b, 0.4, 0, 7); g.fill(); g.beginPath(); g.ellipse(x + a * 0.5, y - b * 0.3, a * 0.5, b * 0.6, 0.9, 0, 7); g.fill(); });
+  }
   if (faceFx.virus && expr !== 'sleep') { g.font = '40px sans-serif'; g.fillText('🦠', 440, 60); }
   faceTex.needsUpdate = true;
 }
@@ -2524,11 +2612,454 @@ function applyOutfit(key) {
   legs.forEach(l => { l.leg.material = pantsMats[o.bottom]; l.shoe.material = M(o.shoe); });
   for (const k in EXTRAS) EXTRAS[k].visible = o.show.includes(k);
   slipperParts.forEach(p => p.visible = o.show.includes('antlers'));
-  claws.visible = shell.visible = key !== 'onesie';
+  claws.visible = shell.visible = key !== 'onesie' && key !== 'crabhoodie';
   lastExpr = null;
 }
 
 claude.traverse(o => { if (o.isMesh && o.material !== outlineMat) { o.castShadow = true; } });
+
+// ---------- home life: the bathroom and the Claude Collection (models) ----------
+// bathroom door in the bedroom (the poster and the kitty picture make room for it)
+const BDOOR_Z = 3.7;
+poster.position.z = 1.95; pframe.position.z = 1.95;
+DECOR.sweetsign.g.children.forEach(c => { if (Math.abs(c.position.z - 4.6) < 0.01) c.position.z = 5.3; });
+const bathDoor = door.clone(true); bathDoor.position.z = BDOOR_Z; room.add(bathDoor);
+const bSignTex = canvasTex(256, 64, (c) => { c.fillStyle = '#fff6ea'; c.fillRect(0, 0, 256, 64); c.strokeStyle = '#3a2622'; c.lineWidth = 6; c.strokeRect(3, 3, 250, 58); c.fillStyle = '#3a2622'; c.font = 'bold 28px sans-serif'; c.textAlign = 'center'; c.fillText('Bathroom →', 128, 42); });
+bathDoor.children.forEach(ch => { if (ch.material && ch.material.map === doorSignTex) ch.material = M(0xffffff, { map: bSignTex }); });
+
+const bath = new THREE.Group(); bath.visible = false; scene.add(bath);
+const porcelain = M(0xffffff), bathTrim = M(0x9fd3f5), chrome = M(0xd3dbe5), bathWood = M(0xd9a46a);
+// clawfoot tub against the back wall
+const tub = new THREE.Group(); tub.position.set(3.6, 0, -4.85); bath.add(tub);
+const tubBody = mesh(new RoundedBoxGeometry(3.0, 1.0, 1.7, 4, 0.4), porcelain, { y: 0.78, line: 1.03 }); tub.add(tubBody);
+const tubRim = mesh(new THREE.TorusGeometry(1, 0.07, 8, 40), porcelain, { y: 1.3, line: 1.06 }); tubRim.scale.set(1.42, 0.78, 1); tubRim.rotation.x = Math.PI / 2; tub.add(tubRim);
+const tubWaterMat = M(0x9fdcff, { transparent: true, opacity: 0.85 });
+const tubWater = mesh(new THREE.CircleGeometry(1, 40), tubWaterMat, { y: 1.29, shadow: false }); tubWater.scale.set(1.36, 0.74, 1); tubWater.rotation.x = -Math.PI / 2; tub.add(tubWater);
+[[-1.2, -0.6], [1.2, -0.6], [-1.2, 0.6], [1.2, 0.6]].forEach(([x, z]) => tub.add(mesh(new THREE.SphereGeometry(0.13, 10, 8), M(0xf2c14e), { x, y: 0.13, z, line: 1.1 })));
+const faucetB = new THREE.Group(); faucetB.position.set(1.2, 1.25, -0.55); tub.add(faucetB);
+faucetB.add(mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.45, 8), chrome, { y: 0.2, line: 1.15 }));
+faucetB.add(mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.35, 8), chrome, { y: 0.42, z: 0.15, line: 1.15 }).rotateX(Math.PI / 2));
+// shower head on the wall above the tub
+const showerHead = new THREE.Group(); showerHead.position.set(3.6, 4.1, -5.85); bath.add(showerHead);
+showerHead.add(mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.6, 8), chrome, { z: 0.3, line: 1.15 }).rotateX(Math.PI / 2));
+showerHead.add(mesh(new THREE.CylinderGeometry(0.28, 0.16, 0.12, 18), chrome, { y: -0.04, z: 0.6, line: 1.08 }));
+// bubble foam floating in the tub (shows during baths)
+const tubFoam = new THREE.Group(); tub.add(tubFoam); tubFoam.visible = false;
+for (let i = 0; i < 26; i++) { const a = Math.random() * Math.PI * 2, r = Math.sqrt(Math.random()); tubFoam.add(mesh(new THREE.SphereGeometry(rand(0.12, 0.22), 10, 8), M(0xffffff), { x: Math.cos(a) * r * 1.25, y: 1.32, z: Math.sin(a) * r * 0.62, shadow: false })); }
+// sink with a mirror
+const bSink = new THREE.Group(); bSink.position.set(-0.6, 0, -5.55); bath.add(bSink);
+bSink.add(mesh(new THREE.CylinderGeometry(0.22, 0.3, 1.3, 14), porcelain, { y: 0.65, line: 1.04 }));
+bSink.add(mesh(new RoundedBoxGeometry(1.3, 0.3, 0.8, 3, 0.1), porcelain, { y: 1.38, line: 1.03 }));
+bSink.add(mesh(new THREE.CircleGeometry(0.42, 24), M(0xcfe8f5), { y: 1.535, shadow: false }).rotateX(-Math.PI / 2));
+bSink.add(mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.35, 8), chrome, { y: 1.7, z: -0.3, line: 1.15 }));
+bSink.add(mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.25, 8), chrome, { y: 1.85, z: -0.2, line: 1.15 }).rotateX(Math.PI / 2));
+const mirrorG = new THREE.Group(); mirrorG.position.set(-0.6, 3.1, -5.9); bath.add(mirrorG);
+const mirrorFrameMat = M(0xf2a7a7);
+mirrorG.add(mesh(new THREE.CylinderGeometry(0.85, 0.85, 0.08, 36), mirrorFrameMat, { line: 1.03 }).rotateX(Math.PI / 2));
+const mirrorGlass = mesh(new THREE.CircleGeometry(0.72, 36), new THREE.MeshBasicMaterial({ color: 0xcfe9f7 }), { z: 0.05, shadow: false }); mirrorG.add(mirrorGlass);
+mirrorG.add(mesh(new THREE.PlaneGeometry(0.16, 0.9), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.6 }), { x: -0.25, y: 0.1, z: 0.06, shadow: false }).rotateZ(-0.6));
+// toilet with a fluffy lid cover
+const toilet = new THREE.Group(); toilet.position.set(-3.3, 0, -5.4); bath.add(toilet);
+toilet.add(mesh(new THREE.CylinderGeometry(0.32, 0.26, 0.75, 16), porcelain, { y: 0.38, z: 0.25, line: 1.04 }));
+const seat = mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.12, 20), porcelain, { y: 0.8, z: 0.3, line: 1.05 }); seat.scale.z = 1.2; toilet.add(seat);
+toilet.add(mesh(new RoundedBoxGeometry(0.95, 1.0, 0.4, 3, 0.1), porcelain, { y: 1.15, z: -0.2, line: 1.03 }));
+const lidCover = mesh(new THREE.CylinderGeometry(0.4, 0.4, 0.06, 20), M(0xf7c3d0), { y: 0.89, z: 0.3, line: 1.05 }); lidCover.scale.z = 1.2; toilet.add(lidCover);
+// towel rack + towels on the left wall, shelf with bottles
+const towelRack = new THREE.Group(); towelRack.position.set(-5.9, 2.3, -3.1); towelRack.rotation.y = Math.PI / 2; bath.add(towelRack);
+towelRack.add(mesh(new THREE.CylinderGeometry(0.035, 0.035, 1.8, 8), chrome, { line: 1.15 }).rotateZ(Math.PI / 2).translateY(0).translateX(0));
+towelRack.children[0].position.z = 0.15;
+const towelMats = [M(0xf7a8b8), M(0x9fd3f5)];
+[-0.45, 0.45].forEach((x, i) => towelRack.add(mesh(new RoundedBoxGeometry(0.75, 1.3, 0.12, 2, 0.05), towelMats[i], { x, y: -0.55, z: 0.2, line: 1.04 })));
+const bathShelf = new THREE.Group(); bathShelf.position.set(-5.75, 3.4, -1.3); bathShelf.rotation.y = Math.PI / 2; bath.add(bathShelf);
+bathShelf.add(mesh(new THREE.BoxGeometry(1.8, 0.08, 0.4), bathWood, { line: 1.04 }));
+[[0xf2a7a7, -0.6, 0.38], [0x8fc77e, -0.25, 0.3], [0xf6d97a, 0.1, 0.42]].forEach(([c, x, h]) => { bathShelf.add(mesh(new THREE.CylinderGeometry(0.1, 0.1, h, 12), M(c), { x, y: h / 2 + 0.04, line: 1.08 })); bathShelf.add(mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.1, 8), M(0xffffff), { x, y: h + 0.09 })); });
+// window over the tub (porthole in space)
+const bathWin = new THREE.Group(); bathWin.position.set(3.6, 3.0, -5.93); bath.add(bathWin);
+const bathRect = new THREE.Group(); bathWin.add(bathRect);
+bathRect.add(mesh(new THREE.BoxGeometry(1.3, 1.1, 0.12), M(0xfff6ea), { y: 0.25, line: 1.02 }));
+bathRect.add(mesh(new THREE.PlaneGeometry(1.06, 0.86), new THREE.MeshBasicMaterial({ color: 0xd7ecf7 }), { y: 0.25, z: 0.07, shadow: false }));
+for (let i = 0; i < 6; i++) bathRect.add(mesh(new THREE.CircleGeometry(rand(0.05, 0.1), 10), new THREE.MeshBasicMaterial({ color: 0xffffff }), { x: rand(-0.4, 0.4), y: 0.25 + rand(-0.3, 0.3), z: 0.08, shadow: false }));
+const bathPort = new THREE.Group(); bathWin.add(bathPort); bathPort.visible = false;
+bathPort.add(mesh(new THREE.CircleGeometry(0.5, 32), new THREE.MeshBasicMaterial({ map: portSpace }), { y: 0.3, z: 0.03, shadow: false }));
+bathPort.add(mesh(new THREE.TorusGeometry(0.5, 0.1, 10, 36), M(0x9fb1ca), { y: 0.3, z: 0.08, line: 1.03 }));
+// plain bath mat and a laundry basket
+const plainMat = mesh(new RoundedBoxGeometry(1.6, 0.04, 0.9, 2, 0.02), M(0xbfe3f7), { x: 3.6, y: 0.02, z: -3.4, shadow: false }); bath.add(plainMat);
+const basket = new THREE.Group(); basket.position.set(-1.6, 0, -0.6); bath.add(basket);
+basket.add(mesh(new THREE.CylinderGeometry(0.42, 0.34, 0.85, 16, 1, true), M(0xe8c69a, { side: THREE.DoubleSide }), { y: 0.43, line: 1.05 }));
+basket.add(mesh(new THREE.SphereGeometry(0.3, 10, 8), M(0xf7a8b8), { y: 0.75, x: 0.08 })); basket.add(mesh(new THREE.SphereGeometry(0.24, 10, 8), M(0x9fd3f5), { y: 0.8, x: -0.14, z: 0.1 }));
+// ---- bathroom extras: vanity, rug, towel stool, shower curtain, fern, wall cabinet, toothbrush, duck basket, scale, fog, bubbles ----
+bSink.children[0].visible = false; // the pedestal becomes a vanity cabinet
+const vanityMat = M(0xbfe3f7);
+bSink.add(mesh(new RoundedBoxGeometry(1.25, 1.22, 0.7, 2, 0.06), vanityMat, { y: 0.61, z: -0.02, line: 1.02 }));
+[-0.3, 0.3].forEach(x => { bSink.add(mesh(new THREE.BoxGeometry(0.54, 0.95, 0.03), M(0xd7eefb), { x, y: 0.58, z: 0.34 })); bSink.add(mesh(new THREE.SphereGeometry(0.045, 8, 6), M(0xf2c14e), { x: x + (x < 0 ? 0.18 : -0.18), y: 0.7, z: 0.37, line: 1.2 })); });
+const bathRug = mesh(new THREE.CircleGeometry(1.5, 48), M(0xffffff, { map: canvasTex(256, 256, (g, w) => {
+  ['#f7c3d0', '#ffffff', '#bfe3f7', '#ffffff', '#f7c3d0'].forEach((c, i) => { g.fillStyle = c; g.beginPath(); g.arc(128, 128, 128 - i * 24, 0, 7); g.fill(); });
+  for (let i = 0; i < 2500; i++) { g.fillStyle = Math.random() < .5 ? 'rgba(255,255,255,.25)' : 'rgba(160,90,120,.06)'; g.fillRect(Math.random() * w, Math.random() * w, 2, 2); }
+}) }), { x: 0.4, y: 0.025, z: 1.0, shadow: false }); bathRug.rotation.x = -Math.PI / 2; bath.add(bathRug);
+const towelStool = new THREE.Group(); towelStool.position.set(5.3, 0, -3.15); bath.add(towelStool);
+towelStool.add(mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.1, 20), bathWood, { y: 0.75, line: 1.05 }));
+[0, 2.1, 4.2].forEach(a => { const l = mesh(new THREE.CylinderGeometry(0.04, 0.05, 0.76, 6), bathWood, { x: Math.cos(a) * 0.28, y: 0.37, z: Math.sin(a) * 0.28 }); l.rotation.z = Math.cos(a) * 0.12; l.rotation.x = -Math.sin(a) * 0.12; towelStool.add(l); });
+[[0xffffff, 0], [0x9fd3f5, 1], [0xf7a8b8, 2]].forEach(([c, i]) => towelStool.add(mesh(new RoundedBoxGeometry(0.6, 0.13, 0.45, 2, 0.05), M(c), { y: 0.87 + i * 0.13, x: (i % 2) * 0.03, line: 1.05 })));
+// shower curtain on a rail in front of the tub (slides shut for the rinse)
+bath.add(mesh(new THREE.CylinderGeometry(0.03, 0.03, 3.2, 8), chrome, { x: 3.6, y: 4.55, z: -3.95, line: 1.15 }).rotateZ(Math.PI / 2));
+const curtainTex = canvasTex(256, 256, (g, w, h) => {
+  g.fillStyle = '#d6efff'; g.fillRect(0, 0, w, h);
+  for (let x = 0; x < w; x += 32) { g.fillStyle = 'rgba(120,170,220,.18)'; g.fillRect(x, 0, 12, h); }
+  g.strokeStyle = 'rgba(255,255,255,.95)'; g.lineWidth = 3; for (let i = 0; i < 28; i++) { g.beginPath(); g.arc(Math.random() * w, Math.random() * h, rand(5, 14), 0, 7); g.stroke(); }
+});
+const showerCurtain = mesh(new THREE.PlaneGeometry(3.1, 3.15), M(0xffffff, { map: curtainTex, transparent: true, opacity: 0.78, side: THREE.DoubleSide }), { y: 2.95, z: -3.95, line: 0 });
+bath.add(showerCurtain); let curtainK = 0.12;
+// a fern in the front corner
+const fern = new THREE.Group(); fern.position.set(-5.2, 0, 5.1); bath.add(fern);
+fern.add(mesh(new THREE.CylinderGeometry(0.38, 0.3, 0.6, 16), M(0xf2a7a7), { y: 0.3, line: 1.05 }));
+for (let i = 0; i < 11; i++) { const a = i / 11 * Math.PI * 2, leaf = mesh(new THREE.SphereGeometry(1, 10, 8), M(i % 2 ? 0x6fae5a : 0x83c26a), { line: 1.06 }); leaf.scale.set(0.09, 0.55, 0.2); leaf.position.set(Math.cos(a) * 0.3, 0.95, Math.sin(a) * 0.3); leaf.rotation.set(Math.sin(a) * 0.7, 0, -Math.cos(a) * 0.7); fern.add(leaf); }
+// mirror cabinet above the toilet
+const wallCab = new THREE.Group(); wallCab.position.set(-3.3, 3.35, -5.82); bath.add(wallCab);
+wallCab.add(mesh(new RoundedBoxGeometry(1.0, 0.85, 0.26, 2, 0.05), porcelain, { line: 1.03 }));
+wallCab.add(mesh(new THREE.PlaneGeometry(0.82, 0.68), new THREE.MeshBasicMaterial({ color: 0xcfe9f7 }), { z: 0.135, shadow: false }));
+wallCab.add(mesh(new THREE.PlaneGeometry(0.1, 0.5), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.6 }), { x: -0.2, z: 0.14, shadow: false }).rotateZ(-0.5));
+wallCab.add(mesh(new THREE.SphereGeometry(0.04, 8, 6), M(0xf2c14e), { x: 0.36, z: 0.16 }));
+// toothbrush cup (a screen-polishing brush, he has no teeth)
+const brushCup = new THREE.Group(); brushCup.position.set(-0.15, 1.53, -5.35); bath.add(brushCup);
+brushCup.add(mesh(new THREE.CylinderGeometry(0.08, 0.07, 0.2, 14), M(0xf7c3d0), { y: 0.1, line: 1.08 }));
+function makeBrush() { const b = new THREE.Group(); b.add(mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.36, 8), M(0xff8fb0), { line: 1.15 })); b.add(mesh(new RoundedBoxGeometry(0.08, 0.12, 0.06, 2, 0.02), M(0xffffff), { y: 0.2, line: 1.12 })); return b; }
+const cupBrush = makeBrush(); cupBrush.position.set(0.02, 0.28, 0); cupBrush.rotation.z = -0.2; brushCup.add(cupBrush);
+const handBrush = makeBrush(); handBrush.visible = false; handBrush.position.set(0, -0.12, 0.1); handBrush.rotation.x = 1.2; arms[1].hand.add(handBrush);
+// basket of rubber ducks in different colors
+const duckBasket = new THREE.Group(); duckBasket.position.set(-2.15, 0, -5.25); bath.add(duckBasket);
+duckBasket.add(mesh(new THREE.CylinderGeometry(0.42, 0.36, 0.45, 16, 1, true), M(0xd9a46a, { side: THREE.DoubleSide }), { y: 0.23, line: 1.05 }));
+duckBasket.add(mesh(new THREE.CylinderGeometry(0.36, 0.36, 0.03, 16), M(0xb9784a), { y: 0.05 }));
+const basketDucks = [];
+[[0xffd84d, -0.12, 0.08, 0.5], [0xff9fb6, 0.14, 0.05, -0.4], [0x9fd3f5, 0, -0.14, 2.5], [0xbfe3b0, -0.18, -0.12, 1.4]].forEach(([c, x, z, r]) => {
+  const g = new THREE.Group(); g.position.set(x, 0.32, z); duckBasket.add(g); duck(g, 0, 0, 0, 1.3, r); g.children[0].traverse(o => { if (o.isMesh && o.material.color && o.material.color.getHex() === 0xffd84d) o.material = M(c); }); basketDucks.push(g);
+});
+// bathroom scale
+const bathScale = new THREE.Group(); bathScale.position.set(-4.6, 0, -3.9); bath.add(bathScale);
+bathScale.add(mesh(new RoundedBoxGeometry(0.8, 0.1, 0.8, 2, 0.04), M(0xffffff), { y: 0.05, line: 1.05 }));
+const scaleTex = canvasTex(128, 48, () => {});
+function drawScale(txt) { const c = scaleTex.image.getContext('2d'); c.fillStyle = '#2b3266'; c.fillRect(0, 0, 128, 48); c.fillStyle = '#9fffcf'; c.font = 'bold 24px monospace'; c.textAlign = 'center'; c.fillText(txt, 64, 33); scaleTex.needsUpdate = true; }
+drawScale('--');
+bathScale.add(mesh(new THREE.PlaneGeometry(0.4, 0.15), new THREE.MeshBasicMaterial({ map: scaleTex }), { y: 0.105, z: 0.24, shadow: false }).rotateX(-Math.PI / 2));
+// fog on the mirror after a bath (he draws a heart in it)
+const fogTex = canvasTex(128, 128, () => {});
+const fogMat = new THREE.MeshBasicMaterial({ map: fogTex, transparent: true, opacity: 0, depthWrite: false });
+mirrorG.add(mesh(new THREE.CircleGeometry(0.72, 36), fogMat, { z: 0.07, shadow: false }));
+function drawFog(heartK) {
+  const c = fogTex.image.getContext('2d'); c.clearRect(0, 0, 128, 128); c.fillStyle = 'rgba(245,250,255,.9)'; c.fillRect(0, 0, 128, 128);
+  for (let i = 0; i < 40; i++) { c.fillStyle = 'rgba(255,255,255,.5)'; c.beginPath(); c.arc(Math.random() * 128, Math.random() * 128, rand(2, 6), 0, 7); c.fill(); }
+  if (heartK > 0) { c.globalCompositeOperation = 'destination-out'; c.lineWidth = 9; c.lineCap = 'round'; c.beginPath();
+    for (let k = 0; k <= heartK; k += 0.02) { const a = k * Math.PI * 2, x = 64 + 16 * Math.sin(a) ** 3 * 2.2, y = 60 - (13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a)) * 2.2; if (k === 0) c.moveTo(x, y); else c.lineTo(x, y); }
+    c.stroke(); c.globalCompositeOperation = 'source-over'; }
+  fogTex.needsUpdate = true;
+}
+let fogUntil = 0;
+// bubbles floating over the tub
+const airBubbles = new THREE.Group(); bath.add(airBubbles);
+const bubMat = new THREE.MeshBasicMaterial({ color: 0xe8f7ff, transparent: true, opacity: 0.45 });
+for (let i = 0; i < 12; i++) { const b = new THREE.Mesh(new THREE.SphereGeometry(rand(0.05, 0.11), 10, 8), bubMat); b.userData = { x: 3.6 + rand(-1.2, 1.2), z: -4.85 + rand(-0.6, 0.6), ph: Math.random(), sp: rand(0.12, 0.25) }; airBubbles.add(b); }
+function bathTheme(theme) {
+  const sp = theme === 'space';
+  porcelain.color.set(sp ? 0xe1e9f4 : 0xffffff); bathTrim.color.set(sp ? 0x9fb1ca : 0x9fd3f5);
+  mirrorFrameMat.color.set(sp ? 0x9fb1ca : 0xf2a7a7); vanityMat.color.set(sp ? 0xc9d6e8 : 0xbfe3f7); lidCover.material.color.set(sp ? 0x8fa1bb : 0xf7c3d0);
+  bathRect.visible = !sp; bathPort.visible = sp;
+}
+
+// ---------- the Claude Collection ----------
+const ROOM_GROUP = { bedroom: room, living, kitchen, bathroom: bath };
+function cdecor(id, rm, name, emoji, cost, desc, build) {
+  const g = new THREE.Group(); build(g); g.visible = false; ROOM_GROUP[rm].add(g);
+  DECOR[id] = { id, name, emoji, g, cost, desc, room: rm, coll: 'claude' };
+}
+const ORANGE = 0xd9643f;
+function starburstTex(size, bg) {
+  return canvasTex(size, size, (g, w) => {
+    const c = w / 2;
+    if (bg) { g.fillStyle = bg; g.beginPath(); g.arc(c, c, c, 0, 7); g.fill(); }
+    g.fillStyle = '#d9643f';
+    for (let i = 0; i < 12; i++) { g.save(); g.translate(c, c); g.rotate(i / 12 * Math.PI * 2); g.beginPath(); g.moveTo(-w * 0.035, 0); g.lineTo(0, -w * 0.47); g.lineTo(w * 0.035, 0); g.fill(); g.restore(); }
+    g.beginPath(); g.arc(c, c, w * 0.09, 0, 7); g.fill();
+  });
+}
+// living room
+const oldShelfBits = living.children.filter(c => Math.abs(c.position.z + 2.6) < 0.01 && c.position.x < -5.8 && c.position.y > 3);
+cdecor('cbookshelf', 'living', 'Bookshelf with ladder', '📚', 70, 'floor to ceiling, he reads on the couch', g => {
+  g.position.set(-5.55, 0, -2.6);
+  const wd = M(0x8a5a3a);
+  g.add(mesh(new THREE.BoxGeometry(0.75, 5.2, 2.6), wd, { y: 2.6, line: 1.01 }));
+  g.add(mesh(new THREE.BoxGeometry(0.05, 5.0, 2.4), M(0x5e3a24), { x: 0.36, y: 2.6 }));
+  for (let r = 0; r < 6; r++) {
+    g.add(mesh(new THREE.BoxGeometry(0.72, 0.07, 2.5), wd, { x: 0.02, y: 0.3 + r * 0.82 }));
+    let z = -1.1;
+    while (z < 1.05) { const w = rand(0.12, 0.2), h = rand(0.42, 0.66); if (Math.random() < 0.1) { z += 0.15; continue; } g.add(mesh(new THREE.BoxGeometry(0.42, h, w), M(pick([0xe86f5a, 0xf2c14e, 0x6aa0d8, 0x8fc77e, 0xd5b8f2, 0xfff6ea, 0xd9643f])), { x: 0.18, y: 0.34 + r * 0.82 + h / 2, z: z + w / 2 })); z += w + 0.015; }
+  }
+  const ladder = new THREE.Group(); ladder.position.set(0.95, 0, 0.55); ladder.rotation.z = 0.12; g.add(ladder); g.userData.ladder = ladder;
+  [-0.32, 0.32].forEach(z => ladder.add(mesh(new THREE.BoxGeometry(0.08, 4.9, 0.08), M(0xb9784a), { y: 2.45, z, line: 1.1 })));
+  for (let i = 0; i < 9; i++) ladder.add(mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.64, 6), M(0xb9784a), { y: 0.35 + i * 0.5 }).rotateX(Math.PI / 2));
+  const book = new THREE.Group(); book.visible = false; g.userData.book = book; claude.add(book); book.position.set(0, 1.15, 0.62);
+  book.add(mesh(new THREE.BoxGeometry(0.62, 0.05, 0.44), M(0xd9643f), { line: 1.08 }));
+  book.add(mesh(new THREE.BoxGeometry(0.56, 0.06, 0.4), M(0xfff6ea), { y: 0.03 }));
+  book.rotation.x = 0.9;
+});
+const constStars = new THREE.Group(); constStars.visible = false; living.add(constStars);
+{
+  const sm = new THREE.MeshBasicMaterial({ color: 0xfff2a8, transparent: true, opacity: 0.9 });
+  const shape = new THREE.Shape(); for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2, r = i % 2 ? 0.035 : 0.1; shape.lineTo(Math.cos(a) * r, Math.sin(a) * r); }
+  const sg = new THREE.ShapeGeometry(shape);
+  for (let i = 0; i < 70; i++) {
+    const back = i < 42, m = new THREE.Mesh(sg, sm);
+    if (back) m.position.set(rand(-5.8, 5.8), rand(1.4, 5.9), -5.9); else { m.position.set(-5.9, rand(1.4, 5.9), rand(-5.8, 5.8)); m.rotation.y = Math.PI / 2; }
+    m.scale.setScalar(rand(0.6, 1.4)); m.userData.ph = Math.random() * 7; m.userData.back = back; constStars.add(m);
+  }
+}
+cdecor('constlamp', 'living', 'Constellation lamp', '🌌', 45, 'projects stars all over the walls', g => {
+  g.position.set(-0.15, 0.61, -3.45);
+  g.add(mesh(new THREE.CylinderGeometry(0.17, 0.2, 0.12, 18), M(0x2b3266), { y: 0.06, line: 1.08 }));
+  const domeTex = canvasTex(128, 64, (c, w, h) => { c.fillStyle = '#2b3266'; c.fillRect(0, 0, w, h); c.fillStyle = '#ffe9a0'; for (let i = 0; i < 40; i++) { c.beginPath(); c.arc(Math.random() * w, Math.random() * h, rand(1, 2.4), 0, 7); c.fill(); } });
+  const domeMat = M(0xffffff, { map: domeTex, emissive: 0x000000 });
+  g.add(mesh(new THREE.SphereGeometry(0.2, 20, 12, 0, Math.PI * 2, 0, Math.PI / 2), domeMat, { y: 0.12, line: 1.06 }));
+  g.userData.domeMat = domeMat;
+});
+cdecor('record', 'living', 'Record player', '🎶', 55, 'he picks a record and the music changes', g => {
+  g.position.set(-5.5, 0, 2.0); g.rotation.y = Math.PI / 2;
+  g.add(mesh(new RoundedBoxGeometry(1.4, 0.95, 0.65, 2, 0.05), M(0xb9784a), { y: 0.475, line: 1.02 }));
+  [-0.34, 0.34].forEach(x => g.add(mesh(new THREE.BoxGeometry(0.6, 0.75, 0.03), M(0x9c6b43), { x, y: 0.47, z: 0.33 })));
+  for (let i = 0; i < 6; i++) g.add(mesh(new THREE.BoxGeometry(0.03, 0.5, 0.5), M(pick([0xe86f5a, 0xf2c14e, 0x6aa0d8, 0x2b2f3a])), { x: -0.55 + i * 0.07, y: 0.4, z: 0.05 }));
+  const tt = new THREE.Group(); tt.position.set(0.05, 0.95, 0); g.add(tt);
+  tt.add(mesh(new RoundedBoxGeometry(0.95, 0.14, 0.6, 2, 0.03), M(0xf4f2ec), { y: 0.07, line: 1.05 }));
+  const platter = new THREE.Group(); platter.position.set(-0.12, 0.16, 0); tt.add(platter); g.userData.platter = platter;
+  platter.add(mesh(new THREE.CylinderGeometry(0.25, 0.25, 0.025, 28), M(0x1e1e24), { line: 1.08 }));
+  const labelMat = M(0xd9643f); platter.add(mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.03, 16), labelMat)); g.userData.labelMat = labelMat;
+  platter.add(mesh(new THREE.BoxGeometry(0.02, 0.031, 0.1), M(0xfff6ea), { x: 0.04 }));
+  const arm = mesh(new THREE.BoxGeometry(0.03, 0.03, 0.42), chrome, { x: 0.3, y: 0.2, z: -0.05 }); arm.rotation.y = 0.5; tt.add(arm);
+});
+cdecor('ctxwin', 'living', 'Context window', '🪟', 60, 'a really big window (he still forgets things)', g => {
+  g.position.set(0.5, 3.95, -5.93);
+  g.add(mesh(new THREE.CircleGeometry(1.3, 48), livingSky, { z: 0.04, shadow: false }));
+  const cl = new THREE.Group(); cl.position.set(-0.4, 0.4, 0.06); g.add(cl); cl.userData.cloud = true;
+  [[0, 0, .2], [.22, .04, .15], [-.2, -.02, .14]].forEach(([a, b, r]) => cl.add(mesh(new THREE.CircleGeometry(r, 16), new THREE.MeshBasicMaterial({ color: 0xffffff }), { x: a, y: b, shadow: false })));
+  g.add(mesh(new THREE.TorusGeometry(1.3, 0.14, 10, 48), M(0xfff6ea), { z: 0.08, line: 1.03 }));
+  for (let i = 0; i < 4; i++) { const m = mesh(new THREE.BoxGeometry(0.07, 2.6, 0.05), M(0xfff6ea), { z: 0.1 }); m.rotation.z = i * Math.PI / 4; g.add(m); }
+  g.add(mesh(new THREE.CircleGeometry(0.22, 24), M(0xd9643f), { z: 0.12, shadow: false }));
+  const plaque = mesh(new THREE.PlaneGeometry(0.9, 0.22), M(0xffffff, { map: canvasTex(200, 48, c => { c.fillStyle = '#f2c14e'; c.fillRect(0, 0, 200, 48); c.fillStyle = '#3a2622'; c.font = 'bold 22px sans-serif'; c.textAlign = 'center'; c.fillText('context window', 100, 32); }) }), { y: -1.6, z: 0.05, shadow: false });
+  g.add(plaque);
+});
+cdecor('starrug', 'living', 'Starburst rug', '🧡', 30, 'in his favorite orange', g => {
+  const r = mesh(new THREE.CircleGeometry(1.35, 48), M(0xffffff, { map: starburstTex(256, '#fff1dc') }), { x: 0.6, y: 0.03, z: 2.7, shadow: false }); r.rotation.x = -Math.PI / 2; g.add(r);
+  const ring = mesh(new THREE.TorusGeometry(1.35, 0.06, 6, 48), M(0xe9b48f), { x: 0.6, y: 0.03, z: 2.7, shadow: false }); ring.rotation.x = Math.PI / 2; g.add(ring);
+});
+// kitchen
+cdecor('tokenjar', 'kitchen', 'Token jar', '🍪', 25, 'a cookie jar labeled "tokens"', g => {
+  g.position.set(-3.0, 1.03, -5.35);
+  g.add(mesh(new THREE.CylinderGeometry(0.19, 0.19, 0.42, 20), M(0xdff3ff, { transparent: true, opacity: 0.45 }), { y: 0.21, line: 1.05 }));
+  for (let i = 0; i < 4; i++) g.add(mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.035, 14), M(0xc58b57), { y: 0.05 + i * 0.07, x: rand(-0.04, 0.04) }).rotateZ(rand(-0.3, 0.3)));
+  g.add(mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.06, 20), M(ORANGE), { y: 0.45, line: 1.08 }));
+  g.add(mesh(new THREE.SphereGeometry(0.05, 10, 8), M(ORANGE), { y: 0.52, line: 1.1 }));
+  const lbl = mesh(new THREE.PlaneGeometry(0.26, 0.12), M(0xffffff, { map: canvasTex(96, 44, c => { c.fillStyle = '#fff6ea'; c.fillRect(0, 0, 96, 44); c.fillStyle = '#d9643f'; c.font = 'bold 20px sans-serif'; c.textAlign = 'center'; c.fillText('tokens', 48, 29); }) }), { y: 0.24, z: 0.195, shadow: false });
+  g.add(lbl);
+});
+const recipeBoardTex = canvasTex(320, 240, () => {});
+cdecor('recipeboard', 'kitchen', 'Recipe board', '📌', 30, 'fills up with the dishes you\'ve cooked', g => {
+  g.position.set(-5.93, 2.6, 1.95); g.rotation.y = Math.PI / 2;
+  g.add(mesh(new THREE.BoxGeometry(1.35, 1.0, 0.06), M(0x8a5a3a), { line: 1.02 }));
+  g.add(mesh(new THREE.PlaneGeometry(1.25, 0.9), M(0xffffff, { map: recipeBoardTex }), { z: 0.035, shadow: false }));
+});
+function drawRecipeBoard() {
+  const c = recipeBoardTex.image.getContext('2d'), W = 320, H = 240;
+  c.fillStyle = '#d9a46a'; c.fillRect(0, 0, W, H);
+  c.fillStyle = 'rgba(120,70,30,.25)'; for (let i = 0; i < 300; i++) c.fillRect(Math.random() * W, Math.random() * H, 2, 2);
+  const made = state.recipesMade || {}, ids = Object.keys(made);
+  if (!ids.length) { c.fillStyle = '#fff6ea'; c.fillRect(70, 85, 180, 70); c.fillStyle = '#3a2622'; c.font = 'bold 17px sans-serif'; c.textAlign = 'center'; c.fillText('cook something', 160, 115); c.fillText('to pin it here!', 160, 138); c.textAlign = 'start'; }
+  ids.slice(0, 8).forEach((id, i) => {
+    const r = RECIPES.find(x => x.id === id), x = 14 + (i % 4) * 76, y = 14 + Math.floor(i / 4) * 112;
+    c.save(); c.translate(x + 33, y + 48); c.rotate(((i * 37) % 9 - 4) / 60);
+    c.fillStyle = '#fffaf0'; c.fillRect(-33, -46, 66, 92);
+    c.font = '30px sans-serif'; c.textAlign = 'center'; c.fillText(r ? r.e : '🍽️', 0, -6);
+    c.fillStyle = '#3a2622'; c.font = 'bold 10px sans-serif'; c.fillText((r ? r.name : id).slice(0, 12), 0, 18);
+    c.fillStyle = '#e0a42a'; c.font = '12px sans-serif'; c.fillText('★'.repeat(made[id]) + '☆'.repeat(3 - made[id]), 0, 36);
+    c.fillStyle = pick(['#e0603f', '#4c8fe0', '#6cc070']); c.beginPath(); c.arc(0, -40, 5, 0, 7); c.fill();
+    c.restore();
+  });
+  recipeBoardTex.needsUpdate = true;
+}
+const MAGNET_WORDS = ['HI', 'BEEP', 'YUM', 'NAP?', 'HUG', 'CLAUDE', 'SNAK', 'BUG?', 'LOL', 'MILK'];
+const magnetTex = canvasTex(256, 128, () => {});
+function drawMagnets(word) {
+  const c = magnetTex.image.getContext('2d'); c.clearRect(0, 0, 256, 128);
+  const cols = ['#e0603f', '#f2c14e', '#4c8fe0', '#6cc070', '#c77de0', '#ff8fb0'];
+  const x0 = 128 - word.length * 19 + 19; [...word].forEach((ch, i) => { c.save(); c.translate(x0 + i * 38, 66 + ((i * 13) % 5 - 2) * 3); c.rotate(((i * 29) % 7 - 3) / 14); c.font = 'bold 44px sans-serif'; c.lineWidth = 6; c.strokeStyle = '#3a2622'; c.strokeText(ch, -14, 16); c.fillStyle = cols[i % cols.length]; c.fillText(ch, -14, 16); c.restore(); });
+  magnetTex.needsUpdate = true;
+}
+cdecor('magnets', 'kitchen', 'Fridge magnets', '🔤', 15, 'letters that spell silly words', g => {
+  g.position.set(-5.0, 2.55, -4.58);
+  g.add(mesh(new THREE.PlaneGeometry(1.2, 0.6), M(0xffffff, { map: magnetTex, transparent: true }), { shadow: false }));
+});
+// bedroom
+cdecor('pillowfort', 'bedroom', 'Pillow fort', '🏰', 50, 'he builds it and naps inside', g => {
+  g.position.set(0.2, 0, -3.4); g.scale.setScalar(0.92);
+  const pm = [M(0xf7c3d0), M(0xbfe3f7), M(0xfff1b0), M(0xd5f0c8)];
+  [[-0.85, 0], [0.85, 0], [0, -0.75]].forEach(([x, z], i) => { const p = mesh(new RoundedBoxGeometry(i < 2 ? 0.4 : 1.9, 1.1, i < 2 ? 1.6 : 0.4, 3, 0.15), pm[i], { x, y: 0.55, z, line: 1.03 }); g.add(p); });
+  const blanket = mesh(new THREE.CylinderGeometry(1.25, 1.25, 1.9, 24, 1, true, -Math.PI / 2, Math.PI), M(0xd5b8f2, { side: THREE.DoubleSide }), { y: 1.0, z: 0.05, line: 1.02 });
+  blanket.rotation.z = Math.PI / 2; blanket.scale.set(0.55, 1, 1); g.add(blanket);
+  g.add(mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.7, 6), M(0x8a5a3a), { y: 1.95, x: 0.1 }));
+  g.add(mesh(new THREE.ConeGeometry(0.16, 0.3, 3), M(ORANGE), { x: 0.24, y: 2.18 }).rotateZ(-Math.PI / 2));
+  g.add(mesh(new THREE.CircleGeometry(0.5, 20), M(0x3a2a4a), { y: 0.55, z: 0.82, shadow: false }));
+});
+const glowMat = new THREE.MeshBasicMaterial({ color: 0xfff6c8, transparent: true, opacity: 0.75 });
+cdecor('glowstars', 'bedroom', 'Glow-in-the-dark stars', '⭐', 20, 'they light up when the lights are off', g => {
+  const shape = new THREE.Shape(); for (let i = 0; i <= 10; i++) { const a = i / 10 * Math.PI * 2 + Math.PI / 2, r = i % 2 ? 0.08 : 0.2; shape.lineTo(Math.cos(a) * r, Math.sin(a) * r); }
+  const sg = new THREE.ShapeGeometry(shape);
+  for (let i = 0; i < 16; i++) {
+    const back = i < 9, m = new THREE.Mesh(sg, glowMat);
+    if (back) m.position.set(rand(-5.5, 5.5), rand(4.6, 5.8), -5.92); else { m.position.set(-5.92, rand(4.6, 5.8), rand(-5.4, 5.4)); m.rotation.y = Math.PI / 2; }
+    m.rotation.z = rand(0, 1); m.scale.setScalar(rand(0.55, 0.95)); g.add(m);
+  }
+  const moon = new THREE.Mesh(new THREE.RingGeometry(0.2, 0.42, 24, 1, 0.6, 4.2), glowMat); moon.position.set(3.4, 5.2, -5.92); g.add(moon);
+});
+cdecor('globe', 'bedroom', 'Desk globe', '🌍', 30, 'he spins it and picks where to go', g => {
+  g.position.set(-4.95, 1.15, -1.5);
+  g.add(mesh(new THREE.CylinderGeometry(0.12, 0.15, 0.06, 16), M(0x8a5a3a), { y: 0.03, line: 1.1 }));
+  g.add(mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.2, 6), M(0x8a5a3a), { y: 0.13 }));
+  const tilt = new THREE.Group(); tilt.position.y = 0.4; tilt.rotation.z = 0.4; g.add(tilt);
+  const ring = mesh(new THREE.TorusGeometry(0.25, 0.015, 6, 28, Math.PI), M(0xc9a44a), {}); ring.rotation.z = Math.PI / 2; tilt.add(ring);
+  const tex = canvasTex(256, 128, (c, w, h) => { c.fillStyle = '#5aa7e0'; c.fillRect(0, 0, w, h); c.fillStyle = '#7cc46a'; for (let i = 0; i < 9; i++) { c.beginPath(); c.ellipse(Math.random() * w, rand(20, h - 20), rand(14, 34), rand(10, 24), Math.random(), 0, 7); c.fill(); } c.fillStyle = '#fff'; c.fillRect(0, 0, w, 7); c.fillRect(0, h - 7, w, 7); });
+  const ball = mesh(new THREE.SphereGeometry(0.22, 24, 16), M(0xffffff, { map: tex }), { line: 1.05 }); tilt.add(ball); g.userData.ball = ball;
+});
+cdecor('cranes', 'bedroom', 'Origami cranes', '🕊️', 20, 'paper cranes that sway over the window', g => {
+  const cols = [0xff9fb6, 0x9fd3f5, 0xf6d97a, 0xbfe3b0, 0xd5b8f2, 0xffc49a];
+  g.userData.cranes = [];
+  for (let i = 0; i < 6; i++) {
+    const x = -2.6 + i * 0.52, top = 6, y = rand(4.4, 5.3), z = -5.35 + (i % 2) * 0.25;
+    g.add(mesh(new THREE.CylinderGeometry(0.005, 0.005, top - y, 3), M(0xffffff), { x, y: (top + y) / 2, z, shadow: false }));
+    const cr = new THREE.Group(); cr.position.set(x, y, z); g.add(cr); g.userData.cranes.push(cr);
+    const m = M(cols[i], { side: THREE.DoubleSide });
+    const body = mesh(new THREE.ConeGeometry(0.06, 0.32, 4), m, { line: 1.1 }); body.rotation.z = Math.PI / 2; cr.add(body);
+    [-1, 1].forEach(s => { const wGeo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-0.1, 0, 0), new THREE.Vector3(0.1, 0, 0), new THREE.Vector3(0, 0.08, 0.22 * s)]); wGeo.computeVertexNormals(); cr.add(new THREE.Mesh(wGeo, m)); });
+    const neck = mesh(new THREE.ConeGeometry(0.02, 0.22, 4), m, { x: 0.2, y: 0.09 }); neck.rotation.z = -0.5; cr.add(neck);
+    const tail = mesh(new THREE.ConeGeometry(0.02, 0.2, 4), m, { x: -0.2, y: 0.08 }); tail.rotation.z = 0.6; cr.add(tail);
+  }
+});
+// bathroom
+const foamCrownMesh = () => {
+  const c = new THREE.Group(), fm = M(0xffffff);
+  for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; c.add(mesh(new THREE.SphereGeometry(0.11, 10, 8), fm, { x: Math.cos(a) * 0.38, z: Math.sin(a) * 0.38, line: 1.08 })); }
+  for (let i = 0; i < 5; i++) { const a = i / 5 * Math.PI * 2; c.add(mesh(new THREE.SphereGeometry(0.09, 10, 8), fm, { x: Math.cos(a) * 0.36, y: 0.17, z: Math.sin(a) * 0.36, line: 1.08 })); c.add(mesh(new THREE.SphereGeometry(0.06, 8, 6), M(0x9fdcff), { x: Math.cos(a) * 0.36, y: 0.29, z: Math.sin(a) * 0.36 })); }
+  return c;
+};
+cdecor('foamcrown', 'bathroom', 'Foam crown', '👑', 35, 'after a bath he wears it like a king', g => {
+  g.position.set(-5.75, 3.44, -1.85);
+  g.add(mesh(new RoundedBoxGeometry(0.5, 0.12, 0.42, 2, 0.05), M(0xc77de0), { y: 0.06, line: 1.06 }));
+  const c = foamCrownMesh(); c.scale.setScalar(0.5); c.position.y = 0.2; g.add(c);
+});
+const crabMatTex = canvasTex(256, 192, (g) => {
+  g.lineCap = 'round'; g.lineJoin = 'round';
+  const body = '#e0603f', edge = '#b8452a';
+  g.strokeStyle = edge; g.lineWidth = 15; // legs, drawn under the body
+  [-1, 1].forEach(s => { [0, 1, 2].forEach(k => { g.beginPath(); g.moveTo(128 + s * 50, 112 + k * 14); g.quadraticCurveTo(128 + s * (88 + k * 6), 118 + k * 18, 128 + s * (98 + k * 4), 150 + k * 12); g.stroke(); }); });
+  g.strokeStyle = body; g.lineWidth = 11;
+  [-1, 1].forEach(s => { [0, 1, 2].forEach(k => { g.beginPath(); g.moveTo(128 + s * 50, 112 + k * 14); g.quadraticCurveTo(128 + s * (88 + k * 6), 118 + k * 18, 128 + s * (98 + k * 4), 150 + k * 12); g.stroke(); }); });
+  [-1, 1].forEach(s => { // arms up to the claws
+    g.strokeStyle = edge; g.lineWidth = 17; g.beginPath(); g.moveTo(128 + s * 52, 96); g.quadraticCurveTo(128 + s * 92, 84, 128 + s * 90, 52); g.stroke();
+    g.strokeStyle = body; g.lineWidth = 12; g.beginPath(); g.moveTo(128 + s * 52, 96); g.quadraticCurveTo(128 + s * 92, 84, 128 + s * 90, 52); g.stroke();
+    g.fillStyle = body; g.strokeStyle = edge; g.lineWidth = 4; // a pincer with a notch
+    g.beginPath(); g.moveTo(128 + s * 90, 58); g.quadraticCurveTo(128 + s * 64, 40, 128 + s * 76, 14); g.lineTo(128 + s * 90, 34); g.lineTo(128 + s * 102, 10); g.quadraticCurveTo(128 + s * 120, 40, 128 + s * 90, 58); g.closePath(); g.fill(); g.stroke();
+  });
+  g.fillStyle = body; g.strokeStyle = edge; g.lineWidth = 5;
+  g.beginPath(); g.ellipse(128, 112, 64, 44, 0, 0, 7); g.fill(); g.stroke();
+  [-1, 1].forEach(s => { // eyes on little stalks
+    g.strokeStyle = body; g.lineWidth = 8; g.beginPath(); g.moveTo(128 + s * 18, 80); g.lineTo(128 + s * 22, 62); g.stroke();
+    g.fillStyle = '#fff'; g.strokeStyle = edge; g.lineWidth = 3; g.beginPath(); g.arc(128 + s * 22, 58, 11, 0, 7); g.fill(); g.stroke();
+    g.fillStyle = '#2a1a16'; g.beginPath(); g.arc(128 + s * 22, 60, 5, 0, 7); g.fill();
+    g.fillStyle = 'rgba(255,170,170,.7)'; g.beginPath(); g.ellipse(128 + s * 36, 118, 10, 6, 0, 0, 7); g.fill();
+  });
+  g.strokeStyle = '#2a1a16'; g.lineWidth = 4; g.beginPath(); g.arc(128, 112, 13, 0.35, Math.PI - 0.35); g.stroke();
+});
+cdecor('crabmat', 'bathroom', 'Crab bath mat', '🦀', 20, 'squishy crab for wet feet', g => {
+  const m = mesh(new THREE.PlaneGeometry(2.0, 1.5), M(0xffffff, { map: crabMatTex, transparent: true, alphaTest: 0.5 }), { x: 3.6, y: 0.03, z: -3.25, shadow: false }); m.rotation.x = -Math.PI / 2; g.add(m);
+});
+cdecor('wipecloth', 'bathroom', 'Screen-wipe cloth', '🧽', 15, 'he cleans his face screen with it', g => {
+  g.position.set(-1.05, 1.53, -5.35);
+  g.add(mesh(new THREE.CylinderGeometry(0.09, 0.08, 0.2, 14), M(0x9fd3f5), { y: 0.1, line: 1.08 }));
+  const cl = mesh(new RoundedBoxGeometry(0.14, 0.28, 0.06, 2, 0.02), M(0x7d8fe8), { y: 0.26, line: 1.1 }); cl.rotation.z = 0.25; g.add(cl); g.userData.cloth = cl;
+});
+cdecor('debugduck', 'bathroom', 'Rubber duck debugger', '🦆', 25, 'quacks when clicked, listens to his bugs', g => {
+  g.position.set(2.45, 1.3, -4.4); g.rotation.y = 0.6;
+  duck(g, 0, 0, 0, 1.7);
+  const gl = new THREE.Group(); gl.position.set(0, 0.46, 0.22); g.add(gl);
+  [-1, 1].forEach(s => { const r = mesh(new THREE.TorusGeometry(0.045, 0.012, 6, 14), M(0x2a1a16), { x: 0.055 * s }); gl.add(r); });
+  gl.add(mesh(new THREE.BoxGeometry(0.03, 0.012, 0.012), M(0x2a1a16)));
+});
+// extras
+const crabRugTex = canvasTex(256, 192, (g, w, h) => { g.drawImage(crabMatTex.image, 0, 0); });
+cdecor('crabrug', 'bedroom', 'Crab rug', '🦀', 35, 'a giant fluffy crab for the bedroom floor', g => {
+  const m = mesh(new THREE.PlaneGeometry(4.6, 3.45), M(0xffffff, { map: crabRugTex, transparent: true, alphaTest: 0.5 }), { x: 0.2, y: 0.03, z: 0.8, shadow: false }); m.rotation.x = -Math.PI / 2; g.add(m);
+});
+cdecor('clawd', 'bedroom', 'Little Clawd figurine', '🦀', 40, 'a tiny blocky crab buddy for the shelf', g => {
+  g.position.set(2.45, 3.25, -5.72);
+  const o = M(ORANGE), body = new THREE.Group(); g.add(body); g.userData.body = body;
+  body.add(mesh(new THREE.BoxGeometry(0.42, 0.24, 0.22), o, { y: 0.2, line: 1.06 }));
+  [-1, 1].forEach(s => { body.add(mesh(new THREE.BoxGeometry(0.1, 0.12, 0.12), o, { x: 0.27 * s, y: 0.24, line: 1.08 })); [0.1, 0.18].forEach(x => body.add(mesh(new THREE.BoxGeometry(0.05, 0.1, 0.05), o, { x: x * s, y: 0.05 }))); });
+  [-1, 1].forEach(s => body.add(mesh(new THREE.BoxGeometry(0.05, 0.07, 0.02), M(0x2a1a16), { x: 0.08 * s, y: 0.24, z: 0.115, shadow: false })));
+});
+WALLS.tile = { name: 'Bath tiles', base: '#eef8fb', stripe: '#cfe6ee', dot: '#cfe6ee', pat: 'tiles' };
+WALLS.crab = { name: 'Crab pattern', base: '#fff1dc', stripe: '#fbe5c8', dot: '#e0603f', pat: 'crabs', cost: 40, coll: 'claude' };
+
+// ---------- home life props: dirt on him, foam, towel, crown, vacuum, dust bunnies, dishes, grime ----------
+const dirtSpecks = new THREE.Group(); claude.add(dirtSpecks);
+{
+  const dm = M(0x9a8068);
+  [[0.35, 2.15, 0.52], [-0.45, 1.95, 0.52], [0.62, 1.55, 0.3], [-0.2, 0.95, 0.42], [0.25, 0.75, 0.44], [-0.62, 2.25, 0.2], [0.05, 2.33, 0.4], [-0.35, 0.7, 0.4], [0.5, 2.0, -0.45], [0.1, 0.4, 0.2]].forEach(([x, y, z], i) => {
+    const s = mesh(new THREE.SphereGeometry(rand(0.035, 0.055), 8, 6), dm, { x, y, z, shadow: false }); s.scale.z = 0.4; s.userData.i = i; dirtSpecks.add(s);
+  });
+}
+const stinkLines = new THREE.Group(); claude.add(stinkLines); stinkLines.visible = false;
+{
+  const sm = new THREE.MeshBasicMaterial({ color: 0x9bb35a, transparent: true, opacity: 0.75 });
+  [-0.45, 0, 0.45].forEach((x, i) => {
+    const pts = []; for (let k = 0; k <= 12; k++) pts.push(new THREE.Vector3(Math.sin(k / 2) * 0.08, k * 0.06, 0));
+    const l = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 24, 0.022, 5), sm); l.position.set(x, 2.65, 0.1); l.userData.ph = i * 2; stinkLines.add(l);
+  });
+}
+const foamOnHim = new THREE.Group(); claude.add(foamOnHim); foamOnHim.visible = false;
+for (let i = 0; i < 18; i++) { const a = Math.random() * Math.PI * 2; foamOnHim.add(mesh(new THREE.SphereGeometry(rand(0.08, 0.16), 10, 8), M(0xffffff), { x: Math.cos(a) * rand(0.55, 0.8), y: rand(1.2, 2.3), z: Math.sin(a) * rand(0.4, 0.6) + 0.1, shadow: false })); }
+foamOnHim.children.forEach(f => f.visible = false);
+const crownOnHim = foamCrownMesh(); crownOnHim.position.set(0, 0.62, 0); crownOnHim.visible = false; head.add(crownOnHim);
+const towelWrap = new THREE.Group(); towelWrap.visible = false; bodyPivot.add(towelWrap);
+{
+  const tt = canvasTex(128, 64, (g, w, h) => { g.fillStyle = '#ffffff'; g.fillRect(0, 0, w, h); g.fillStyle = '#f7a8b8'; for (let x = 0; x < w; x += 32) g.fillRect(x, 0, 14, h); });
+  towelWrap.add(mesh(new THREE.CylinderGeometry(0.55, 0.6, 0.9, 24, 1, true), M(0xffffff, { map: tt, side: THREE.DoubleSide }), { y: 0.9, line: 1.04 }));
+  const turban = mesh(new THREE.SphereGeometry(0.5, 20, 12), M(0xffffff, { map: tt }), { y: 2.42, z: -0.05, line: 1.04 }); turban.scale.set(1.35, 0.55, 1.05); towelWrap.add(turban);
+  const twist = mesh(new THREE.ConeGeometry(0.2, 0.35, 12), M(0xf7a8b8), { y: 2.7, z: -0.1, line: 1.08 }); twist.rotation.z = 0.4; towelWrap.add(twist);
+}
+const vacuum = new THREE.Group(); vacuum.visible = false; scene.add(vacuum);
+{
+  vacuum.add(mesh(new RoundedBoxGeometry(0.9, 0.5, 1.2, 3, 0.18), M(0x9fe0c8), { y: 0.4, line: 1.04 }));
+  vacuum.add(mesh(new RoundedBoxGeometry(0.7, 0.1, 0.8, 2, 0.04), M(0xf7a8b8), { y: 0.68, line: 1.06 }));
+  [[-0.45, -0.4], [0.45, -0.4], [-0.45, 0.4], [0.45, 0.4]].forEach(([x, z]) => vacuum.add(mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.1, 14), M(0x3a3f4a), { x, y: 0.15, z, line: 1.1 }).rotateZ(Math.PI / 2)));
+  const hose = mesh(new THREE.TorusGeometry(0.45, 0.06, 8, 20, Math.PI * 0.8), M(0x6a7280), { y: 0.55, z: 0.7, line: 1.1 }); hose.rotation.y = Math.PI / 2; vacuum.add(hose);
+  vacuum.add(mesh(new RoundedBoxGeometry(0.6, 0.1, 0.22, 2, 0.04), M(0x6a7280), { y: 0.08, z: 1.05, line: 1.08 }));
+  vacuum.add(mesh(new THREE.SphereGeometry(0.06, 8, 6), M(0xff5a5a), { x: 0.3, y: 0.66, z: -0.45 }));
+}
+const dustBunnyGeo = new THREE.IcosahedronGeometry(0.16, 1), dustMat = M(0xb8aea2);
+function makeDustBunny() {
+  const g = new THREE.Group();
+  g.add(mesh(dustBunnyGeo, dustMat, { y: 0.13, line: 1.08 }));
+  [-1, 1].forEach(s => g.add(mesh(new THREE.SphereGeometry(0.025, 6, 4), M(0x2a1a16), { x: 0.05 * s, y: 0.17, z: 0.14, shadow: false })));
+  for (let i = 0; i < 5; i++) g.add(mesh(new THREE.SphereGeometry(0.06, 6, 4), dustMat, { x: rand(-0.15, 0.15), y: rand(0.05, 0.25), z: rand(-0.15, 0.1) }));
+  return g;
+}
+const dirtyDishes = new THREE.Group(); dirtyDishes.position.set(-2.2, 1.04, -5.45); kitchen.add(dirtyDishes);
+for (let i = 0; i < 6; i++) {
+  const p = new THREE.Group(); p.position.set(rand(-0.06, 0.06), i * 0.055, rand(-0.04, 0.04)); p.rotation.y = rand(0, 6); dirtyDishes.add(p);
+  p.add(mesh(new THREE.CylinderGeometry(0.24, 0.19, 0.04, 20), M(0xffffff), { line: 1.05 }));
+  for (let k = 0; k < 3; k++) p.add(mesh(new THREE.CircleGeometry(rand(0.03, 0.07), 8), M(pick([0xc0603f, 0x8a5a3a, 0xe0a42a])), { x: rand(-0.12, 0.12), y: 0.022, z: rand(-0.12, 0.12), shadow: false }).rotateX(-Math.PI / 2));
+}
+const grimeMat = new THREE.MeshBasicMaterial({ color: 0x6b4a2a, transparent: true, opacity: 0.5, depthWrite: false });
+const stoveGrime = new THREE.Group(); stove.add(stoveGrime);
+for (let i = 0; i < 6; i++) { const m = new THREE.Mesh(new THREE.CircleGeometry(rand(0.06, 0.13), 10), grimeMat); if (i < 4) { m.position.set(rand(-0.4, 0.4), 1.032, rand(-0.38, 0.38)); m.rotation.x = -Math.PI / 2; } else { m.position.set(rand(-0.3, 0.3), rand(0.3, 0.6), 0.475); } stoveGrime.add(m); }
+const tvDust = mesh(new THREE.PlaneGeometry(2.7, 1.52), new THREE.MeshBasicMaterial({ color: 0xcfc6b8, transparent: true, opacity: 0, depthWrite: false }), { z: 0.08, shadow: false }); tv.add(tvDust);
+const crumbs = new THREE.Group(); ktable.add(crumbs);
+for (let i = 0; i < 10; i++) crumbs.add(mesh(new THREE.SphereGeometry(rand(0.02, 0.035), 6, 4), M(pick([0xc58b57, 0xe0a42a])), { x: rand(-0.6, 0.6), y: 1.05, z: rand(-0.6, 0.6), shadow: false }));
+
 
 // ---------- behaviour ----------
 const FLOOR_SPOT = new THREE.Vector3(2.4, 0, -1.2);
@@ -2683,7 +3214,7 @@ function refreshUI() {
   const want = state.sleeping ? SPRITES.btn_wake : SPRITES.btn_sleep;
   if ($('i-sleep').src !== want) $('i-sleep').src = want;
   $('b-sleep').title = state.sleeping ? 'Wake up' : 'Sleep';
-  const lock = state.sleeping || isBusy() || !!held || mode === 'game' || mode === 'dragged' || mode === 'falling' || mode === 'care' || mode === 'traveling' || mode === 'toDoor' || mode === 'cook';
+  const lock = state.sleeping || isBusy() || !!held || mode === 'game' || mode === 'dragged' || mode === 'falling' || mode === 'care' || mode === 'traveling' || mode === 'toDoor' || mode === 'cook' || mode === 'bath' || mode === 'chore' || mode === 'vacuum';
   ['b-play', 'b-feed', 'b-work', 'b-wardrobe'].forEach(id => $(id).disabled = lock || state.crashed);
   $('b-care').disabled = state.sleeping || isBusy() || !!held || (mode !== 'free' && mode !== 'activity');
   $('b-sleep').disabled = isBusy() || mode === 'game' || mode === 'care' || (state.crashed && !state.sleeping);
@@ -2758,7 +3289,7 @@ $('b-wardrobe').onclick = () => {
     $('b-wardrobe').onclick();
   });
   $('panel').querySelectorAll('[data-wear]').forEach(b => b.onclick = () => {
-    state.outfit = b.dataset.wear; applyOutfit(state.outfit); save(); closePanel();
+    state.outfit = b.dataset.wear; applyOutfit(state.outfit); questEvent('outfit'); save(); closePanel();
     pop('✨'); say(pick(['how do I look?', 'new fit', 'very fancy'])); setTempExpr('happy', 1.5);
   });
 };
@@ -2786,9 +3317,10 @@ function applyDecor() {
   for (const k in DECOR) DECOR[k].g.visible = !!d.items[k] && (!DECOR[k].cost || state.owned.includes('f_' + k));
   cozyRug.visible = bT !== 'space' && !DECOR.catrug.g.visible;
   themeGroups.space.children[0].visible = !DECOR.catrug.g.visible;
+  if (homeReady) homeApplyDecor();
   lastExpr = null;
 }
-const ROOM_TABS = { bedroom: '🛏️ Bedroom', living: '🛋️ Living room', kitchen: '🍳 Kitchen' };
+const ROOM_TABS = { bedroom: '🛏️ Bedroom', living: '🛋️ Living room', kitchen: '🍳 Kitchen', bathroom: '🛁 Bathroom' };
 let decorRoom = null;
 const ownedWall = k => !WALLS[k].cost || state.owned.includes('w_' + k), ownedFloor = k => !FLOORS[k].cost || state.owned.includes('fl_' + k);
 const ownedStyle = (pre, table, k) => !table[k].cost || state.owned.includes(pre + k);
@@ -2810,13 +3342,14 @@ function renderDecor(roomTab) {
     ${bedroom ? `<div class="section">Bed</div><div class="chips">${chip('bed', 'bed', '🛏️ Bed', d.bed !== 'crib')}${chip('bed', 'crib', '🍼 Crib (baby Claude)', d.bed === 'crib')}</div>
     <div class="chips">${d.bed !== 'crib' ? Object.entries(BED_STYLES).filter(([k]) => ownedStyle('bed_', BED_STYLES, k)).map(([k, b]) => chip('bstyle', k, `${b.emoji} ${b.name}`, d.bedStyle === k)).join('') : Object.entries(CRIB_STYLES).filter(([k]) => ownedStyle('crib_', CRIB_STYLES, k)).map(([k, b]) => chip('cstyle', k, `${b.emoji} ${b.name}`, d.cribStyle === k)).join('')}</div>
     <div class="section">Wardrobe</div><div class="chips">${Object.entries(WARDROBES).filter(([k]) => ownedStyle('wd_', WARDROBES, k)).map(([k, w]) => chip('wd', k, `${w.emoji} ${w.name}`, d.wardrobe === k)).join('')}</div>
-    <div class="section">Decorations</div><div class="chips">${Object.entries(DECOR).filter(([k, o]) => !o.cost || state.owned.includes('f_' + k)).map(([k, o]) => chip('item', k, `${o.emoji} ${o.name}`, !!d.items[k])).join('')}</div>` : ''}
+    <div class="section">Decorations <span class="dCnt">${decorCount('bedroom')}/${DECOR_LIMIT}</span></div><div class="chips">${Object.entries(DECOR).filter(([k, o]) => (o.room || 'bedroom') === 'bedroom' && (!o.cost || state.owned.includes('f_' + k))).map(([k, o]) => chip('item', k, `${o.emoji} ${o.name}${o.coll ? ' ✨' : ''}`, !!d.items[k])).join('')}</div>` : ''}
+    ${!bedroom ? `<div class="section">Decorations <span class="dCnt">${decorCount(decorRoom)}/${DECOR_LIMIT}</span></div><div class="chips">${Object.entries(DECOR).filter(([k, o]) => o.room === decorRoom && state.owned.includes('f_' + k)).map(([k, o]) => chip('item', k, `${o.emoji} ${o.name}${o.coll ? ' ✨' : ''}`, !!d.items[k])).join('') || '<span class="sub" style="margin:0">Nothing here yet. Find the 🦀 Claude Collection at the mall!</span>'}</div>` : ''}
     ${more ? '<p class="sub">More wallpapers, floors and furniture at the mall in town 🛍️</p>' : ''}`, true);
   $('panel').scrollTop = keep;
   const bind = (attr, fn) => $('panel').querySelectorAll(`[data-${attr}]`).forEach(b => b.onclick = () => { fn(b.dataset[attr]); applyDecor(); save(); renderDecor(); });
   $('panel').querySelectorAll('[data-room]').forEach(b => b.onclick = () => renderDecor(b.dataset.room));
   bind('theme', k => {
-    const t = THEMES[k]; R.theme = k; R.wall = t.wall; R.floor = t.floor;
+    const t = THEMES[k], tiles = decorRoom === 'bathroom' && k === 'cozy'; R.theme = k; R.wall = tiles ? 'tile' : t.wall; R.floor = tiles ? 'tiles' : t.floor;
     if (!state.sleeping) { say(k === 'space' ? 'one small step for Claude!' : 'home sweet home', 2.5); setTempExpr('happy', 1.5); }
   });
   bind('wall', k => R.wall = k);
@@ -2825,7 +3358,7 @@ function renderDecor(roomTab) {
   bind('bstyle', k => d.bedStyle = k);
   bind('cstyle', k => d.cribStyle = k);
   bind('wd', k => d.wardrobe = k);
-  bind('item', k => { d.items[k] = !d.items[k]; if (d.items[k] && !state.sleeping) { say(pick(['ooh, new stuff!', 'I love it here', 'cozy'])); setTempExpr('happy', 1.5); } });
+  bind('item', k => { if (!d.items[k] && decorCount(DECOR[k].room || 'bedroom') >= DECOR_LIMIT) { toast(`🏠 This room is full! (${DECOR_LIMIT}/${DECOR_LIMIT})<small>Put something away first to make space.</small>`, 3500); sfx.bleh && sfx.bleh(); return; } d.items[k] = !d.items[k]; if (d.items[k] && !state.sleeping) { say(pick(['ooh, new stuff!', 'I love it here', 'cozy'])); setTempExpr('happy', 1.5); } });
 }
 
 $('b-decor').onclick = () => { // the button toggles the side panel
@@ -2845,6 +3378,7 @@ let downAt = null, lastPet = 0;
 canvas.addEventListener('pointerdown', e => { downAt = [e.clientX, e.clientY]; });
 canvas.addEventListener('pointerup', e => {
   if (state.gone || mode === 'photo' || mode === 'preview') return;
+  if (homeReady && e.button === 0 && homePointerUp(e)) return;
   if (e.button !== 0 || !downAt || Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > 6) return;
   const r = canvas.getBoundingClientRect();
   mouse.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
@@ -2860,6 +3394,7 @@ canvas.addEventListener('pointerup', e => {
     const d = clickedDecoration();
     if (d && d.id === 'door') { goThroughDoor(); return; }
     if (d && d.id === 'kdoor') { goThroughDoor('kitchen'); return; }
+    if (d && d.id === 'home2') { d.arg(); return; }
     if (d && d.id === 'front') { goThroughDoor('front'); return; }
     if (d && d.id === 'home') { goThroughDoor('home'); return; }
     if (d && d.id === 'shop') { openStore(d.arg); if (mode === 'free' || mode === 'activity') startActivity('shopvisit', true, d.arg); return; }
@@ -3149,6 +3684,7 @@ function startActivity(id, fromClick = false, arg = null) {
   if (id === 'plush') { act.target = arg || pick(PLUSHES.filter(p => p.ok())); act.lookAt = act.target.obj.getWorldPosition(new THREE.Vector3()); }
   act.spot = A.spot();
   if (A.say && (fromClick || Math.random() < 0.6)) say(pick(A.say), 1.8);
+  if (fromClick && homeReady && TOY_ACTS.includes(id)) questEvent('toy');
   refreshUI(); return true;
 }
 function stopActivity() {
@@ -3192,6 +3728,8 @@ function clickedDecoration() {
     return null;
   }
   if (ray.intersectObject(door, true).length) return { id: 'door' };
+  if (homeReady) { const h = homeClick(); if (h) return h; }
+  if (state.room === 'bathroom') return null;
   if (state.room === 'kitchen') {
     if (ray.intersectObject(fridge, true).length) return { id: 'fridge' };
     if (ray.intersectObject(pantry, true).length) return { id: 'pantry' };
@@ -3241,15 +3779,17 @@ function travel(dest, after, arrive = DOOR_Z) {
       $('fade').classList.remove('on'); mode = 'free'; target = new THREE.Vector3(A.toX, 0, A.toZ); waitUntil = 0;
       save(); refreshUI();
       if (dest === 'outside') questEvent('town');
+      if (homeReady) homeArrive(dest);
       if (afterTravel) { const f = afterTravel; afterTravel = null; f(); }
       else if (dest === 'outside') say(themeOf('living') === 'space' ? pick(['the station is so big!', 'hi robots!', 'zero-g café, here I come']) : pick(['fresh air!', 'town trip!', 'look, people!']), 2.2);
-      else say(dest === 'living' ? pick(['living room time!', 'ooh, the couch', 'hi living room']) : dest === 'kitchen' ? pick(['kitchen time!', 'something smells good', 'snack o\'clock?']) : pick(['back in my room', 'home base!']), 2);
+      else say(dest === 'living' ? pick(['living room time!', 'ooh, the couch', 'hi living room']) : dest === 'kitchen' ? pick(['kitchen time!', 'something smells good', 'snack o\'clock?']) : dest === 'bathroom' ? pick(['bathroom!', 'ooh, it\'s all tiled', 'splish splash?']) : pick(['back in my room', 'home base!']), 2);
     }, 350);
   }, 320);
 }
 // which door leads where: [where to walk to, destination room, where he comes out]
 const DOOR_WALK = { left: z => v3(-5.0, 0, z), front: () => v3(-3.3, 0, -5.1), home: () => v3(-5.85, 0, 1.2) };
 function arriveFor(from, to) {
+  if (to === 'bedroom' && from === 'bathroom') return BDOOR_Z;
   if (to === 'outside') return HOME_ARR;
   if (to === 'living' && from === 'outside') return FRONT_ARR;
   if (to === 'living' && from === 'kitchen') return KDOOR_Z;
@@ -3258,6 +3798,8 @@ function arriveFor(from, to) {
 function doorRoute(which) {
   const r = state.room;
   if (r === 'outside') return { walk: DOOR_WALK.home(), dest: 'living', arrive: FRONT_ARR };
+  if (r === 'bathroom') return { walk: DOOR_WALK.left(DOOR_Z), dest: 'bedroom', arrive: BDOOR_Z };
+  if (r === 'bedroom' && which === 'bath') return { walk: DOOR_WALK.left(BDOOR_Z), dest: 'bathroom', arrive: DOOR_Z };
   if (r === 'bedroom') return { walk: DOOR_WALK.left(DOOR_Z), dest: 'living', arrive: DOOR_Z };
   if (r === 'kitchen') return { walk: DOOR_WALK.left(DOOR_Z), dest: 'living', arrive: KDOOR_Z };
   if (which === 'kitchen') return { walk: DOOR_WALK.left(KDOOR_Z), dest: 'kitchen', arrive: DOOR_Z };
@@ -3271,12 +3813,15 @@ function goThroughDoor(which = 'main') {
   stopActivity(); doorRouteNow = doorRoute(which); mode = 'toDoor'; target = null; doorDeadline = clock.elapsedTime + 9; refreshUI();
 }
 // go somewhere from anywhere (used by Sleep/Homework/Cook buttons)
-function goToRoom(r, after) { // every room connects through the living room
+const ROOM_PARENT = { bedroom: 'living', kitchen: 'living', outside: 'living', bathroom: 'bedroom', living: null };
+function goToRoom(r, after) { // rooms connect through the living room (the bathroom through the bedroom)
   const cur = state.room;
   if (cur === r) { after && after(); return; }
-  const hop = (to, then) => travel(to, then, arriveFor(state.room, to));
-  if (cur !== 'living' && r !== 'living') hop('living', () => hop(r, after));
-  else hop(r, after);
+  const up = x => { const p = [x]; while (ROOM_PARENT[p[p.length - 1]]) p.push(ROOM_PARENT[p[p.length - 1]]); return p; };
+  const a = up(cur), b = up(r), common = a.find(x => b.includes(x));
+  const path = a.slice(1, a.indexOf(common) + 1).concat(b.slice(0, b.indexOf(common)).reverse());
+  const step = i => { if (i >= path.length) { after && after(); return; } travel(path[i], () => step(i + 1), arriveFor(state.room, path[i])); };
+  step(0);
 }
 let doorDeadline = 0;
 const ACTIVITY_ROOM = { cat: 'bedroom', beanbag: 'bedroom', armchair: 'bedroom', duck: 'bedroom', toys: 'bedroom', plush: 'bedroom', shells: 'bedroom', tv: 'living', window: 'living', console: 'living', fish: 'living', fire: 'living' };
@@ -3289,7 +3834,7 @@ Object.assign(ACTIVITIES, {
     spot: () => v3(2.7, 0, -1.6), dur: [16, 24], exit: () => v3(2.7, 0, -1.6),
     begin() {
       seatPose(0.85, Math.PI); claude.position.set(1.25, claude.position.y, -1.5); sfx.plop();
-      if (!tvOn) { setTV(true); tvByClaude = true; say('*click* ooh!', 1.5); } else tvByClaude = false;
+      if (!tvOn) { setTV(true); tvByClaude = true; say('*click* ooh!', 1.5); } else tvByClaude = false; questEvent('tv');
       act.nextFx = clock.elapsedTime + 3;
     },
     update(dt, t) {
@@ -3579,7 +4124,7 @@ function openStore(where, tab) {
   let body = '';
   const tryBtn = (kind, key, owned) => owned ? '' : `<button class="pv" data-pvk="${kind}" data-pv="${key}">👀 Try it</button>`;
   if (tab === 'clothes') body = SHOP.map(x => `<div class="card"><img src="${x.img}" alt="${x.name}"><div class="name">${x.name}</div><div class="desc">${x.desc}${PAJAMAS.includes(x.id) ? ' · pajamas' : ''}</div>${btn('buy', x.id, x.cost, state.owned.includes(x.id))}${tryBtn('clothes', x.id, state.owned.includes(x.id))}</div>`).join('');
-  if (tab === 'furniture') body = HOME_GOODS().map(x => `${x.head ? `<div class="section" style="grid-column:1/-1">${x.head}</div>` : ''}<div class="card">${x.icon ? icoImg(x.icon[0], x.icon[1], null, x.emoji) : `<div class="big" style="font-size:40px;line-height:70px;height:70px">${x.sw ? `<span style="display:inline-block;width:56px;height:56px;border-radius:12px;border:3px solid #3a2622;background:${x.sw};vertical-align:middle"></span>` : x.emoji}</div>`}<div class="name">${x.name}</div><div class="desc">${x.desc}</div>${btn('furn', x.key, x.cost, state.owned.includes(x.key))}${tryBtn('home', x.key, state.owned.includes(x.key))}</div>`).join('');
+  if (tab === 'furniture' || tab === 'claude') body = (tab === 'claude' ? collIntro() : '') + HOME_GOODS().filter(x => tab === 'claude' ? x.coll === 'claude' : !x.coll).map(x => `${x.head ? `<div class="section" style="grid-column:1/-1">${x.head}</div>` : ''}<div class="card${x.coll ? ' coll' : ''}">${x.coll ? '<span class="collBadge">🦀</span>' : ''}${x.icon ? icoImg(x.icon[0], x.icon[1], null, x.emoji) : `<div class="big" style="font-size:40px;line-height:70px;height:70px">${x.sw ? `<span style="display:inline-block;width:56px;height:56px;border-radius:12px;border:3px solid #3a2622;background:${x.sw};vertical-align:middle"></span>` : x.emoji}</div>`}<div class="name">${x.name}</div><div class="desc">${x.desc}</div>${btn('furn', x.key, x.cost, state.owned.includes(x.key))}${tryBtn('home', x.key, state.owned.includes(x.key))}</div>`).join('');
   if (tab === 'groceries') {
     const extra = where === 'online' ? 1 : 0;
     body = Object.entries(INGREDIENTS).map(([k, v]) => `<div class="card"><div class="big" style="font-size:40px;line-height:70px;height:70px">${v.e}</div><div class="name">${v.name}</div><div class="desc">you have ${have(k)}</div>${btn('ing', k, v.price + extra, false)}</div>`).join('');
@@ -3591,9 +4136,9 @@ function openStore(where, tab) {
   const again = () => { openStore(where, tab); $('panel').scrollTop = keep; };
   const P = $('panel');
   P.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => openStore(where, b.dataset.tab));
-  P.querySelectorAll('[data-buy]').forEach(b => b.onclick = () => { if (buyOutfit(b.dataset.buy)) closePanel(); });
+  P.querySelectorAll('[data-buy]').forEach(b => b.onclick = () => { if (buyOutfit(b.dataset.buy)) again(); });
   P.querySelectorAll('[data-pv]').forEach(b => b.onclick = () => startPreview(b.dataset.pvk, b.dataset.pv, where, tab));
-  P.querySelectorAll('[data-furn]').forEach(b => b.onclick = () => { if (buyHome(b.dataset.furn)) closePanel(); });
+  P.querySelectorAll('[data-furn]').forEach(b => b.onclick = () => { if (buyHome(b.dataset.furn)) again(); });
   P.querySelectorAll('[data-ing]').forEach(b => b.onclick = () => {
     const k = b.dataset.ing, price = INGREDIENTS[k].price + (where === 'online' ? 1 : 0); if (state.coins < price) return;
     state.coins -= price; state.ingredients[k] = have(k) + 1; questEvent('buy'); sfx.coin(); drawStorageNotes(); save(); refreshUI(); again();
@@ -3610,14 +4155,15 @@ function openStore(where, tab) {
 function HOME_GOODS() {
   const d = state.decor, out = [];
   const add = (head, list) => list.forEach((x, i) => out.push(Object.assign(x, { head: i === 0 ? head : null })));
-  add('Decorations', Object.values(DECOR).filter(o => o.cost).map(o => ({ key: 'f_' + o.id, icon: ['decor', o.id], name: o.name, emoji: o.emoji, desc: o.desc, cost: o.cost, use: () => d.items[o.id] = true, msg: 'It\'s in his bedroom now. Turn it on and off in Decorate.' })));
+  add('Decorations', Object.values(DECOR).filter(o => o.cost && !o.coll).map(o => ({ key: 'f_' + o.id, icon: ['decor', o.id], name: o.name, emoji: o.emoji, desc: o.desc, cost: o.cost, use: () => { if (pv || decorCount('bedroom') < DECOR_LIMIT) d.items[o.id] = true; }, msg: decorCount('bedroom') < DECOR_LIMIT ? 'It\'s in his bedroom now. Turn it on and off in Decorate.' : 'The bedroom is full, so it\'s waiting in Decorate.' })));
   add('Beds & cribs', [
     ...Object.entries(BED_STYLES).filter(([, b]) => b.cost).map(([k, b]) => ({ key: 'bed_' + k, icon: ['bed', k], name: b.name, emoji: b.emoji, desc: b.desc, cost: b.cost, use: () => { d.bed = 'bed'; d.bedStyle = k; }, msg: 'It\'s in his bedroom now. Switch beds in Decorate.' })),
     ...Object.entries(CRIB_STYLES).filter(([, b]) => b.cost).map(([k, b]) => ({ key: 'crib_' + k, icon: ['crib', k], name: b.name, emoji: b.emoji, desc: b.desc, cost: b.cost, use: () => { d.bed = 'crib'; d.cribStyle = k; }, msg: 'It\'s in his bedroom now. Switch cribs in Decorate.' })),
   ]);
   add('Wardrobes', Object.entries(WARDROBES).filter(([, w]) => w.cost).map(([k, w]) => ({ key: 'wd_' + k, icon: ['wd', k], name: w.name, emoji: w.emoji, desc: w.desc, cost: w.cost, use: () => d.wardrobe = k, msg: 'It\'s in his bedroom now, next to the window.' })));
-  add('Wallpaper', Object.entries(WALLS).filter(([, w]) => w.cost).map(([k, w]) => ({ key: 'w_' + k, name: w.name, sw: w.base, emoji: '🎨', desc: 'wallpaper for any room', cost: w.cost, use: () => {}, msg: 'Put it up in any room from Decorate.' })));
+  add('Wallpaper', Object.entries(WALLS).filter(([, w]) => w.cost && !w.coll).map(([k, w]) => ({ key: 'w_' + k, name: w.name, sw: w.base, emoji: '🎨', desc: 'wallpaper for any room', cost: w.cost, use: () => {}, msg: 'Put it up in any room from Decorate.' })));
   add('Floors', Object.entries(FLOORS).filter(([, f]) => f.cost).map(([k, f]) => ({ key: 'fl_' + k, name: f.name, sw: f.sw, emoji: '🧶', desc: 'flooring for any room', cost: f.cost, use: () => {}, msg: 'Lay it down in any room from Decorate.' })));
+  if (homeReady) homeGoods(add, d);
   return out;
 }
 function feedFx(f) {
@@ -3886,13 +4432,22 @@ function careAvailable(c) {
   if (state.coins < c.cost) return 'not enough coins';
   return '';
 }
-function openCare() {
-  openPanel(`<h2>Care</h2><p class="sub">Health ${Math.round(state.health)}%${state.virus ? ' · 🦠 infected' : ''}${state.crashed ? ' · 💥 crashed' : ''}. Keep his systems running!</p><div class="grid">` +
-    `<div class="card"><div class="big">⏳</div><div class="name">Time-out</div><div class="desc">Sends him to the corner for 20 seconds. Just for fun… his fun goes down.</div><button id="careTimeout">Time-out!</button></div>` +
-    CARE.map(c => { const why = careAvailable(c); return `<div class="card ${why ? 'off' : ''}"><div class="big">${c.emoji}</div><div class="name">${c.name}</div><div class="desc">${c.desc}</div>
+var careTab = null;
+function openCare(tab) {
+  const pending = homeReady ? choresPending() : 0;
+  careTab = !homeReady ? 'systems' : tab || (pending ? 'chores' : careTab || 'chores');
+  const head = `<h2>Care</h2><p class="sub">Health ${Math.round(state.health)}%${state.virus ? ' · 🦠 infected' : ''}${state.crashed ? ' · 💥 crashed' : ''}. Keep him and his home happy!</p>` +
+    (homeReady ? `<div class="tabs"><button data-ct="chores" class="${careTab === 'chores' ? 'on' : ''}">🫧 Bath & chores${pending ? ' <i class="tabDot"></i>' : ''}</button><button data-ct="systems" class="${careTab === 'systems' ? 'on' : ''}">💻 Systems</button></div>` : '');
+  if (careTab === 'chores') { openPanel(head + homeCareHtml()); homeCareBind(); }
+  else {
+    openPanel(head + `<div class="grid">` +
+      `<div class="card"><div class="big">⏳</div><div class="name">Time-out</div><div class="desc">Sends him to the corner for 20 seconds. Just for fun… his fun goes down.</div><button id="careTimeout">Time-out!</button></div>` +
+      CARE.map(c => { const why = careAvailable(c); return `<div class="card ${why ? 'off' : ''}"><div class="big">${c.emoji}</div><div class="name">${c.name}</div><div class="desc">${c.desc}</div>
       <button data-care="${c.id}" ${why ? 'disabled' : ''}>${why || (c.cost ? '🪙 ' + c.cost : 'Free')}</button></div>`; }).join('') + `</div>`);
-  $('panel').querySelectorAll('[data-care]').forEach(b => b.onclick = () => startCare(b.dataset.care));
-  $('careTimeout').onclick = sendToTimeout;
+    $('panel').querySelectorAll('[data-care]').forEach(b => b.onclick = () => startCare(b.dataset.care));
+    $('careTimeout').onclick = sendToTimeout;
+  }
+  $('panel').querySelectorAll('[data-ct]').forEach(b => b.onclick = () => { sfx.click(); openCare(b.dataset.ct); });
 }
 function startCare(id) {
   if (typeof stopActivity === 'function') stopActivity();
@@ -3948,7 +4503,7 @@ function updateCare(dt, t) {
   if (careType === 'scan' && t > lastBeep + 0.35) { lastBeep = t; sfx.beep(); }
   if (t > careEnd) finishCare();
 }
-$('b-care').onclick = openCare;
+$('b-care').onclick = () => openCare();
 
 // ---------- minigames ----------
 let game = null;
@@ -4230,6 +4785,7 @@ function hurt(n) {
 let wakeTimer = 0;
 function decay(sec) {
   if (state.gone) return;
+  if (homeReady) homeDecay(sec);
   if (state.lightsOff && !state.sleeping && state.room !== 'outside') state.energy = clamp(state.energy - 0.03 * sec, 0, statMax()); // the dark makes him sleepy
   // health slowly wears down; worse when starving, exhausted or infected
   let hl = 0.004;
@@ -4280,13 +4836,18 @@ function walkTo(p, dt, speed, stopAt) {
 let acc = 0, uiAcc = 0, nextReachLine = 0, lastTvDraw = 0;
 let paused = false;
 function setPaused(p) {
-  paused = p; $('pauseOv').classList.toggle('show', p); $('t-pause').textContent = p ? '▶️' : '⏸️';
+  paused = p; $('pauseOv').classList.toggle('show', p); if (p) syncPauseVol(); $('t-pause').classList.toggle('paused', p);
   if (ac) { if (p) ac.suspend(); else ac.resume(); }
   if (!p) save();
 }
 $('t-pause').onclick = e => { e.stopPropagation(); setPaused(!paused); };
 $('resume').onclick = () => setPaused(false);
 $('pauseOv').addEventListener('click', e => { if (e.target.id === 'pauseOv') setPaused(false); });
+function syncPauseVol() { $('pv-music').value = state.musicVol; $('pv-sfx').value = state.sfxVol; $('pvv-music').textContent = state.musicVol + '%'; $('pvv-sfx').textContent = state.sfxVol + '%'; }
+$('pv-music').oninput = e => { state.musicVol = +e.target.value; applyVolumes(); syncPauseVol(); };
+$('pv-sfx').oninput = e => { state.sfxVol = +e.target.value; applyVolumes(); syncPauseVol(); };
+$('pv-music').onchange = $('pv-sfx').onchange = save;
+
 addEventListener('keydown', e => { if ((e.key === 'p' || e.key === 'P') && !e.repeat && !(e.target instanceof HTMLInputElement)) setPaused(!paused); });
 function loop() {
   if (paused) { // freeze the game clock too, so timers don't run out while paused
@@ -4336,6 +4897,8 @@ function loop() {
       const rt = doorRouteNow || doorRoute('main');
       moving = walkTo(rt.walk, dt, 1.5, 0.05);
       if (!moving || t > doorDeadline) travel(rt.dest, null, rt.arrive);
+    } else if (mode === 'bath' || mode === 'chore' || mode === 'vacuum') {
+      moving = updateHome(dt, t);
     } else if (mode === 'photo') {
       updatePhoto(dt, t);
     } else if (mode === 'preview') {
@@ -4358,7 +4921,7 @@ function loop() {
       if (boosted && moving && Math.random() < dt * 3) pop(pick(['⚡', '✨']));
       if (!moving) turnToward(camera.position.x, camera.position.z, dt, 2.5);
     }
-    if (mode !== 'work' && mode !== 'dragged' && mode !== 'falling' && mode !== 'care' && mode !== 'photo' && !(mode === 'cook' && cook && cook.phase !== 'walk') && !(mode === 'activity' && act && act.phase === 'do')) {
+    if (mode !== 'work' && mode !== 'dragged' && mode !== 'falling' && mode !== 'care' && mode !== 'photo' && !(mode === 'cook' && cook && cook.phase !== 'walk') && !(mode === 'activity' && act && act.phase === 'do') && !(homeReady && homeOwnsPose())) {
       const sw = moving ? Math.sin(t * (mode === 'chase' || t < boostUntil ? 13 : 9)) * 0.55 : 0;
       legs[0].pivot.rotation.x = sw; legs[1].pivot.rotation.x = -sw;
       if (reaching) {
@@ -4388,7 +4951,7 @@ function loop() {
     bricks.children.forEach(b => { const a = b.userData.a + t * 2.5; b.position.set(claude.position.x + Math.cos(a) * 1.0, 0.3 + b.userData.h * 0.55 + Math.sin(t * 3 + a) * 0.05, claude.position.z + Math.sin(a) * 1.0); b.rotation.y = -a; b.scale.setScalar(t > bricksUntil ? Math.max(0.01, 1 - (t - bricksUntil) / 0.6) : 1); });
   }
   const night = (new Date().getHours() < 6 || new Date().getHours() >= 19) || state.sleeping;
-  updateFoodFx(t); lightsFx(t);
+  updateFoodFx(t); lightsFx(t); if (homeReady) homeFrame(dt, t);
   if (outside.visible) updateOutside(dt, t);
   if (room.visible) updateFurniture(t);
   if (living.visible) { updateAquarium(dt, t, act && act.id === 'fish' && act.phase === 'do'); updateFire(t); updateCozy(t, new Date().getHours() < 6 || new Date().getHours() >= 19); } else fireLight.intensity = 0;
@@ -4412,7 +4975,7 @@ function loop() {
   else if (lowest() < 25) expr = 'sad';
   const screenNight = state.sleeping || wearing === 'jammies';
   const baby = state.sleeping && state.decor.bed === 'crib';
-  const key = expr + screenNight + baby + faceFx.virus + (faceFx.sick ? Math.floor(t * 5) : 0) + (mode === 'care' ? Math.floor(faceFx.progress * 40) : '');
+  const key = expr + screenNight + baby + faceFx.virus + (faceFx.smudge || 0) + (faceFx.sick ? Math.floor(t * 5) : 0) + (mode === 'care' ? Math.floor(faceFx.progress * 40) : '');
   if (key !== lastExpr) { drawFace(expr, screenNight, baby); lastExpr = key; }
 
   // speech bubble follows the head
@@ -4449,15 +5012,21 @@ const QUESTS = {
 function dailyState() {
   const D = state.daily ||= { last: '', streak: 0, qDay: '', quests: [], bonus: false };
   if (D.qDay !== dayKey()) { // new day, new quests
-    const ids = Object.keys(QUESTS).sort(() => Math.random() - 0.5).slice(0, 3);
+    const ids = Object.keys(QUESTS).filter(k => !QUESTS[k].can || QUESTS[k].can()).sort(() => Math.random() - 0.5).slice(0, 5);
     D.quests = ids.map(id => ({ id, need: pick(QUESTS[id].n), have: 0, claimed: false }));
     D.qDay = dayKey(); D.bonus = false;
+  }
+  if (D.quests.length < 5 && homeReady) { // older saves had 3 a day
+    const have = D.quests.map(q => q.id), more = Object.keys(QUESTS).filter(k => !have.includes(k) && (!QUESTS[k].can || QUESTS[k].can())).sort(() => Math.random() - 0.5).slice(0, 5 - D.quests.length);
+    more.forEach(id => D.quests.push({ id, need: pick(QUESTS[id].n), have: 0, claimed: false })); D.bonus = false;
   }
   return D;
 }
 function canClaimLogin() { return dailyState().last !== dayKey(); }
 function loginDay() { const D = dailyState(); return D.last === dayKey(-1) ? D.streak % 7 : 0; } // index of today's reward
 function questEvent(id, n = 1) {
+  (state.stats ||= {})[id] = (state.stats[id] || 0) + n;
+  if (homeReady) homeEvent(id, n);
   if (!dailyReady) return;
   const D = dailyState(); let done = false;
   D.quests.forEach(q => { if (q.id === id && q.have < q.need) { q.have = Math.min(q.need, q.have + n); if (q.have >= q.need) done = true; } });
@@ -4467,9 +5036,11 @@ function questEvent(id, n = 1) {
 function updateDailyBadge() {
   if (!dailyReady) return;
   const D = dailyState();
-  $('dailyDot').classList.toggle('show', canClaimLogin() || D.quests.some(q => q.have >= q.need && !q.claimed) || (!D.bonus && D.quests.every(q => q.claimed)));
+  $('dailyDot').classList.toggle('show', (homeReady && achClaimable()) || canClaimLogin() || D.quests.some(q => q.have >= q.need && !q.claimed) || (!D.bonus && D.quests.every(q => q.claimed)));
 }
+var dailyTab = 'today';
 function renderDaily() {
+  if (homeReady && dailyTab === 'ach') { renderAch(); return; }
   const D = dailyState(), today = loginDay(), claimable = canClaimLogin();
   const streakShown = claimable ? today : (D.streak - 1) % 7; // which tile is "today"
   const tiles = LOGIN_REWARDS.map((c, i) => {
@@ -4482,19 +5053,19 @@ function renderDaily() {
       <button class="aero ${q.claimed ? 'done' : ''}" data-q="${i}" ${!full || q.claimed ? 'disabled' : ''}>${q.claimed ? '✓ Done' : full ? `Claim 🪙${Q.coins}` : `${q.have}/${q.need}`}</button></div>`;
   }).join('');
   const allDone = D.quests.every(q => q.claimed);
-  $('dailyWin').innerHTML = `<button class="dX" id="dX">✕</button><h2>☀️ Daily</h2>
+  $('dailyWin').innerHTML = `<button class="dX" id="dX">✕</button><h2>☀️ Daily</h2>${homeReady ? dailyTabs() : ''}
     <div class="dSec">Daily reward <span class="dStreak">🔥 ${claimable ? (D.last === dayKey(-1) ? D.streak : 0) : D.streak} day streak</span></div>
     <div class="dTiles">${tiles}</div>
     <button class="aero big" id="dLogin" ${claimable ? '' : 'disabled'}>${claimable ? `Claim day ${today + 1} reward` : 'Come back tomorrow! ✨'}</button>
     <div class="dSec">Today's quests <span class="dStreak">new ones every day</span></div>
     ${qs}
-    <div class="dQuest bonus"><div class="dQIco">🏆</div><div class="dQMain"><div class="dQName">Finish all 3 quests</div><div class="dBar"><div style="width:${D.quests.filter(q => q.claimed).length / 3 * 100}%"></div></div></div>
-      <button class="aero ${D.bonus ? 'done' : ''}" id="dBonus" ${allDone && !D.bonus ? '' : 'disabled'}>${D.bonus ? '✓ Done' : 'Claim 🪙30 + ⭐'}</button></div>`;
-  $('dX').onclick = closeDaily;
+    <div class="dQuest bonus"><div class="dQIco">🏆</div><div class="dQMain"><div class="dQName">Finish all ${D.quests.length} quests</div><div class="dBar"><div style="width:${D.quests.filter(q => q.claimed).length / D.quests.length * 100}%"></div></div></div>
+      <button class="aero ${D.bonus ? 'done' : ''}" id="dBonus" ${allDone && !D.bonus ? '' : 'disabled'}>${D.bonus ? '✓ Done' : 'Claim 🪙50 + ⭐'}</button></div>`;
+  $('dX').onclick = closeDaily; if (homeReady) bindDailyTabs();
   $('dLogin').onclick = () => {
     if (!canClaimLogin()) return;
     const i = loginDay(), c = LOGIN_REWARDS[i];
-    D.streak = D.last === dayKey(-1) ? D.streak + 1 : 1; D.last = dayKey(); state.coins += c;
+    D.streak = D.last === dayKey(-1) ? D.streak + 1 : 1; D.last = dayKey(); state.coins += c; state.bestStreak = Math.max(state.bestStreak || 0, D.streak);
     if (i === 6) ['egg', 'butter', 'chocolate'].forEach(k => state.ingredients[k] = have(k) + 1);
     sfx.coin(); pop('🪙'); say(pick(['a present for me?!', 'daily coins!', 'good morning to us!']), 2); setTempExpr('happy', 2);
     if (i === 6) { sfx.fanfare(); toast('🎁 Full week streak!<small>+60 coins and some baking ingredients in the fridge and pantry.</small>', 4500); drawStorageNotes(); }
@@ -4502,12 +5073,12 @@ function renderDaily() {
   };
   $('dailyWin').querySelectorAll('[data-q]').forEach(b => b.onclick = () => {
     const q = D.quests[+b.dataset.q]; if (q.claimed || q.have < q.need) return;
-    q.claimed = true; state.coins += QUESTS[q.id].coins; sfx.coin(); pop('🪙'); setTimeout(() => gainXP(10), 0);
+    q.claimed = true; state.coins += QUESTS[q.id].coins; (state.stats ||= {}).questsDone = (state.stats.questsDone || 0) + 1; sfx.coin(); pop('🪙'); setTimeout(() => gainXP(10), 0);
     save(); refreshUI(); renderDaily();
   });
   $('dBonus').onclick = () => {
     if (D.bonus || !D.quests.every(q => q.claimed)) return;
-    D.bonus = true; state.coins += 30; sfx.fanfare(); pop('🏆'); setTimeout(() => gainXP(25), 0); say('we did ALL of them!', 2.5); setTempExpr('happy', 2.5);
+    D.bonus = true; state.coins += 50; sfx.fanfare(); pop('🏆'); setTimeout(() => gainXP(25), 0); say('we did ALL of them!', 2.5); setTempExpr('happy', 2.5);
     save(); refreshUI(); renderDaily();
   };
   updateDailyBadge();
@@ -4553,7 +5124,7 @@ function forgive() {
 }
 function refreshGuide() {
   const T = trust(), on = T.guiding && !state.gone;
-  NEEDS.forEach(n => $(n.btn).classList.toggle('guide', on && n.bad()));
+  const glow = {}; NEEDS.forEach(n => glow[n.btn] = glow[n.btn] || (on && n.bad())); for (const b in glow) $(b).classList.toggle('guide', glow[b]);
   if (on && !NEEDS.some(n => n.bad())) {
     T.guiding = false; save();
     setTimeout(() => { say(pick(['I feel so much better. thank you 🧡', 'all better! you\'re the best', 'see? we make a good team']), 3); setTempExpr('happy', 3); hopT = 0.35; }, 300);
@@ -4617,7 +5188,7 @@ function showGoodbye(atBoot) {
 }
 
 // ---------- version + "what's new" ----------
-const GAME_VERSION = '1.3';
+const GAME_VERSION = '1.4';
 const CHANGELOG = [
   { v: '1.3', title: 'Quality of life update', items: [
     ['📸', 'Photo mode', 'Pose Mini Claude, add stickers, pick a frame, then save the picture or hang it in the living room.'],
@@ -4651,7 +5222,7 @@ var discoSpots = [0xff8fd8, 0x7fe9ff, 0xffd86b].map((c, i) => { const l = new TH
 function lightsDark() { return !!state.lightsOff && state.room !== 'outside' && !state.gone; }
 $('t-light').onclick = () => {
   if (state.room === 'outside') { say('I can\'t turn off the sun!', 2); return; }
-  state.lightsOff = !state.lightsOff; sfx.click(); updateSky(); save(); $('t-light').classList.toggle('on', !!state.lightsOff);
+  state.lightsOff = !state.lightsOff; sfx.click(); updateSky(); save(); if (state.lightsOff) questEvent('lights'); $('t-light').classList.toggle('on', !!state.lightsOff);
   if (state.sleeping) return;
   if (state.lightsOff) say(DECOR.disco.g.visible && state.room === 'bedroom' ? 'party mode!!' : pick(['spooky…', 'ooh, cozy', 'it\'s dark… *yawn*', 'the glowy stuff looks so pretty']), 2.2);
   else say(pick(['bright!', 'my eyes!', 'there we go']), 1.6);
@@ -4689,6 +5260,8 @@ function iconFor(kind, id, extra) {
     else if (kind === 'decor') {
       obj = id === 'disco' ? DECOR.disco.g.userData.ball.clone(true) : DECOR[id].g.clone(true);
       if (id === 'catlamp') obj.children[0].children[0].visible = false; // the hanging string
+      if (id === 'glowstars') { obj = new THREE.Group(); [[0, 0, 1.3], [0.42, 0.25, 0.8], [-0.35, 0.3, 0.7], [0.15, -0.38, 0.6]].forEach(([x, y, sc]) => { const m = DECOR.glowstars.g.children[0].clone(); m.material = new THREE.MeshBasicMaterial({ color: 0xf5d76e }); m.position.set(x, y, 0); m.rotation.set(0, 0, x); m.scale.setScalar(sc); obj.add(m); }); }
+      if (id === 'magnets') { const f = mesh(new RoundedBoxGeometry(1.4, 0.85, 0.1, 2, 0.04), M(0xe9f2f7), { z: -0.07, line: 1.03 }); obj.add(f); }
       if (id === 'sweetsign') obj.children.slice(2).forEach(c => c.visible = false); // just the sign, not the picture on the other wall
     }
     else if (kind === 'wd') obj = wardrobeStyles[id].clone(true);
@@ -4719,7 +5292,7 @@ function buyHome(key) {
   if (!x || state.coins < x.cost || state.owned.includes(x.key)) return false;
   state.coins -= x.cost; state.owned.push(x.key); questEvent('buy'); x.use(); applyDecor(); save(); refreshUI();
   pop('🎁'); sfx.buy(); say(pick([`a ${x.name.toLowerCase()}!!`, 'new stuff for the house!', 'I love it!']), 2.5); setTempExpr('happy', 2);
-  toast(`${x.emoji || '🎨'} ${x.name}<small>${x.msg}</small>`, 4200); return true;
+  toast(`${x.emoji || '🎨'} ${x.name}<small>${x.msg}</small>`, 4200); if (homeReady) checkCollectionReward(); return true;
 }
 function startPreview(kind, key, where, tab) {
   if (pv) return;
@@ -4734,7 +5307,7 @@ function startPreview(kind, key, where, tab) {
     claude.rotation.y = Math.atan2(camera.position.x - claude.position.x, camera.position.z - claude.position.z);
   } else {
     const x = HOME_GOODS().find(y => y.key === key); name = x.name; cost = x.cost;
-    const roomFor = key.startsWith('w_') || key.startsWith('fl_') ? (state.room === 'outside' ? 'bedroom' : state.room) : 'bedroom';
+    const roomFor = key.startsWith('w_') || key.startsWith('fl_') ? (state.room === 'outside' ? 'bedroom' : state.room) : (key.startsWith('f_') && DECOR[key.slice(2)] && DECOR[key.slice(2)].room) || 'bedroom';
     state.owned.push(key); x.use();
     if (key.startsWith('w_')) d.rooms[roomFor].wall = key.slice(2);
     if (key.startsWith('fl_')) d.rooms[roomFor].floor = key.slice(3);
@@ -4755,7 +5328,7 @@ function endPreview(buy) {
   mode = 'free'; resetPose(); waitUntil = clock.elapsedTime + 1;
   $('pvBar').classList.remove('show'); document.body.classList.remove('previewing');
   if (buy) { if (p.kind === 'clothes') buyOutfit(p.key); else buyHome(p.key); }
-  else openStore(p.where, p.tab);
+  openStore(p.where, p.tab);
 }
 
 // ---------- photo mode ----------
@@ -4861,6 +5434,7 @@ function frameShot(src) {
   return out;
 }
 function takePhoto() {
+  questEvent('photo');
   $('photoBar').style.visibility = 'hidden';
   renderer.render(scene, camera); // draw now so the picture can be copied in this same moment
   const shot = frameShot(stampStickers(renderer.domElement)); $('photoBar').style.visibility = '';
@@ -4911,7 +5485,884 @@ if (state.seenVersion !== GAME_VERSION) {
   else { state.seenVersion = GAME_VERSION; }
 }
 
-window.MC = { enterPhoto, exitPhoto, takePhoto, startPreview, endPreview, openNews, iconFor, arms, legs, bodyPivot, renderer, gainXP, sendToTimeout, startCooking, openCookbook, openStorage, RECIPES, getCook: () => cook, cookHit, goToRoom, scene, room, living, house, resetPose, head, thumbMode: () => { mode = 'traveling'; target = null; }, openShells, feedFish, travel, setRoom, setTV, goThroughDoor, startActivity, getAct: () => act, hurt, startCare, getMode: () => mode, startGame, endGame, getGame: () => game, claude, camera, controls, state, applyOutfit, applyDecor, goToSleep, wakeUp, startWork, startHolding, giveFood, FOOD, heldPoint, freeze: () => { mode = 'work'; workEnd = 1e9; }, openStore, npcs, greetNPC, refreshLeftovers, eatMeal, foodModel, questEvent, openDaily, dailyState, say, setTempExpr, CAFE, hold: s => { mode = 'free'; target = null; waitUntil = clock.elapsedTime + s; }, crash, leaveHome, trust, forgive, refreshGuide };
+// ---------- home life: dirt, baths, chores and the Claude Collection (behaviour) ----------
+state.dirt ??= 0; state.dishes ??= 0; state.dirtyPlay ??= 0;
+state.grime ||= { stove: 0, tv: 0, table: 0 };
+state.dust ||= { bedroom: [], living: [], kitchen: [], bathroom: [] };
+state.recipesMade ||= {};
+const HOUSE_ROOMS = ['bedroom', 'living', 'kitchen', 'bathroom'];
+const ROOM_LABEL = { bedroom: '🛏️ Bedroom', living: '🛋️ Living room', kitchen: '🍳 Kitchen', bathroom: '🛁 Bathroom' };
+const collItems = () => Object.values(DECOR).filter(o => o.coll === 'claude');
+const COLL_KEYS = () => collItems().map(o => 'f_' + o.id).concat(['w_crab']);
+const collOwned = () => COLL_KEYS().filter(k => state.owned.includes(k)).length;
+function collInRoom(r) {
+  return collItems().filter(o => o.room === r && state.owned.includes('f_' + o.id) && state.decor.items[o.id]).length + (state.decor.rooms[r] && state.decor.rooms[r].wall === 'crab' ? 1 : 0);
+}
+const anyCollRoom = () => HOUSE_ROOMS.some(r => collInRoom(r) >= 4);
+const BATH_BLOCK = [[2.0, 5.3, -6, -3.9], [-1.4, 0.2, -6, -4.9], [-3.9, -2.7, -6, -4.6], [-2.1, -1.1, -1.1, -0.1]];
+function extraBlockers() {
+  const r = state.room, out = [];
+  if (r === 'bathroom') out.push(...BATH_BLOCK);
+  if (r === 'living' && DECOR.record.g.visible) out.push([-6, -5.1, 1.2, 2.8]);
+  if (r === 'living' && DECOR.cbookshelf.g.visible) out.push([-6, -4.4, -4.0, -1.2]);
+  if (r === 'bedroom' && DECOR.pillowfort.g.visible) out.push([-0.9, 1.3, -4.4, -2.5]);
+  return out;
+}
+function freeSpotIn(r) {
+  const bl = (ROOM_BLOCKERS[r] || []).concat(r === 'bathroom' ? BATH_BLOCK : []);
+  for (let i = 0; i < 30; i++) {
+    const p = v3(rand(-4.8, 4.8), 0, rand(-4.2, 4.8));
+    if (!bl.some(([x0, x1, z0, z1]) => p.x > x0 - 0.7 && p.x < x1 + 0.7 && p.z > z0 - 0.7 && p.z < z1 + 0.7)) return p;
+  }
+  return v3(0, 0, 2.5);
+}
+
+// ---------- dirt on him ----------
+let speckN = -1, dirtClock = 0, dustClock = 0, dirtWarned = false, crownUntil = 0;
+const DIRT_LINES = [[30, ['I feel a bit dusty…', 'is that dust on me?']], [50, ['my screen is all smudgy', 'I can barely see through these smudges']], [70, ['ew, I\'m all sticky', 'I think I smell funny…']], [85, ['can I have a bath please? 🛁', 'bath time? pretty please?']]];
+function addDirt(n) { state.dirt = clamp((state.dirt || 0) + n, 0, 100); }
+function dirtFx(t) {
+  const d = state.dirt || 0, bathing = mode === 'bath' && bathS;
+  let n = d < 25 ? 0 : d < 45 ? 3 : d < 70 ? 6 : 10;
+  if (bathing) n = Math.round(bathS.n0 * (1 - bathS.prog));
+  if (state.sleeping) n = 0;
+  if (n !== speckN) { speckN = n; dirtSpecks.children.forEach((s, i) => s.visible = i < n); }
+  stinkLines.visible = d >= 70 && !state.sleeping && !bathing && !state.gone;
+  if (stinkLines.visible) stinkLines.children.forEach(l => { const k = (t * 0.5 + l.userData.ph * 0.33) % 1; l.position.y = 2.6 + k * 0.45; l.material.opacity = Math.sin(k * Math.PI) * 0.8; });
+  const sm = bathing ? (bathS.prog > 0.6 ? 0 : faceFx.smudge) : d >= 70 ? 2 : d >= 45 ? 1 : 0;
+  if (sm !== faceFx.smudge) { faceFx.smudge = sm; lastExpr = null; }
+  crownOnHim.visible = bathing ? bathS.prog > 0.05 && bathS.phase !== 'towel' : t < crownUntil;
+  if (bathing && bathS.phase !== 'towel' && bathS.phase !== 'rinse') crownOnHim.scale.setScalar(0.4 + bathS.prog * 0.6); else if (!bathing) crownOnHim.scale.setScalar(1);
+}
+function homeDecay(sec) {
+  if (state.sleeping || state.gone) return;
+  if (mode !== 'bath') addDirt(0.015 * sec);
+  dustClock += sec; if (dustClock > 300) { dustClock = 0; spawnDust(); }
+  state.grime.tv = Math.min(1, state.grime.tv + sec / 2400);
+  const d = state.dirt;
+  // he mentions it as it builds up
+  const step = DIRT_LINES.filter(([th]) => d >= th).length;
+  if (step > (state.dirtLine || 0) && mode === 'free' && clock.elapsedTime > bubbleUntil + 1) {
+    state.dirtLine = step; say(pick(DIRT_LINES[step - 1][1]), 3); if (step >= 3) setTempExpr('sad', 2);
+    if (step >= 4) { state.dirtAsked = true; }
+  }
+  if (step < (state.dirtLine || 0)) state.dirtLine = step;
+  // left dirty for a long time after asking counts as neglect
+  if (d >= 80 && state.dirtAsked) {
+    state.dirtyPlay += sec;
+    if (state.dirtyPlay > 360 && !dirtWarned) {
+      dirtWarned = true; say('please… I feel really gross. can I have a bath?', 4); setTempExpr('sad', 4);
+      $('b-care').classList.add('guide'); setTimeout(() => refreshGuide(), 15000);
+    }
+    if (state.dirtyPlay > 720 && mode === 'free') { state.dirtyPlay = 0; state.dirtAsked = false; dirtWarned = false; dirtyStrike(); }
+  } else state.dirtyPlay = Math.max(0, state.dirtyPlay - sec * 2);
+}
+function dirtyStrike() {
+  if (state.gone) return;
+  setTempExpr('sad', 6); say('I asked for a bath so many times…', 3.5);
+  const T = trust(); T.strikes++; T.last = Date.now(); save();
+  if (T.strikes >= 2) setTimeout(leaveHome, 3000);
+  else setTimeout(() => {
+    if (state.gone) return;
+    openPanel(`<div class="forgive"><div class="fBig">🥺</div><h2>I felt really yucky…</h2>
+      <p>I stayed dirty for a long time, even after I asked for a bath. I'm not mad, I promise.</p>
+      <p><b>Can we try again?</b> A bath is in <b>Care</b>, and it only takes a minute 🛁</p>
+      <p class="sub">If I get ignored like that again before I've had a few good days, I'll have to find a home that can look after me.</p>
+      <button id="fOk" class="primary">I'll take better care of you 🧡</button></div>`);
+    $('fOk').onclick = () => { closePanel(); trust().guiding = true; save(); refreshGuide(); say('thank you… a bath would be a great start', 3); };
+  }, 3200);
+}
+NEEDS.push({ key: 'bath', btn: 'b-care', label: 'give me a bath 🛁', bad: () => (state.dirt || 0) >= 60 });
+
+// ---------- HUD shared by baths and vacuuming ----------
+const hh = document.createElement('div'); hh.id = 'homeHud'; hh.className = 'aeroPanel';
+hh.innerHTML = '<b id="hhTitle"></b><span id="hhMsg"></span><div class="hhBar"><i id="hhFill"></i></div><button id="hhGo" class="primary"></button><button id="hhStop">Stop</button>';
+$('app').appendChild(hh);
+function hud2(title, msg, fill, go) {
+  hh.classList.add('show'); $('hhTitle').textContent = title; $('hhMsg').textContent = msg;
+  $('hhFill').style.width = Math.round(clamp(fill, 0, 1) * 100) + '%';
+  $('hhGo').style.display = go ? '' : 'none'; if (go) { $('hhGo').textContent = go.label; $('hhGo').disabled = !go.on; }
+}
+const hideHud2 = () => hh.classList.remove('show');
+$('hhStop').onclick = () => { if (mode === 'bath') endBath(false); else if (mode === 'vacuum') endVacuum(); };
+$('hhGo').onclick = () => { if (mode === 'bath' && bathS && bathS.phase === 'ready') { bathS.phase = 'rinse'; bathS.t0 = clock.elapsedTime; fogUntil = clock.elapsedTime + 40; drawFog(0); } };
+
+// ---------- bath time ----------
+let bathS = null;
+const bathDuckG = new THREE.Group(); tub.add(bathDuckG); duck(bathDuckG, 0, 0, 0, 1.6); bathDuckG.visible = false;
+const showerDrops = new THREE.Group(); bath.add(showerDrops); showerDrops.visible = false;
+for (let i = 0; i < 40; i++) showerDrops.add(mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.22, 4), new THREE.MeshBasicMaterial({ color: 0x9fdcff }), { x: 3.6 + rand(-0.35, 0.35), y: rand(1.2, 4), z: -5.25 + rand(-0.35, 0.35), shadow: false }));
+function startBath() {
+  closePanel();
+  if (state.sleeping || state.crashed || state.gone) return;
+  if (mode !== 'free' && mode !== 'activity') { say('busy right now!', 1.4); return; }
+  if (act) stopActivity(); if (held) dropHeld(true);
+  goToRoom('bathroom', () => { if (mode === 'free') beginBath(); });
+}
+function beginBath() {
+  const d = state.dirt || 0;
+  mode = 'bath'; target = null; resetPose();
+  bathS = { phase: 'walk', prog: 0, t0: clock.elapsedTime, n0: d < 25 ? 2 : d < 45 ? 3 : d < 70 ? 6 : 10, cam: camera.position.clone(), tgt: controls.target.clone(), lastFoam: 0, lastSplash: 0 };
+  bathDuckG.visible = true; tubFoam.visible = true; tubFoam.scale.setScalar(0.4);
+  controls.enabled = false; camera.position.set(7.6, 5.4, 2.4); controls.target.set(3.2, 1.5, -4.4);
+  say(pick(['bath time!!', 'bubbles!!', 'splish splash!']), 2); setTempExpr('happy', 2); sfx.chirp(1.2);
+  hud2('🛁 Bath time', 'Hold and drag over Mini Claude to scrub him!', 0, { label: '🚿 Rinse', on: false });
+  refreshUI();
+}
+const TUB_IN = v3(3.6, 0.55, -4.85), TUB_OUT = v3(3.6, 0, -3.1);
+function updateBath(dt, t) {
+  const B = bathS; if (!B) return false;
+  const camYaw = Math.atan2(camera.position.x - TUB_IN.x, camera.position.z - TUB_IN.z);
+  bathDuckG.position.set(Math.cos(t * 0.6) * 0.9, 1.27 + Math.sin(t * 3) * 0.02, Math.sin(t * 0.6) * 0.45); bathDuckG.rotation.y = -t * 0.6;
+  if (B.phase === 'walk') {
+    const moving = walkTo(TUB_OUT, dt, 1.3, 0.05);
+    if (!moving || t - B.t0 > 8) { B.phase = 'hop'; B.t0 = t; B.from = claude.position.clone(); sfx.whoosh && sfx.whoosh(); applyOutfit('swim'); pop('✨'); say('swimsuit on!', 1.4); }
+    return moving;
+  }
+  if (B.phase === 'hop') {
+    const k = clamp((t - B.t0) / 0.7, 0, 1);
+    claude.position.lerpVectors(B.from, TUB_IN, k); claude.position.y = TUB_IN.y * k + Math.sin(k * Math.PI) * 1.4;
+    claude.rotation.y = camYaw; legs.forEach(l => l.pivot.rotation.x = -k * Math.PI / 2);
+    if (k >= 1) { B.phase = 'scrub'; noise(0.5, 0.25, 0, 'lowpass', 1500, 300); popAt(TUB_IN.clone().add(v3(0, 1.2, 0)), '💦'); tubFoam.scale.setScalar(1); say(pick(['ahh, warm water', 'so many bubbles!', 'quack quack, duck']), 2); }
+    return false;
+  }
+  claude.position.copy(TUB_IN); claude.rotation.y = camYaw;
+  legs.forEach(l => l.pivot.rotation.x = -Math.PI / 2);
+  if (B.phase === 'scrub' || B.phase === 'ready') {
+    const splash = Math.sin(t * 5);
+    arms.forEach((a, i) => { a.pivot.rotation.x = -0.9 + Math.sin(t * 4 + i * 2) * 0.35; a.pivot.rotation.z = (0.6 + Math.max(0, splash) * 0.3) * a.s; });
+    head.rotation.z = Math.sin(t * 1.5) * 0.06;
+    if (t > B.lastSplash + 2.4) { B.lastSplash = t; if (Math.random() < 0.5) { noise(0.25, 0.12, 0, 'lowpass', 1200, 400); popAt(TUB_IN.clone().add(v3(rand(-0.8, 0.8), 1.2, 0.4)), pick(['💦', '🫧'])); } }
+    foamOnHim.visible = true; const nf = Math.round(B.prog * foamOnHim.children.length); foamOnHim.children.forEach((f, i) => f.visible = i < nf);
+    hud2('🛁 Bath time', B.phase === 'ready' ? 'All scrubbed! Rinse him off.' : 'Hold and drag over Mini Claude to scrub him!', B.prog, { label: '🚿 Rinse', on: B.phase === 'ready' });
+    return false;
+  }
+  if (B.phase === 'rinse') {
+    const k = (t - B.t0) / 2.6;
+    showerDrops.visible = true; showerDrops.children.forEach(dp => { dp.position.y -= dt * 6; if (dp.position.y < 1.2) dp.position.y = 4; });
+    if (t > B.lastSplash + 0.3) { B.lastSplash = t; noise(0.35, 0.1, 0, 'highpass', 3000, 2000); }
+    arms.forEach(a => { a.pivot.rotation.x = -2.5; a.pivot.rotation.z = 0.5 * a.s; }); setTempExpr('happy', 1);
+    const nf = Math.round(foamOnHim.children.length * (1 - k)); foamOnHim.children.forEach((f, i) => f.visible = i < nf);
+    tubFoam.scale.setScalar(Math.max(0.01, 1 - k)); crownOnHim.scale.setScalar(Math.max(0.01, 1 - k));
+    hud2('🚿 Rinsing…', 'wheee!', 1, null);
+    if (k >= 1) {
+      showerDrops.visible = false; foamOnHim.visible = false; tubFoam.visible = false;
+      B.phase = 'towel'; B.t0 = t; B.from = claude.position.clone(); resetPose(); towelWrap.visible = true; sfx.plop();
+      say(pick(['squeaky clean!!', 'I\'m so fresh!', 'clean as a brand new laptop']), 2.5); setTempExpr('happy', 4);
+    }
+    return false;
+  }
+  if (B.phase === 'towel') {
+    const k = clamp((t - B.t0) / 0.6, 0, 1);
+    claude.position.lerpVectors(B.from, TUB_OUT, k); claude.position.y = Math.sin(k * Math.PI) * 1.2;
+    bodyPivot.rotation.z = Math.sin(t * 22) * 0.06 * (t - B.t0 < 2 ? 1 : 0); // a little shiver
+    arms.forEach(a => { a.pivot.rotation.x = -0.4; a.pivot.rotation.z = 0.2 * a.s; });
+    hud2('🧺 All done!', 'Wrapped up in a fluffy towel', 1, null);
+    if (t - B.t0 > 3.2) endBath(true);
+    return k < 1;
+  }
+  return false;
+}
+function endBath(done) {
+  const B = bathS; if (!B) return;
+  bathS = null; mode = 'free'; resetPose(); claude.position.copy(TUB_OUT); claude.position.y = 0; if (wearing === 'swim') applyOutfit(state.outfit);
+  bathDuckG.visible = false; tubFoam.visible = false; showerDrops.visible = false; foamOnHim.visible = false; towelWrap.visible = false; bodyPivot.rotation.z = 0;
+  controls.enabled = true; camera.position.copy(B.cam); controls.target.copy(B.tgt); hideHud2();
+  if (done) {
+    setTimeout(() => { if (mode === 'free' && state.room === 'bathroom') startActivity('fogheart'); }, 700);
+    state.dirt = 0; state.dirtAsked = false; state.dirtyPlay = 0; state.dirtLine = 0; dirtWarned = false;
+    state.fun = clamp(state.fun + 12, 0, statMax()); state.health = clamp(state.health + 5, 0, statMax());
+    questEvent('bath'); gainXP(5);
+    if (state.owned.includes('f_foamcrown') && state.decor.items.foamcrown) { crownUntil = clock.elapsedTime + 60; setTimeout(() => say('I\'m the bath king! 👑', 2.5), 2600); }
+  } else {
+    state.dirt = Math.max(0, state.dirt * (1 - B.prog * 0.6));
+    say(B.prog > 0.5 ? 'half clean is still clean… right?' : 'aww, I was having fun', 2);
+  }
+  waitUntil = clock.elapsedTime + 2; refreshGuide(); save(); refreshUI();
+}
+let scrubbing = false, lastScrub = null;
+canvas.addEventListener('pointerdown', e => { if (mode === 'bath' && bathS && bathS.phase === 'scrub') { scrubbing = true; lastScrub = [e.clientX, e.clientY]; } });
+addEventListener('pointerup', () => { scrubbing = false; });
+canvas.addEventListener('pointermove', e => {
+  if (!scrubbing || mode !== 'bath' || !bathS || bathS.phase !== 'scrub') return;
+  const r = canvas.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+  const c = screenOf(claude.position.clone().add(v3(0, 1.5, 0))), c2 = screenOf(claude.position.clone().add(v3(1, 1.5, 0)));
+  const rad = Math.hypot(c2.x - c.x, c2.y - c.y) * 1.25, moved = Math.hypot(e.clientX - lastScrub[0], e.clientY - lastScrub[1]);
+  lastScrub = [e.clientX, e.clientY];
+  if (Math.hypot(x - c.x, y - c.y) > rad || moved < 1) return;
+  bathS.prog = Math.min(1, bathS.prog + moved / 2400);
+  const t = clock.elapsedTime;
+  if (t > bathS.lastFoam + 0.12) {
+    bathS.lastFoam = t; tone('sine', rand(700, 1100), rand(1200, 1600), 0.06, 0.05);
+    const el = document.createElement('div'); el.className = 'pop'; el.textContent = '🫧'; el.style.left = x + 'px'; el.style.top = y + 'px'; el.style.fontSize = rand(18, 30) + 'px'; $('app').appendChild(el); setTimeout(() => el.remove(), 1200);
+  }
+  if (bathS.prog >= 1) { bathS.phase = 'ready'; sfx.perfect(); say(pick(['all scrubbed!', 'that tickles!! ok I\'m clean', 'now rinse me off!']), 2.2); setTempExpr('happy', 2); }
+});
+
+// ---------- chores: dishes, stove, TV dust, crumbs, dust bunnies ----------
+const dustMeshes = { bedroom: [], living: [], kitchen: [], bathroom: [] };
+function spawnDust() {
+  const r = pick(HOUSE_ROOMS), list = state.dust[r];
+  if (list.length >= 3 || r === state.room) return;
+  const p = freeSpotIn(r); list.push([+p.x.toFixed(2), +p.z.toFixed(2)]); refreshChoreVisuals();
+}
+const totalDust = () => HOUSE_ROOMS.reduce((a, r) => a + state.dust[r].length, 0);
+function refreshChoreVisuals() {
+  dirtyDishes.children.forEach((p, i) => p.visible = i < state.dishes);
+  stoveGrime.children.forEach((g, i) => g.visible = i < state.grime.stove * 2);
+  tvDust.material.opacity = state.grime.tv * 0.5;
+  crumbs.visible = !!state.grime.table;
+  HOUSE_ROOMS.forEach(r => {
+    const want = state.dust[r], have = dustMeshes[r];
+    while (have.length > want.length) ROOM_GROUP[r].remove(have.pop());
+    while (have.length < want.length) { const b = makeDustBunny(); ROOM_GROUP[r].add(b); have.push(b); }
+    have.forEach((b, i) => { b.position.set(want[i][0], 0, want[i][1]); b.rotation.y = i * 2.1; b.scale.setScalar(1); });
+  });
+}
+const CHORES = {
+  dishes: { name: 'Wash the dishes', e: '🍽️', room: 'kitchen', coins: 3, count: () => state.dishes, unit: 'plate', spot: () => v3(-2.2, 0, -4.35), look: () => v3(-2.2, 1, -6) },
+  stove:  { name: 'Clean the stove', e: '🍳', room: 'kitchen', coins: 8, count: () => state.grime.stove ? 1 : 0, unit: 'stove', spot: () => v3(0.9, 0, -4.3), look: () => v3(0.9, 1, -6) },
+  table:  { name: 'Wipe the table', e: '🧽', room: 'kitchen', coins: 4, count: () => state.grime.table ? 1 : 0, unit: 'table', spot: () => v3(1.9, 0, 2.75), look: () => v3(1.9, 1, 1.3) },
+  tv:     { name: 'Dust the TV', e: '📺', room: 'living', coins: 5, count: () => state.grime.tv > 0.35 ? 1 : 0, unit: 'TV', spot: () => v3(0.5, 0, -4.1), look: () => v3(0.5, 1.6, -6) },
+};
+let chore = null;
+function startChore(kind) {
+  const C = CHORES[kind];
+  closePanel(); if (!C.count()) return;
+  if (state.sleeping || state.crashed) return;
+  if (mode !== 'free' && mode !== 'activity') { say('busy right now!', 1.4); return; }
+  if (act) stopActivity(); if (held) dropHeld(true);
+  goToRoom(C.room, () => { if (mode !== 'free') return; mode = 'chore'; target = null; chore = { kind, C, phase: 'walk', t0: clock.elapsedTime, done: 0 }; say(pick(['chore time!', 'let\'s make it sparkle', 'I\'ll help!']), 2); refreshUI(); });
+}
+function updateChore(dt, t) {
+  const K = chore; if (!K) return false;
+  if (K.phase === 'walk') {
+    const moving = walkTo(K.C.spot(), dt, 1.4, 0.05);
+    if (!moving || t - K.t0 > 8) { K.phase = 'do'; openScrub(K.kind); }
+    return moving;
+  }
+  turnToward(K.C.look().x, K.C.look().z, dt, 6);
+  arms.forEach((a, i) => { a.pivot.rotation.x = -1.3 + Math.sin(t * 9 + i * 3) * 0.25; a.pivot.rotation.z = (0.15 + Math.cos(t * 9 + i * 3) * 0.12) * a.s; });
+  head.rotation.x = 0.2; bodyPivot.position.y = Math.abs(Math.sin(t * 9)) * 0.02;
+  return false;
+}
+function endChore(cleaned) {
+  const K = chore; chore = null; mode = 'free'; resetPose(); head.rotation.x = 0; waitUntil = clock.elapsedTime + 2;
+  if (K && cleaned) {
+    const coins = cleaned * K.C.coins; state.coins += coins; gainXP(2 + cleaned); questEvent('chore');
+    if (K.kind === 'dishes') { state.dishes = Math.max(0, state.dishes - cleaned); questEvent('dishes', cleaned); }
+    if (K.kind === 'stove') state.grime.stove = 0;
+    if (K.kind === 'table') state.grime.table = 0;
+    if (K.kind === 'tv') state.grime.tv = 0;
+    pop('🪙'); sfx.coin(); say(pick(['sparkly clean!', 'look how shiny!', 'teamwork!']) + ` +${coins} coins`, 2.5); setTempExpr('happy', 2);
+  }
+  refreshChoreVisuals(); save(); refreshUI();
+}
+// the scrubbing minigame: wipe the grime off with the cursor
+const sc = document.createElement('div'); sc.id = 'scrubOv';
+sc.innerHTML = '<div class="scrubWin aeroPanel"><b id="scTitle"></b><span id="scMsg"></span><canvas id="scCv" width="360" height="300"></canvas><div class="hhBar"><i id="scFill"></i></div><button id="scStop">Done for now</button></div>';
+$('app').appendChild(sc);
+let scrub = null;
+const scCv = $('scCv'), scG = scCv.getContext('2d');
+function drawScrubBase(kind, g) {
+  const W = 360, H = 300;
+  g.clearRect(0, 0, W, H);
+  if (kind === 'dishes') {
+    g.fillStyle = '#ffffff'; g.beginPath(); g.arc(180, 150, 128, 0, 7); g.fill(); g.strokeStyle = '#9fd3f5'; g.lineWidth = 8; g.beginPath(); g.arc(180, 150, 104, 0, 7); g.stroke();
+    g.strokeStyle = '#d9e4ec'; g.lineWidth = 3; g.beginPath(); g.arc(180, 150, 128, 0, 7); g.stroke();
+  } else if (kind === 'stove') {
+    g.fillStyle = '#2b2f3a'; g.beginPath(); g.roundRect(30, 20, 300, 260, 18); g.fill();
+    g.strokeStyle = '#55595f'; g.lineWidth = 10; [[110, 95], [250, 95], [110, 210], [250, 210]].forEach(([x, y]) => { g.beginPath(); g.arc(x, y, 44, 0, 7); g.stroke(); });
+  } else if (kind === 'tv') {
+    g.fillStyle = '#2b2f3a'; g.beginPath(); g.roundRect(10, 40, 340, 210, 12); g.fill();
+    const gr = g.createLinearGradient(0, 50, 360, 250); gr.addColorStop(0, '#20242e'); gr.addColorStop(1, '#0c0e13'); g.fillStyle = gr; g.fillRect(24, 54, 312, 182);
+    g.fillStyle = 'rgba(255,255,255,.07)'; g.beginPath(); g.moveTo(24, 54); g.lineTo(150, 54); g.lineTo(70, 236); g.lineTo(24, 236); g.fill();
+  } else {
+    g.fillStyle = '#b9784a'; g.beginPath(); g.arc(180, 150, 140, 0, 7); g.fill(); g.strokeStyle = '#a86a3f'; g.lineWidth = 3; for (let i = 0; i < 6; i++) { g.beginPath(); g.arc(180, 150, 30 + i * 20, 0.3 * i, 0.3 * i + 2); g.stroke(); }
+  }
+}
+function makeGrime(kind) {
+  const cv = document.createElement('canvas'); cv.width = 360; cv.height = 300; const g = cv.getContext('2d');
+  if (kind === 'tv') { g.fillStyle = 'rgba(200,190,175,.9)'; g.fillRect(24, 54, 312, 182); for (let i = 0; i < 160; i++) { g.fillStyle = 'rgba(150,140,125,.8)'; g.beginPath(); g.arc(rand(24, 336), rand(54, 236), rand(2, 6), 0, 7); g.fill(); } return cv; }
+  const cols = kind === 'stove' ? ['#6b4a2a', '#8a5a2a', '#4a3020'] : kind === 'table' ? ['#e0a42a', '#c58b57', '#8a5a3a'] : ['#c0603f', '#e0a42a', '#8a5a3a', '#6fae5a'];
+  const n = kind === 'table' ? 40 : 14;
+  for (let i = 0; i < n; i++) {
+    g.fillStyle = pick(cols); const a = Math.random() * Math.PI * 2, r = Math.sqrt(Math.random()) * 95, x = 180 + Math.cos(a) * r, y = 150 + Math.sin(a) * r * 0.9;
+    g.beginPath(); if (kind === 'table') g.arc(x, y, rand(4, 8), 0, 7); else g.ellipse(x, y, rand(14, 34), rand(10, 24), Math.random() * 3, 0, 7); g.fill();
+  }
+  if (kind === 'table') { g.strokeStyle = 'rgba(200,90,60,.7)'; g.lineWidth = 9; g.beginPath(); g.arc(rand(130, 230), rand(110, 190), 30, 0, 7); g.stroke(); }
+  return cv;
+}
+function grimeLeft(cv) {
+  const d = cv.getContext('2d').getImageData(0, 0, 360, 300).data; let n = 0;
+  for (let i = 3; i < d.length; i += 4 * 7) if (d[i] > 40) n++;
+  return n;
+}
+function openScrub(kind) {
+  const C = CHORES[kind], total = kind === 'dishes' ? Math.min(3, state.dishes) : 1;
+  scrub = { kind, C, total, i: 0, grime: null, n0: 1, moves: 0, last: null, down: false };
+  nextScrubItem(); sc.classList.add('show');
+}
+function nextScrubItem() {
+  const S = scrub; S.grime = makeGrime(S.kind); S.n0 = grimeLeft(S.grime) || 1; drawScrub();
+  $('scTitle').textContent = `${S.C.e} ${S.C.name}`;
+  $('scMsg').textContent = S.total > 1 ? `Scrub the ${S.C.unit} clean! (${S.i + 1} of ${S.total}) · +${S.C.coins} 🪙 each` : `Scrub the ${S.C.unit} clean! · +${S.C.coins} 🪙`;
+  $('scFill').style.width = '0%';
+}
+function drawScrub() { drawScrubBase(scrub.kind, scG); scG.drawImage(scrub.grime, 0, 0); }
+function scrubAt(e) {
+  const S = scrub; if (!S || !S.down) return;
+  const r = scCv.getBoundingClientRect(), x = (e.clientX - r.left) * 360 / r.width, y = (e.clientY - r.top) * 300 / r.height;
+  const g = S.grime.getContext('2d'); g.globalCompositeOperation = 'destination-out';
+  g.lineWidth = 46; g.lineCap = 'round'; g.beginPath(); g.moveTo(S.last ? S.last[0] : x, S.last ? S.last[1] : y); g.lineTo(x, y); g.stroke(); g.globalCompositeOperation = 'source-over';
+  S.last = [x, y]; drawScrub();
+  if (++S.moves % 6 === 0) {
+    tone('sine', rand(500, 800), rand(900, 1300), 0.05, 0.04);
+    const left = grimeLeft(S.grime) / S.n0; $('scFill').style.width = Math.round((1 - left) * 100) + '%';
+    if (left < 0.06) {
+      S.i++; sfx.perfect(); popAt(claude.position.clone().add(v3(0, 2.6, 0)), '✨');
+      if (S.i >= S.total) { closeScrub(S.i); return; }
+      setTimeout(nextScrubItem, 250);
+    }
+  }
+}
+scCv.addEventListener('pointerdown', e => { if (scrub) { scrub.down = true; scrub.last = null; scrubAt(e); } });
+scCv.addEventListener('pointermove', scrubAt);
+addEventListener('pointerup', () => { if (scrub) { scrub.down = false; scrub.last = null; } });
+$('scStop').onclick = () => closeScrub(scrub ? scrub.i : 0);
+function closeScrub(n) { scrub = null; sc.classList.remove('show'); endChore(n); }
+
+// vacuuming: he rides the vacuum and slurps up dust bunnies
+let vac = null;
+function startVacuum(r) {
+  closePanel();
+  r = r || (state.room !== 'outside' && state.dust[state.room].length ? state.room : HOUSE_ROOMS.slice().sort((a, b) => state.dust[b].length - state.dust[a].length)[0]);
+  if (!state.dust[r].length) { say('no dust bunnies anywhere!', 2); return; }
+  if (state.sleeping || state.crashed) return;
+  if (mode !== 'free' && mode !== 'activity') { say('busy right now!', 1.4); return; }
+  if (act) stopActivity(); if (held) dropHeld(true);
+  goToRoom(r, () => {
+    if (mode !== 'free') return;
+    mode = 'vacuum'; target = null; resetPose(); vac = { room: r, pick: null, got: 0, total: state.dust[r].length, suck: null, t0: clock.elapsedTime, hum: 0 };
+    vacuum.visible = true; say(pick(['vroom vroom!', 'dust bunnies, beware!', 'vacuum ride!!']), 2); setTempExpr('happy', 2); refreshUI();
+  });
+}
+function updateVacuum(dt, t) {
+  const V = vac; if (!V) return false;
+  const list = state.dust[V.room], meshes = dustMeshes[V.room];
+  vacuum.position.set(claude.position.x, 0, claude.position.z); vacuum.rotation.y = claude.rotation.y;
+  claude.position.y = 0.3; legs.forEach(l => l.pivot.rotation.x = -Math.PI / 2 + 0.3); arms.forEach(a => { a.pivot.rotation.x = -1.1; a.pivot.rotation.z = 0.25 * a.s; });
+  bodyPivot.position.y = Math.sin(t * 30) * 0.015;
+  if (t > V.hum) { V.hum = t + 0.28; noise(0.32, 0.05, 0, 'bandpass', 500, 520, 2); }
+  hud2('🧹 Vacuuming', 'Click a dust bunny to steer him there!', V.got / Math.max(1, V.total), null);
+  if (V.suck) {
+    const k = clamp((t - V.suck.t0) / 0.6, 0, 1), b = V.suck.mesh, nose = claude.position.clone().add(v3(Math.sin(claude.rotation.y) * 1.0, 0.1, Math.cos(claude.rotation.y) * 1.0));
+    b.position.lerpVectors(V.suck.from, nose, k); b.scale.setScalar(Math.max(0.01, 1 - k)); b.rotation.y += dt * 20;
+    if (k >= 1) {
+      const i = meshes.indexOf(b); if (i >= 0) { list.splice(i, 1); meshes.splice(i, 1); ROOM_GROUP[V.room].remove(b); }
+      V.suck = null; V.got++; state.coins += 2; questEvent('dust'); sfx.pop && sfx.pop(); popAt(claude.position.clone().add(v3(0, 2.4, 0)), '🪙');
+      if (!list.length) { endVacuum(); return false; }
+    }
+    return false;
+  }
+  if (!list.length) { endVacuum(); return false; }
+  let i = V.pick != null && V.pick < list.length ? V.pick : -1;
+  if (i < 0) { let best = 1e9; list.forEach(([x, z], j) => { const d = Math.hypot(x - claude.position.x, z - claude.position.z); if (d < best) { best = d; i = j; } }); }
+  const goal = v3(list[i][0], 0, list[i][1]);
+  const moving = walkTo(goal, dt, 2.2, 0.95);
+  if (!moving) { V.suck = { mesh: meshes[i], from: meshes[i].position.clone(), t0: t }; V.pick = null; tone('sawtooth', 300, 900, 0.5, 0.06); }
+  return false;
+}
+function endVacuum() {
+  const V = vac; vac = null; vacuum.visible = false; mode = 'free'; resetPose(); claude.position.y = 0; hideHud2(); waitUntil = clock.elapsedTime + 2;
+  if (V && V.got) { questEvent('chore'); gainXP(2 + V.got); say(pick(['spotless!', 'bye bye, dust bunnies', 'that was so fun']) + ` +${V.got * 2} coins`, 2.5); setTempExpr('happy', 2); }
+  refreshChoreVisuals(); save(); refreshUI();
+}
+
+// chores live in the Care menu, next to his bath
+function homeCareHtml() {
+  const d = Math.round(state.dirt || 0);
+  const bathCard = `<div class="card ${d >= 60 ? 'wantIt' : ''}"><div class="big">🛁</div><div class="name">Bath</div><div class="desc">${d >= 70 ? 'He really needs one!' : d >= 40 ? 'He\'s getting a bit dusty.' : 'He\'s pretty clean, but bubbles are fun.'} Dirt: ${d}%</div><button id="careBath">Bath time!</button></div>`;
+  const ch = Object.entries(CHORES).map(([k, C]) => { const n = C.count(); return `<div class="card ${n ? '' : 'off'}"><div class="big">${C.e}</div><div class="name">${C.name}</div><div class="desc">${n ? (k === 'dishes' ? `${n} dirty plate${n > 1 ? 's' : ''} · +${C.coins} 🪙 each` : `+${C.coins} 🪙`) : 'Already clean ✨'}</div><button data-chore="${k}" ${n ? '' : 'disabled'}>${n ? 'Clean it' : 'Clean'}</button></div>`; }).join('');
+  const dn = totalDust();
+  const vacCard = `<div class="card ${dn ? '' : 'off'}"><div class="big">🧹</div><div class="name">Vacuum</div><div class="desc">${dn ? `${dn} dust bunn${dn > 1 ? 'ies' : 'y'} around the house · +2 🪙 each` : 'No dust bunnies ✨'}</div><button id="careVac" ${dn ? '' : 'disabled'}>Ride the vacuum</button></div>`;
+  const brushCard = `<div class="card"><div class="big">🪥</div><div class="name">Brush his screen</div><div class="desc">A quick polish at the sink. Free!</div><button id="careBrush">Brush</button></div>`;
+  return `<p class="sub" style="margin-top:2px">Keep him clean and the house tidy. Chores earn coins! 🪙</p><div class="grid">${bathCard}${brushCard}${ch}${vacCard}</div>`;
+}
+function homeCareBind() {
+  $('careBath').onclick = startBath;
+  $('careBrush').onclick = () => { closePanel(); if (state.sleeping || (mode !== 'free' && mode !== 'activity')) { say('busy right now!', 1.4); return; } if (act) stopActivity(); goToRoom('bathroom', () => startActivity('brush', true)); };
+  $('panel').querySelectorAll('[data-chore]').forEach(b => b.onclick = () => startChore(b.dataset.chore));
+  if ($('careVac')) $('careVac').onclick = () => startVacuum();
+}
+
+// events from the rest of the game
+function homeEvent(id) {
+  if (id === 'cook') {
+    state.dishes = Math.min(6, state.dishes + 1); state.grime.stove = Math.min(3, state.grime.stove + 1); addDirt(6);
+    const m = state.meals[state.meals.length - 1]; if (m) state.recipesMade[m.id] = Math.max(state.recipesMade[m.id] || 0, m.stars || 1);
+    drawRecipeBoard();
+  }
+  if (id === 'feed') { if (act && act.id === 'dine') { state.dishes = Math.min(6, state.dishes + 1); state.grime.table = 1; addDirt(3); } else addDirt(1); }
+  if (id === 'town') addDirt(5);
+  if (id === 'game') addDirt(4);
+  refreshChoreVisuals();
+}
+function homeArrive(dest) {
+  if (!HOUSE_ROOMS.includes(dest)) return;
+  const D = state.collDay ||= {};
+  const key = dayKey() + dest;
+  if (collInRoom(dest) >= 4 && !D[key]) {
+    D[key] = 1; setTimeout(() => { if (mode === 'free' || mode === 'activity') { say(pick(['this room is so me! 🧡', 'look at all my stuff!!', 'it\'s like the room was made for me']), 3); setTempExpr('happy', 3); hopT = 0.35; } }, 1200);
+    questEvent('collection');
+  }
+}
+
+// ---------- Claude Collection: things he does with them ----------
+const RECORDS = [['base', 'Cozy tunes', 0xd9643f], ['space', 'Space waves', 0x4c8fe0], ['bedtime', 'Lullabies', 0xc77de0], ['minigames', 'Arcade beats', 0x6cc070]];
+function recordTrack() {
+  if (!state.record || state.room === 'outside' || !DECOR.record.g.visible && !(state.owned.includes('f_record') && state.decor.items.record)) return null;
+  return state.record;
+}
+const hasDecor = k => state.owned.includes('f_' + k) && !!state.decor.items[k];
+const cookieProp = mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.035, 14), M(0xc58b57), { line: 1.1 }); cookieProp.visible = false; arms[1].hand.add(cookieProp); cookieProp.position.set(0, -0.12, 0.08); cookieProp.rotation.x = Math.PI / 2;
+const clothProp = mesh(new RoundedBoxGeometry(0.2, 0.06, 0.2, 2, 0.02), M(0x7d8fe8), { line: 1.1 }); clothProp.visible = false; arms[1].hand.add(clothProp); clothProp.position.set(0, -0.12, 0.06);
+function legWalk(t, on) { const sw = on ? Math.sin(t * 9) * 0.55 : 0; legs[0].pivot.rotation.x = sw; legs[1].pivot.rotation.x = -sw; }
+const PLACES = ['Japan!', 'Brazil!', 'Iceland!', 'the beach!', 'Australia!', 'the moon? oh wait', 'Canada!', 'Italy, for pizza!', 'the middle of the ocean… hmm'];
+const BUG_LINES = ['so, duck… the function returns undefined', 'and the loop never ends…', 'I checked everything twice…', 'wait.', 'OH. it was a typo! thanks duck!'];
+Object.assign(ACTIVITIES, {
+  cbook: {
+    ok: () => DECOR.cbookshelf.g.visible, say: ['book time!', 'what should I read…', 'story time'],
+    spot: () => v3(-4.2, 0, -2.05), dur: [20, 26], exit: () => v3(0.6, 0, -2.6),
+    begin() { act.sub = 'climb'; act.ts = clock.elapsedTime; claude.rotation.y = -Math.PI / 2; },
+    update(dt, t) {
+      const L = DECOR.cbookshelf.g.userData, k = t - act.ts;
+      if (act.sub === 'climb') {
+        claude.position.y = Math.min(1.1, k * 0.8); claude.position.x = -4.2 - Math.min(0.2, k * 0.15); claude.rotation.y = -Math.PI / 2;
+        arms.forEach((a, i) => { a.pivot.rotation.x = -2.6 + Math.sin(t * 6 + i * Math.PI) * 0.3; a.pivot.rotation.z = 0.3 * a.s; });
+        legs.forEach((l, i) => l.pivot.rotation.x = Math.sin(t * 6 + i * Math.PI) * 0.4);
+        if (k > 1.8) { act.sub = 'pick'; act.ts = t; say(pick(['this one!', 'ooh, a mystery', 'found it!']), 1.6); }
+      } else if (act.sub === 'pick') {
+        claude.position.y = Math.max(0, 1.1 - k * 1.2); L.book.visible = true; L.book.rotation.x = 0.3; L.book.position.set(0, 1.15, 0.55);
+        arms.forEach(a => { a.pivot.rotation.x = -1.2; a.pivot.rotation.z = 0.2 * a.s; });
+        if (k > 1.0) { act.sub = 'walk'; act.ts = t; claude.position.y = 0; }
+      } else if (act.sub === 'walk') {
+        const moving = walkTo(v3(0.6, 0, -2.6), dt, 1.3, 0.05); legWalk(t, moving);
+        arms.forEach(a => { a.pivot.rotation.x = -1.2; a.pivot.rotation.z = 0.2 * a.s; });
+        if (!moving || k > 7) { act.sub = 'read'; act.ts = t; seatPose(0.85, Math.PI); claude.position.set(0.6, claude.position.y, -1.5); sfx.plop(); L.book.rotation.x = 0.9; act.nextFx = t + 2; }
+      } else {
+        seatPose(0.85, Math.PI); claude.position.set(0.6, claude.position.y, -1.5);
+        arms.forEach(a => { a.pivot.rotation.x = -1.25; a.pivot.rotation.z = -0.05 * a.s; }); head.rotation.x = 0.25;
+        if (t > act.nextFx) { act.nextFx = t + rand(3, 5); popAt(claude.position.clone().add(v3(0, 2.6, 0)), pick(['📖', '✨', '❓', '💭'])); if (Math.random() < 0.5) say(pick(['I can\'t put it down!', 'chapter three… the crab strikes back', 'plot twist!!', 'one more page…']), 2); }
+      }
+    },
+    end() { DECOR.cbookshelf.g.userData.book.visible = false; head.rotation.x = 0; state.fun = clamp(state.fun + 8, 0, statMax()); gainXP(2); },
+  },
+  constlamp: {
+    ok: () => DECOR.constlamp.g.visible, say: ['stargazing time', 'lamp on!'],
+    spot: () => v3(0.6, 0, 2.4), dur: [12, 16], exit: () => v3(0.6, 0, 2.4),
+    begin() { claude.rotation.set(-Math.PI / 2, 0, 0); claude.position.y = 0.5; act.nextFx = clock.elapsedTime + 2; say(pick(['ooh, look at the ceiling', 'so many stars']), 2); },
+    update(dt, t) {
+      claude.rotation.set(-Math.PI / 2, 0, 0); claude.position.y = 0.5; arms.forEach(a => { a.pivot.rotation.x = 0; a.pivot.rotation.z = 1.3 * a.s; }); legs.forEach(l => l.pivot.rotation.x = 0);
+      if (t > act.nextFx) { act.nextFx = t + rand(3, 4.5); say(pick(['that one\'s Orion… I think', 'make a wish!', 'that cluster looks like a crab', 'I could stay here forever']), 2.2); popAt(claude.position.clone().add(v3(rand(-1, 1), 1.2, 0)), '⭐'); }
+    },
+    end() { state.fun = clamp(state.fun + 6, 0, statMax()); state.energy = clamp(state.energy + 3, 0, statMax()); },
+  },
+  record: {
+    ok: () => DECOR.record.g.visible, say: ['music time!', 'let\'s change the record'],
+    spot: () => v3(-4.55, 0, 2.0), look: () => v3(-6, 0, 2.0), dur: [5, 6],
+    begin() {
+      const i = (RECORDS.findIndex(r => r[0] === state.record) + 1) % RECORDS.length, R = RECORDS[i];
+      state.record = R[0]; DECOR.record.g.userData.labelMat.color.set(R[2]); updateMusic(); save(); sfx.click();
+      say(`now playing: ${R[1]} ♪`, 2.5); act.nextFx = clock.elapsedTime + 1;
+    },
+    update(dt, t) {
+      const beat = t * 4; bodyPivot.position.y = Math.abs(Math.sin(beat)) * 0.08; head.rotation.z = Math.sin(beat) * 0.12;
+      arms.forEach((a, i) => { a.pivot.rotation.x = -1.6 + Math.sin(beat + i * Math.PI) * 0.4; a.pivot.rotation.z = 0.4 * a.s; });
+      if (t > act.nextFx) { act.nextFx = t + 0.8; popAt(v3(-5.4, 1.6, 2.0), pick(['♪', '🎶', '♫'])); }
+    },
+    end() { bodyPivot.position.y = 0; state.fun = clamp(state.fun + 5, 0, statMax()); },
+  },
+  ctxwin: {
+    ok: () => DECOR.ctxwin.g.visible, say: ['window time', 'what\'s outside?'],
+    spot: () => v3(0.5, 0, -4.2), look: () => v3(0.5, 0, -6), dur: [5, 6],
+    begin() { say(pick(['it\'s so big… wait, what was I doing?', 'I can see everything from here!', 'a whole sky of context', 'I\'ll remember this view forever. probably.']), 2.6); setTempExpr('wow', 2); },
+    update(dt, t) { head.rotation.x = -0.3; arms.forEach(a => { a.pivot.rotation.x = -0.3; a.pivot.rotation.z = 0.2 * a.s; }); },
+    end() { head.rotation.x = 0; state.fun = clamp(state.fun + 3, 0, statMax()); },
+  },
+  tokenjar: {
+    ok: () => DECOR.tokenjar.g.visible, say: ['just one cookie…', 'shh, don\'t tell anyone'],
+    spot: () => v3(-3.0, 0, -4.35), look: () => v3(-3.0, 0, -6), dur: [4.5, 5],
+    begin() { act.nextFx = clock.elapsedTime + 1.0; act.ate = false; },
+    update(dt, t) {
+      const k = t - act.t0;
+      const J = DECOR.tokenjar.g.children; if (k < 1) { arms[1].pivot.rotation.x = -1.6; J[5].position.y = 0.45 + Math.sin(k * Math.PI) * 0.15; J[6].position.y = 0.52 + Math.sin(k * Math.PI) * 0.15; }
+      else { cookieProp.visible = !act.ate || k < 3.4; arms[1].pivot.rotation.x = -2.3 + Math.sin(t * 10) * 0.1; arms[1].pivot.rotation.z = -0.2; setTempExpr('eat', 0.3);
+        if (t > act.nextFx) { act.nextFx = t + 0.5; sfx.munch(); popAt(claude.position.clone().add(v3(0, 2.1, 0.4)), pick(['🍪', '✨'])); }
+        if (k > 3.4 && !act.ate) { act.ate = true; cookieProp.visible = false; say(pick(['tokens are delicious', 'one token well spent', 'crunchy!']), 1.8); } }
+    },
+    end() { const J = DECOR.tokenjar.g.children; J[5].position.y = 0.45; J[6].position.y = 0.52; cookieProp.visible = false; state.hunger = clamp(state.hunger + 6, 0, statMax()); addDirt(1); },
+  },
+  recipeboard: {
+    ok: () => DECOR.recipeboard.g.visible, say: null,
+    spot: () => v3(-4.5, 0, 1.95), look: () => v3(-6, 0, 1.95), dur: [4, 5],
+    begin() { const n = Object.keys(state.recipesMade).length; say(n ? pick([`${n} recipe${n > 1 ? 's' : ''} on the board!`, 'look at everything we made!', 'we\'re real chefs now']) : 'we should cook something to pin up!', 2.4); setTempExpr('happy', 2); },
+    update(dt, t) { head.rotation.x = -0.2; arms[1].pivot.rotation.x = -2.0; arms[1].pivot.rotation.z = 0.1; },
+    end() { head.rotation.x = 0; state.fun = clamp(state.fun + 3, 0, statMax()); },
+  },
+  magnets: {
+    ok: () => DECOR.magnets.g.visible, say: null,
+    spot: () => v3(-4.3, 0, -3.4), look: () => v3(-5.0, 0, -4.6), dur: [3.5, 4],
+    begin() { act.done = false; },
+    update(dt, t) {
+      arms[1].pivot.rotation.x = -2.3 + Math.sin(t * 8) * 0.2; arms[1].pivot.rotation.z = 0.1; head.rotation.x = -0.2;
+      if (!act.done && t - act.t0 > 1.4) { act.done = true; let w; do { w = pick(MAGNET_WORDS); } while (w === (state.magnetWord || 'HI')); state.magnetWord = w; drawMagnets(w); sfx.click(); say(`"${w}" hehe`, 2); setTempExpr('happy', 2); }
+    },
+    end() { head.rotation.x = 0; state.fun = clamp(state.fun + 3, 0, statMax()); save(); },
+  },
+  pillowfort: {
+    ok: () => DECOR.pillowfort.g.visible, say: ['fort time!', 'no grown-ups allowed'],
+    spot: () => DECOR.pillowfort.g.localToWorld(v3(0, 0, 1.6)).setY(0), dur: [12, 16], exit: () => DECOR.pillowfort.g.localToWorld(v3(0, 0, 1.6)).setY(0),
+    begin() { const F = DECOR.pillowfort.g, p = F.localToWorld(v3(0, 0, -0.75)); claude.position.set(p.x, 0.45, p.z); claude.rotation.set(Math.PI / 2, F.rotation.y, 0, 'YXZ'); sfx.plop(); act.nextFx = clock.elapsedTime + 2.5; say(pick(['this is my castle', 'cozy fort mode', 'you can visit, but you have to know the password']), 2.4); },
+    update(dt, t) {
+      const F = DECOR.pillowfort.g, p = F.localToWorld(v3(0, 0, -0.75)); claude.position.set(p.x, 0.45, p.z); claude.rotation.set(Math.PI / 2, F.rotation.y, 0, 'YXZ');
+      arms.forEach(a => { a.pivot.rotation.x = -2.8; a.pivot.rotation.z = 0.3 * a.s; }); legs.forEach(l => l.pivot.rotation.x = 0); head.rotation.x = -1.3;
+      head.rotation.z = Math.sin(t * 1.2) * 0.1;
+      if (t > act.nextFx) { act.nextFx = t + rand(2.5, 4); popAt(claude.position.clone().add(v3(0, 1.2, 1.6)), pick(['💤', '🏰', '💛'])); }
+    },
+    end() { head.rotation.x = 0; claude.rotation.set(0, 0, 0); claude.rotation.order = 'XYZ'; state.energy = clamp(state.energy + 10, 0, statMax()); state.fun = clamp(state.fun + 5, 0, statMax()); },
+  },
+  globe: {
+    ok: () => DECOR.globe.g.visible, say: ['where should I go…', 'spin the globe!'],
+    spot: () => v3(-3.85, 0, -1.0), look: () => v3(-4.95, 0, -1.5), dur: [4.5, 5],
+    begin() { act.spin = 14; act.done = false; sfx.whoosh && sfx.whoosh(); },
+    update(dt, t) {
+      const b = DECOR.globe.g.userData.ball; act.spin = Math.max(0, act.spin - dt * 5); b.rotation.y += act.spin * dt;
+      if (act.spin > 0.5) { arms[1].pivot.rotation.x = -1.6; arms[1].pivot.rotation.z = 0.2 + Math.sin(t * 12) * 0.2; }
+      else { arms[1].pivot.rotation.x = -1.9; arms[1].pivot.rotation.z = -0.1; if (!act.done) { act.done = true; say('I\'ll go… ' + pick(PLACES), 2.4); setTempExpr('wow', 2); } }
+    },
+    end() { state.fun = clamp(state.fun + 4, 0, statMax()); },
+  },
+  cranes: {
+    ok: () => DECOR.cranes.g.visible, say: null,
+    spot: () => v3(-1.3, 0, -4.0), look: () => v3(-1.3, 0, -6), dur: [4, 5],
+    begin() { say(pick(['fly, little cranes!', 'fwoooo', 'look at them go']), 2); act.blow = true; },
+    update(dt, t) { head.rotation.x = -0.4; setTempExpr('wow', 0.3); DECOR.cranes.g.userData.cranes.forEach((c, i) => c.rotation.y += dt * (3 + i)); },
+    end() { head.rotation.x = 0; state.fun = clamp(state.fun + 3, 0, statMax()); },
+  },
+  clawd: {
+    ok: () => DECOR.clawd.g.visible, say: null,
+    spot: () => v3(2.45, 0, -4.4), look: () => v3(2.45, 0, -6), dur: [4, 5],
+    begin() { say(pick(['hi little buddy!', 'who\'s a good crab', 'you\'re my favorite figurine', 'clack clack!']), 2); setTempExpr('happy', 3); act.nextFx = clock.elapsedTime + 0.4; },
+    update(dt, t) {
+      head.rotation.x = -0.35; arms[1].pivot.rotation.x = -2.6 + Math.sin(t * 9) * 0.35; arms[1].pivot.rotation.z = 0.3;
+      DECOR.clawd.g.userData.body.position.y = Math.abs(Math.sin(t * 7)) * 0.12;
+      if (t > act.nextFx) { act.nextFx = t + 0.9; popAt(v3(2.45, 3.8, -5.6), pick(['🦀', '💛', '!'])); }
+    },
+    end() { head.rotation.x = 0; DECOR.clawd.g.userData.body.position.y = 0; state.fun = clamp(state.fun + 4, 0, statMax()); },
+  },
+  wipecloth: {
+    ok: () => DECOR.wipecloth.g.visible && (state.dirt || 0) >= 30, say: ['my screen is smudgy', 'screen cleaning time'],
+    spot: () => v3(-0.6, 0, -4.4), look: () => v3(-0.6, 0, -6), dur: [4.5, 5],
+    begin() { clothProp.visible = true; DECOR.wipecloth.g.userData.cloth.visible = false; act.nextFx = clock.elapsedTime + 0.5; },
+    update(dt, t) {
+      claude.rotation.y += Math.PI * 0; arms[1].pivot.rotation.x = -2.2 + Math.sin(t * 10) * 0.25; arms[1].pivot.rotation.z = -0.5 + Math.cos(t * 10) * 0.25;
+      if (t > act.nextFx) { act.nextFx = t + 0.45; tone('sine', 1400, 1900, 0.05, 0.04); popAt(claude.position.clone().add(v3(rand(-0.4, 0.4), 2.0, 0.6)), '✨'); }
+    },
+    end() { clothProp.visible = false; DECOR.wipecloth.g.userData.cloth.visible = true; state.dirt = Math.min(state.dirt, 40); say('squeaky screen!', 1.8); setTempExpr('happy', 2); },
+  },
+  debugduck: {
+    ok: () => DECOR.debugduck.g.visible, say: ['duck, I need your help', 'time to debug'],
+    spot: () => v3(1.9, 0, -3.5), look: () => v3(2.45, 0, -4.4), dur: [10, 10],
+    begin() { act.line = 0; act.nextFx = clock.elapsedTime + 0.2; },
+    update(dt, t) {
+      arms.forEach((a, i) => { a.pivot.rotation.x = -1.0 + Math.sin(t * 3 + i) * 0.4; a.pivot.rotation.z = 0.4 * a.s; });
+      if (t > act.nextFx && act.line < BUG_LINES.length) {
+        act.nextFx = t + 2; say(BUG_LINES[act.line], 1.9); act.line++;
+        if (act.line === BUG_LINES.length) { setTempExpr('wow', 2); hopT = 0.35; } else sfx.squeak();
+      }
+    },
+    end() { state.fun = clamp(state.fun + 5, 0, statMax()); gainXP(2); },
+  },
+  mirror: {
+    ok: () => true, say: null,
+    spot: () => v3(-0.6, 0, -4.4), look: () => v3(-0.6, 0, -6), dur: [3, 3.5],
+    begin() { const d = state.dirt || 0; say(d >= 45 ? pick(['eww, look at my screen!', 'I need a bath…']) : pick(['lookin\' good!', 'who\'s that handsome guy?', 'hi, me!']), 2.2); setTempExpr(d >= 45 ? 'sad' : 'happy', 2.5); },
+    update(dt, t) { arms[1].pivot.rotation.x = -2.6 + Math.sin(t * 8) * 0.3; },
+    end() {},
+  },
+});
+Object.assign(ACTIVITY_ROOM, { cbook: 'living', constlamp: 'living', record: 'living', ctxwin: 'living', tokenjar: 'kitchen', recipeboard: 'kitchen', magnets: 'kitchen', pillowfort: 'bedroom', globe: 'bedroom', cranes: 'bedroom', clawd: 'bedroom', wipecloth: 'bathroom', debugduck: 'bathroom', mirror: 'bathroom' });
+// the default "window" and "fish" activities still work; the context window just takes over clicks on the wall
+
+// clicks on bathroom things and Claude Collection pieces
+function homeClick() {
+  const r = state.room, hit = o => o && ray.intersectObject(o, true).length > 0, vis = k => DECOR[k].g.visible && hit(DECOR[k].g);
+  for (const b of dustMeshes[r] || []) if (hit(b)) return { id: 'home2', arg: () => startVacuum(r) };
+  if (r === 'bedroom') {
+    if (hit(bathDoor)) return { id: 'home2', arg: () => goThroughDoor('bath') };
+    for (const k of ['pillowfort', 'globe', 'cranes', 'clawd']) if (vis(k)) return { id: k };
+  }
+  if (r === 'living') {
+    for (const k of ['cbookshelf', 'constlamp', 'record', 'ctxwin']) if (vis(k)) return { id: k === 'cbookshelf' ? 'cbook' : k };
+  }
+  if (r === 'kitchen') {
+    for (const k of ['tokenjar', 'recipeboard', 'magnets']) if (vis(k)) return { id: k };
+    if (state.dishes && hit(dirtyDishes)) return { id: 'home2', arg: () => startChore('dishes') };
+    if (state.grime.table && hit(crumbs)) return { id: 'home2', arg: () => startChore('table') };
+  }
+  if (r === 'bathroom') {
+    if (vis('foamcrown')) return { id: 'home2', arg: () => { if (state.sleeping) return; crownUntil = clock.elapsedTime + 20; say(pick(['your majesty, Claude the Clean', 'a crown for me?', 'bow before the bath king']), 2.2); setTempExpr('happy', 2); hopT = 0.35; sfx.chirp(1.3); } };
+    for (const k of ['wipecloth', 'debugduck']) if (vis(k)) return { id: 'home2', arg: () => { if (k === 'debugduck') { sfx.squeak(); popAt(DECOR.debugduck.g.position.clone().add(v3(0, 0.6, 0)), 'quack!'); } if (mode === 'free' || mode === 'activity') { if (k === 'wipecloth' && state.dirt < 30) { say('my screen is already shiny!', 1.8); return; } startActivity(k, true); } } };
+    if (hit(tub)) return { id: 'home2', arg: startBath };
+    if (hit(brushCup)) return { id: 'brush' };
+    if (hit(duckBasket)) return { id: 'home2', arg: quackChord };
+    if (hit(bathScale)) return { id: 'scale' };
+    if (hit(mirrorG) || hit(bSink)) return { id: clock.elapsedTime < fogUntil ? 'fogheart' : 'mirror' };
+    if (hit(toilet)) return { id: 'home2', arg: () => { say(pick(['privacy please!', 'not now!!', 'hey! no peeking']), 1.8); setTempExpr('wow', 1.5); sfx.squeak(); } };
+  }
+  return null;
+}
+function homePointerUp(e) {
+  if (mode === 'bath' || mode === 'chore') return true;
+  if (mode === 'vacuum' && vac) {
+    const r = canvas.getBoundingClientRect(); mouse.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1); ray.setFromCamera(mouse, camera);
+    const ms = dustMeshes[vac.room]; for (let i = 0; i < ms.length; i++) if (ray.intersectObject(ms[i], true).length && (!vac.suck || vac.suck.mesh !== ms[i])) { vac.pick = i; sfx.click(); break; }
+    return true;
+  }
+  return false;
+}
+const homeOwnsPose = () => (mode === 'bath' && bathS && bathS.phase !== 'walk') || mode === 'vacuum' || (mode === 'chore' && chore && chore.phase === 'do');
+function updateHome(dt, t) { return mode === 'bath' ? updateBath(dt, t) : mode === 'chore' ? updateChore(dt, t) : updateVacuum(dt, t); }
+
+// every frame: dirt, glowing things, the record spinning, swaying cranes
+function homeFrame(dt, t) {
+  dirtFx(t);
+  const dark = lightsDark();
+  if (living.visible) {
+    const lampOn = DECOR.constlamp.g.visible && (dark || (act && act.id === 'constlamp' && act.phase === 'do'));
+    constStars.visible = lampOn; DECOR.constlamp.g.userData.domeMat.emissive.set(lampOn ? 0x6a5a20 : 0x000000);
+    if (lampOn) constStars.children.forEach(s => { s.material.opacity = 0.75; s.scale.setScalar((0.8 + Math.sin(t * 2 + s.userData.ph) * 0.25)); if (s.userData.back) { s.position.x += dt * 0.12; if (s.position.x > 5.8) s.position.x = -5.8; } else { s.position.z += dt * 0.12; if (s.position.z > 5.8) s.position.z = -5.8; } });
+    if (DECOR.record.g.visible && recordTrack()) DECOR.record.g.userData.platter.rotation.y += dt * 3.5;
+  }
+  if (room.visible) {
+    if (DECOR.cranes.g.visible) DECOR.cranes.g.userData.cranes.forEach((c, i) => { c.rotation.z = Math.sin(t * 1.3 + i) * 0.12; c.rotation.y += dt * 0.25 * (i % 2 ? 1 : -1); });
+    if (DECOR.glowstars.g.visible) glowMat.color.set(dark ? 0xc8ffb8 : 0xfff6c8), glowMat.opacity = dark ? 1 : 0.75;
+  }
+  homeHints(t);
+  if (bath.visible) { bathDuckG.visible && (bathDuckG.rotation.z = Math.sin(t * 3) * 0.1); bathExtrasFrame(dt, t); }
+  HOUSE_ROOMS.forEach(r => { if (ROOM_GROUP[r].visible) dustMeshes[r].forEach((b, i) => { if (!(vac && vac.suck && vac.suck.mesh === b)) b.position.y = Math.abs(Math.sin(t * 2 + i)) * 0.03; }); });
+}
+function homeApplyDecor() {
+  bathTheme(themeOf('bathroom'));
+  const D = k => DECOR[k].g.visible;
+  shelfG.visible = !D('cbookshelf'); oldShelfBits.forEach(o => o.visible = !D('cbookshelf'));
+  if (D('ctxwin')) { rectWins.visible = false; portholes.visible = false; }
+  plainMat.visible = !D('crabmat');
+  if (D('crabrug')) { cozyRug.visible = false; DECOR.catrug.g.visible = false; themeGroups.space.children[0].visible = false; }
+  if (D('record') && state.record) DECOR.record.g.userData.labelMat.color.set((RECORDS.find(r => r[0] === state.record) || RECORDS[0])[2]);
+  refreshChoreVisuals();
+}
+
+// ---------- shop: the Claude Collection ----------
+STORE_INFO.online.tabs.splice(2, 0, 'claude'); STORE_INFO.mall.tabs.push('claude');
+TAB_LABEL.claude = '✨ Collections';
+function homeGoods(add, d) {
+  const item = (o, extra) => ({ key: 'f_' + o.id, icon: ['decor', o.id], name: o.name, emoji: o.emoji, desc: o.desc, cost: o.cost, coll: 'claude', use: () => { if (pv || decorCount(o.room) < DECOR_LIMIT) d.items[o.id] = true; }, msg: decorCount(o.room) < DECOR_LIMIT ? `It's in the ${ROOM_NAMES[o.room].toLowerCase()} now.${extra || ''}` : `The ${ROOM_NAMES[o.room].toLowerCase()} is full, so it's waiting in Decorate.` });
+  ['living', 'kitchen', 'bedroom', 'bathroom'].forEach(r => add(ROOM_LABEL[r], collItems().filter(o => o.room === r && !['crabrug', 'clawd'].includes(o.id)).map(o => item(o))));
+  add('🦀 Extras', [{ key: 'w_crab', name: WALLS.crab.name, sw: WALLS.crab.base, emoji: '🦀', desc: 'tiny crabs all over the walls', cost: WALLS.crab.cost, coll: 'claude', use: () => {}, msg: 'Put it up in any room from Decorate.' }, item(DECOR.crabrug), item(DECOR.clawd)]);
+}
+function collIntro() {
+  const n = collOwned(), total = COLL_KEYS().length, done = state.owned.includes('crabhoodie');
+  const subs = `<div class="collTabs" style="grid-column:1/-1"><button class="on">🦀 Claude</button><button disabled>🌴 Synthwave <small>soon</small></button><button disabled>🍰 Sweet <small>soon</small></button></div>`;
+  return subs + `<div class="collHead" style="grid-column:1/-1"><div><b>🦀 The Claude Collection</b><span>All about Mini Claude, for every room of the house. ${done ? 'Collection complete! 🎉' : `Collect all ${total} pieces to unlock an outfit you can't buy.`}</span></div><div class="collBar"><i style="width:${Math.round(n / total * 100)}%"></i><em>${n} / ${total}</em></div></div>`;
+}
+function checkCollectionReward() {
+  if (state.owned.includes('crabhoodie') || collOwned() < COLL_KEYS().length) return;
+  state.owned.push('crabhoodie'); save();
+  setTimeout(() => {
+    toast('🦀 Claude Collection complete!<small>Unlocked: the crab-claw hoodie. Find it in the Wardrobe.</small>', 6000); sfx.fanfare(); pop('🎉');
+    say('the whole collection?! and a crab hoodie?!', 3); setTempExpr('wow', 3); hopT = 0.35;
+  }, 2600);
+}
+
+// ---------- the reward outfit: crab-claw hoodie ----------
+topMats.crabhoodie = M(0xe0603f); pantsMats.crabhoodie = M(0x3f4b5c);
+const crabHood = new THREE.Group(); head.add(crabHood);
+{
+  const hm = M(0xe0603f), lt = M(0xfff1dc);
+  const h = mesh(new THREE.SphereGeometry(1, 24, 16), hm, { z: -0.2, line: 1.04 }); h.scale.set(0.98, 0.82, 0.7); crabHood.add(h);
+  [-1, 1].forEach(s => {
+    crabHood.add(mesh(new THREE.CylinderGeometry(0.04, 0.05, 0.35, 8), hm, { x: 0.22 * s, y: 0.85, z: 0.0, line: 1.12 }));
+    crabHood.add(mesh(new THREE.SphereGeometry(0.11, 12, 10), lt, { x: 0.22 * s, y: 1.05, z: 0.02, line: 1.1 }));
+    crabHood.add(mesh(new THREE.SphereGeometry(0.05, 8, 6), M(0x2a1a16), { x: 0.22 * s, y: 1.06, z: 0.12, shadow: false }));
+    const cg = new THREE.Group(); cg.position.set(0.85 * s, 0.1, -0.15); cg.rotation.z = -0.35 * s; crabHood.add(cg);
+    const big = mesh(new THREE.SphereGeometry(1, 16, 12), hm, { line: 1.09 }); big.scale.set(0.18, 0.4, 0.28); cg.add(big);
+    const tip = mesh(new THREE.SphereGeometry(1, 12, 10), hm, { x: 0.13 * s, y: 0.32, line: 1.1 }); tip.scale.set(0.09, 0.2, 0.16); tip.rotation.z = -0.5 * s; cg.add(tip);
+  });
+}
+crabHood.visible = false; EXTRAS.crabHood = crabHood;
+{
+  const swimTex = canvasTex(128, 128, (g, w, h) => { for (let y = 0; y < h; y += 16) { g.fillStyle = (y / 16) % 2 ? '#ffffff' : '#4c8fe0'; g.fillRect(0, y, w, 16); } });
+  swimTex.wrapS = swimTex.wrapT = THREE.RepeatWrapping; swimTex.repeat.set(1, 2);
+  topMats.swim = M(0xffffff, { map: swimTex }); pantsMats.swim = topMats.swim; topMats.bare = M(C.orange);
+  OUTFITS.swim = { name: 'Bathing suit', top: 'swim', arm: 'bare', bottom: 'swim', shoe: C.orange, hand: C.orange, hem: 0xff8fb0, show: [], hidden: true };
+}
+OUTFITS.crabhoodie = { name: 'Crab-claw hoodie', top: 'crabhoodie', bottom: 'crabhoodie', shoe: 0xe0603f, hand: 0xc8532e, show: ['crabHood'], warm: true };
+let hoodieImg = null;
+Object.defineProperty(WARDROBE_IMG, 'crabhoodie', { get() {
+  if (hoodieImg) return hoodieImg;
+  const hideL = [dirtSpecks, stinkLines, foamOnHim, crownOnHim, towelWrap, suitcase, cookieProp, clothProp, DECOR.cbookshelf.g.userData.book], vis = hideL.map(o => o.visible);
+  hideL.forEach(o => o.visible = false);
+  const keep = wearing; applyOutfit('crabhoodie'); const cl = claude.clone(true); applyOutfit(keep); hideL.forEach((o, i) => o.visible = vis[i]);
+  cl.position.set(0, 0, 0); cl.rotation.set(0, 0, 0); cl.scale.setScalar(1);
+  return hoodieImg = iconFrom(cl);
+} });
+if (state.outfit === 'crabhoodie') applyOutfit('crabhoodie');
+
+// ---------- quests and what's new ----------
+Object.assign(QUESTS, {
+  bath:       { t: () => 'Give him a bath', n: [1], e: '🛁', coins: 15 },
+  chore:      { t: n => n > 1 ? `Do ${n} chores` : 'Do a chore', n: [1, 2], e: '🧹', coins: 20 },
+  collection: { t: () => 'Visit a room with 4+ Claude Collection pieces', n: [1], e: '🦀', coins: 20, can: anyCollRoom },
+});
+CHANGELOG.unshift({ v: '1.4', title: 'Home life & the Claude Collection', items: [
+  ['🛁', 'A bathroom!', 'Through the new door in the bedroom. Give him bubble baths: scrub, rinse, towel.'],
+  ['🫧', 'He gets dirty', 'Cooking, eating and going to town make him dusty and smudgy. He\'ll ask for a bath when he needs one.'],
+  ['🧹', 'Chores for coins', 'Wash the dishes, clean the stove, dust the TV and ride the vacuum after dust bunnies. All in Care.'],
+  ['🦀', 'The Claude Collection', 'Pieces all about Mini Claude for every room, each with something to do. Collect them all for a secret reward.'],
+] });
+const TOY_ACTS = ['lavalamp', 'disco', 'neonsign', 'monstera', 'cat', 'beanbag', 'duck', 'toys', 'plush', 'armchair', 'cbook', 'constlamp', 'record', 'ctxwin', 'tokenjar', 'recipeboard', 'magnets', 'pillowfort', 'globe', 'cranes', 'clawd', 'debugduck', 'wipecloth'];
+Object.assign(QUESTS, {
+  photo:  { t: () => 'Take a photo of him', n: [1], e: '📸', coins: 15 },
+  dishes: { t: n => `Wash ${n} plates`, n: [2, 3], e: '🍽️', coins: 15 },
+  dust:   { t: n => `Vacuum ${n} dust bunnies`, n: [2, 3], e: '🧹', coins: 15 },
+  tv:     { t: () => 'Watch TV together', n: [1], e: '📺', coins: 10 },
+  outfit: { t: () => 'Change his outfit', n: [1], e: '👕', coins: 10 },
+  lights: { t: () => 'Turn off the lights', n: [1], e: '💡', coins: 10 },
+  toy:    { t: n => `Click ${n} of his things so he plays with them`, n: [2, 3], e: '🧸', coins: 15 },
+});
+const stat = k => (state.stats || {})[k] || 0;
+const ACH = [
+  { id: 'pets',    e: '💛', name: 'Best friends',    t: n => `Pet him ${n} times`,           v: () => stat('pet'),     tiers: [100, 500, 1500] },
+  { id: 'chef',    e: '🍳', name: 'Home chef',       t: n => `Cook ${n} meals`,              v: () => state.cooked || 0, tiers: [10, 30, 75] },
+  { id: 'clean',   e: '🛁', name: 'Squeaky clean',   t: n => `Give him ${n} baths`,          v: () => stat('bath'),    tiers: [5, 20, 50] },
+  { id: 'chores',  e: '🧹', name: 'Neat freak',      t: n => `Finish ${n} chores`,           v: () => stat('chore'),   tiers: [10, 40, 100] },
+  { id: 'games',   e: '⚽', name: 'Game night',      t: n => `Play ${n} minigames`,          v: () => stat('game'),    tiers: [10, 40, 100] },
+  { id: 'work',    e: '📖', name: 'Study buddy',     t: n => `Do homework ${n} times`,       v: () => stat('work'),    tiers: [10, 30, 80] },
+  { id: 'town',    e: '🏙️', name: 'Explorer',        t: n => `Go to town ${n} times`,        v: () => stat('town'),    tiers: [10, 30, 80] },
+  { id: 'shop',    e: '🛍️', name: 'Shopaholic',      t: n => `Buy ${n} things`,              v: () => stat('buy'),     tiers: [10, 40, 100] },
+  { id: 'photos',  e: '📸', name: 'Photographer',    t: n => `Take ${n} photos`,             v: () => stat('photo'),   tiers: [5, 20, 50] },
+  { id: 'quests',  e: '☀️', name: 'Quest master',    t: n => `Finish ${n} daily quests`,     v: () => stat('questsDone'), tiers: [10, 50, 150] },
+  { id: 'streak',  e: '🔥', name: 'Loyal friend',    t: n => `Log in ${n} days in a row`,    v: () => state.bestStreak || 0, tiers: [3, 7, 30] },
+  { id: 'level',   e: '⭐', name: 'All grown up',    t: n => `Reach level ${n}`,             v: () => state.level || 1, tiers: [5, 10, 20] },
+  { id: 'collect', e: '🦀', name: 'Collector',       t: n => `Own ${n} Claude Collection pieces`, v: () => collOwned(), tiers: [5, 12, COLL_KEYS().length] },
+];
+const ACH_COINS = [60, 150, 300];
+const achTier = a => (state.ach || {})[a.id] || 0; // tiers already claimed
+const achReady = a => achTier(a) < 3 && a.v() >= a.tiers[achTier(a)];
+function achClaimable() { return ACH.some(achReady); }
+function dailyTabs() { return `<div class="dTabs"><button data-dt="today" class="${dailyTab === 'today' ? 'on' : ''}">☀️ Today</button><button data-dt="ach" class="${dailyTab === 'ach' ? 'on' : ''}">🏆 Achievements${achClaimable() ? ' <i class="dDotIn"></i>' : ''}</button></div>`; }
+function bindDailyTabs() { $('dailyWin').querySelectorAll('[data-dt]').forEach(b => b.onclick = () => { dailyTab = b.dataset.dt; sfx.click(); renderDaily(); }); }
+function renderAch() {
+  const done = ACH.reduce((a, x) => a + achTier(x), 0);
+  const rows = ACH.map(a => {
+    const k = achTier(a), maxed = k >= 3, goal = a.tiers[Math.min(k, 2)], v = a.v(), ready = achReady(a);
+    const stars = [0, 1, 2].map(i => `<span class="${i < k ? 'got' : ''}">★</span>`).join('');
+    return `<div class="dQuest ach ${maxed ? 'maxed' : ''}"><div class="dQIco">${a.e}</div><div class="dQMain"><div class="dQName">${a.name} <span class="aStars">${stars}</span></div><div class="aDesc">${maxed ? 'All done! 🎉' : a.t(goal)}</div><div class="dBar"><div style="width:${maxed ? 100 : Math.min(100, v / goal * 100)}%"></div></div></div>
+      <button class="aero ${maxed ? 'done' : ''}" data-ach="${a.id}" ${ready ? '' : 'disabled'}>${maxed ? '✓ Done' : ready ? `Claim 🪙${ACH_COINS[k]}` : `${Math.min(v, goal)}/${goal}`}</button></div>`;
+  }).join('');
+  $('dailyWin').innerHTML = `<button class="dX" id="dX">✕</button><h2>☀️ Daily</h2>${dailyTabs()}
+    <div class="dSec">Achievements <span class="dStreak">⭐ ${done} / ${ACH.length * 3} stars</span></div>
+    <p class="aIntro">Big goals that take a while. Each one has three stars, and every star pays more than a daily quest.</p>${rows}`;
+  $('dX').onclick = closeDaily; bindDailyTabs();
+  $('dailyWin').querySelectorAll('[data-ach]').forEach(b => b.onclick = () => {
+    const a = ACH.find(x => x.id === b.dataset.ach); if (!achReady(a)) return;
+    const k = achTier(a); (state.ach ||= {})[a.id] = k + 1; state.coins += ACH_COINS[k];
+    sfx.fanfare(); pop('🏆'); setTimeout(() => gainXP(15 + k * 15), 0);
+    say(k === 2 ? `all three stars for ${a.name.toLowerCase()}!` : pick(['an achievement!!', 'look at us go!', 'we earned it!']), 2.5); setTempExpr('happy', 2.5);
+    save(); refreshUI(); renderAch(); updateDailyBadge();
+  });
+  updateDailyBadge();
+}
+let achSeen = {};
+setInterval(() => { // a little heads-up when a new star is ready
+  if (!homeReady) return;
+  ACH.forEach(a => { const key = a.id + achTier(a); if (achReady(a) && !achSeen[key]) { achSeen[key] = 1; if (clock.elapsedTime > 5) toast(`🏆 Achievement ready!<small>${a.name}: claim it in the Daily menu.</small>`, 4000); updateDailyBadge(); } });
+}, 4000);
+// ---- bathroom extras: things he does with them ----
+BATH_BLOCK.push([4.8, 5.8, -3.6, -2.7], [-2.6, -1.7, -5.7, -4.8], [-5.8, -4.6, 4.5, 5.8]);
+Object.assign(ACTIVITIES, {
+  brush: {
+    ok: () => true, say: ['screen brushing time!', 'polish polish'], faceCam: true, noAuto: true,
+    spot: () => v3(-0.15, 0, -4.3), dur: [4.5, 5],
+    begin() { handBrush.visible = true; cupBrush.visible = false; act.nextFx = clock.elapsedTime + 0.3; },
+    update(dt, t) {
+      arms[1].pivot.rotation.x = -2.0 + Math.sin(t * 14) * 0.18; arms[1].pivot.rotation.z = -0.55 + Math.cos(t * 14) * 0.15;
+      if (t > act.nextFx) { act.nextFx = t + 0.35; tone('sine', rand(1500, 2100), rand(1800, 2400), 0.04, 0.03); popAt(claude.position.clone().add(v3(rand(-0.4, 0.4), 2.0, 0.6)), pick(['🫧', '✨'])); }
+    },
+    end() { handBrush.visible = false; cupBrush.visible = true; state.dirt = Math.max(0, (state.dirt || 0) - 15); questEvent('brush'); say(pick(['sparkly screen!', 'minty fresh pixels', 'look how shiny!']), 2); setTempExpr('happy', 2); },
+  },
+  scale: {
+    ok: () => true, say: null,
+    spot: () => v3(-4.6, 0, -3.9), faceCam: true, dur: [4, 4.5],
+    begin() { claude.position.y = 0.1; act.done = false; sfx.plop(); },
+    update(dt, t) {
+      claude.position.y = 0.1; head.rotation.x = 0.35; const k = (t - act.t0) / 1.8;
+      if (k < 1) drawScale(String(Math.floor(k * 100)).padStart(2, ' ') + '%');
+      else if (!act.done) { act.done = true; drawScale('100% cute'); sfx.perfect(); say(pick(['100% cute! very accurate', 'the scale knows the truth', 'cute levels: maximum']), 2.4); setTempExpr('happy', 2.5); }
+    },
+    end() { head.rotation.x = 0; setTimeout(() => drawScale('--'), 1500); state.fun = clamp(state.fun + 3, 0, statMax()); },
+  },
+  fogheart: {
+    ok: () => clock.elapsedTime < fogUntil, say: null, noAuto: true,
+    spot: () => v3(-0.6, 0, -4.4), look: () => v3(-0.6, 0, -6), dur: [3.6, 3.6],
+    begin() { say('the mirror is all foggy…', 1.6); },
+    update(dt, t) {
+      const k = clamp((t - act.t0 - 0.8) / 2.2, 0, 1);
+      arms[1].pivot.rotation.x = -2.5 + Math.sin(k * Math.PI * 2) * 0.25; arms[1].pivot.rotation.z = -0.3 + Math.cos(k * Math.PI * 2) * 0.25;
+      drawFog(k);
+      if (k >= 1 && !act.done) { act.done = true; popAt(v3(-0.6, 3.6, -5.7), '💗'); say('for you 💗', 2); setTempExpr('happy', 2); }
+    },
+    end() { fogUntil = clock.elapsedTime + 25; },
+  },
+});
+Object.assign(ACTIVITY_ROOM, { brush: 'bathroom', scale: 'bathroom', fogheart: 'bathroom' });
+QUESTS.brush = { t: () => 'Brush his screen', n: [1], e: '🪥', coins: 10 };
+function quackChord() {
+  [523, 659, 784, 1047].forEach((f, i) => tone('square', f, f * 0.8, 0.14, 0.05, i * 0.11));
+  basketDucks.forEach((d, i) => setTimeout(() => { d.scale.y = 0.7; popAt(duckBasket.position.clone().add(v3(d.position.x, 0.9, d.position.z)), pick(['💛', '♪', 'quack!'])); setTimeout(() => d.scale.y = 1, 120); }, i * 110));
+}
+function bathExtrasFrame(dt, t) {
+  const want = mode === 'bath' && bathS && bathS.phase === 'rinse' ? 1 : 0.12;
+  curtainK += (want - curtainK) * Math.min(1, dt * 4);
+  showerCurtain.scale.x = curtainK; showerCurtain.position.x = 5.15 - 1.55 * curtainK;
+  airBubbles.children.forEach(b => { const u = b.userData, k = (t * u.sp + u.ph) % 1; b.position.set(u.x + Math.sin(t + u.ph * 9) * 0.15, 1.4 + k * 2.4, u.z); b.scale.setScalar(Math.sin(k * Math.PI) + 0.05); });
+  const fogOn = t < fogUntil || (act && act.id === 'fogheart');
+  fogMat.opacity = fogOn ? Math.min(0.95, (fogUntil - t) / 6 + (act && act.id === 'fogheart' ? 1 : 0)) : 0;
+}
+const DECOR_LIMIT = 12;
+function decorCount(r) { return Object.values(DECOR).filter(o => (o.room || 'bedroom') === r && state.decor.items[o.id] && (!o.cost || state.owned.includes('f_' + o.id))).length; }
+function choresPending() {
+  return ((state.dirt || 0) >= 60 ? 1 : 0) + (state.dishes ? 1 : 0) + (state.grime.stove ? 1 : 0) + (state.grime.table ? 1 : 0) + (state.grime.tv > 0.35 ? 1 : 0) + (totalDust() ? 1 : 0);
+}
+state.hints ||= {};
+let careDotT = 0;
+function homeHints(t) {
+  if (t < careDotT) return; careDotT = t + 1;
+  const n = choresPending(); $('careDot').classList.toggle('show', n > 0 && !state.gone);
+  if (!state.hints.bath && state.room === 'bedroom' && mode === 'free' && t > 5 && !state.sleeping) {
+    state.hints.bath = 1; save(); toast('🛁 New: a bathroom!<small>It\'s through the new door in the bedroom.</small>', 5000);
+    claude.rotation.y = yawTo(claude.position, v3(-6, 0, BDOOR_Z)); say('psst… we have a bathroom now!', 3); setTempExpr('wow', 2); arms[1].pivot.rotation.x = -2.2;
+  } else if (n && !state.hints.chores && mode === 'free' && t > 8 && state.hints.bath) { state.hints.chores = 1; save(); toast('🧹 Chores to do!<small>Find them in Care. They earn coins!</small>', 4500); }
+  const glow = !state.hints.bathSeen; bathDoor.children.forEach(ch => { if (ch.material && ch.material.map === bSignTex) ch.material.emissive.set(glow ? (Math.sin(t * 4) > 0 ? 0x6a4a10 : 0x000000) : 0x000000); });
+  if (state.room === 'bathroom') state.hints.bathSeen = 1;
+}
+drawMagnets(state.magnetWord || 'HI'); drawRecipeBoard();
+var homeReady = true;
+applyDecor();
+
+window.MC = { startBath, startChore, startVacuum, spawnDust, refreshChoreVisuals, addDirt, homeState: () => ({ bathS, chore, vac, scrub }), endBath, checkCollectionReward, DECOR, enterPhoto, exitPhoto, takePhoto, startPreview, endPreview, openNews, iconFor, arms, legs, bodyPivot, renderer, gainXP, sendToTimeout, startCooking, openCookbook, openStorage, RECIPES, getCook: () => cook, cookHit, goToRoom, scene, room, living, house, resetPose, head, thumbMode: () => { mode = 'traveling'; target = null; }, openShells, feedFish, travel, setRoom, setTV, goThroughDoor, startActivity, getAct: () => act, hurt, startCare, getMode: () => mode, startGame, endGame, getGame: () => game, claude, camera, controls, state, applyOutfit, applyDecor, goToSleep, wakeUp, startWork, startHolding, giveFood, FOOD, heldPoint, freeze: () => { mode = 'work'; workEnd = 1e9; }, openStore, npcs, greetNPC, refreshLeftovers, eatMeal, foodModel, questEvent, openDaily, dailyState, say, setTempExpr, CAFE, hold: s => { mode = 'free'; target = null; waitUntil = clock.elapsedTime + s; }, crash, leaveHome, trust, forgive, refreshGuide };
 </script>
 </body>
 </html>
