@@ -32,7 +32,9 @@
     background: radial-gradient(circle at 30% 110%, rgba(255,214,240,.95), transparent 55%), linear-gradient(180deg, #ffc2df 0%, #ff7fb8 55%, #e84a94 100%);
     box-shadow: 0 6px 14px rgba(170,30,100,.35), inset 0 -6px 12px rgba(150,20,80,.25), inset 0 2px 0 rgba(255,255,255,.8); transition: transform .15s; }
   .gTile:hover { transform: translateY(-2px) scale(1.04); }
-  .gTile.big { width: 104px; height: 104px; border-radius: 28px; background: radial-gradient(circle at 30% 110%, rgba(255,236,200,.95), transparent 55%), linear-gradient(180deg, #ffd8b0 0%, #ffa06a 55%, #e9673c 100%); box-shadow: 0 6px 16px rgba(200,80,30,.4), inset 0 -6px 12px rgba(160,60,20,.25), inset 0 2px 0 rgba(255,255,255,.8); }
+  .gTile.big { width: 108px; height: 108px; border-radius: 30px; }
+  .pBars { position: absolute; left: 0; right: 0; top: 22px; display: flex; justify-content: center; gap: 12px; }
+  .pBars i { width: 15px; height: 44px; border-radius: 6px; background: linear-gradient(180deg, #ffffff, #ffe3f0); box-shadow: 0 2px 3px rgba(150,20,80,.45); }
   .gTile .dGlow { position: absolute; left: 6%; right: 6%; top: 3px; height: 46%; border-radius: 20px 20px 50% 50%; background: linear-gradient(180deg, rgba(255,255,255,.95), rgba(255,255,255,.15)); }
   .gTile .dEmo { position: absolute; left: 0; right: 0; top: 12px; font-size: 32px; text-align: center; filter: drop-shadow(0 2px 2px rgba(150,20,80,.4)); }
   .gTile.big .dEmo { font-size: 42px; top: 14px; }
@@ -313,10 +315,8 @@
 <body>
 <div id="app">
   <div id="fade"></div>
-  <div id="pauseOv"><div class="pWin"><h2>⏸️ Paused</h2><p>Mini Claude is frozen in time. His stats won't change.</p>
-    <div class="pTiles"><button class="gTile big" id="resume"><span class="dGlow"></span><span class="dEmo">▶️</span><span class="dLbl">Resume</span></button>
-      <button class="gTile" id="pDaily"><span class="dGlow"></span><span class="dEmo">☀️</span><span class="dLbl">Daily</span></button>
-      <button class="gTile" id="pNews"><span class="dGlow"></span><span class="dEmo">✨</span><span class="dLbl">What's new</span></button></div>
+  <div id="pauseOv"><div class="pWin"><h2>Paused</h2><p>Mini Claude is frozen in time. His stats won't change.</p>
+    <div class="pTiles"><button class="gTile big" id="resume" title="Resume"><span class="dGlow"></span><span class="pBars"><i></i><i></i></span><span class="dLbl">Resume</span></button></div>
     <div class="pVol"><label>🎵 Music <input type="range" min="0" max="100" id="pv-music"><b id="pvv-music"></b></label><label>🔊 Effects <input type="range" min="0" max="100" id="pv-sfx"><b id="pvv-sfx"></b></label></div>
     <div class="pTip">press <kbd>P</kbd> to pause or resume</div></div></div>
   <div id="loading">Loading Mini Claude's house…</div>
@@ -4759,8 +4759,7 @@ function syncPauseVol() { $('pv-music').value = state.musicVol; $('pv-sfx').valu
 $('pv-music').oninput = e => { state.musicVol = +e.target.value; applyVolumes(); syncPauseVol(); };
 $('pv-sfx').oninput = e => { state.sfxVol = +e.target.value; applyVolumes(); syncPauseVol(); };
 $('pv-music').onchange = $('pv-sfx').onchange = save;
-$('pDaily').onclick = () => { setPaused(false); openDaily(); };
-$('pNews').onclick = () => { setPaused(false); openNews(); };
+
 addEventListener('keydown', e => { if ((e.key === 'p' || e.key === 'P') && !e.repeat && !(e.target instanceof HTMLInputElement)) setPaused(!paused); });
 function loop() {
   if (paused) { // freeze the game clock too, so timers don't run out while paused
