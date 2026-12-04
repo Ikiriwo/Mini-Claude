@@ -122,6 +122,14 @@
   .card.coll { position: relative; }
   .collBadge { position: absolute; top: 6px; right: 8px; font-size: 16px; }
   .card.wantIt { box-shadow: 0 0 0 3px #ffb0d4, 0 4px 14px rgba(240,106,168,.35); }
+  .dTabs { position: relative; display: flex; gap: 8px; margin: 4px 0 2px; }
+  .dTabs button { flex: 1; border: 2px solid #fff; border-radius: 999px; padding: 8px 10px; font: bold 14px inherit; font-family: inherit; color: #b04a7e; cursor: pointer; background: linear-gradient(180deg, #ffffff, #ffe0ee); box-shadow: 0 2px 8px rgba(240,106,168,.22); }
+  .dTabs button.on { color: #fff; background: linear-gradient(180deg, #ffa8cf, #f0559a); text-shadow: 0 1px 2px rgba(140,20,80,.55); }
+  .dDotIn { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: #ff3b6b; border: 2px solid #fff; vertical-align: 1px; }
+  .aIntro { position: relative; margin: -2px 2px 4px; font-size: 12.5px; color: #9a4a76; }
+  .dQuest.ach .aDesc { font-size: 12px; color: #9a4a76; margin: -3px 0 5px; }
+  .aStars { font-size: 13px; letter-spacing: 1px; color: #f2c6dc; } .aStars .got { color: #f5b301; text-shadow: 0 0 4px rgba(255,200,60,.7); }
+  .dQuest.ach.maxed { background: linear-gradient(180deg, #fff9e6, #ffeec2); }
   .collTabs { display: flex; gap: 8px; flex-wrap: wrap; }
   .collTabs button { border: 2px solid #fff; border-radius: 999px; padding: 6px 14px; font: bold 13px inherit; font-family: inherit; color: #b04a7e; background: linear-gradient(180deg, #fff, #ffe6f1); box-shadow: 0 2px 6px rgba(240,106,168,.2); cursor: pointer; }
   .collTabs button.on { color: #fff; background: linear-gradient(180deg, #ffb27a, #e0703f); text-shadow: 0 1px 2px rgba(120,40,10,.5); }
@@ -3176,7 +3184,7 @@ $('b-wardrobe').onclick = () => {
     $('b-wardrobe').onclick();
   });
   $('panel').querySelectorAll('[data-wear]').forEach(b => b.onclick = () => {
-    state.outfit = b.dataset.wear; applyOutfit(state.outfit); save(); closePanel();
+    state.outfit = b.dataset.wear; applyOutfit(state.outfit); questEvent('outfit'); save(); closePanel();
     pop('✨'); say(pick(['how do I look?', 'new fit', 'very fancy'])); setTempExpr('happy', 1.5);
   });
 };
@@ -3571,6 +3579,7 @@ function startActivity(id, fromClick = false, arg = null) {
   if (id === 'plush') { act.target = arg || pick(PLUSHES.filter(p => p.ok())); act.lookAt = act.target.obj.getWorldPosition(new THREE.Vector3()); }
   act.spot = A.spot();
   if (A.say && (fromClick || Math.random() < 0.6)) say(pick(A.say), 1.8);
+  if (fromClick && homeReady && TOY_ACTS.includes(id)) questEvent('toy');
   refreshUI(); return true;
 }
 function stopActivity() {
@@ -3720,7 +3729,7 @@ Object.assign(ACTIVITIES, {
     spot: () => v3(2.7, 0, -1.6), dur: [16, 24], exit: () => v3(2.7, 0, -1.6),
     begin() {
       seatPose(0.85, Math.PI); claude.position.set(1.25, claude.position.y, -1.5); sfx.plop();
-      if (!tvOn) { setTV(true); tvByClaude = true; say('*click* ooh!', 1.5); } else tvByClaude = false;
+      if (!tvOn) { setTV(true); tvByClaude = true; say('*click* ooh!', 1.5); } else tvByClaude = false; questEvent('tv');
       act.nextFx = clock.elapsedTime + 3;
     },
     update(dt, t) {
@@ -4885,15 +4894,20 @@ const QUESTS = {
 function dailyState() {
   const D = state.daily ||= { last: '', streak: 0, qDay: '', quests: [], bonus: false };
   if (D.qDay !== dayKey()) { // new day, new quests
-    const ids = Object.keys(QUESTS).filter(k => !QUESTS[k].can || QUESTS[k].can()).sort(() => Math.random() - 0.5).slice(0, 3);
+    const ids = Object.keys(QUESTS).filter(k => !QUESTS[k].can || QUESTS[k].can()).sort(() => Math.random() - 0.5).slice(0, 5);
     D.quests = ids.map(id => ({ id, need: pick(QUESTS[id].n), have: 0, claimed: false }));
     D.qDay = dayKey(); D.bonus = false;
+  }
+  if (D.quests.length < 5 && homeReady) { // older saves had 3 a day
+    const have = D.quests.map(q => q.id), more = Object.keys(QUESTS).filter(k => !have.includes(k) && (!QUESTS[k].can || QUESTS[k].can())).sort(() => Math.random() - 0.5).slice(0, 5 - D.quests.length);
+    more.forEach(id => D.quests.push({ id, need: pick(QUESTS[id].n), have: 0, claimed: false })); D.bonus = false;
   }
   return D;
 }
 function canClaimLogin() { return dailyState().last !== dayKey(); }
 function loginDay() { const D = dailyState(); return D.last === dayKey(-1) ? D.streak % 7 : 0; } // index of today's reward
 function questEvent(id, n = 1) {
+  (state.stats ||= {})[id] = (state.stats[id] || 0) + n;
   if (homeReady) homeEvent(id, n);
   if (!dailyReady) return;
   const D = dailyState(); let done = false;
@@ -4904,9 +4918,11 @@ function questEvent(id, n = 1) {
 function updateDailyBadge() {
   if (!dailyReady) return;
   const D = dailyState();
-  $('dailyDot').classList.toggle('show', canClaimLogin() || D.quests.some(q => q.have >= q.need && !q.claimed) || (!D.bonus && D.quests.every(q => q.claimed)));
+  $('dailyDot').classList.toggle('show', (homeReady && achClaimable()) || canClaimLogin() || D.quests.some(q => q.have >= q.need && !q.claimed) || (!D.bonus && D.quests.every(q => q.claimed)));
 }
+var dailyTab = 'today';
 function renderDaily() {
+  if (homeReady && dailyTab === 'ach') { renderAch(); return; }
   const D = dailyState(), today = loginDay(), claimable = canClaimLogin();
   const streakShown = claimable ? today : (D.streak - 1) % 7; // which tile is "today"
   const tiles = LOGIN_REWARDS.map((c, i) => {
@@ -4919,19 +4935,19 @@ function renderDaily() {
       <button class="aero ${q.claimed ? 'done' : ''}" data-q="${i}" ${!full || q.claimed ? 'disabled' : ''}>${q.claimed ? '✓ Done' : full ? `Claim 🪙${Q.coins}` : `${q.have}/${q.need}`}</button></div>`;
   }).join('');
   const allDone = D.quests.every(q => q.claimed);
-  $('dailyWin').innerHTML = `<button class="dX" id="dX">✕</button><h2>☀️ Daily</h2>
+  $('dailyWin').innerHTML = `<button class="dX" id="dX">✕</button><h2>☀️ Daily</h2>${homeReady ? dailyTabs() : ''}
     <div class="dSec">Daily reward <span class="dStreak">🔥 ${claimable ? (D.last === dayKey(-1) ? D.streak : 0) : D.streak} day streak</span></div>
     <div class="dTiles">${tiles}</div>
     <button class="aero big" id="dLogin" ${claimable ? '' : 'disabled'}>${claimable ? `Claim day ${today + 1} reward` : 'Come back tomorrow! ✨'}</button>
     <div class="dSec">Today's quests <span class="dStreak">new ones every day</span></div>
     ${qs}
-    <div class="dQuest bonus"><div class="dQIco">🏆</div><div class="dQMain"><div class="dQName">Finish all 3 quests</div><div class="dBar"><div style="width:${D.quests.filter(q => q.claimed).length / 3 * 100}%"></div></div></div>
-      <button class="aero ${D.bonus ? 'done' : ''}" id="dBonus" ${allDone && !D.bonus ? '' : 'disabled'}>${D.bonus ? '✓ Done' : 'Claim 🪙30 + ⭐'}</button></div>`;
-  $('dX').onclick = closeDaily;
+    <div class="dQuest bonus"><div class="dQIco">🏆</div><div class="dQMain"><div class="dQName">Finish all ${D.quests.length} quests</div><div class="dBar"><div style="width:${D.quests.filter(q => q.claimed).length / D.quests.length * 100}%"></div></div></div>
+      <button class="aero ${D.bonus ? 'done' : ''}" id="dBonus" ${allDone && !D.bonus ? '' : 'disabled'}>${D.bonus ? '✓ Done' : 'Claim 🪙50 + ⭐'}</button></div>`;
+  $('dX').onclick = closeDaily; if (homeReady) bindDailyTabs();
   $('dLogin').onclick = () => {
     if (!canClaimLogin()) return;
     const i = loginDay(), c = LOGIN_REWARDS[i];
-    D.streak = D.last === dayKey(-1) ? D.streak + 1 : 1; D.last = dayKey(); state.coins += c;
+    D.streak = D.last === dayKey(-1) ? D.streak + 1 : 1; D.last = dayKey(); state.coins += c; state.bestStreak = Math.max(state.bestStreak || 0, D.streak);
     if (i === 6) ['egg', 'butter', 'chocolate'].forEach(k => state.ingredients[k] = have(k) + 1);
     sfx.coin(); pop('🪙'); say(pick(['a present for me?!', 'daily coins!', 'good morning to us!']), 2); setTempExpr('happy', 2);
     if (i === 6) { sfx.fanfare(); toast('🎁 Full week streak!<small>+60 coins and some baking ingredients in the fridge and pantry.</small>', 4500); drawStorageNotes(); }
@@ -4939,12 +4955,12 @@ function renderDaily() {
   };
   $('dailyWin').querySelectorAll('[data-q]').forEach(b => b.onclick = () => {
     const q = D.quests[+b.dataset.q]; if (q.claimed || q.have < q.need) return;
-    q.claimed = true; state.coins += QUESTS[q.id].coins; sfx.coin(); pop('🪙'); setTimeout(() => gainXP(10), 0);
+    q.claimed = true; state.coins += QUESTS[q.id].coins; (state.stats ||= {}).questsDone = (state.stats.questsDone || 0) + 1; sfx.coin(); pop('🪙'); setTimeout(() => gainXP(10), 0);
     save(); refreshUI(); renderDaily();
   });
   $('dBonus').onclick = () => {
     if (D.bonus || !D.quests.every(q => q.claimed)) return;
-    D.bonus = true; state.coins += 30; sfx.fanfare(); pop('🏆'); setTimeout(() => gainXP(25), 0); say('we did ALL of them!', 2.5); setTempExpr('happy', 2.5);
+    D.bonus = true; state.coins += 50; sfx.fanfare(); pop('🏆'); setTimeout(() => gainXP(25), 0); say('we did ALL of them!', 2.5); setTempExpr('happy', 2.5);
     save(); refreshUI(); renderDaily();
   };
   updateDailyBadge();
@@ -5088,7 +5104,7 @@ var discoSpots = [0xff8fd8, 0x7fe9ff, 0xffd86b].map((c, i) => { const l = new TH
 function lightsDark() { return !!state.lightsOff && state.room !== 'outside' && !state.gone; }
 $('t-light').onclick = () => {
   if (state.room === 'outside') { say('I can\'t turn off the sun!', 2); return; }
-  state.lightsOff = !state.lightsOff; sfx.click(); updateSky(); save(); $('t-light').classList.toggle('on', !!state.lightsOff);
+  state.lightsOff = !state.lightsOff; sfx.click(); updateSky(); save(); if (state.lightsOff) questEvent('lights'); $('t-light').classList.toggle('on', !!state.lightsOff);
   if (state.sleeping) return;
   if (state.lightsOff) say(DECOR.disco.g.visible && state.room === 'bedroom' ? 'party mode!!' : pick(['spooky…', 'ooh, cozy', 'it\'s dark… *yawn*', 'the glowy stuff looks so pretty']), 2.2);
   else say(pick(['bright!', 'my eyes!', 'there we go']), 1.6);
@@ -5298,6 +5314,7 @@ function frameShot(src) {
   return out;
 }
 function takePhoto() {
+  questEvent('photo');
   $('photoBar').style.visibility = 'hidden';
   renderer.render(scene, camera); // draw now so the picture can be copied in this same moment
   const shot = frameShot(stampStickers(renderer.domElement)); $('photoBar').style.visibility = '';
@@ -5612,7 +5629,7 @@ function endChore(cleaned) {
   const K = chore; chore = null; mode = 'free'; resetPose(); head.rotation.x = 0; waitUntil = clock.elapsedTime + 2;
   if (K && cleaned) {
     const coins = cleaned * K.C.coins; state.coins += coins; gainXP(2 + cleaned); questEvent('chore');
-    if (K.kind === 'dishes') state.dishes = Math.max(0, state.dishes - cleaned);
+    if (K.kind === 'dishes') { state.dishes = Math.max(0, state.dishes - cleaned); questEvent('dishes', cleaned); }
     if (K.kind === 'stove') state.grime.stove = 0;
     if (K.kind === 'table') state.grime.table = 0;
     if (K.kind === 'tv') state.grime.tv = 0;
@@ -5722,7 +5739,7 @@ function updateVacuum(dt, t) {
     b.position.lerpVectors(V.suck.from, nose, k); b.scale.setScalar(Math.max(0.01, 1 - k)); b.rotation.y += dt * 20;
     if (k >= 1) {
       const i = meshes.indexOf(b); if (i >= 0) { list.splice(i, 1); meshes.splice(i, 1); ROOM_GROUP[V.room].remove(b); }
-      V.suck = null; V.got++; state.coins += 2; sfx.pop && sfx.pop(); popAt(claude.position.clone().add(v3(0, 2.4, 0)), '🪙');
+      V.suck = null; V.got++; state.coins += 2; questEvent('dust'); sfx.pop && sfx.pop(); popAt(claude.position.clone().add(v3(0, 2.4, 0)), '🪙');
       if (!list.length) { endVacuum(); return false; }
     }
     return false;
@@ -6088,6 +6105,64 @@ CHANGELOG.unshift({ v: '1.4', title: 'Home life & the Claude Collection', items:
   ['🧹', 'Chores for coins', 'Wash the dishes, clean the stove, dust the TV and ride the vacuum after dust bunnies. All in Care.'],
   ['🦀', 'The Claude Collection', 'Pieces all about Mini Claude for every room, each with something to do. Collect them all for a secret reward.'],
 ] });
+const TOY_ACTS = ['lavalamp', 'disco', 'neonsign', 'monstera', 'cat', 'beanbag', 'duck', 'toys', 'plush', 'armchair', 'cbook', 'constlamp', 'record', 'ctxwin', 'tokenjar', 'recipeboard', 'magnets', 'pillowfort', 'globe', 'cranes', 'clawd', 'debugduck', 'wipecloth'];
+Object.assign(QUESTS, {
+  photo:  { t: () => 'Take a photo of him', n: [1], e: '📸', coins: 15 },
+  dishes: { t: n => `Wash ${n} plates`, n: [2, 3], e: '🍽️', coins: 15 },
+  dust:   { t: n => `Vacuum ${n} dust bunnies`, n: [2, 3], e: '🧹', coins: 15 },
+  tv:     { t: () => 'Watch TV together', n: [1], e: '📺', coins: 10 },
+  outfit: { t: () => 'Change his outfit', n: [1], e: '👕', coins: 10 },
+  lights: { t: () => 'Turn off the lights', n: [1], e: '💡', coins: 10 },
+  toy:    { t: n => `Click ${n} of his things so he plays with them`, n: [2, 3], e: '🧸', coins: 15 },
+});
+const stat = k => (state.stats || {})[k] || 0;
+const ACH = [
+  { id: 'pets',    e: '💛', name: 'Best friends',    t: n => `Pet him ${n} times`,           v: () => stat('pet'),     tiers: [100, 500, 1500] },
+  { id: 'chef',    e: '🍳', name: 'Home chef',       t: n => `Cook ${n} meals`,              v: () => state.cooked || 0, tiers: [10, 30, 75] },
+  { id: 'clean',   e: '🛁', name: 'Squeaky clean',   t: n => `Give him ${n} baths`,          v: () => stat('bath'),    tiers: [5, 20, 50] },
+  { id: 'chores',  e: '🧹', name: 'Neat freak',      t: n => `Finish ${n} chores`,           v: () => stat('chore'),   tiers: [10, 40, 100] },
+  { id: 'games',   e: '⚽', name: 'Game night',      t: n => `Play ${n} minigames`,          v: () => stat('game'),    tiers: [10, 40, 100] },
+  { id: 'work',    e: '📖', name: 'Study buddy',     t: n => `Do homework ${n} times`,       v: () => stat('work'),    tiers: [10, 30, 80] },
+  { id: 'town',    e: '🏙️', name: 'Explorer',        t: n => `Go to town ${n} times`,        v: () => stat('town'),    tiers: [10, 30, 80] },
+  { id: 'shop',    e: '🛍️', name: 'Shopaholic',      t: n => `Buy ${n} things`,              v: () => stat('buy'),     tiers: [10, 40, 100] },
+  { id: 'photos',  e: '📸', name: 'Photographer',    t: n => `Take ${n} photos`,             v: () => stat('photo'),   tiers: [5, 20, 50] },
+  { id: 'quests',  e: '☀️', name: 'Quest master',    t: n => `Finish ${n} daily quests`,     v: () => stat('questsDone'), tiers: [10, 50, 150] },
+  { id: 'streak',  e: '🔥', name: 'Loyal friend',    t: n => `Log in ${n} days in a row`,    v: () => state.bestStreak || 0, tiers: [3, 7, 30] },
+  { id: 'level',   e: '⭐', name: 'All grown up',    t: n => `Reach level ${n}`,             v: () => state.level || 1, tiers: [5, 10, 20] },
+  { id: 'collect', e: '🦀', name: 'Collector',       t: n => `Own ${n} Claude Collection pieces`, v: () => collOwned(), tiers: [5, 12, COLL_KEYS().length] },
+];
+const ACH_COINS = [60, 150, 300];
+const achTier = a => (state.ach || {})[a.id] || 0; // tiers already claimed
+const achReady = a => achTier(a) < 3 && a.v() >= a.tiers[achTier(a)];
+function achClaimable() { return ACH.some(achReady); }
+function dailyTabs() { return `<div class="dTabs"><button data-dt="today" class="${dailyTab === 'today' ? 'on' : ''}">☀️ Today</button><button data-dt="ach" class="${dailyTab === 'ach' ? 'on' : ''}">🏆 Achievements${achClaimable() ? ' <i class="dDotIn"></i>' : ''}</button></div>`; }
+function bindDailyTabs() { $('dailyWin').querySelectorAll('[data-dt]').forEach(b => b.onclick = () => { dailyTab = b.dataset.dt; sfx.click(); renderDaily(); }); }
+function renderAch() {
+  const done = ACH.reduce((a, x) => a + achTier(x), 0);
+  const rows = ACH.map(a => {
+    const k = achTier(a), maxed = k >= 3, goal = a.tiers[Math.min(k, 2)], v = a.v(), ready = achReady(a);
+    const stars = [0, 1, 2].map(i => `<span class="${i < k ? 'got' : ''}">★</span>`).join('');
+    return `<div class="dQuest ach ${maxed ? 'maxed' : ''}"><div class="dQIco">${a.e}</div><div class="dQMain"><div class="dQName">${a.name} <span class="aStars">${stars}</span></div><div class="aDesc">${maxed ? 'All done! 🎉' : a.t(goal)}</div><div class="dBar"><div style="width:${maxed ? 100 : Math.min(100, v / goal * 100)}%"></div></div></div>
+      <button class="aero ${maxed ? 'done' : ''}" data-ach="${a.id}" ${ready ? '' : 'disabled'}>${maxed ? '✓ Done' : ready ? `Claim 🪙${ACH_COINS[k]}` : `${Math.min(v, goal)}/${goal}`}</button></div>`;
+  }).join('');
+  $('dailyWin').innerHTML = `<button class="dX" id="dX">✕</button><h2>☀️ Daily</h2>${dailyTabs()}
+    <div class="dSec">Achievements <span class="dStreak">⭐ ${done} / ${ACH.length * 3} stars</span></div>
+    <p class="aIntro">Big goals that take a while. Each one has three stars, and every star pays more than a daily quest.</p>${rows}`;
+  $('dX').onclick = closeDaily; bindDailyTabs();
+  $('dailyWin').querySelectorAll('[data-ach]').forEach(b => b.onclick = () => {
+    const a = ACH.find(x => x.id === b.dataset.ach); if (!achReady(a)) return;
+    const k = achTier(a); (state.ach ||= {})[a.id] = k + 1; state.coins += ACH_COINS[k];
+    sfx.fanfare(); pop('🏆'); setTimeout(() => gainXP(15 + k * 15), 0);
+    say(k === 2 ? `all three stars for ${a.name.toLowerCase()}!` : pick(['an achievement!!', 'look at us go!', 'we earned it!']), 2.5); setTempExpr('happy', 2.5);
+    save(); refreshUI(); renderAch(); updateDailyBadge();
+  });
+  updateDailyBadge();
+}
+let achSeen = {};
+setInterval(() => { // a little heads-up when a new star is ready
+  if (!homeReady) return;
+  ACH.forEach(a => { const key = a.id + achTier(a); if (achReady(a) && !achSeen[key]) { achSeen[key] = 1; if (clock.elapsedTime > 5) toast(`🏆 Achievement ready!<small>${a.name}: claim it in the Daily menu.</small>`, 4000); updateDailyBadge(); } });
+}, 4000);
 drawMagnets(state.magnetWord || 'HI'); drawRecipeBoard();
 var homeReady = true;
 applyDecor();
