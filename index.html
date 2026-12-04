@@ -154,6 +154,28 @@
   #b-care { position: relative; }
   .tabDot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: #ff3b6b; border: 2px solid #fff; vertical-align: 1px; }
   .dCnt { font-size: 12px; font-weight: 600; opacity: .7; margin-left: 4px; }
+  .tagPill { display: inline-block; margin: 2px 2px 4px; padding: 1px 8px; border-radius: 99px; font-size: 11px; font-weight: 700; background: #eef6ff; color: #3a6fa8; border: 1px solid #cfe2f6; }
+  .tagPill.t-cozy { background: #fff1f7; color: #b04a7e; border-color: #f6cde0; } .tagPill.t-summer { background: #fff8e0; color: #a67a12; border-color: #f2e0a6; }
+  .warmNote { margin: 4px 0 8px; padding: 9px 14px; border-radius: 14px; background: linear-gradient(180deg, #eef7ff, #d9ecff); border: 2px solid #fff; color: #2e5f94; font-weight: 700; font-size: 13.5px; box-shadow: 0 2px 8px rgba(60,120,200,.2); }
+  .santaBtn { color: #fff !important; background: linear-gradient(180deg, #ff6b6b, #c9362f) !important; border-color: #fff !important; text-shadow: 0 1px 2px rgba(100,10,10,.6); box-shadow: 0 0 12px rgba(255,90,90,.6) !important; animation: santaGlow 1.2s ease-in-out infinite alternate; }
+  @keyframes santaGlow { to { box-shadow: 0 0 20px rgba(255,215,90,.9), 0 0 4px #fff inset !important; filter: brightness(1.08); } }
+  .ribbon { position: relative; margin: 2px 0 6px; padding: 14px 20px 12px; border-radius: 16px; text-align: center; color: #fff; overflow: hidden;
+    background: linear-gradient(180deg, #ff5a5a 0%, #d42a2a 55%, #a81818 100%); border: 2px solid #ffd7d7; box-shadow: 0 6px 16px rgba(170,20,20,.35), inset 0 2px 0 rgba(255,255,255,.6), inset 0 -6px 12px rgba(110,0,0,.3); }
+  .ribbon::before { content: ''; position: absolute; left: 3%; right: 3%; top: 3px; height: 45%; border-radius: 14px 14px 50% 50%; background: linear-gradient(180deg, rgba(255,255,255,.55), rgba(255,255,255,0)); }
+  .ribbon > * { position: relative; }
+  .rbBow { position: absolute !important; top: -4px; left: 50%; transform: translateX(-50%); font-size: 22px; }
+  .rbText { font-size: 17px; font-weight: 800; text-shadow: 0 2px 3px rgba(90,0,0,.55); margin-top: 8px; letter-spacing: .3px; }
+  .rbSub { font-size: 12.5px; font-weight: 700; color: #ffe9b0; }
+  .rbOrn { position: absolute !important; top: 0; font-size: 15px; animation: rbSwing 2s ease-in-out infinite alternate; transform-origin: top center; }
+  .rbOrn.o1 { left: 6%; } .rbOrn.o2 { left: 14%; top: 6px; animation-delay: .4s; } .rbOrn.o3 { right: 8%; animation-delay: .8s; }
+  .rbSp { position: absolute !important; color: #fff6c8; font-size: 14px; animation: rbTw 1.4s ease-in-out infinite alternate; }
+  .rbSp.s1 { right: 18%; top: 10px; } .rbSp.s2 { left: 24%; bottom: 8px; animation-delay: .5s; } .rbSp.s3 { right: 28%; bottom: 6px; animation-delay: 1s; }
+  @keyframes rbSwing { from { transform: rotate(-12deg); } to { transform: rotate(12deg); } }
+  @keyframes rbTw { from { opacity: .3; transform: scale(.7); } to { opacity: 1; transform: scale(1.2); } }
+  .collHead.winter { background: linear-gradient(180deg, #f1f8ff, #d9ebff); box-shadow: 0 3px 10px rgba(60,120,200,.18); } .collHead.winter b { color: #2e5f94; } .collHead.winter span { color: #3d6a96; }
+  .collHead.winter .collBar i { background: linear-gradient(180deg, #9fd3ff, #4c8fe0); }
+  .collTabs button.win { color: #c42a2a; } .collTabs button.win.on { color: #fff; background: linear-gradient(180deg, #ff6b6b, #c9362f); }
+  .dQuest.orn .dQName { font-size: 13.5px; } .ornDots { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 4px; } .ornDot { width: 22px; height: 22px; border-radius: 50%; background: rgba(255,255,255,.7); border: 1.5px dashed #f2b6d2; display: inline-flex; align-items: center; justify-content: center; font-size: 13px; color: #d9a0bf; } .ornDot.got { border-style: solid; border-color: #fff; background: #fff6d9; }
   .dTabs { position: relative; display: flex; gap: 8px; margin: 4px 0 2px; }
   .dTabs button { flex: 1; border: 2px solid #fff; border-radius: 999px; padding: 8px 10px; font: bold 14px inherit; font-family: inherit; color: #b04a7e; cursor: pointer; background: linear-gradient(180deg, #ffffff, #ffe0ee); box-shadow: 0 2px 8px rgba(240,106,168,.22); }
   .dTabs button.on { color: #fff; background: linear-gradient(180deg, #ffa8cf, #f0559a); text-shadow: 0 1px 2px rgba(140,20,80,.55); }
@@ -641,6 +663,9 @@ function floorTexFor(k) {
         g.fillStyle = `hsl(${hue}, 42%, ${lt + Math.random() * 8}%)`; g.fillRect(0, i * 64 + 2, w, 60);
         g.fillStyle = line; g.fillRect(0, i * 64, w, 3); g.fillRect(Math.random() * w, i * 64, 3, 64);
       }
+    } else if (k === 'cabin') {
+      g.fillStyle = '#9a6a44'; g.fillRect(0, 0, w, h);
+      for (let y = 0; y < h; y += 64) { g.fillStyle = 'rgba(60,30,15,.45)'; g.fillRect(0, y, w, 4); for (let x = (y / 64 % 2) * 128; x < w; x += 256) g.fillRect(x, y, 4, 64); for (let i = 0; i < 6; i++) { g.strokeStyle = 'rgba(70,40,20,.25)'; g.lineWidth = 2; g.beginPath(); g.moveTo(0, y + 12 + i * 8); g.bezierCurveTo(w / 3, y + 8 + i * 9, w * 2 / 3, y + 16 + i * 7, w, y + 12 + i * 8); g.stroke(); } g.fillStyle = 'rgba(60,30,15,.5)'; g.beginPath(); g.ellipse(Math.random() * w, y + 32, 9, 5, 0, 0, 7); g.fill(); }
     } else if (k === 'tiles') {
       for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) { g.fillStyle = (x + y) % 2 ? '#d6cdbf' : '#f3efe8'; g.fillRect(x * 128, y * 128, 128, 128); }
     } else { // carpets: soft speckled pile
@@ -680,6 +705,11 @@ function wallTexFor(k) {
         g.fillStyle = W.stripe; g.fillRect(x, y, 128, 4); g.fillRect(x, y, 4, 128);
         g.fillStyle = W.dot; g.fillRect(x + 20, y + 100, 88, 6);
       }
+      return;
+    }
+    if (W.pat === 'snowflakes') {
+      g.strokeStyle = W.dot; g.lineWidth = 3; g.lineCap = 'round';
+      for (let y = 40; y < h; y += 96) for (let x = 40 + ((y / 96) % 2) * 48; x < w; x += 96) for (let k = 0; k < 3; k++) { const a = k * Math.PI / 3; g.beginPath(); g.moveTo(x - Math.cos(a) * 14, y - Math.sin(a) * 14); g.lineTo(x + Math.cos(a) * 14, y + Math.sin(a) * 14); g.stroke(); }
       return;
     }
     if (W.pat === 'tiles') {
@@ -2191,6 +2221,9 @@ function foodModel(id, slices) {
     case 'cookie': { f.add(mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.04, 18), M(0xd9a46a), { y: 0.02, line: 1.06 })); for (let i = 0; i < 5; i++) f.add(mesh(new THREE.SphereGeometry(0.022, 6, 4), M(0x4a2a1c), { x: rand(-0.09, 0.09), y: 0.045, z: rand(-0.09, 0.09) })); break; }
     case 'coffee': mug(f, 0xffffff, 0x5a3a24); break;
     case 'latte': mug(f, 0xf2a7c3, 0xd9b48a, true); break;
+    case 'r:cookies': case 'cookies': { [[-0.08, 0, 0], [0.08, 0.02, 0.04], [0, 0.04, -0.08]].forEach(([x, y, z]) => { const c = mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.035, 16), M(0xd9a46a), { x, y: 0.02 + y, z, line: 1.06 }); f.add(c); for (let k = 0; k < 3; k++) f.add(mesh(new THREE.SphereGeometry(0.018, 5, 4), M(0x5a3a24), { x: x + rand(-0.06, 0.06), y: 0.04 + y, z: z + rand(-0.06, 0.06) })); }); break; }
+    case 'gingercookie': { const b = mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.04, 14), M(0xb9703f), { y: 0.02, line: 1.06 }); b.scale.set(0.8, 1, 1.2); f.add(b); const hd = mesh(new THREE.SphereGeometry(0.075, 10, 8), M(0xb9703f), { y: 0.02, z: 0.14, line: 1.06 }); hd.scale.set(1, 0.3, 1); f.add(hd); [-1, 1].forEach(k => f.add(mesh(new THREE.SphereGeometry(0.012, 5, 4), M(0xffffff), { x: 0.025 * k, y: 0.045, z: 0.15 }))); break; }
+    case 'peppermint': { mug(f, 0xffffff, 0x6b4430); f.add(mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.25, 6), M(0xe03b3b), { x: 0.05, y: 0.25 }).rotateZ(0.3)); break; }
     case 'cocoa': { mug(f, 0x6aa0d8, 0x6b4430); [-0.03, 0.03].forEach(x => f.add(mesh(new THREE.BoxGeometry(0.04, 0.03, 0.04), M(0xfff6ea), { x, y: 0.21 }))); break; }
     case 'ramen': {
       const b = mesh(new THREE.SphereGeometry(0.22, 20, 10, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), M(0xe5604f, { side: THREE.DoubleSide }), { y: 0.22, line: 1.04 }); g.add(b);
@@ -2613,6 +2646,7 @@ function applyOutfit(key) {
   for (const k in EXTRAS) EXTRAS[k].visible = o.show.includes(k);
   slipperParts.forEach(p => p.visible = o.show.includes('antlers'));
   claws.visible = shell.visible = key !== 'onesie' && key !== 'crabhoodie';
+  if (homeReady) applyAcc();
   lastExpr = null;
 }
 
@@ -3060,6 +3094,289 @@ const tvDust = mesh(new THREE.PlaneGeometry(2.7, 1.52), new THREE.MeshBasicMater
 const crumbs = new THREE.Group(); ktable.add(crumbs);
 for (let i = 0; i < 10; i++) crumbs.add(mesh(new THREE.SphereGeometry(rand(0.02, 0.035), 6, 4), M(pick([0xc58b57, 0xe0a42a])), { x: rand(-0.6, 0.6), y: 1.05, z: rand(-0.6, 0.6), shadow: false }));
 
+// ---------- December winter event (models) ----------
+const isWinter = () => !!state.forceWinter || new Date().getMonth() === 11;
+const knitTex = (a, b, motif) => canvasTex(256, 256, (g, w, h) => {
+  g.fillStyle = a; g.fillRect(0, 0, w, h);
+  g.fillStyle = b; for (let y = 0; y < h; y += 64) { for (let x = 0; x < w; x += 16) { g.beginPath(); g.moveTo(x, y + 8); g.lineTo(x + 8, y); g.lineTo(x + 16, y + 8); g.lineTo(x + 8, y + 16); g.fill(); } }
+  if (motif) { g.strokeStyle = b; g.lineWidth = 6; for (let y = 40; y < h; y += 64) for (let x = 32; x < w; x += 64) { for (let k = 0; k < 3; k++) { g.beginPath(); const an = k * Math.PI / 3; g.moveTo(x - Math.cos(an) * 14, y - Math.sin(an) * 14); g.lineTo(x + Math.cos(an) * 14, y + Math.sin(an) * 14); g.stroke(); } } }
+});
+const snowflakeShape = (() => { const s = new THREE.Shape(); for (let i = 0; i <= 12; i++) { const a = i / 12 * Math.PI * 2, r = i % 2 ? 0.06 : 0.2; s.lineTo(Math.cos(a) * r, Math.sin(a) * r); } return new THREE.ShapeGeometry(s); })();
+// living room
+cdecor('stockings', 'living', 'Fireplace stockings', '🧦', 40, 'a little gift inside every morning until the 25th', g => {
+  g.position.set(3.7, 2.42, -5.12); g.userData.socks = [];
+  [[-0.8, 0xc9362f], [0, 0x3e8a55], [0.8, 0xc9362f]].forEach(([x, c], i) => {
+    const s = new THREE.Group(); s.position.x = x; g.add(s); g.userData.socks.push(s);
+    s.add(mesh(new THREE.BoxGeometry(0.34, 0.12, 0.14), M(0xffffff), { y: -0.06, line: 1.08 }));
+    s.add(mesh(new THREE.BoxGeometry(0.3, 0.55, 0.12), M(c), { y: -0.38, line: 1.06 }));
+    s.add(mesh(new RoundedBoxGeometry(0.42, 0.2, 0.12, 2, 0.05), M(c), { x: 0.07, y: -0.62, line: 1.06 }));
+    if (i === 1) s.add(mesh(new THREE.PlaneGeometry(0.22, 0.12), M(0xffffff, { map: canvasTex(96, 48, c => { c.fillStyle = '#fff'; c.fillRect(0, 0, 96, 48); c.fillStyle = '#3e8a55'; c.font = 'bold 26px sans-serif'; c.textAlign = 'center'; c.fillText('MC', 48, 34); }) }), { y: -0.06, z: 0.075, shadow: false }));
+  });
+  const gift = new THREE.Group(); gift.position.set(0, -0.02, 0.05); gift.visible = false; g.add(gift); g.userData.gift = gift;
+  gift.add(mesh(new THREE.BoxGeometry(0.2, 0.2, 0.2), M(0xf2c14e), { y: 0.1, line: 1.08 })); gift.add(mesh(new THREE.BoxGeometry(0.22, 0.04, 0.06), M(0xc9362f), { y: 0.2 }));
+});
+cdecor('snowglobe', 'living', 'Snow globe', '🔮', 35, 'he shakes it and the snow swirls', g => {
+  g.position.set(1.05, 0.61, -3.3);
+  g.add(mesh(new THREE.CylinderGeometry(0.2, 0.24, 0.14, 18), M(0x8a5a3a), { y: 0.07, line: 1.08 }));
+  const house = new THREE.Group(); house.position.y = 0.16; g.add(house);
+  house.add(mesh(new THREE.BoxGeometry(0.12, 0.1, 0.1), M(0xd9643f), { y: 0.05 })); house.add(mesh(new THREE.ConeGeometry(0.1, 0.08, 4), M(0xffffff), { y: 0.14 }).rotateY(Math.PI / 4));
+  house.add(mesh(new THREE.ConeGeometry(0.05, 0.16, 8), M(0x3e8a55), { x: 0.1, y: 0.08 }));
+  g.add(mesh(new THREE.SphereGeometry(0.26, 24, 16), new THREE.MeshBasicMaterial({ color: 0xdff3ff, transparent: true, opacity: 0.28, depthWrite: false }), { y: 0.33, shadow: false }));
+  const flakes = new THREE.Group(); flakes.position.y = 0.33; g.add(flakes); g.userData.flakes = flakes;
+  for (let i = 0; i < 26; i++) { const f = mesh(new THREE.SphereGeometry(0.012, 4, 3), new THREE.MeshBasicMaterial({ color: 0xffffff }), { shadow: false }); f.userData = { a: Math.random() * 7, r: Math.random() * 0.18, y: rand(-0.12, 0.18), s: rand(0.5, 1.5) }; flakes.add(f); }
+});
+cdecor('snowrug', 'living', 'Snowflake knit rug', '❄️', 30, 'cozy knit with snowflakes', g => {
+  const r = mesh(new THREE.CircleGeometry(1.15, 40), M(0xffffff, { map: knitTex('#c9362f', '#fff6ea', true) }), { x: -2.6, y: 0.028, z: 3.1, shadow: false }); r.rotation.x = -Math.PI / 2; g.add(r);
+});
+const garlandBulbs = [];
+cdecor('garland', 'living', 'Mantel garland', '🌿', 35, 'twinkly lights, extra pretty with the lights off', g => {
+  g.position.set(3.7, 2.48, -5.12);
+  for (let i = 0; i < 15; i++) { const x = -1.3 + i * 0.186, y = -Math.sin(i / 14 * Math.PI) * 0.12; g.add(mesh(new THREE.SphereGeometry(0.09, 8, 6), M(i % 2 ? 0x3e8a55 : 0x4f9a62), { x, y, z: 0.02, line: 1.08 })); }
+  for (let i = 0; i < 9; i++) { const x = -1.2 + i * 0.3, b = mesh(new THREE.SphereGeometry(0.045, 8, 6), new THREE.MeshBasicMaterial({ color: [0xff5a5a, 0xffd86b, 0x7fd0ff, 0x9fe08a][i % 4] }), { x, y: -Math.sin((i + 0.5) / 9 * Math.PI) * 0.12 - 0.08, z: 0.1, shadow: false }); b.userData.c = b.material.color.getHex(); g.add(b); garlandBulbs.push(b); }
+});
+// kitchen
+cdecor('gingerbread', 'kitchen', 'Gingerbread house', '🏠', 40, 'he decorates it with icing and sprinkles', g => {
+  g.position.set(2.5, 1.06, 1.15); g.rotation.y = -0.4;
+  g.add(mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.03, 20), M(0xffffff), { y: 0.015, line: 1.05 }));
+  g.add(mesh(new THREE.BoxGeometry(0.46, 0.32, 0.36), M(0xb9703f), { y: 0.19, line: 1.05 }));
+  [-1, 1].forEach(s => { const r = mesh(new THREE.BoxGeometry(0.52, 0.04, 0.28), M(0xb9703f), { y: 0.43, z: 0.1 * s, line: 1.06 }); r.rotation.x = -0.75 * s; g.add(r); const ic = mesh(new THREE.BoxGeometry(0.54, 0.02, 0.08), M(0xffffff), { y: 0.43, z: 0.1 * s + 0.12 * s }); ic.rotation.x = -0.75 * s; ic.position.y = 0.33; g.add(ic); });
+  g.add(mesh(new THREE.PlaneGeometry(0.1, 0.16), M(0x7a4426), { y: 0.11, z: 0.185, shadow: false }));
+  const drops = new THREE.Group(); g.add(drops); g.userData.drops = drops;
+  for (let i = 0; i < 10; i++) drops.add(mesh(new THREE.SphereGeometry(0.022, 6, 4), M(pick([0xff5a5a, 0x7fd0ff, 0x9fe08a, 0xffd86b, 0xff9fd8])), { x: rand(-0.2, 0.2), y: rand(0.08, 0.3), z: 0.19, shadow: false }));
+});
+cdecor('cocoa', 'kitchen', 'Hot cocoa station', '☕', 35, 'a warm mug with marshmallows', g => {
+  g.position.set(4.7, 1.0, -2.6); g.rotation.y = -Math.PI / 2;
+  g.add(mesh(new RoundedBoxGeometry(1.0, 0.08, 0.6, 2, 0.03), M(0xc9362f), { y: 0.0, line: 1.04 }));
+  g.add(mesh(new RoundedBoxGeometry(0.9, 0.05, 0.5, 2, 0.02), M(0xc9362f), { y: -0.6, line: 1.05 }));
+  [[-0.42, -0.24], [0.42, -0.24], [-0.42, 0.24], [0.42, 0.24]].forEach(([x, z]) => g.add(mesh(new THREE.CylinderGeometry(0.03, 0.03, 1.0, 6), M(0xfff6ea), { x, y: -0.5, z })));
+  [[-0.2, 0xfff6ea], [0, 0xc9362f], [0.2, 0x3e8a55]].forEach(([x, c]) => { const m2 = new THREE.Group(); m2.position.set(x + 0.05, -0.57, 0); g.add(m2); mug(m2, c, 0x6b4430); m2.scale.setScalar(0.8); });
+  const pot = mesh(new THREE.CylinderGeometry(0.13, 0.15, 0.28, 14), M(0xfff6ea), { x: -0.15, y: 0.2, line: 1.06 }); g.add(pot);
+  g.add(mesh(new THREE.TorusGeometry(0.08, 0.02, 6, 12, Math.PI), M(0xfff6ea), { x: -0.29, y: 0.22 }).rotateZ(Math.PI / 2));
+  const m = new THREE.Group(); m.position.set(0.18, 0.06, 0.05); g.add(m); mug(m, 0xc9362f, 0x6b4430);
+  [-0.03, 0.03].forEach(x => m.add(mesh(new THREE.BoxGeometry(0.04, 0.03, 0.04), M(0xfff6ea), { x, y: 0.21 })));
+});
+cdecor('candyjar', 'kitchen', 'Candy cane jar', '🍭', 20, 'peppermint, of course', g => {
+  g.position.set(-1.35, 1.03, -5.35);
+  g.add(mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.32, 18), M(0xdff3ff, { transparent: true, opacity: 0.45 }), { y: 0.16, line: 1.06 }));
+  const stripe = canvasTex(16, 64, c => { for (let y = 0; y < 64; y += 16) { c.fillStyle = '#ffffff'; c.fillRect(0, y, 16, 8); c.fillStyle = '#e03b3b'; c.fillRect(0, y + 8, 16, 8); } });
+  for (let i = 0; i < 4; i++) { const cc = new THREE.Group(); cc.position.set(rand(-0.06, 0.06), 0.05, rand(-0.06, 0.06)); cc.rotation.set(rand(-0.25, 0.25), rand(0, 6), rand(-0.25, 0.25)); g.add(cc);
+    cc.add(mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.42, 8), M(0xffffff, { map: stripe }), { y: 0.21 }));
+    cc.add(mesh(new THREE.TorusGeometry(0.05, 0.018, 6, 12, Math.PI), M(0xffffff, { map: stripe }), { x: 0.05, y: 0.42 })); }
+});
+// bedroom
+const snowLights = [];
+cdecor('snowlights', 'bedroom', 'Snowflake fairy lights', '✨', 30, 'a string of lights over the bed', g => {
+  g.position.set(4.0, 3.35, -5.9);
+  for (let i = 0; i < 11; i++) { const x = -1.9 + i * 0.38, y = -Math.sin(i / 10 * Math.PI) * 0.35;
+    const b = mesh(new THREE.SphereGeometry(0.05, 8, 6), new THREE.MeshBasicMaterial({ color: 0xfff3b0 }), { x, y, z: 0.05, shadow: false }); g.add(b); snowLights.push(b);
+    if (i % 2) { const f = new THREE.Mesh(snowflakeShape, new THREE.MeshBasicMaterial({ color: 0xffffff })); f.position.set(x, y - 0.25, 0.05); f.scale.setScalar(0.9); g.add(f); } }
+});
+cdecor('knitblanket', 'bedroom', 'Knitted blanket', '🧶', 30, 'red and white, very cozy', g => {
+  const bl = mesh(new RoundedBoxGeometry(2.3, 0.06, 1.6, 2, 0.03), M(0xffffff, { map: knitTex('#c9362f', '#ffffff', true) }), { x: 4.0, y: 0.99, z: -2.85, line: 1.02 }); bl.scale.set(1, 1, 0.95); g.add(bl);
+});
+cdecor('penguin', 'bedroom', 'Penguin plushie', '🐧', 30, 'with a tiny red scarf', g => {
+  g.position.set(2.2, 0, -1.6); g.rotation.y = 0.7;
+  const b = mesh(new THREE.SphereGeometry(0.34, 18, 14), M(0x2b3140), { y: 0.36, line: 1.05 }); b.scale.set(1, 1.15, 0.95); g.add(b);
+  const belly = mesh(new THREE.SphereGeometry(0.27, 16, 12), M(0xfff6ea), { y: 0.32, z: 0.1 }); belly.scale.set(1, 1.1, 0.8); g.add(belly);
+  [-1, 1].forEach(s => { g.add(mesh(new THREE.SphereGeometry(0.035, 8, 6), M(0x1a1a1a), { x: 0.1 * s, y: 0.55, z: 0.27, shadow: false })); const w = mesh(new THREE.SphereGeometry(0.12, 10, 8), M(0x2b3140), { x: 0.33 * s, y: 0.36, line: 1.08 }); w.scale.set(0.35, 1, 0.6); g.add(w); g.add(mesh(new THREE.SphereGeometry(0.08, 8, 6), M(0xf2a23a), { x: 0.12 * s, y: 0.03, z: 0.12 })); });
+  g.add(mesh(new THREE.ConeGeometry(0.05, 0.1, 8), M(0xf2a23a), { y: 0.48, z: 0.33 }).rotateX(Math.PI / 2));
+  g.add(mesh(new THREE.TorusGeometry(0.22, 0.05, 8, 18), M(0xc9362f), { y: 0.47 }).rotateX(Math.PI / 2));
+  g.add(mesh(new RoundedBoxGeometry(0.1, 0.25, 0.04, 2, 0.02), M(0xc9362f), { x: 0.12, y: 0.35, z: 0.27 }));
+});
+const adventTex = canvasTex(256, 300, () => {});
+cdecor('advent', 'bedroom', 'Advent calendar', '📅', 35, 'open a little door every day', g => {
+  g.position.set(-3.8, 3.3, -5.92);
+  g.add(mesh(new THREE.BoxGeometry(1.25, 1.45, 0.06), M(0x3e8a55), { line: 1.03 }));
+  g.add(mesh(new THREE.PlaneGeometry(1.15, 1.35), M(0xffffff, { map: adventTex }), { z: 0.035, shadow: false }));
+});
+function drawAdvent() {
+  const c = adventTex.image.getContext('2d'), W = 256, H = 300, opened = (state.winter && state.winter.advent) || [];
+  c.fillStyle = '#2f6e45'; c.fillRect(0, 0, W, H);
+  c.fillStyle = '#fff6ea'; c.font = 'bold 22px sans-serif'; c.textAlign = 'center'; c.fillText('Advent ❄', W / 2, 26);
+  const today = new Date().getDate();
+  for (let d = 1; d <= 25; d++) { const i = d - 1, x = 12 + (i % 5) * 47, y = 38 + Math.floor(i / 5) * 52, open = opened.includes(d);
+    c.fillStyle = open ? '#fff6ea' : (d === today && isWinter() ? '#f2c14e' : ['#c9362f', '#e0603f', '#d94a6a'][d % 3]); c.fillRect(x, y, 41, 46);
+    c.fillStyle = open ? '#c9362f' : '#ffffff'; c.font = open ? '22px sans-serif' : 'bold 18px sans-serif'; c.fillText(open ? pick(['⭐', '🍬', '🎁', '❄', '💛']) : String(d), x + 20.5, y + 30); }
+  adventTex.needsUpdate = true;
+}
+// bathroom
+cdecor('bathbombs', 'bathroom', 'Pine bath bombs', '🌲', 25, 'green fizz, smells like a forest', g => {
+  g.position.set(1.75, 0, -5.45);
+  g.add(mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.55, 18), M(0xdff3ff, { transparent: true, opacity: 0.45 }), { y: 0.28, line: 1.05 }));
+  g.add(mesh(new THREE.CylinderGeometry(0.23, 0.23, 0.06, 18), M(0x3e8a55), { y: 0.58, line: 1.08 }));
+  for (let i = 0; i < 5; i++) g.add(mesh(new THREE.SphereGeometry(0.09, 10, 8), M(pick([0x8fd18a, 0x5fb36a, 0xdff5d8])), { x: rand(-0.09, 0.09), y: 0.1 + i * 0.08, z: rand(-0.09, 0.09) }));
+});
+const snowDuckMesh = () => {
+  const d = new THREE.Group();
+  d.add(mesh(new THREE.SphereGeometry(0.14, 14, 10), M(0xffffff), { y: 0.12, line: 1.08 }));
+  d.add(mesh(new THREE.SphereGeometry(0.09, 12, 10), M(0xffffff), { y: 0.3, z: 0.03, line: 1.1 }));
+  d.add(mesh(new THREE.ConeGeometry(0.025, 0.1, 8), M(0xf2a23a), { y: 0.3, z: 0.15 }).rotateX(Math.PI / 2));
+  [-1, 1].forEach(s => d.add(mesh(new THREE.SphereGeometry(0.014, 6, 4), M(0x1a1a1a), { x: 0.035 * s, y: 0.33, z: 0.1, shadow: false })));
+  d.add(mesh(new THREE.TorusGeometry(0.085, 0.022, 6, 14), M(0xc9362f), { y: 0.22 }).rotateX(Math.PI / 2));
+  d.add(mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.1, 12), M(0x2b2b2b), { y: 0.41, line: 1.1 }));
+  d.add(mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.02, 12), M(0x2b2b2b), { y: 0.37 }));
+  return d;
+};
+cdecor('snowduck', 'bathroom', 'Snowman rubber duck', '⛄', 20, 'floats in the tub during baths', g => { g.position.set(4.75, 1.3, -4.3); g.rotation.y = -0.5; g.add(snowDuckMesh()); });
+cdecor('frostwin', 'bathroom', 'Frosty window', '🧊', 20, 'ice patterns on the glass', g => {
+  g.position.set(3.6, 3.25, -5.84);
+  g.add(mesh(new THREE.PlaneGeometry(1.06, 0.86), new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, map: canvasTex(128, 104, (c, w, h) => {
+    c.strokeStyle = 'rgba(255,255,255,.9)'; c.lineWidth = 2;
+    for (let i = 0; i < 9; i++) { const x = pick([0, w]) , y = Math.random() * h; let a = Math.atan2(h / 2 - y, w / 2 - x); c.beginPath(); c.moveTo(x, y); let px = x, py = y; for (let k = 0; k < 6; k++) { px += Math.cos(a) * 9; py += Math.sin(a) * 9; c.lineTo(px, py); c.moveTo(px, py); c.lineTo(px + Math.cos(a + 1) * 6, py + Math.sin(a + 1) * 6); c.moveTo(px, py); c.lineTo(px + Math.cos(a - 1) * 6, py + Math.sin(a - 1) * 6); c.moveTo(px, py); a += rand(-0.3, 0.3); } c.stroke(); }
+    const gr = c.createRadialGradient(w / 2, h / 2, 10, w / 2, h / 2, 70); gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(1, 'rgba(235,248,255,.75)'); c.fillStyle = gr; c.fillRect(0, 0, w, h);
+  }) }), { shadow: false }));
+});
+// extras
+WALLS.snowflakes = { name: 'Snowflake wallpaper', base: '#dfeefa', stripe: '#d3e6f6', dot: '#ffffff', pat: 'snowflakes', cost: 40, coll: 'winter' };
+FLOORS.cabin = { name: 'Cabin wood', sw: '#9a6a44', cost: 40, coll: 'winter' };
+Object.values(DECOR).forEach(o => { if (['stockings', 'snowglobe', 'snowrug', 'garland', 'gingerbread', 'cocoa', 'candyjar', 'snowlights', 'knitblanket', 'penguin', 'advent', 'bathbombs', 'snowduck', 'frostwin'].includes(o.id)) o.coll = 'winter'; });
+
+// ---------- ornaments for the hunt (12, hung on the living room tree) ----------
+const ORNAMENTS = [
+  { id: 'bauble', name: 'Red bauble', e: '🔴', room: 'living', where: 'on the bookshelf', pos: () => v3(-5.0, 2.0, -2.0) },
+  { id: 'cane', name: 'Candy cane', e: '🍬', room: 'kitchen', where: 'on top of the fridge', pos: () => v3(-5.0, 3.1, -5.0) },
+  { id: 'bell', name: 'Golden bell', e: '🔔', room: 'outside', where: 'behind the fountain', pos: () => OUT().centre.position.clone().add(v3(-0.4, 0.1, -1.9)) },
+  { id: 'flake', name: 'Snowflake', e: '❄️', room: 'bedroom', where: 'under the bed', pos: () => v3(2.6, 0.12, -2.1) },
+  { id: 'crab', name: 'Little crab', e: '🦀', room: 'bathroom', where: 'in the duck basket', pos: () => v3(-2.15, 0.72, -5.25) },
+  { id: 'heart', name: 'Glass heart', e: '💗', room: 'outside', where: 'under the café table', pos: () => OUT().cafeTable.position.clone().add(v3(0.1, 0.12, 0.2)) },
+  { id: 'fish', name: 'Shiny fish', e: '🐟', room: 'living', where: 'by the fish tank', pos: () => v3(4.3, 0.15, 1.9) },
+  { id: 'mitten', name: 'Tiny mitten', e: '🧤', room: 'kitchen', where: 'on the windowsill', pos: () => v3(-2.2, 2.5, -5.7) },
+  { id: 'star', name: 'Silver star', e: '⭐', room: 'outside', where: 'on a bench', pos: () => OUT().benches[1].position.clone().add(v3(0, 0.75, 0)) },
+  { id: 'moon', name: 'Sleepy moon', e: '🌙', room: 'bedroom', where: 'on the desk', pos: () => v3(-4.95, 1.3, -3.4) },
+  { id: 'gift', name: 'Mini present', e: '🎁', room: 'bathroom', where: 'on the towel stool', pos: () => v3(5.3, 1.38, -3.15) },
+  { id: 'spark', name: 'Orange spark', e: '🧡', room: 'living', where: 'on the coffee table', pos: () => v3(0.95, 0.75, -3.0) },
+];
+const ORN_COLORS = { bauble: 0xe5404a, cane: 0xffffff, bell: 0xf2c14e, flake: 0xbfe6ff, crab: 0xe0603f, heart: 0xff8fb0, fish: 0x6aa0d8, mitten: 0xc9362f, star: 0xdfe6ee, moon: 0xffe08a, gift: 0x9fe08a, spark: 0xd9643f };
+function ornamentMesh(id, s = 1) {
+  const g = new THREE.Group(), c = ORN_COLORS[id], m = new THREE.MeshBasicMaterial({ color: c });
+  const tm = M(c);
+  if (id === 'star') { const st = mesh(new THREE.OctahedronGeometry(0.11), tm, { line: 1.15 }); st.scale.set(1, 1, 0.5); g.add(st); }
+  else if (id === 'bell') { g.add(mesh(new THREE.ConeGeometry(0.1, 0.16, 12), tm, { line: 1.12 })); g.add(mesh(new THREE.SphereGeometry(0.03, 6, 4), M(0x8a5a3a), { y: -0.08 })); }
+  else if (id === 'heart') { [-1, 1].forEach(k => g.add(mesh(new THREE.SphereGeometry(0.065, 10, 8), tm, { x: 0.045 * k, y: 0.03, line: 1.12 }))); const cn = mesh(new THREE.ConeGeometry(0.1, 0.12, 12), tm, { y: -0.04 }); cn.rotation.z = Math.PI; g.add(cn); }
+  else if (id === 'flake') { const f = new THREE.Mesh(snowflakeShape, new THREE.MeshBasicMaterial({ color: c, side: THREE.DoubleSide })); f.scale.setScalar(0.65); g.add(f); }
+  else if (id === 'cane') { const st = canvasTex(16, 64, cc => { for (let y = 0; y < 64; y += 16) { cc.fillStyle = '#fff'; cc.fillRect(0, y, 16, 8); cc.fillStyle = '#e03b3b'; cc.fillRect(0, y + 8, 16, 8); } }); g.add(mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.2, 8), M(0xffffff, { map: st }), { y: -0.03, line: 1.15 })); g.add(mesh(new THREE.TorusGeometry(0.045, 0.02, 6, 12, Math.PI), M(0xffffff, { map: st }), { x: 0.045, y: 0.07 })); }
+  else if (id === 'moon') { const mo = mesh(new THREE.TorusGeometry(0.07, 0.035, 8, 16, Math.PI * 1.3), tm, { line: 1.12 }); mo.rotation.z = 0.8; g.add(mo); }
+  else if (id === 'gift') { g.add(mesh(new THREE.BoxGeometry(0.14, 0.14, 0.14), tm, { line: 1.12 })); g.add(mesh(new THREE.BoxGeometry(0.15, 0.03, 0.04), M(0xc9362f), { y: 0.07 })); }
+  else if (id === 'fish') { const b = mesh(new THREE.SphereGeometry(0.07, 10, 8), tm, { line: 1.12 }); b.scale.set(1.4, 0.8, 0.6); g.add(b); g.add(mesh(new THREE.ConeGeometry(0.05, 0.08, 4), tm, { x: -0.12 }).rotateZ(Math.PI / 2)); }
+  else if (id === 'mitten') { g.add(mesh(new RoundedBoxGeometry(0.12, 0.16, 0.06, 2, 0.03), tm, { line: 1.12 })); g.add(mesh(new THREE.SphereGeometry(0.035, 6, 4), tm, { x: 0.07, y: 0.01 })); g.add(mesh(new THREE.BoxGeometry(0.13, 0.04, 0.07), M(0xffffff), { y: -0.08 })); }
+  else if (id === 'crab') { g.add(mesh(new THREE.BoxGeometry(0.16, 0.09, 0.08), tm, { line: 1.12 })); [-1, 1].forEach(k => g.add(mesh(new THREE.BoxGeometry(0.05, 0.05, 0.05), tm, { x: 0.11 * k, y: 0.03 }))); [-1, 1].forEach(k => g.add(mesh(new THREE.BoxGeometry(0.02, 0.025, 0.01), M(0x1a1a1a), { x: 0.03 * k, y: 0.01, z: 0.045 }))); }
+  else if (id === 'spark') { for (let k = 0; k < 6; k++) { const r = mesh(new THREE.BoxGeometry(0.03, 0.18, 0.03), tm, {}); r.rotation.z = k * Math.PI / 6; g.add(r); } }
+  else { g.add(mesh(new THREE.SphereGeometry(0.08, 12, 10), tm, { line: 1.12 })); g.add(mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.04, 8), M(0xf2c14e), { y: 0.085 })); }
+  g.scale.setScalar(s); return g;
+}
+// where each found ornament hangs on the tree (tree-local coordinates, on the side facing the camera)
+const ORN_SLOTS = [[0.78, 0.55, 0.3], [0.2, 0.62, 0.78], [-0.45, 0.6, 0.62], [0.62, 1.05, -0.2], [0.55, 1.05, 0.55], [-0.15, 1.1, 0.72], [0.42, 1.55, 0.3], [-0.1, 1.55, 0.5], [0.3, 1.9, 0.0], [0.68, 0.85, 0.05], [0.02, 0.9, 0.84], [0.05, 1.98, 0.25]];
+const treeOrns = new THREE.Group(); xtree.add(treeOrns);
+ORNAMENTS.forEach((o, i) => { const m = ornamentMesh(o.id, 1.5); m.position.set(...ORN_SLOTS[i]); m.visible = false; m.userData.id = o.id; treeOrns.add(m); });
+const goldStar = mesh(new THREE.OctahedronGeometry(0.3), new THREE.MeshBasicMaterial({ color: 0xffc83a }), { y: 2.5, line: 1.1 }); goldStar.scale.set(1, 1, 0.5); goldStar.visible = false; xtree.add(goldStar);
+const huntOrn = new THREE.Group(); huntOrn.visible = false; scene.add(huntOrn);
+const huntGlow = mesh(new THREE.SphereGeometry(0.28, 14, 10), new THREE.MeshBasicMaterial({ color: 0xfff3b0, transparent: true, opacity: 0.35, depthWrite: false }), { shadow: false }); huntOrn.add(huntGlow);
+// Santa's plate by the tree
+const santaPlate = new THREE.Group(); santaPlate.position.set(3.55, 0.02, 3.8); santaPlate.visible = false; living.add(santaPlate);
+santaPlate.add(mesh(new THREE.CylinderGeometry(0.3, 0.24, 0.05, 20), M(0xffffff), { y: 0.025, line: 1.05 }));
+const santaCookies = new THREE.Group(); santaPlate.add(santaCookies);
+[[-0.1, 0], [0.1, 0.05], [0, -0.1]].forEach(([x, z], i) => { const c = new THREE.Group(); c.position.set(x, 0.06 + i * 0.02, z); santaCookies.add(c); c.add(mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.03, 16), M(0xd9a46a), { line: 1.08 })); for (let k = 0; k < 3; k++) c.add(mesh(new THREE.SphereGeometry(0.016, 5, 4), M(0x5a3a24), { x: rand(-0.06, 0.06), y: 0.018, z: rand(-0.06, 0.06) })); });
+const santaCrumbs = new THREE.Group(); santaPlate.add(santaCrumbs); santaCrumbs.visible = false;
+for (let i = 0; i < 9; i++) santaCrumbs.add(mesh(new THREE.SphereGeometry(rand(0.012, 0.022), 5, 4), M(0xd9a46a), { x: rand(-0.18, 0.18), y: 0.055, z: rand(-0.18, 0.18), shadow: false }));
+const milk = new THREE.Group(); milk.position.set(0.42, 0, 0.05); santaPlate.add(milk);
+milk.add(mesh(new THREE.CylinderGeometry(0.07, 0.06, 0.22, 12), M(0xffffff, { transparent: true, opacity: 0.85 }), { y: 0.11, line: 1.08 }));
+const santaNote = mesh(new THREE.PlaneGeometry(0.3, 0.22), M(0xffffff, { map: canvasTex(128, 96, c => { c.fillStyle = '#fffaf0'; c.fillRect(0, 0, 128, 96); c.fillStyle = '#c9362f'; c.font = 'bold 20px sans-serif'; c.textAlign = 'center'; c.fillText('Thank you!', 64, 40); c.font = '26px sans-serif'; c.fillText('🎅', 64, 78); }) }), { x: -0.05, y: 0.065, z: 0.32, shadow: false });
+santaNote.rotation.x = -Math.PI / 2 + 0.2; santaNote.visible = false; santaPlate.add(santaNote);
+
+// ---------- snow outside ----------
+const snowFall = (() => {
+  const n = 700, geo = new THREE.BufferGeometry(), p = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) { p[i * 3] = rand(-16, 18); p[i * 3 + 1] = rand(0, 12); p[i * 3 + 2] = rand(-10, 10); }
+  geo.setAttribute('position', new THREE.BufferAttribute(p, 3));
+  const pts = new THREE.Points(geo, new THREE.PointsMaterial({ color: 0xffffff, size: 0.12, transparent: true, opacity: 0.95, depthWrite: false }));
+  pts.visible = false; town.add(pts); return pts;
+})();
+const townSnow = new THREE.Group(); townSnow.visible = false; town.add(townSnow);
+{
+  const sm = M(0xffffff), patch = canvasTex(256, 256, (c, w, h) => { for (let i = 0; i < 160; i++) { c.fillStyle = `rgba(255,255,255,${rand(0.5, 0.95)})`; c.beginPath(); c.ellipse(Math.random() * w, Math.random() * h, rand(8, 30), rand(6, 20), Math.random() * 3, 0, 7); c.fill(); } });
+  patch.wrapS = patch.wrapT = THREE.RepeatWrapping; patch.repeat.set(10, 10);
+  const blanket = mesh(new THREE.PlaneGeometry(70, 70), new THREE.MeshBasicMaterial({ map: patch, transparent: true, depthWrite: false, color: 0xf4f9ff }), { y: 0.015, shadow: false }); blanket.rotation.x = -Math.PI / 2; townSnow.add(blanket);
+  Object.values(TOWN.shops).forEach(b => { const box = b.children[1].geometry.parameters; townSnow.add(mesh(new RoundedBoxGeometry(box.width + 0.1, 0.22, box.depth + 0.1, 2, 0.08), sm, { x: b.position.x, y: b.children[1].position.y + 0.22, z: b.position.z, line: 1.02 })); });
+  const cap = mesh(new THREE.ConeGeometry(1.6, 0.85, 4), sm, { x: TOWN.home.position.x, y: 4.62, z: TOWN.home.position.z, line: 1.03 }); cap.rotation.y = Math.PI / 4; cap.scale.set(0.8, 1, 1.05); townSnow.add(cap);
+  TOWN.benches.forEach(b => { const s = mesh(new RoundedBoxGeometry(1.7, 0.1, 0.5, 2, 0.04), sm, { line: 1.03 }); s.position.copy(b.position).add(new THREE.Vector3(0, 0.65, 0)); s.rotation.y = b.rotation.y; townSnow.add(s); });
+  townSnow.add(mesh(new THREE.TorusGeometry(1.45, 0.12, 8, 28), sm, { x: TOWN.centre.position.x, y: 0.52, z: TOWN.centre.position.z, line: 1.03 }).rotateX(Math.PI / 2));
+}
+// a snowman he builds in the plaza
+const snowman = new THREE.Group(); snowman.position.set(-1.6, 0, 1.0); snowman.visible = false; town.add(snowman);
+{
+  const sm = M(0xffffff);
+  [[0.45, 0.42], [0.32, 1.05], [0.23, 1.52]].forEach(([r, y], i) => { const b = mesh(new THREE.SphereGeometry(r, 18, 14), sm, { y, line: 1.04 }); b.userData.i = i; snowman.add(b); });
+  const face = new THREE.Group(); face.position.y = 1.52; snowman.add(face); snowman.userData.face = face;
+  face.add(mesh(new THREE.ConeGeometry(0.05, 0.28, 8), M(0xf2a23a), { z: 0.3 }).rotateX(Math.PI / 2));
+  [-1, 1].forEach(s => face.add(mesh(new THREE.SphereGeometry(0.03, 6, 4), M(0x1a1a1a), { x: 0.08 * s, y: 0.07, z: 0.2 })));
+  [-2, -1, 0, 1, 2].forEach(k => face.add(mesh(new THREE.SphereGeometry(0.018, 5, 4), M(0x1a1a1a), { x: k * 0.045, y: -0.08 + Math.abs(k) * 0.02, z: 0.21 })));
+  face.add(mesh(new THREE.TorusGeometry(0.21, 0.05, 8, 18), M(0xc9362f), { y: -0.16 }).rotateX(Math.PI / 2));
+  face.add(mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.2, 14), M(0x2b2b2b), { y: 0.3, line: 1.08 })); face.add(mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.03, 14), M(0x2b2b2b), { y: 0.2 }));
+  [-1, 1].forEach(s => { const a = mesh(new THREE.CylinderGeometry(0.02, 0.025, 0.6, 5), M(0x6b4430), { x: 0.42 * s, y: 1.15 }); a.rotation.z = -1.0 * s; snowman.add(a); });
+}
+// the space station gets a winter festival instead of snow
+const stationFest = new THREE.Group(); stationFest.visible = false; station.add(stationFest);
+{
+  const banner = mesh(new THREE.PlaneGeometry(4.2, 0.8), new THREE.MeshBasicMaterial({ map: signCanvas('❄ WINTER FESTIVAL ❄', '#18234f', '#7fe9ff', 420, 80, true) }), { x: STATION.centre.position.x, y: 4.6, z: -5.45, shadow: false }); stationFest.add(banner);
+  const tr = xtree.clone(true); tr.scale.setScalar(1.4); tr.position.set(STATION.centre.position.x + 4.2, 0, STATION.centre.position.z - 1.4); tr.children.forEach(ch => { if (ch === treeOrns || ch === goldStar) ch.visible = false; }); stationFest.add(tr);
+}
+// breath puffs in the cold
+const puffs = new THREE.Group(); scene.add(puffs);
+for (let i = 0; i < 6; i++) { const p = mesh(new THREE.SphereGeometry(0.09, 8, 6), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, depthWrite: false }), { shadow: false }); p.userData.life = 0; puffs.add(p); }
+
+// ---------- winter clothes: accessories + a puffer jacket + the ugly sweater reward ----------
+const ACC = {
+  beanie:   { slot: 'head', name: 'Pompom beanie', e: '🧶', cost: 30, warm: true, desc: 'red knit with a fluffy pompom' },
+  earmuffs: { slot: 'head', name: 'Earmuffs', e: '🎧', cost: 25, warm: true, desc: 'fuzzy pink earmuffs' },
+  antlers:  { slot: 'head', name: 'Reindeer antlers', e: '🦌', cost: 20, desc: 'a festive headband' },
+  wscarf:   { slot: 'neck', name: 'Striped scarf', e: '🧣', cost: 25, warm: true, desc: 'long and cozy' },
+  mittens:  { slot: 'hands', name: 'Mittens', e: '🧤', cost: 20, warm: true, desc: 'red knit mittens' },
+};
+const accMeshes = {};
+{
+  const knitR = M(0xffffff, { map: knitTex('#c9362f', '#ffffff', false) });
+  const b = new THREE.Group(); b.position.y = 0.48; head.add(b); accMeshes.beanie = b;
+  const cap = mesh(new THREE.SphereGeometry(0.82, 24, 14, 0, Math.PI * 2, 0, Math.PI / 2), knitR, { line: 1.03 }); cap.scale.set(1, 0.72, 0.8); b.add(cap);
+  const band = mesh(new THREE.CylinderGeometry(0.84, 0.84, 0.22, 24, 1, true), M(0xffffff), { y: 0.03, line: 1.03 }); band.scale.set(1, 1, 0.8); b.add(band);
+  b.add(mesh(new THREE.SphereGeometry(0.2, 12, 10), M(0xffffff), { y: 0.62, line: 1.08 }));
+  const e = new THREE.Group(); head.add(e); accMeshes.earmuffs = e;
+  e.add(mesh(new THREE.TorusGeometry(0.82, 0.05, 8, 24, Math.PI), M(0xd9d9e6), { y: 0.1 }));
+  [-1, 1].forEach(s => e.add(mesh(new THREE.SphereGeometry(0.25, 14, 10), M(0xff9fc0), { x: 0.8 * s, y: 0.05, line: 1.06 })));
+  const an = new THREE.Group(); an.position.y = 0.5; head.add(an); accMeshes.antlers = an;
+  an.add(mesh(new THREE.TorusGeometry(0.7, 0.04, 6, 20, Math.PI), M(0x6b4430), { y: -0.1 }));
+  [-1, 1].forEach(s => { const g = new THREE.Group(); g.position.set(0.45 * s, 0.25, 0); g.rotation.z = -0.3 * s; an.add(g); g.add(mesh(new THREE.CylinderGeometry(0.04, 0.05, 0.5, 6), M(0xa0703f), { y: 0.2, line: 1.12 })); const t = mesh(new THREE.CylinderGeometry(0.03, 0.04, 0.25, 6), M(0xa0703f), { x: 0.1 * s, y: 0.3, line: 1.12 }); t.rotation.z = -0.8 * s; g.add(t); });
+  an.add(mesh(new THREE.SphereGeometry(0.06, 8, 6), M(0xff4d4d), { y: 0.05, z: 0.55 }));
+  const sc = new THREE.Group(); sc.position.y = 1.24; bodyPivot.add(sc); accMeshes.wscarf = sc;
+  const scTex = canvasTex(64, 64, c => { for (let x = 0; x < 64; x += 16) { c.fillStyle = '#3e8a55'; c.fillRect(x, 0, 8, 64); c.fillStyle = '#fff6ea'; c.fillRect(x + 8, 0, 8, 64); } });
+  sc.add(mesh(new THREE.TorusGeometry(0.5, 0.13, 10, 24), M(0xffffff, { map: scTex }), { line: 1.04 }).rotateX(Math.PI / 2));
+  const tail = mesh(new RoundedBoxGeometry(0.22, 0.7, 0.08, 2, 0.04), M(0xffffff, { map: scTex }), { x: 0.25, y: -0.35, z: 0.45, line: 1.05 }); tail.rotation.z = 0.15; sc.add(tail);
+  accMeshes.mittens = new THREE.Group(); // mittens recolor his hands
+  Object.values(accMeshes).forEach(m => m.visible = false);
+}
+const mittenMat = M(0xc9362f);
+const HAT_SHOWS = ['hat', 'santa', 'chefHat', 'sunHat', 'hood', 'crabHood'];
+function applyAcc() {
+  const o = OUTFITS[wearing] || OUTFITS.default, a = state.acc || {}, hatOn = o.show.some(s => HAT_SHOWS.includes(s));
+  for (const k in accMeshes) accMeshes[k].visible = false;
+  if (a.head && accMeshes[a.head]) accMeshes[a.head].visible = !hatOn && wearing !== 'swim';
+  if (a.neck && accMeshes[a.neck]) accMeshes[a.neck].visible = wearing !== 'swim' && !o.show.includes('scarf');
+  arms.forEach(x => { if (a.hands === 'mittens' && wearing !== 'swim') x.hand.material = mittenMat; });
+}
+{
+  const pTex = canvasTex(64, 128, c => { c.fillStyle = '#7fb7e8'; c.fillRect(0, 0, 64, 128); c.fillStyle = 'rgba(255,255,255,.35)'; for (let y = 0; y < 128; y += 22) c.fillRect(0, y, 64, 4); });
+  topMats.puffer = M(0xffffff, { map: pTex });
+  const uTex = canvasTex(256, 256, (c, w, h) => {
+    c.fillStyle = '#2f6e45'; c.fillRect(0, 0, w, h);
+    c.fillStyle = '#c9362f'; c.fillRect(0, 0, w, 34); c.fillRect(0, h - 34, w, 34);
+    c.fillStyle = '#fff6ea'; for (let x = 0; x < w; x += 20) { c.beginPath(); c.moveTo(x, 34); c.lineTo(x + 10, 46); c.lineTo(x + 20, 34); c.fill(); c.beginPath(); c.moveTo(x, h - 34); c.lineTo(x + 10, h - 46); c.lineTo(x + 20, h - 34); c.fill(); }
+    c.font = '70px sans-serif'; c.textAlign = 'center'; c.fillText('🦀', w / 2, h / 2 + 26);
+    c.font = '26px sans-serif'; c.fillText('❄', 40, 90); c.fillText('❄', w - 40, 90); c.fillText('❄', 40, h - 70); c.fillText('❄', w - 40, h - 70);
+  });
+  topMats.ugly = M(0xffffff, { map: uTex }); topMats.uglyArm = M(0xc9362f);
+}
+OUTFITS.puffer = { name: 'Puffer jacket', top: 'puffer', bottom: 'jeans', shoe: 0x6b3f2a, hand: C.orange, show: [] };
+OUTFITS.ugly = { name: 'Ugly crab sweater', top: 'ugly', arm: 'uglyArm', bottom: 'jeans', shoe: C.orange, hand: C.orange, show: [] };
+
 
 // ---------- behaviour ----------
 const FLOOR_SPOT = new THREE.Vector3(2.4, 0, -1.2);
@@ -3271,18 +3588,21 @@ $('b-sleep').onclick = () => { if (state.sleeping) wakeUp(); else goToRoom('bedr
 $('b-shop').onclick = () => openStore('online');
 const PAJAMAS = ['jammies', 'onesie', 'xmaspj'];
 $('b-wardrobe').onclick = () => {
-  const day = Object.keys(OUTFITS).filter(k => state.owned.includes(k) && !PAJAMAS.includes(k));
+  const wf = homeReady ? wardrobeFilter : null; if (homeReady) wardrobeFilter = null;
+  const X = homeReady ? wardrobeExtras(wf) : { warmNote: '', accs: '' }, tg = k => homeReady ? tagPills(OUTFIT_TAGS[k]) : '';
+  const day = Object.keys(OUTFITS).filter(k => state.owned.includes(k) && !PAJAMAS.includes(k) && (!wf || outfitWarm(k)) || (wf && PAJAMAS.includes(k) && state.owned.includes(k) && outfitWarm(k)));
   const pjs = PAJAMAS.filter(k => state.owned.includes(k));
   const lockedPjs = PAJAMAS.filter(k => !state.owned.includes(k));
-  openPanel(`<h2>Wardrobe</h2><p class="sub">Pick an outfit for the day, and the pajamas he wears to bed.</p>
+  openPanel(`<h2>Wardrobe</h2><p class="sub">Pick an outfit for the day, and the pajamas he wears to bed.</p>${X.warmNote}
     <div class="section">👕 Outfits</div><div class="grid">` +
-    day.map(k => `<div class="card ${state.outfit === k ? 'on' : ''}"><img src="${WARDROBE_IMG[k]}" alt="${OUTFITS[k].name}"><div class="name">${OUTFITS[k].name}</div>
+    day.map(k => `<div class="card ${state.outfit === k ? 'on' : ''}"><img src="${WARDROBE_IMG[k]}" alt="${OUTFITS[k].name}"><div class="name">${OUTFITS[k].name}</div>${tg(k)}
       <button data-wear="${k}" ${state.outfit === k ? 'disabled' : ''}>${state.outfit === k ? 'Wearing' : 'Wear'}</button></div>`).join('') + `</div>
-    <div class="section">🌙 Pajamas <span style="font-weight:500;font-size:12px;opacity:.7">he changes into these when you press Sleep</span></div><div class="grid">` +
+    ${X.accs}${wf ? '<div style="display:none">' : '<div>'}<div class="section">🌙 Pajamas <span style="font-weight:500;font-size:12px;opacity:.7">he changes into these when you press Sleep</span></div><div class="grid">` +
     pjs.map(k => `<div class="card ${state.pajama === k ? 'on' : ''}"><img src="${WARDROBE_IMG[k]}" alt="${OUTFITS[k].name}"><div class="name">${OUTFITS[k].name}</div>
       <button data-pj="${k}" ${state.pajama === k ? 'disabled' : ''}>${state.pajama === k ? '🌙 Bedtime' : 'Use for bed'}</button>
       <button data-wear="${k}" ${state.outfit === k ? 'disabled' : ''} style="margin-top:4px">${state.outfit === k ? 'Wearing' : 'Wear now'}</button></div>`).join('') +
-    lockedPjs.map(k => `<div class="card off"><img src="${WARDROBE_IMG[k]}" alt=""><div class="name">${OUTFITS[k].name}</div><div class="desc">buy it in the Shop</div></div>`).join('') + `</div>`);
+    lockedPjs.map(k => `<div class="card off"><img src="${WARDROBE_IMG[k]}" alt=""><div class="name">${OUTFITS[k].name}</div><div class="desc">buy it in the Shop</div></div>`).join('') + `</div></div>`);
+  if (homeReady) bindWardrobeExtras(wf);
   $('panel').querySelectorAll('[data-pj]').forEach(b => b.onclick = () => {
     state.pajama = b.dataset.pj; save(); sfx.click(); say(pick(['cozy choice', 'can\'t wait for bedtime', 'sleepy fit secured']), 1.8);
     if (state.sleeping) applyOutfit(state.pajama);
@@ -3290,6 +3610,7 @@ $('b-wardrobe').onclick = () => {
   });
   $('panel').querySelectorAll('[data-wear]').forEach(b => b.onclick = () => {
     state.outfit = b.dataset.wear; applyOutfit(state.outfit); questEvent('outfit'); save(); closePanel();
+    if (wf === 'warm' && dressedWarm()) { say('toasty! let\'s go!', 1.8); setTimeout(() => goToRoom('outside'), 700); return; }
     pop('✨'); say(pick(['how do I look?', 'new fit', 'very fancy'])); setTempExpr('happy', 1.5);
   });
 };
@@ -3717,6 +4038,7 @@ function pickActivity() {
 }
 // which decoration did you click?
 function clickedDecoration() {
+  if (homeReady) { const w = winterClick(); if (w) return w; }
   if (state.room === 'outside') {
     const O = OUT();
     if (ray.intersectObject(O.home, true).length) return { id: 'home' };
@@ -3766,6 +4088,7 @@ let afterTravel = null;
 const FRONT_ARR = { x: -3.3, z: -5.0, yaw: 0, toX: -3.3, toZ: -3.9 }, HOME_ARR = { x: -5.85, z: 1.2, yaw: Math.PI / 2, toX: -4.4, toZ: 1.4 };
 const leftArr = z => ({ x: -4.9, z, yaw: Math.PI / 2, toX: -3.4, toZ: z + (z > 2 ? -0.4 : 0.4) });
 function travel(dest, after, arrive = DOOR_Z) {
+  if (dest === 'outside' && homeReady && winterBlock()) return;
   const A = typeof arrive === 'number' ? leftArr(arrive) : arrive;
   if (mode === 'traveling') return;
   stopActivity(); if (held) dropHeld(true);
@@ -4051,7 +4374,8 @@ function finishCooking() {
   say(stars === 3 ? pick(['masterpiece!!', 'chef\'s kiss', 'Michelin star material']) : stars === 2 ? pick(['pretty good!', 'tasty enough']) : pick(['it\'s… edible', 'a little burnt, but made with love']), 2.5);
   save(); refreshUI();
   openPanel(`<h2>${r.e} ${r.name}</h2><p class="sub"><span class="stars">${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}</span> · ${stars === 3 ? 'Perfect!' : stars === 2 ? 'Nicely done.' : 'Could be better…'} It's saved in your meals.</p>
-    <button id="eatNow">${SLICES[r.id] ? 'Have a slice now' : 'Eat it now'}</button> <button id="eatLater">Save for later</button>`);
+    <button id="eatNow">${SLICES[r.id] ? 'Have a slice now' : 'Eat it now'}</button> <button id="eatLater">Save for later</button>${homeReady && r.id === 'cookies' && isWinter() ? ` <button id="forSanta" class="santaBtn" ${W.santa ? 'disabled' : ''}>${W.santa ? '🎅 Santa already has cookies' : '🎅 Leave for Santa ✨'}</button>` : ''}`);
+  if ($('forSanta')) $('forSanta').onclick = leaveForSanta;
   $('eatNow').onclick = () => { closePanel(); holdMeal(state.meals[state.meals.length - 1]); };
   $('eatLater').onclick = closePanel;
 }
@@ -4123,13 +4447,13 @@ function openStore(where, tab) {
   const btn = (attr, id, cost, owned) => `<button data-${attr}="${id}" ${owned || state.coins < cost ? 'disabled' : ''}>${owned ? 'Owned ✓' : '🪙 ' + cost}</button>`;
   let body = '';
   const tryBtn = (kind, key, owned) => owned ? '' : `<button class="pv" data-pvk="${kind}" data-pv="${key}">👀 Try it</button>`;
-  if (tab === 'clothes') body = SHOP.map(x => `<div class="card"><img src="${x.img}" alt="${x.name}"><div class="name">${x.name}</div><div class="desc">${x.desc}${PAJAMAS.includes(x.id) ? ' · pajamas' : ''}</div>${btn('buy', x.id, x.cost, state.owned.includes(x.id))}${tryBtn('clothes', x.id, state.owned.includes(x.id))}</div>`).join('');
-  if (tab === 'furniture' || tab === 'claude') body = (tab === 'claude' ? collIntro() : '') + HOME_GOODS().filter(x => tab === 'claude' ? x.coll === 'claude' : !x.coll).map(x => `${x.head ? `<div class="section" style="grid-column:1/-1">${x.head}</div>` : ''}<div class="card${x.coll ? ' coll' : ''}">${x.coll ? '<span class="collBadge">🦀</span>' : ''}${x.icon ? icoImg(x.icon[0], x.icon[1], null, x.emoji) : `<div class="big" style="font-size:40px;line-height:70px;height:70px">${x.sw ? `<span style="display:inline-block;width:56px;height:56px;border-radius:12px;border:3px solid #3a2622;background:${x.sw};vertical-align:middle"></span>` : x.emoji}</div>`}<div class="name">${x.name}</div><div class="desc">${x.desc}</div>${btn('furn', x.key, x.cost, state.owned.includes(x.key))}${tryBtn('home', x.key, state.owned.includes(x.key))}</div>`).join('');
+  if (tab === 'clothes') body = SHOP.map(x => `<div class="card"><img src="${x.img}" alt="${x.name}"><div class="name">${x.name}</div><div class="desc">${x.desc}${PAJAMAS.includes(x.id) ? ' · pajamas' : ''}</div>${homeReady ? tagPills(OUTFIT_TAGS[x.id]) : ''}${btn('buy', x.id, x.cost, state.owned.includes(x.id))}${tryBtn('clothes', x.id, state.owned.includes(x.id))}</div>`).join('') + (homeReady ? accShopHtml() : '');
+  if (tab === 'furniture' || tab === 'claude') body = (tab === 'claude' ? collTabsHtml() + (curColl() === 'winter' ? winterIntro() : collIntro()) : '') + HOME_GOODS().filter(x => tab === 'claude' ? x.coll === curColl() : !x.coll).map(x => `${x.head ? `<div class="section" style="grid-column:1/-1">${x.head}</div>` : ''}<div class="card${x.coll ? ' coll' : ''}">${x.coll ? `<span class="collBadge">${x.coll === 'winter' ? '❄️' : '🦀'}</span>` : ''}${x.icon ? icoImg(x.icon[0], x.icon[1], null, x.emoji) : `<div class="big" style="font-size:40px;line-height:70px;height:70px">${x.sw ? `<span style="display:inline-block;width:56px;height:56px;border-radius:12px;border:3px solid #3a2622;background:${x.sw};vertical-align:middle"></span>` : x.emoji}</div>`}<div class="name">${x.name}</div><div class="desc">${x.desc}</div>${btn('furn', x.key, x.cost, state.owned.includes(x.key))}${tryBtn('home', x.key, state.owned.includes(x.key))}</div>`).join('');
   if (tab === 'groceries') {
     const extra = where === 'online' ? 1 : 0;
     body = Object.entries(INGREDIENTS).map(([k, v]) => `<div class="card"><div class="big" style="font-size:40px;line-height:70px;height:70px">${v.e}</div><div class="name">${v.name}</div><div class="desc">you have ${have(k)}</div>${btn('ing', k, v.price + extra, false)}</div>`).join('');
   }
-  if (tab === 'cafe') body = CAFE.map(f => `<div class="card">${icoImg('food', f.id, null, f.emoji)}<div class="name">${f.name}</div><div class="desc">${f.desc}</div>${btn('cafe', f.id, f.cost, false)}</div>`).join('');
+  if (tab === 'cafe') body = CAFE.filter(f => !f.season || (homeReady && isWinter())).map(f => `<div class="card">${icoImg('food', f.id, null, f.emoji)}<div class="name">${f.name}</div><div class="desc">${f.desc}</div>${btn('cafe', f.id, f.cost, false)}</div>`).join('');
   const tabs = info.tabs.length > 1 ? `<div class="tabs">${info.tabs.map(k => `<button data-tab="${k}" class="${k === tab ? 'on' : ''}">${TAB_LABEL[k]}</button>`).join('')}</div>` : '';
   const keep = $('overlay').classList.contains('show') ? $('panel').scrollTop : 0;
   openPanel(`<h2>${title}</h2>${tabs}<p class="sub">${info.sub}</p><div class="grid">${body}</div>${where === 'online' ? '' : '<p class="sub" style="margin-top:10px">Earn coins by petting Claude, doing homework and leveling up.</p>'}`);
@@ -4139,6 +4463,8 @@ function openStore(where, tab) {
   P.querySelectorAll('[data-buy]').forEach(b => b.onclick = () => { if (buyOutfit(b.dataset.buy)) again(); });
   P.querySelectorAll('[data-pv]').forEach(b => b.onclick = () => startPreview(b.dataset.pvk, b.dataset.pv, where, tab));
   P.querySelectorAll('[data-furn]').forEach(b => b.onclick = () => { if (buyHome(b.dataset.furn)) again(); });
+  P.querySelectorAll('[data-csub]').forEach(b => b.onclick = () => { collSub = b.dataset.csub; sfx.click(); openStore(where, tab); });
+  if (homeReady) bindAccShop(again);
   P.querySelectorAll('[data-ing]').forEach(b => b.onclick = () => {
     const k = b.dataset.ing, price = INGREDIENTS[k].price + (where === 'online' ? 1 : 0); if (state.coins < price) return;
     state.coins -= price; state.ingredients[k] = have(k) + 1; questEvent('buy'); sfx.coin(); drawStorageNotes(); save(); refreshUI(); again();
@@ -4162,8 +4488,8 @@ function HOME_GOODS() {
   ]);
   add('Wardrobes', Object.entries(WARDROBES).filter(([, w]) => w.cost).map(([k, w]) => ({ key: 'wd_' + k, icon: ['wd', k], name: w.name, emoji: w.emoji, desc: w.desc, cost: w.cost, use: () => d.wardrobe = k, msg: 'It\'s in his bedroom now, next to the window.' })));
   add('Wallpaper', Object.entries(WALLS).filter(([, w]) => w.cost && !w.coll).map(([k, w]) => ({ key: 'w_' + k, name: w.name, sw: w.base, emoji: '🎨', desc: 'wallpaper for any room', cost: w.cost, use: () => {}, msg: 'Put it up in any room from Decorate.' })));
-  add('Floors', Object.entries(FLOORS).filter(([, f]) => f.cost).map(([k, f]) => ({ key: 'fl_' + k, name: f.name, sw: f.sw, emoji: '🧶', desc: 'flooring for any room', cost: f.cost, use: () => {}, msg: 'Lay it down in any room from Decorate.' })));
-  if (homeReady) homeGoods(add, d);
+  add('Floors', Object.entries(FLOORS).filter(([, f]) => f.cost && !f.coll).map(([k, f]) => ({ key: 'fl_' + k, name: f.name, sw: f.sw, emoji: '🧶', desc: 'flooring for any room', cost: f.cost, use: () => {}, msg: 'Lay it down in any room from Decorate.' })));
+  if (homeReady) { homeGoods(add, d); winterGoods(add, d); }
   return out;
 }
 function feedFx(f) {
@@ -5053,7 +5379,7 @@ function renderDaily() {
       <button class="aero ${q.claimed ? 'done' : ''}" data-q="${i}" ${!full || q.claimed ? 'disabled' : ''}>${q.claimed ? '✓ Done' : full ? `Claim 🪙${Q.coins}` : `${q.have}/${q.need}`}</button></div>`;
   }).join('');
   const allDone = D.quests.every(q => q.claimed);
-  $('dailyWin').innerHTML = `<button class="dX" id="dX">✕</button><h2>☀️ Daily</h2>${homeReady ? dailyTabs() : ''}
+  $('dailyWin').innerHTML = `<button class="dX" id="dX">✕</button><h2>☀️ Daily</h2>${homeReady ? dailyTabs() : ''}${homeReady && isWinter() ? ornHuntHtml() : ''}
     <div class="dSec">Daily reward <span class="dStreak">🔥 ${claimable ? (D.last === dayKey(-1) ? D.streak : 0) : D.streak} day streak</span></div>
     <div class="dTiles">${tiles}</div>
     <button class="aero big" id="dLogin" ${claimable ? '' : 'disabled'}>${claimable ? `Claim day ${today + 1} reward` : 'Come back tomorrow! ✨'}</button>
@@ -5188,7 +5514,7 @@ function showGoodbye(atBoot) {
 }
 
 // ---------- version + "what's new" ----------
-const GAME_VERSION = '1.4';
+const GAME_VERSION = '1.5';
 const CHANGELOG = [
   { v: '1.3', title: 'Quality of life update', items: [
     ['📸', 'Photo mode', 'Pose Mini Claude, add stickers, pick a frame, then save the picture or hang it in the living room.'],
@@ -5292,7 +5618,7 @@ function buyHome(key) {
   if (!x || state.coins < x.cost || state.owned.includes(x.key)) return false;
   state.coins -= x.cost; state.owned.push(x.key); questEvent('buy'); x.use(); applyDecor(); save(); refreshUI();
   pop('🎁'); sfx.buy(); say(pick([`a ${x.name.toLowerCase()}!!`, 'new stuff for the house!', 'I love it!']), 2.5); setTempExpr('happy', 2);
-  toast(`${x.emoji || '🎨'} ${x.name}<small>${x.msg}</small>`, 4200); if (homeReady) checkCollectionReward(); return true;
+  toast(`${x.emoji || '🎨'} ${x.name}<small>${x.msg}</small>`, 4200); if (homeReady) { checkCollectionReward(); checkWinterReward(); } return true;
 }
 function startPreview(kind, key, where, tab) {
   if (pv) return;
@@ -5909,6 +6235,7 @@ function homeEvent(id) {
   refreshChoreVisuals();
 }
 function homeArrive(dest) {
+  if (dest === 'living' && isWinter() && W.orn.hang.length) setTimeout(() => { if (mode === 'free') startActivity('hangorn', true); }, 900);
   if (!HOUSE_ROOMS.includes(dest)) return;
   const D = state.collDay ||= {};
   const key = dayKey() + dest;
@@ -6149,7 +6476,7 @@ function homeFrame(dt, t) {
     if (DECOR.cranes.g.visible) DECOR.cranes.g.userData.cranes.forEach((c, i) => { c.rotation.z = Math.sin(t * 1.3 + i) * 0.12; c.rotation.y += dt * 0.25 * (i % 2 ? 1 : -1); });
     if (DECOR.glowstars.g.visible) glowMat.color.set(dark ? 0xc8ffb8 : 0xfff6c8), glowMat.opacity = dark ? 1 : 0.75;
   }
-  homeHints(t);
+  homeHints(t); winterFrame(dt, t);
   if (bath.visible) { bathDuckG.visible && (bathDuckG.rotation.z = Math.sin(t * 3) * 0.1); bathExtrasFrame(dt, t); }
   HOUSE_ROOMS.forEach(r => { if (ROOM_GROUP[r].visible) dustMeshes[r].forEach((b, i) => { if (!(vac && vac.suck && vac.suck.mesh === b)) b.position.y = Math.abs(Math.sin(t * 2 + i)) * 0.03; }); });
 }
@@ -6161,7 +6488,7 @@ function homeApplyDecor() {
   plainMat.visible = !D('crabmat');
   if (D('crabrug')) { cozyRug.visible = false; DECOR.catrug.g.visible = false; themeGroups.space.children[0].visible = false; }
   if (D('record') && state.record) DECOR.record.g.userData.labelMat.color.set((RECORDS.find(r => r[0] === state.record) || RECORDS[0])[2]);
-  refreshChoreVisuals();
+  refreshChoreVisuals(); winterApply();
 }
 
 // ---------- shop: the Claude Collection ----------
@@ -6172,10 +6499,14 @@ function homeGoods(add, d) {
   ['living', 'kitchen', 'bedroom', 'bathroom'].forEach(r => add(ROOM_LABEL[r], collItems().filter(o => o.room === r && !['crabrug', 'clawd'].includes(o.id)).map(o => item(o))));
   add('🦀 Extras', [{ key: 'w_crab', name: WALLS.crab.name, sw: WALLS.crab.base, emoji: '🦀', desc: 'tiny crabs all over the walls', cost: WALLS.crab.cost, coll: 'claude', use: () => {}, msg: 'Put it up in any room from Decorate.' }, item(DECOR.crabrug), item(DECOR.clawd)]);
 }
+function curColl() { return collSub || (isWinter() ? 'winter' : 'claude'); }
+function collTabsHtml() {
+  const c = curColl(), win = isWinter() || WINTER_IDS().some(k => state.owned.includes(k));
+  return `<div class="collTabs" style="grid-column:1/-1">${win ? `<button data-csub="winter" class="${c === 'winter' ? 'on win' : 'win'}">❄️ Winter <small>exclusive</small></button>` : ''}<button data-csub="claude" class="${c === 'claude' ? 'on' : ''}">🦀 Claude</button><button disabled>🌴 Synthwave <small>soon</small></button><button disabled>🍰 Sweet <small>soon</small></button></div>`;
+}
 function collIntro() {
   const n = collOwned(), total = COLL_KEYS().length, done = state.owned.includes('crabhoodie');
-  const subs = `<div class="collTabs" style="grid-column:1/-1"><button class="on">🦀 Claude</button><button disabled>🌴 Synthwave <small>soon</small></button><button disabled>🍰 Sweet <small>soon</small></button></div>`;
-  return subs + `<div class="collHead" style="grid-column:1/-1"><div><b>🦀 The Claude Collection</b><span>All about Mini Claude, for every room of the house. ${done ? 'Collection complete! 🎉' : `Collect all ${total} pieces to unlock an outfit you can't buy.`}</span></div><div class="collBar"><i style="width:${Math.round(n / total * 100)}%"></i><em>${n} / ${total}</em></div></div>`;
+  return `<div class="collHead" style="grid-column:1/-1"><div><b>🦀 The Claude Collection</b><span>All about Mini Claude, for every room of the house. ${done ? 'Collection complete! 🎉' : `Collect all ${total} pieces to unlock an outfit you can't buy.`}</span></div><div class="collBar"><i style="width:${Math.round(n / total * 100)}%"></i><em>${n} / ${total}</em></div></div>`;
 }
 function checkCollectionReward() {
   if (state.owned.includes('crabhoodie') || collOwned() < COLL_KEYS().length) return;
@@ -6358,11 +6689,311 @@ function homeHints(t) {
   const glow = !state.hints.bathSeen; bathDoor.children.forEach(ch => { if (ch.material && ch.material.map === bSignTex) ch.material.emissive.set(glow ? (Math.sin(t * 4) > 0 ? 0x6a4a10 : 0x000000) : 0x000000); });
   if (state.room === 'bathroom') state.hints.bathSeen = 1;
 }
+// ---------- December winter event (behaviour) ----------
+state.winter ||= {};
+const W = state.winter;
+W.advent ||= []; W.orn ||= { found: [], hang: [], active: null, day: '' };
+state.acc ||= {};
+const WINTER_IDS = () => Object.values(DECOR).filter(o => o.coll === 'winter').map(o => 'f_' + o.id).concat(['w_snowflakes', 'fl_cabin']);
+const winterOwned = () => WINTER_IDS().filter(k => state.owned.includes(k)).length;
+const decDay = () => new Date().getDate();
+const daysLeft = () => 32 - decDay();
+const outfitWarm = k => !!(OUTFIT_TAGS[k] || []).includes('warm');
+const OUTFIT_TAGS = { default: [], jammies: ['cozy'], suit: [], onesie: ['warm', 'cozy'], xmaspj: ['warm', 'cozy'], sundress: ['summer'], chef: [], sweater: ['warm'], crabhoodie: ['warm', 'cozy'], puffer: ['warm'], ugly: ['warm', 'cozy'] };
+const TAG_LABEL = { warm: '🧣 warm', cozy: '☁️ cozy', summer: '☀️ summer' };
+const tagPills = tags => (tags || []).map(t => `<span class="tagPill t-${t}">${TAG_LABEL[t]}</span>`).join('');
+function dressedWarm() { return outfitWarm(state.outfit) || Object.values(state.acc).some(a => a && ACC[a] && ACC[a].warm); }
+SHOP.push({ id: 'puffer', name: 'Puffer jacket', cost: 70, desc: 'puffy, warm, very huggable' });
+let pufferImg = null, uglyImg = null;
+function outfitShot(k) {
+  const hideL = [dirtSpecks, stinkLines, foamOnHim, crownOnHim, towelWrap, suitcase, cookieProp, clothProp, handBrush, DECOR.cbookshelf.g.userData.book, ...Object.values(accMeshes)], vis = hideL.map(o => o.visible);
+  hideL.forEach(o => o.visible = false);
+  const keep = wearing; applyOutfit(k); arms.forEach(x => x.hand.material = M(OUTFITS[k].hand)); const cl = claude.clone(true); applyOutfit(keep); hideL.forEach((o, i) => o.visible = vis[i]);
+  cl.position.set(0, 0, 0); cl.rotation.set(0, 0, 0); cl.scale.setScalar(1); return iconFrom(cl);
+}
+Object.defineProperty(WARDROBE_IMG, 'puffer', { get: () => pufferImg ||= outfitShot('puffer') });
+Object.defineProperty(WARDROBE_IMG, 'ugly', { get: () => uglyImg ||= outfitShot('ugly') });
+Object.defineProperty(SHOP[SHOP.length - 1], 'img', { get: () => WARDROBE_IMG.puffer });
+const accImg = {};
+function accIcon(k) {
+  if (accImg[k]) return accImg[k];
+  let obj;
+  if (k === 'mittens') { obj = new THREE.Group(); [-1, 1].forEach(s => { const m = mesh(new RoundedBoxGeometry(0.4, 0.55, 0.2, 2, 0.1), mittenMat, { x: 0.28 * s, line: 1.05 }); obj.add(m); obj.add(mesh(new THREE.SphereGeometry(0.11, 8, 6), mittenMat, { x: 0.28 * s + 0.2 * s, y: 0.05 })); obj.add(mesh(new THREE.BoxGeometry(0.42, 0.12, 0.22), M(0xffffff), { x: 0.28 * s, y: -0.3 })); }); }
+  else { obj = accMeshes[k].clone(true); obj.visible = true; obj.position.set(0, 0, 0); }
+  return accImg[k] = iconFrom(obj);
+}
+
+// ---------- seasonal visibility ----------
+function winterApply() {
+  const on = isWinter();
+  xtree.visible = on; townSnow.visible = on; snowFall.visible = on; stationFest.visible = on;
+  snowman.visible = on;
+  if (!(act && act.id === 'snowman')) snowman.children.forEach((c, i) => { if (W.snowman) { c.visible = true; c.scale.setScalar(1); } else { c.visible = i === 0; if (i === 0) c.scale.set(0.75, 0.45, 0.75); } }); // a snow pile until he builds it
+  ORNAMENTS.forEach((o, i) => treeOrns.children[i].visible = W.orn.found.includes(o.id) && !W.orn.hang.includes(o.id));
+  goldStar.visible = on && W.orn.found.length >= 12 && !W.orn.hang.length; starTop.visible = !goldStar.visible;
+  santaPlate.visible = on && !!W.santa;
+  if (W.santa) { const eaten = W.santa.day !== dayKey(); santaCookies.visible = !eaten; santaCrumbs.visible = eaten; santaNote.visible = eaten && !W.santa.opened; milk.visible = !eaten || !W.santa.opened; }
+  if (DECOR.advent.g.visible) drawAdvent();
+  if (DECOR.stockings.g.visible) DECOR.stockings.g.userData.gift.visible = stockingGiftReady();
+  bathRect.children[1].material.color.set(DECOR.frostwin.g.visible ? 0xe6f3fb : 0xd7ecf7);
+  applyAcc();
+}
+const stockingGiftReady = () => isWinter() && decDay() <= 25 && W.stockDay !== dayKey();
+
+// ---------- every frame ----------
+let wClock = 0, puffT = 0;
+const snowDuckBath = snowDuckMesh(); snowDuckBath.scale.setScalar(1.1); snowDuckBath.visible = false; bathDuckG.add(snowDuckBath);
+function winterFrame(dt, t) {
+  const on = isWinter();
+  if (on && town.visible && outside.visible) {
+    const p = snowFall.geometry.attributes.position.array;
+    for (let i = 0; i < p.length; i += 3) { p[i + 1] -= dt * (0.9 + (i % 7) * 0.08); p[i] += Math.sin(t + i) * dt * 0.15; if (p[i + 1] < 0) p[i + 1] = 12; }
+    snowFall.geometry.attributes.position.needsUpdate = true;
+    if (state.room === 'outside' && t > puffT && !state.sleeping) { puffT = t + 2.4; const pf = puffs.children.find(x => x.userData.life <= 0); if (pf) { pf.userData.life = 1.6; const f = v3(Math.sin(claude.rotation.y), 0, Math.cos(claude.rotation.y)); pf.position.copy(claude.position).add(v3(0, 1.75 * claude.scale.y, 0)).addScaledVector(f, 0.6 * claude.scale.x); pf.userData.v = f.multiplyScalar(0.35); } }
+  }
+  puffs.children.forEach(pf => { if (pf.userData.life > 0) { pf.userData.life -= dt; const k = pf.userData.life / 1.6; pf.position.addScaledVector(pf.userData.v, dt); pf.position.y += dt * 0.25; pf.scale.setScalar(0.6 + (1 - k) * 1.6); pf.material.opacity = k * 0.6; } else pf.material.opacity = 0; });
+  const dark = lightsDark();
+  if (living.visible && DECOR.garland.g.visible) garlandBulbs.forEach((b, i) => { const tw = (Math.sin(t * 3 + i * 1.7) + 1) / 2; b.material.color.setHex(b.userData.c).multiplyScalar(dark ? 0.7 + tw * 0.6 : 0.6 + tw * 0.3); });
+  if (room.visible && DECOR.snowlights.g.visible) snowLights.forEach((b, i) => b.material.color.setHSL(0.14, 1, (dark ? 0.7 : 0.62) + Math.sin(t * 2.5 + i) * (dark ? 0.15 : 0.06)));
+  if (living.visible && DECOR.snowglobe.g.visible) { const shake = act && act.id === 'snowglobe' && act.phase === 'do' ? 3 : 0.35; DECOR.snowglobe.g.userData.flakes.children.forEach(f => { const u = f.userData; u.a += dt * u.s * shake; u.y -= dt * 0.05 * (shake > 1 ? -1 : 1); if (u.y < -0.12) u.y = 0.18; if (u.y > 0.18) u.y = -0.12; f.position.set(Math.cos(u.a) * u.r, u.y, Math.sin(u.a) * u.r); }); }
+  // the hidden ornament of the day
+  const A = W.orn.active && ORNAMENTS.find(o => o.id === W.orn.active);
+  if (on && A && A.room === state.room) {
+    if (!huntOrn.userData.id || huntOrn.userData.id !== A.id) { while (huntOrn.children.length > 1) huntOrn.remove(huntOrn.children[1]); huntOrn.add(ornamentMesh(A.id, 1.6)); huntOrn.userData.id = A.id; }
+    const p = A.pos(); huntOrn.position.set(p.x, p.y + Math.sin(t * 2) * 0.05, p.z); huntOrn.children[1].rotation.y = t * 1.2; huntGlow.material.opacity = 0.25 + Math.sin(t * 4) * 0.12; huntOrn.visible = true;
+  } else huntOrn.visible = false;
+  if (bath.visible) { const sd = hasDecor('snowduck') && isWinter(); snowDuckBath.visible = sd; bathDuckG.children[0].visible = !sd;
+    tubWaterMat.color.set(mode === 'bath' && hasDecor('bathbombs') ? 0x9fe6c0 : 0x9fdcff); }
+  if (t > wClock) { wClock = t + 2; winterTick(); }
+}
+function winterTick() {
+  if (!isWinter() || state.gone) return;
+  if (!W.scarfGift && clock.elapsedTime > 4) { W.scarfGift = 1; if (!state.owned.includes('a_wscarf')) state.owned.push('a_wscarf'); save(); toast('🎁 A winter gift!<small>A cozy striped scarf. Put it on in the Wardrobe before going out in the snow!</small>', 6000); }
+  const O = W.orn;
+  if (!O.active && O.day !== dayKey() && O.found.length < 12) {
+    const next = ORNAMENTS.find(o => !O.found.includes(o.id));
+    if (next) { O.active = next.id; O.day = dayKey(); save(); if (!state.hints.orn && clock.elapsedTime > 6) { state.hints.orn = 1; toast('🎄 Ornament hunt!<small>A new ornament hides somewhere each day. Check the Daily menu for a hint!</small>', 6000); } }
+  }
+  if (DECOR.stockings.g.visible) DECOR.stockings.g.userData.gift.visible = stockingGiftReady();
+  if (W.santa && W.santa.day !== dayKey() && !W.santa.seen && state.room === 'living' && mode === 'free') { W.santa.seen = 1; save(); winterApply(); say('the cookies are gone! and there\'s a note!', 3); setTempExpr('wow', 3); hopT = 0.35; }
+}
+
+// ---------- clicks ----------
+function winterClick() {
+  if (!isWinter()) return null;
+  const hit = o => o && o.visible && ray.intersectObject(o, true).length > 0;
+  if (huntOrn.visible && hit(huntOrn)) return { id: 'home2', arg: collectOrnament };
+  if (state.room === 'outside' && themeOf('living') !== 'space' && hit(snowman)) return { id: 'snowman' };
+  if (state.room === 'living') {
+    if (hit(santaPlate)) return { id: 'home2', arg: openSantaNote };
+    if (hit(DECOR.stockings.g)) return { id: 'home2', arg: openStocking };
+    if (hit(DECOR.snowglobe.g)) return { id: 'snowglobe' };
+    if (W.orn.hang.length && hit(xtree)) return { id: 'hangorn' };
+  }
+  if (state.room === 'kitchen') { for (const k of ['gingerbread', 'cocoa', 'candyjar']) if (hit(DECOR[k].g)) return { id: k === 'cocoa' ? 'cocoadrink' : k }; }
+  if (state.room === 'bedroom') { if (hit(DECOR.advent.g)) return { id: 'home2', arg: openAdvent }; if (hit(DECOR.penguin.g)) return { id: 'penguinhug' }; }
+  return null;
+}
+function collectOrnament() {
+  const O = W.orn, o = ORNAMENTS.find(x => x.id === O.active); if (!o) return;
+  O.found.push(o.id); O.hang.push(o.id); O.active = null; save();
+  sfx.perfect(); popAt(huntOrn.position.clone().add(v3(0, 0.4, 0)), o.e); huntOrn.visible = false;
+  toast(`${o.e} Found an ornament! (${O.found.length}/12)<small>${o.name}. ${state.room === 'living' ? 'Let\'s hang it on the tree!' : 'He\'ll hang it on the tree back home.'}</small>`, 4500);
+  questEvent('ornament');
+  if (state.sleeping) return;
+  setTempExpr('wow', 2); hopT = 0.35;
+  if (state.room === 'living') setTimeout(() => { if (mode === 'free' || mode === 'activity') startActivity('hangorn', true); }, 600);
+  else say(pick(['an ornament!! for our tree!', 'ooh, shiny! let\'s take it home', 'found one!']), 2.4);
+}
+function openStocking() {
+  if (!stockingGiftReady()) { say(decDay() > 25 ? 'Christmas already came 🎄' : 'nothing yet… come back tomorrow!', 2); return; }
+  W.stockDay = dayKey(); const c = 15 + Math.floor(Math.random() * 11); state.coins += c; save(); refreshUI(); winterApply();
+  sfx.fanfare(); pop('🎁'); toast(`🧦 Stocking gift!<small>+${c} coins. ${25 - decDay() > 0 ? `${25 - decDay()} more until Christmas!` : 'Merry Christmas! 🎄'}</small>`, 4000);
+  say(pick(['a gift in my stocking!', 'Santa\'s been here!', 'for me?!']), 2.2); setTempExpr('happy', 2.5); hopT = 0.35;
+}
+function openAdvent() {
+  const d = decDay();
+  if (!isWinter() || d > 25) { say('the advent calendar is all done!', 2); return; }
+  if (W.advent.includes(d)) { say('we already opened today\'s door!', 2); return; }
+  W.advent.push(d); const c = 10 + (d === 24 || d === 25 ? 20 : 0); state.coins += c; save(); refreshUI(); drawAdvent();
+  sfx.chirp(1.3); pop('🎁'); toast(`📅 Door ${d} opened!<small>+${c} coins${d === 25 ? '. Merry Christmas! 🎄' : ''}</small>`, 3500); say(pick(['door number ' + d + '!', 'what\'s inside?', 'a little surprise!']), 2); setTempExpr('happy', 2);
+}
+function openSantaNote() {
+  if (!W.santa) return;
+  if (W.santa.day === dayKey()) { say('Santa hasn\'t come yet… we have to wait for tomorrow!', 2.4); return; }
+  if (W.santa.opened) return;
+  delete state.winter.santa; state.coins += 60; save(); refreshUI(); winterApply();
+  openPanel(`<div class="forgive"><div class="fBig">🎅</div><h2>A note from Santa!</h2><p>Dear Mini Claude,<br>Thank you for the delicious cookies! You've been very good this year.</p><p><b>Here's a little something: +60 coins 🪙</b></p><p class="sub">Merry Christmas! Ho ho ho!</p><button id="fOk" class="primary">Yay! 🎄</button></div>`);
+  $('fOk').onclick = () => { closePanel(); say('Santa liked my cookies!!', 2.5); setTempExpr('happy', 3); hopT = 0.35; };
+  sfx.fanfare(); questEvent('santa');
+}
+
+// ---------- activities ----------
+const mugProp = new THREE.Group(); mug(mugProp, 0xc9362f, 0x6b4430); mugProp.position.set(0, -0.14, 0.1); mugProp.visible = false; arms[1].hand.add(mugProp);
+const caneProp = new THREE.Group(); caneProp.add(DECOR.candyjar.g.children[1].clone(true)); caneProp.position.set(0, -0.3, 0.05); caneProp.visible = false; arms[1].hand.add(caneProp);
+Object.assign(ACTIVITIES, {
+  hangorn: {
+    ok: () => isWinter() && W.orn.hang.length > 0, say: ['let\'s decorate the tree!', 'ornament time!'],
+    spot: () => v3(3.3, 0, 3.1), look: () => v3(4.6, 0, 2.85), dur: [4, 4.5],
+    begin() { act.done = false; act.id2 = W.orn.hang[0]; },
+    update(dt, t) {
+      const k = t - act.t0; arms[1].pivot.rotation.x = -2.4 + Math.sin(t * 4) * 0.1; arms[1].pivot.rotation.z = 0.2; head.rotation.x = -0.25;
+      if (k > 1.4 && !act.done) {
+        act.done = true; W.orn.hang = W.orn.hang.filter(x => x !== act.id2); save(); winterApply(); sfx.chirp(1.4);
+        const o = ORNAMENTS.find(x => x.id === act.id2); popAt(xtree.position.clone().add(v3(0, 2.2, 0)), o ? o.e : '✨');
+        if (W.orn.found.length >= 12 && !W.orn.hang.length && !W.orn.done) { W.orn.done = 1; state.coins += 150; save(); refreshUI(); goldStar.visible = true; starTop.visible = false; sfx.fanfare(); pop('⭐'); say('the tree is complete!! a golden star!', 3); toast('⭐ The tree is complete!<small>All 12 ornaments found. +150 coins and a golden star!</small>', 6000); setTempExpr('wow', 3); }
+        else say(pick(['perfect spot!', 'so pretty!', `${W.orn.found.length} of 12!`]), 2);
+      }
+    },
+    end() { head.rotation.x = 0; state.fun = clamp(state.fun + 5, 0, statMax()); if (W.orn.hang.length) setTimeout(() => startActivity('hangorn'), 400); },
+  },
+  snowglobe: {
+    ok: () => DECOR.snowglobe.g.visible, say: ['shake shake!', 'let it snow!'],
+    spot: () => v3(1.05, 0, -2.4), look: () => v3(1.05, 0, -3.3), dur: [4, 4.5],
+    begin() { sfx.whoosh && sfx.whoosh(); },
+    update(dt, t) { const k = t - act.t0; arms.forEach((a, i) => { a.pivot.rotation.x = -1.3 + Math.sin(t * 18) * (k < 1.5 ? 0.3 : 0); a.pivot.rotation.z = 0.3 * a.s; }); if (k > 1.6) { setTempExpr('wow', 0.3); head.rotation.x = 0.25; } },
+    end() { head.rotation.x = 0; say(pick(['so pretty…', 'a tiny winter', 'I wish I could live in there']), 2); state.fun = clamp(state.fun + 4, 0, statMax()); },
+  },
+  gingerbread: {
+    ok: () => DECOR.gingerbread.g.visible, say: ['decorating time!', 'more icing!'],
+    spot: () => v3(2.5, 0, 2.5), look: () => v3(2.5, 0, 1.15), dur: [5, 5.5],
+    begin() { act.nextFx = clock.elapsedTime + 0.5; },
+    update(dt, t) { arms[1].pivot.rotation.x = -1.5 + Math.sin(t * 8) * 0.2; arms[1].pivot.rotation.z = -0.2 + Math.cos(t * 8) * 0.15; head.rotation.x = 0.25;
+      if (t > act.nextFx) { act.nextFx = t + 0.7; sfx.plop(); const d = DECOR.gingerbread.g.userData.drops.children[Math.floor(Math.random() * 10)]; d.material = M(pick([0xff5a5a, 0x7fd0ff, 0x9fe08a, 0xffd86b, 0xff9fd8])); popAt(v3(2.5, 1.7, 1.15), pick(['🍬', '✨', '🎨'])); } },
+    end() { head.rotation.x = 0; say(pick(['a masterpiece!', 'I want to live in it', 'don\'t eat it… yet']), 2); state.fun = clamp(state.fun + 8, 0, statMax()); },
+  },
+  cocoadrink: {
+    ok: () => DECOR.cocoa.g.visible, say: ['cocoa time!', 'something warm…'],
+    spot: () => v3(3.6, 0, -2.6), look: () => v3(4.7, 0, -2.6), dur: [4.5, 5],
+    begin() { mugProp.visible = true; act.nextFx = clock.elapsedTime + 1; },
+    update(dt, t) { arms[1].pivot.rotation.x = -2.2 + Math.sin(t * 3) * 0.1; arms[1].pivot.rotation.z = -0.3; setTempExpr('happy', 0.3); if (t > act.nextFx) { act.nextFx = t + 1; sfx.munch(); popAt(claude.position.clone().add(v3(0, 2.4, 0.4)), pick(['☕', '💨', '💛'])); } },
+    end() { mugProp.visible = false; say(pick(['warms me right up', 'mmm, marshmallows', 'perfect']), 2); state.energy = clamp(state.energy + 8, 0, statMax()); state.hunger = clamp(state.hunger + 4, 0, statMax()); },
+  },
+  candyjar: {
+    ok: () => DECOR.candyjar.g.visible, say: ['just one candy cane', 'peppermint!'],
+    spot: () => v3(-1.35, 0, -4.35), look: () => v3(-1.35, 0, -6), dur: [3.5, 4],
+    begin() { caneProp.visible = true; act.nextFx = clock.elapsedTime + 1; },
+    update(dt, t) { arms[1].pivot.rotation.x = -2.0; arms[1].pivot.rotation.z = -0.3; setTempExpr('eat', 0.3); if (t > act.nextFx) { act.nextFx = t + 0.6; sfx.munch(); } },
+    end() { caneProp.visible = false; say(pick(['minty!', 'crunchy', 'so festive']), 1.8); state.hunger = clamp(state.hunger + 3, 0, statMax()); state.fun = clamp(state.fun + 3, 0, statMax()); },
+  },
+  penguinhug: {
+    ok: () => DECOR.penguin.g.visible, say: ['penguin hug!', 'hi little buddy'],
+    spot: () => DECOR.penguin.g.position.clone().add(v3(Math.sin(0.7) * 1.0, 0, Math.cos(0.7) * 1.0)), look: () => DECOR.penguin.g.position.clone(), dur: [3.5, 4],
+    begin() { sfx.squeak && sfx.squeak(); },
+    update(dt, t) { arms.forEach(a => { a.pivot.rotation.x = -1.4; a.pivot.rotation.z = -0.3 * a.s; }); DECOR.penguin.g.rotation.z = Math.sin(t * 6) * 0.1; setTempExpr('happy', 0.3); },
+    end() { DECOR.penguin.g.rotation.z = 0; state.fun = clamp(state.fun + 4, 0, statMax()); },
+  },
+  snowman: {
+    ok: () => isWinter() && state.room === 'outside' && themeOf('living') !== 'space', say: null, noAuto: true,
+    spot: () => snowman.position.clone().add(v3(-1.15, 0, 0.45)), look: () => snowman.position.clone(), dur: [5, 5.5],
+    begin() {
+      act.build = !W.snowman; if (act.build) { W.snowman = 1; save(); snowman.visible = true; snowman.children.forEach(c => { c.visible = true; c.scale.setScalar(0.01); }); say('let\'s build a snowman!', 2); questEvent('snowman'); }
+      else say(pick(['hi, snowman!', 'he looks cold… wait', 'my best friend (made of snow)']), 2);
+      act.nextFx = clock.elapsedTime + 0.4;
+    },
+    update(dt, t) {
+      const k = (t - act.t0) / 3.5;
+      arms.forEach((a, i) => { a.pivot.rotation.x = -1.2 + Math.sin(t * 7 + i * 2) * 0.3; a.pivot.rotation.z = 0.2 * a.s; });
+      if (act.build) snowman.children.forEach((c, i) => { const kk = clamp(k * 4 - (c.userData.i !== undefined ? c.userData.i : 3), 0, 1); c.scale.setScalar(Math.max(0.01, kk)); });
+      else snowman.rotation.z = Math.sin(t * 5) * 0.03;
+      if (t > act.nextFx) { act.nextFx = t + 0.6; popAt(snowman.position.clone().add(v3(rand(-0.4, 0.4), 1.4, 0.4)), pick(['❄️', '✨', '⛄'])); }
+    },
+    end() { snowman.children.forEach(c => c.scale.setScalar(1)); snowman.rotation.z = 0; state.fun = clamp(state.fun + 8, 0, statMax()); if (act && act.build) say('he\'s perfect!!', 2); },
+  },
+});
+Object.assign(ACTIVITY_ROOM, { hangorn: 'living', snowglobe: 'living', gingerbread: 'kitchen', cocoadrink: 'kitchen', candyjar: 'kitchen', penguinhug: 'bedroom', snowman: 'outside' });
+TOY_ACTS.push('snowglobe', 'gingerbread', 'cocoadrink', 'candyjar', 'penguinhug', 'snowman');
+
+// ---------- he won't go out in the cold without something warm ----------
+var wardrobeFilter = null;
+function winterBlock() {
+  if (!isWinter() || dressedWarm() || state.sleeping) return false;
+  setTempExpr('sad', 2); say('brr, I need something warm first!', 2.6); bodyPivot.rotation.z = 0.06; setTimeout(() => bodyPivot.rotation.z = 0, 600);
+  setTimeout(() => { wardrobeFilter = 'warm'; $('b-wardrobe').onclick(); }, 900);
+  return true;
+}
+function wardrobeExtras(wf) {
+  const owned = Object.keys(ACC).filter(k => state.owned.includes('a_' + k));
+  const hasWarm = Object.keys(OUTFITS).some(k => state.owned.includes(k) && outfitWarm(k)) || owned.some(k => ACC[k].warm);
+  const warmNote = wf === 'warm' ? `<div class="warmNote">❄️ It's cold outside! Pick a 🧣 warm outfit, or add a warm accessory.${hasWarm ? '' : ' <button id="wShop">🛍️ Find something warm in the Shop</button>'}</div>` : '';
+  const accs = owned.length ? `<div class="section">🧤 Accessories <span style="font-weight:500;font-size:12px;opacity:.7">one per spot: head, neck, hands</span></div><div class="grid">` + owned.map(k => { const a = ACC[k], on = state.acc[a.slot] === k;
+    return `<div class="card ${on ? 'on' : ''}"><img src="${accIcon(k)}" alt=""><div class="name">${a.name}</div>${tagPills(a.warm ? ['warm'] : [])}<button data-acc="${k}">${on ? 'Take off' : 'Put on'}</button></div>`; }).join('') + `</div>` : '';
+  return { warmNote, accs };
+}
+function bindWardrobeExtras(f) {
+  if ($('wShop')) $('wShop').onclick = () => openStore('online', 'clothes');
+  $('panel').querySelectorAll('[data-acc]').forEach(b => b.onclick = () => {
+    const k = b.dataset.acc, a = ACC[k]; state.acc[a.slot] = state.acc[a.slot] === k ? null : k; applyOutfit(state.outfit); save(); sfx.click();
+    if (state.acc[a.slot] === k) { pop('✨'); say(pick(['cozy!', 'how do I look?', 'so warm']), 1.6); questEvent('outfit'); }
+    if (f === 'warm' && dressedWarm()) { closePanel(); say('toasty! let\'s go!', 1.8); setTimeout(() => goToRoom('outside'), 600); return; }
+    wardrobeFilter = f; $('b-wardrobe').onclick();
+  });
+}
+
+// ---------- shop: accessories, the Winter tab with its ribbon ----------
+function accShopHtml() {
+  return `<div class="section" style="grid-column:1/-1">🧤 Accessories</div>` + Object.entries(ACC).map(([k, a]) => `<div class="card"><img src="${accIcon(k)}" alt=""><div class="name">${a.name}</div><div class="desc">${a.desc}</div>${tagPills(a.warm ? ['warm'] : [])}<button data-accbuy="${k}" ${state.owned.includes('a_' + k) ? 'disabled' : state.coins < a.cost ? 'disabled' : ''}>${state.owned.includes('a_' + k) ? 'Owned ✓' : '🪙 ' + a.cost}</button></div>`).join('');
+}
+function bindAccShop(again) {
+  $('panel').querySelectorAll('[data-accbuy]').forEach(b => b.onclick = () => {
+    const k = b.dataset.accbuy, a = ACC[k]; if (state.coins < a.cost || state.owned.includes('a_' + k)) return;
+    state.coins -= a.cost; state.owned.push('a_' + k); state.acc[a.slot] = k; applyOutfit(state.outfit); save(); refreshUI(); sfx.coin(); questEvent('buy');
+    toast(`${a.e} ${a.name}<small>He's wearing it now. Change it in the Wardrobe.</small>`, 3500); say(pick(['so cozy!', 'I love it!', 'fashion!']), 1.8); again();
+  });
+}
+var collSub = null;
+function winterGoods(add, d) {
+  if (!isWinter() && !WINTER_IDS().some(k => state.owned.includes(k))) return;
+  const item = o => ({ key: 'f_' + o.id, icon: ['decor', o.id], name: o.name, emoji: o.emoji, desc: o.desc, cost: o.cost, coll: 'winter', use: () => { if (pv || decorCount(o.room) < DECOR_LIMIT) d.items[o.id] = true; }, msg: `It's in the ${ROOM_NAMES[o.room].toLowerCase()} now.` });
+  ['living', 'kitchen', 'bedroom', 'bathroom'].forEach(r => add('❄️ ' + ROOM_LABEL[r], Object.values(DECOR).filter(o => o.coll === 'winter' && o.room === r).map(item)));
+  add('❄️ Walls & floors', [
+    { key: 'w_snowflakes', name: WALLS.snowflakes.name, sw: WALLS.snowflakes.base, emoji: '❄️', desc: 'soft blue with white snowflakes', cost: 40, coll: 'winter', use: () => {}, msg: 'Put it up in any room from Decorate.' },
+    { key: 'fl_cabin', name: FLOORS.cabin.name, sw: FLOORS.cabin.sw, emoji: '🪵', desc: 'warm, rustic planks', cost: 40, coll: 'winter', use: () => {}, msg: 'Lay it down in any room from Decorate.' }]);
+}
+function winterIntro() {
+  const n = winterOwned(), total = WINTER_IDS().length, done = state.owned.includes('ugly');
+  return `<div class="ribbon" style="grid-column:1/-1"><div class="rbBow">🎀</div><div class="rbText">✨ Exclusive! December Winter Collection! ✨</div><div class="rbSub">${isWinter() ? `only ${daysLeft()} day${daysLeft() > 1 ? 's' : ''} left` : 'come back next December'} · ❄️ 🎄 ❄️</div><span class="rbOrn o1">🔴</span><span class="rbOrn o2">🟡</span><span class="rbOrn o3">🔵</span><span class="rbSp s1">✦</span><span class="rbSp s2">✧</span><span class="rbSp s3">✦</span></div>
+    <div class="collHead winter" style="grid-column:1/-1"><div><b>❄️ The Winter Collection</b><span>Cozy pieces for every room. ${done ? 'Collection complete! 🎉' : `Collect all ${total} to unlock the ugly crab sweater!`}</span></div><div class="collBar"><i style="width:${Math.round(n / total * 100)}%"></i><em>${n} / ${total}</em></div></div>`;
+}
+function checkWinterReward() {
+  if (state.owned.includes('ugly') || winterOwned() < WINTER_IDS().length) return;
+  state.owned.push('ugly'); save();
+  setTimeout(() => { toast('❄️ Winter Collection complete!<small>Unlocked: the ugly crab sweater. Find it in the Wardrobe.</small>', 6000); sfx.fanfare(); pop('🎉'); say('an ugly crab sweater?! I love it!!', 3); setTempExpr('wow', 3); hopT = 0.35; }, 2600);
+}
+
+// ---------- cookies, the café, quests, Daily hint ----------
+RECIPES.push({ id: 'cookies', e: '🍪', name: 'Chocolate chip cookies', need: { flour: 2, egg: 1, chocolate: 1 }, step: 'bake', fx: { hunger: 25, fun: 15 } });
+CAFE.push({ id: 'gingercookie', emoji: '🍪', name: 'Gingerbread cookie', cost: 5, desc: '+15 hunger, +10 fun', fx: { hunger: 15, fun: 10 }, season: 'winter' },
+  { id: 'peppermint', emoji: '🍵', name: 'Peppermint cocoa', cost: 8, desc: '+10 hunger, +15 fun, +10 energy', fx: { hunger: 10, fun: 15, energy: 10 }, season: 'winter' });
+function leaveForSanta() {
+  const i = state.meals.length - 1; if (i < 0 || state.meals[i].id !== 'cookies') return;
+  state.meals.splice(i, 1); W.santa = { day: dayKey() }; save(); closePanel(); refreshLeftovers && refreshLeftovers();
+  winterApply(); say('for Santa! I hope he likes chocolate chips', 2.6); setTempExpr('happy', 2.5); hopT = 0.35; sfx.chirp(1.3);
+  toast('🎅 Cookies left for Santa!<small>A plate and milk are by the tree. Check back tomorrow morning!</small>', 5000);
+}
+Object.assign(QUESTS, {
+  ornament: { t: () => 'Find today\'s ornament', n: [1], e: '🎄', coins: 20, can: () => isWinter() && W.orn.found.length < 12 },
+  snowman:  { t: () => 'Build a snowman in town', n: [1], e: '⛄', coins: 15, can: () => isWinter() && !W.snowman && themeOf('living') !== 'space' },
+});
+function ornHuntHtml() {
+  const O = W.orn, A = O.active && ORNAMENTS.find(o => o.id === O.active);
+  const where = A ? (A.room === 'outside' ? (themeOf('living') === 'space' ? 'at the station' : 'in town') : `in the ${ROOM_NAMES[A.room].toLowerCase()}`) : '';
+  const dots = ORNAMENTS.map(o => `<span class="ornDot ${O.found.includes(o.id) ? 'got' : ''}" title="${o.name}">${O.found.includes(o.id) ? o.e : '·'}</span>`).join('');
+  return `<div class="dSec">🎄 Ornament hunt <span class="dStreak">${O.found.length}/12</span></div><div class="dQuest orn"><div class="dQIco">🎄</div><div class="dQMain"><div class="dQName">${O.found.length >= 12 ? 'All found! The tree is complete ⭐' : A ? `Today's ornament is hiding ${where} 👀` : 'Come back tomorrow for the next one!'}</div><div class="ornDots">${dots}</div></div></div>`;
+}
+CHANGELOG.unshift({ v: '1.5', title: 'December Winter event ❄️', items: [
+  ['🎄', 'Ornament hunt', 'A new ornament hides somewhere every day. Find all 12 to finish the tree!'],
+  ['❄️', 'Winter Collection', 'An exclusive December collection for every room, with an ugly crab sweater as the reward.'],
+  ['🧣', 'Warm clothes', 'Scarves, beanies, mittens and more. It\'s cold out, so he won\'t leave without something warm!'],
+  ['🍪', 'Cookies for Santa', 'Bake cookies, then leave some for Santa by the tree. Check back the next morning…'],
+  ['⛄', 'Snow in town', 'Build a snowman in the plaza. The café has winter treats too.'],
+] });
+
 drawMagnets(state.magnetWord || 'HI'); drawRecipeBoard();
 var homeReady = true;
 applyDecor();
 
-window.MC = { startBath, startChore, startVacuum, spawnDust, refreshChoreVisuals, addDirt, homeState: () => ({ bathS, chore, vac, scrub }), endBath, checkCollectionReward, DECOR, enterPhoto, exitPhoto, takePhoto, startPreview, endPreview, openNews, iconFor, arms, legs, bodyPivot, renderer, gainXP, sendToTimeout, startCooking, openCookbook, openStorage, RECIPES, getCook: () => cook, cookHit, goToRoom, scene, room, living, house, resetPose, head, thumbMode: () => { mode = 'traveling'; target = null; }, openShells, feedFish, travel, setRoom, setTV, goThroughDoor, startActivity, getAct: () => act, hurt, startCare, getMode: () => mode, startGame, endGame, getGame: () => game, claude, camera, controls, state, applyOutfit, applyDecor, goToSleep, wakeUp, startWork, startHolding, giveFood, FOOD, heldPoint, freeze: () => { mode = 'work'; workEnd = 1e9; }, openStore, npcs, greetNPC, refreshLeftovers, eatMeal, foodModel, questEvent, openDaily, dailyState, say, setTempExpr, CAFE, hold: s => { mode = 'free'; target = null; waitUntil = clock.elapsedTime + s; }, crash, leaveHome, trust, forgive, refreshGuide };
+window.MC = { leaveForSanta, openSantaNote, winterApply, winter: on => { state.forceWinter = on; applyDecor(); }, W: () => state.winter, collectOrnament, startBath, startChore, startVacuum, spawnDust, refreshChoreVisuals, addDirt, homeState: () => ({ bathS, chore, vac, scrub }), endBath, checkCollectionReward, DECOR, enterPhoto, exitPhoto, takePhoto, startPreview, endPreview, openNews, iconFor, arms, legs, bodyPivot, renderer, gainXP, sendToTimeout, startCooking, openCookbook, openStorage, RECIPES, getCook: () => cook, cookHit, goToRoom, scene, room, living, house, resetPose, head, thumbMode: () => { mode = 'traveling'; target = null; }, openShells, feedFish, travel, setRoom, setTV, goThroughDoor, startActivity, getAct: () => act, hurt, startCare, getMode: () => mode, startGame, endGame, getGame: () => game, claude, camera, controls, state, applyOutfit, applyDecor, goToSleep, wakeUp, startWork, startHolding, giveFood, FOOD, heldPoint, freeze: () => { mode = 'work'; workEnd = 1e9; }, openStore, npcs, greetNPC, refreshLeftovers, eatMeal, foodModel, questEvent, openDaily, dailyState, say, setTempExpr, CAFE, hold: s => { mode = 'free'; target = null; waitUntil = clock.elapsedTime + s; }, crash, leaveHome, trust, forgive, refreshGuide };
 </script>
 </body>
 </html>
