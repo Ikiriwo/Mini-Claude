@@ -7028,7 +7028,8 @@ function candySprite(kind, col, rot = 0) {
   if (kind === 'skittle' || kind === 'mm') {
     const r = kind === 'mm' ? 22 : 20; g.save(); g.scale(1, kind === 'mm' ? 0.88 : 0.8);
     g.fillStyle = col; g.beginPath(); g.arc(0, 0, r, 0, 7); g.fill(); g.fillStyle = shade(r); g.fill(); g.strokeStyle = 'rgba(0,0,0,.25)'; g.lineWidth = 2; g.stroke(); g.restore();
-    g.fillStyle = '#fff'; g.font = `bold ${kind === 'mm' ? 17 : 14}px sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(kind === 'mm' ? 'm' : 's', 1, 1);
+    if (kind === 'skittle') { g.strokeStyle = 'rgba(255,255,255,.35)'; g.lineWidth = 2; g.beginPath(); g.ellipse(0, 1, 12, 8, 0, 0.3, 2.8); g.stroke(); } // a little sugar-shell shine
+    else { g.fillStyle = 'rgba(255,255,255,.18)'; g.beginPath(); g.arc(0, 0, 9, 0, 7); g.fill(); }
     gloss(-8, -8, 6, 3);
   } else if (kind === 'cane') {
     g.lineWidth = 11; const path = () => { g.beginPath(); g.moveTo(4, 26); g.lineTo(4, -8); g.arc(-8, -8, 12, 0, Math.PI, true); };
@@ -7055,7 +7056,7 @@ function candySprite(kind, col, rot = 0) {
   }
   return c;
 }
-const CANDY_KINDS = [['skittle', 'Skittles'], ['cane', 'Candy cane'], ['star', 'Candy star'], ['heart', 'Candy heart'], ['mm', 'Chocolate candy'], ['glass', 'Candy glass']];
+const CANDY_KINDS = [['skittle', 'Fruit chews'], ['cane', 'Candy cane'], ['star', 'Candy star'], ['heart', 'Candy heart'], ['mm', 'Chocolate buttons'], ['glass', 'Candy glass']];
 const candyPick = k => k === 'skittle' || k === 'mm' ? pick(CANDY_COLS[k]) : null;
 const gbOv = document.createElement('div'); gbOv.id = 'gbOv';
 gbOv.innerHTML = `<div class="gbWin aeroPanel"><b class="gbTitle">🏠 Decorate the gingerbread house!</b><span class="gbSub">Draw with icing, then tap a candy to stamp it.</span>
