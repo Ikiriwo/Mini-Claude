@@ -4031,9 +4031,9 @@ function openStore(where, tab) {
   const again = () => { openStore(where, tab); $('panel').scrollTop = keep; };
   const P = $('panel');
   P.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => openStore(where, b.dataset.tab));
-  P.querySelectorAll('[data-buy]').forEach(b => b.onclick = () => { if (buyOutfit(b.dataset.buy)) closePanel(); });
+  P.querySelectorAll('[data-buy]').forEach(b => b.onclick = () => { if (buyOutfit(b.dataset.buy)) again(); });
   P.querySelectorAll('[data-pv]').forEach(b => b.onclick = () => startPreview(b.dataset.pvk, b.dataset.pv, where, tab));
-  P.querySelectorAll('[data-furn]').forEach(b => b.onclick = () => { if (buyHome(b.dataset.furn)) closePanel(); });
+  P.querySelectorAll('[data-furn]').forEach(b => b.onclick = () => { if (buyHome(b.dataset.furn)) again(); });
   P.querySelectorAll('[data-ing]').forEach(b => b.onclick = () => {
     const k = b.dataset.ing, price = INGREDIENTS[k].price + (where === 'online' ? 1 : 0); if (state.coins < price) return;
     state.coins -= price; state.ingredients[k] = have(k) + 1; questEvent('buy'); sfx.coin(); drawStorageNotes(); save(); refreshUI(); again();
@@ -5208,7 +5208,7 @@ function endPreview(buy) {
   mode = 'free'; resetPose(); waitUntil = clock.elapsedTime + 1;
   $('pvBar').classList.remove('show'); document.body.classList.remove('previewing');
   if (buy) { if (p.kind === 'clothes') buyOutfit(p.key); else buyHome(p.key); }
-  else openStore(p.where, p.tab);
+  openStore(p.where, p.tab);
 }
 
 // ---------- photo mode ----------
