@@ -40,11 +40,38 @@
   #status span { font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 10px; border: 2px solid #3a2622; background: #fff; }
   #status .bad { background: #ffd2d2; } #status .good { background: #ffe1c2; }
   .card.off { opacity: .55; }
+  #cookHud { position: absolute; left: 50%; bottom: 104px; transform: translateX(-50%); width: min(460px, 94vw); padding: 12px 14px; display: none; text-align: center; z-index: 3; }
+  #cookHud.show { display: block; }
+  #ckTitle { font-weight: 700; font-size: 18px; }
+  #ckMsg { font-size: 13px; opacity: .8; margin: 2px 0 8px; }
+  #ckArea { min-height: 54px; display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; align-items: center; }
+  .chip { font: inherit; font-size: 26px; width: 52px; height: 52px; border: 3px solid #3a2622; border-radius: 12px; background: #fff; cursor: var(--cur-arrow), pointer; box-shadow: 0 3px 0 #3a2622; }
+  .chip:hover { background: #fff1dc; } .chip.bad { animation: shake .3s; background: #ffd2d2; }
+  @keyframes shake { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+  .meter { position: relative; width: 100%; height: 28px; border: 3px solid #3a2622; border-radius: 10px; background: #f0dcc8; overflow: hidden; }
+  .meter .ok { position: absolute; top: 0; bottom: 0; background: #ffe08a; } .meter .great { position: absolute; top: 0; bottom: 0; background: #8fd18a; }
+  .meter .fillbar { position: absolute; left: 0; top: 0; bottom: 0; background: rgba(217,100,63,.55); }
+  .meter .needle { position: absolute; top: -2px; bottom: -2px; width: 6px; margin-left: -3px; background: #3a2622; border-radius: 3px; }
+  .ckBtns { display: flex; gap: 8px; justify-content: center; margin-top: 10px; }
+  .ckBtns button { font: inherit; font-weight: 700; padding: 6px 16px; border: 3px solid #3a2622; border-radius: 10px; background: #ffd9b8; box-shadow: 0 3px 0 #3a2622; cursor: var(--cur-arrow), pointer; }
+  #ckGo { background: #8fd18a; font-size: 16px; padding: 6px 26px; }
+  .need { display: inline-block; font-size: 12px; font-weight: 700; padding: 1px 6px; margin: 1px; border-radius: 8px; background: #e7f6e2; }
+  .need.miss { background: #ffd2d2; }
+  .tabs { display: flex; gap: 6px; margin: 6px 0 10px; } .tabs button.on { background: #ffb27a; }
+  .stars { color: #e0a800; letter-spacing: 1px; }
   .sw { width: 18px; height: 18px; border-radius: 5px; border: 2px solid #3a2622; display: inline-block; }
 
   .box { background: #fff7ec; border: 3px solid #3a2622; border-radius: 16px; box-shadow: 0 4px 0 #3a2622; }
 
-  #hud { position: absolute; top: 14px; left: 14px; padding: 10px 14px; width: 220px; }
+  #hud { position: absolute; top: 14px; left: 14px; padding: 10px 14px; width: 220px; transition: width .6s; }
+  #lvl { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 13px; margin-bottom: 4px; }
+  #lvlNum { background: #f2c14e; border: 2px solid #3a2622; border-radius: 8px; padding: 0 6px; }
+  .xptrack { flex: 1; height: 7px; border: 2px solid #3a2622; border-radius: 6px; background: #f0dcc8; overflow: hidden; }
+  .xpfill { height: 100%; background: #b48cff; transition: width .3s; }
+  #xpTxt { font-size: 11px; opacity: .7; }
+  #toast { position: absolute; top: 70px; left: 50%; transform: translate(-50%, -20px); padding: 10px 18px; font-weight: 700; text-align: center; opacity: 0; transition: all .35s; pointer-events: none; z-index: 6; }
+  #toast.show { opacity: 1; transform: translate(-50%, 0); }
+  #toast small { display: block; font-weight: 500; font-size: 12px; opacity: .8; }
   .stat { display: flex; align-items: center; gap: 8px; margin: 5px 0; font-size: 13px; font-weight: bold; }
   .stat .lbl { width: 62px; }
   .track { flex: 1; height: 12px; border: 2px solid #3a2622; border-radius: 8px; background: #f0dcc8; overflow: hidden; }
@@ -120,6 +147,7 @@
   <div id="loading">Loading Mini Claude's house…</div>
   <canvas id="c"></canvas>
   <div id="hud" class="box">
+    <div id="lvl"><span id="lvlNum">Lv 1</span><div class="xptrack"><div class="xpfill" id="f-xp"></div></div><span id="xpTxt"></span></div>
     <div class="stat"><span class="lbl">Hunger</span><div class="track"><div class="fill" id="f-hunger" style="background:#f2a04a"></div></div></div>
     <div class="stat"><span class="lbl">Energy</span><div class="track"><div class="fill" id="f-energy" style="background:#6aa8e8"></div></div></div>
     <div class="stat"><span class="lbl">Fun</span><div class="track"><div class="fill" id="f-fun" style="background:#e888c4"></div></div></div>
@@ -144,6 +172,8 @@
     <button id="b-decor" class="pic" title="Decorate"><img id="i-decor" alt="Decorate"></button>
   </div>
   <div id="gameHud" class="box"><span id="gTitle"></span><span id="gScore"></span><span id="gTime"></span><button id="gStop">Stop</button></div>
+  <div id="cookHud" class="box"><div id="ckTitle"></div><div id="ckMsg"></div><div id="ckArea"></div><div class="ckBtns"><button id="ckGo">Now!</button><button id="ckStop">Stop</button></div></div>
+  <div id="toast" class="box"></div>
   <div id="held"></div>
   <div id="heldTip" class="box">Click Claude to give it to him · Esc or right-click to put it back</div>
   <div id="overlay"><div class="panel box" id="panel"></div></div>
@@ -162,8 +192,12 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
 // ---------- save data ----------
 const SAVE_KEY = 'miniClaude.v1';
+// levels: every level gives him bigger bars (higher max), but hunger and fun drain a bit faster
+const statMax = () => 100 + Math.min(10, (state.level || 1) - 1) * 10;
+const xpNeed = L => 40 + L * 25;
+const pct = k => state[k] / statMax() * 100;
 const state = { hunger: 80, energy: 80, fun: 80, coins: 30, outfit: 'default', owned: ['default', 'jammies'], sleeping: false, last: Date.now(),
-  room: 'bedroom', health: 100, virus: false, crashed: false, firewallUntil: 0, best: {}, decor: { theme: 'cozy', wall: 'peach', floor: 'wood', bed: 'bed', items: {} } };
+  room: 'bedroom', level: 1, xp: 0, pajama: 'jammies', health: 100, virus: false, crashed: false, firewallUntil: 0, best: {}, decor: { theme: 'cozy', wall: 'peach', floor: 'wood', bed: 'bed', items: {} } };
 try {
   const s = JSON.parse(localStorage.getItem(SAVE_KEY));
   if (s) Object.assign(state, s, { decor: Object.assign(state.decor, s.decor || {}) });
@@ -582,7 +616,7 @@ const pframe = mesh(new THREE.BoxGeometry(0.06, 1.55, 1.25), M(0x8a5a3a), { x: -
 
 // ---------- decorations (toggled from the Decorate menu) ----------
 const DECOR = {};
-function decor(id, name, emoji, build) { const g = new THREE.Group(); build(g); g.visible = false; room.add(g); DECOR[id] = { name, emoji, g }; }
+function decor(id, name, emoji, build, cost = 0, desc = '') { const g = new THREE.Group(); build(g); g.visible = false; room.add(g); DECOR[id] = { id, name, emoji, g, cost, desc }; }
 function makeCat(g, furC = 0xf0a050, lightC = 0xfff1dc, s = 1) {
   const c = new THREE.Group(); c.scale.setScalar(s); g.add(c);
   const fur = M(furC), light = M(lightC);
@@ -696,6 +730,41 @@ decor('beanbag', 'Beanbag', '🛋️', g => {
   const top = mesh(new THREE.SphereGeometry(1, 20, 12), M(0x6cc6b6), { x: -4.75, y: 0.75, z: 2.35 }); top.scale.set(0.55, 0.25, 0.5); g.add(top);
 });
 
+// furniture sold at the mall
+const lavaBlobs = [];
+decor('lava', 'Lava lamp', '🫧', g => {
+  g.position.set(1.9, 0, -5.35);
+  g.add(mesh(new THREE.CylinderGeometry(0.22, 0.3, 0.35, 14), M(0x3a3f4c), { y: 0.18, line: 1.06 }));
+  g.add(mesh(new THREE.CylinderGeometry(0.17, 0.24, 0.8, 16), new THREE.MeshBasicMaterial({ color: 0x8f5cd6, transparent: true, opacity: 0.75 }), { y: 0.75, shadow: false }));
+  g.add(mesh(new THREE.ConeGeometry(0.17, 0.18, 14), M(0x3a3f4c), { y: 1.24, line: 1.06 }));
+  for (let i = 0; i < 4; i++) { const b = mesh(new THREE.SphereGeometry(rand(0.06, 0.1), 10, 8), new THREE.MeshBasicMaterial({ color: 0xff8fb0 }), { y: 0.6, shadow: false }); b.userData.ph = i * 1.7; g.add(b); lavaBlobs.push(b); }
+  const l = new THREE.PointLight(0xc58cff, 3, 4); l.position.y = 0.9; g.add(l);
+}, 45, 'groovy blobs that float forever');
+decor('monstera', 'Monstera', '🪴', g => {
+  g.position.set(4.9, 0, 4.6);
+  g.add(mesh(new THREE.CylinderGeometry(0.4, 0.3, 0.6, 16), M(0xf2e6d8), { y: 0.3, line: 1.05 }));
+  for (let i = 0; i < 7; i++) {
+    const a = i / 7 * Math.PI * 2, leaf = new THREE.Group(); leaf.position.y = 0.55; leaf.rotation.y = a; g.add(leaf);
+    const st = mesh(new THREE.CylinderGeometry(0.02, 0.025, 1.0, 5), M(0x4f8a3e), { y: 0.45, z: 0.15 }); st.rotation.x = 0.35; leaf.add(st);
+    const lf = mesh(new THREE.SphereGeometry(1, 12, 8), M(0x3e8a55), { y: 1.0 + (i % 2) * 0.25, z: 0.45, line: 1.06 }); lf.scale.set(0.28, 0.05, 0.36); lf.rotation.x = 0.4; leaf.add(lf);
+  }
+}, 35, 'a big leafy friend');
+decor('neon', 'Neon sign', '💡', g => {
+  const tex = canvasTex(256, 96, c => { c.clearRect(0, 0, 256, 96); c.font = 'bold 54px sans-serif'; c.textAlign = 'center'; c.shadowColor = '#ff6fd0'; c.shadowBlur = 16; c.strokeStyle = '#ffd1f0'; c.lineWidth = 3; c.fillStyle = '#ff8fd8'; c.fillText('hi ♥', 128, 66); c.strokeText('hi ♥', 128, 66); });
+  const p = mesh(new THREE.PlaneGeometry(1.8, 0.68), new THREE.MeshBasicMaterial({ map: tex, transparent: true }), { x: -5.9, y: 4.1, z: -2.4, shadow: false }); p.rotation.y = Math.PI / 2; g.add(p);
+  const l = new THREE.PointLight(0xff6fd0, 2.5, 4); l.position.set(-5.3, 4.1, -2.4); g.add(l);
+}, 55, 'glows pink, says hi');
+const discoDots = [];
+decor('disco', 'Disco ball', '🪩', g => {
+  g.position.set(0.3, 0, 0.8);
+  g.add(mesh(new THREE.CylinderGeometry(0.01, 0.01, 1.4, 4), M(0x3a3f4c), { y: 5.6 }));
+  const ball = mesh(new THREE.IcosahedronGeometry(0.4, 1), new THREE.MeshToonMaterial({ color: 0xdfe6f2, gradientMap: gradMap, flatShading: true }), { y: 4.8, line: 1.05 }); g.add(ball); g.userData.ball = ball;
+  for (let i = 0; i < 10; i++) { const d = mesh(new THREE.CircleGeometry(0.13, 10), new THREE.MeshBasicMaterial({ color: pick([0xff8fd8, 0x7fe9ff, 0xffd86b, 0xb48cff]), transparent: true, opacity: 0.55, depthWrite: false }), { y: 0.03, shadow: false }); d.rotation.x = -Math.PI / 2; d.userData.a = i / 10 * Math.PI * 2; d.userData.r = rand(1.2, 3.2); g.add(d); discoDots.push(d); }
+}, 80, 'instant party');
+function updateFurniture(t) {
+  if (DECOR.lava.g.visible) lavaBlobs.forEach(b => { b.position.y = 0.75 + Math.sin(t * 0.6 + b.userData.ph) * 0.3; b.position.x = Math.sin(t * 0.9 + b.userData.ph) * 0.04; });
+  if (DECOR.disco.g.visible) { DECOR.disco.g.userData.ball.rotation.y = t * 0.8; discoDots.forEach(d => { const a = d.userData.a + t * 0.5; d.position.set(Math.cos(a) * d.userData.r, 0.03, Math.sin(a) * d.userData.r); }); }
+}
 
 
 // ---------- room themes ----------
@@ -838,7 +907,7 @@ const themeGroups = {};
 
 // ---------- living room ----------
 const living = new THREE.Group(); living.visible = false; scene.add(living);
-const livingLamp = new THREE.PointLight(0xffc27a, 0, 9, 1.5); livingLamp.position.set(-4.6, 2.5, -4.6); living.add(livingLamp);
+const livingLamp = new THREE.PointLight(0xffc27a, 0, 9, 1.5); livingLamp.position.set(-1.75, 2.5, -5.0); living.add(livingLamp);
 const couchMat = M(0x7fa7d9), couchDark = M(0x6a92c6), cushionMat = M(0xf2c14e);
 // big rug under the couch area
 const lrug = mesh(new THREE.PlaneGeometry(5.2, 3.6), M(0xffffff, { map: canvasTex(256, 180, (c) => {
@@ -946,17 +1015,17 @@ for (let r = 0; r < 4; r++) for (let i = 0; i < 6; i++) {
   const h = rand(0.38, 0.55); shelfG.add(mesh(new THREE.BoxGeometry(0.4, h, 0.2), M(pick([0xe86f5a, 0xf2c14e, 0x6aa0d8, 0x8fc77e, 0xd5b8f2, 0xfff6ea])), { x: 0.22, y: 0.2 + r * 0.72 + h / 2, z: -0.65 + i * 0.25 }));
 }
 // floor lamp + plant
-living.add(mesh(new THREE.CylinderGeometry(0.3, 0.35, 0.08, 20), M(0x6b4a3a), { x: -4.6, y: 0.04, z: -4.8 }));
-living.add(mesh(new THREE.CylinderGeometry(0.04, 0.04, 2.2, 8), M(0x6b4a3a), { x: -4.6, y: 1.1, z: -4.8 }));
+living.add(mesh(new THREE.CylinderGeometry(0.3, 0.35, 0.08, 20), M(0x6b4a3a), { x: -1.75, y: 0.04, z: -5.25 }));
+living.add(mesh(new THREE.CylinderGeometry(0.04, 0.04, 2.2, 8), M(0x6b4a3a), { x: -1.75, y: 1.1, z: -5.25 }));
 const livingShade = M(0xffe2b0, { emissive: 0x000000 });
-living.add(mesh(new THREE.CylinderGeometry(0.25, 0.45, 0.5, 20, 1, true), livingShade, { x: -4.6, y: 2.35, z: -4.8, line: 1.04 }));
-living.add(mesh(new THREE.CylinderGeometry(0.4, 0.3, 0.7, 16), M(0xc8643c), { x: -5.1, y: 0.35, z: 4.9, line: 1.05 }));
-[[0, 1.2, 0, .55], [.3, 1.6, .1, .38], [-.25, 1.65, -.1, .35], [0, 1.95, 0.1, .3]].forEach(([x, y, z, r]) => living.add(mesh(new THREE.SphereGeometry(r, 16, 12), M(0x6fae5a), { x: -5.1 + x, y, z: 4.9 + z, line: 1.05 })));
+living.add(mesh(new THREE.CylinderGeometry(0.25, 0.45, 0.5, 20, 1, true), livingShade, { x: -1.75, y: 2.35, z: -5.25, line: 1.04 }));
+living.add(mesh(new THREE.CylinderGeometry(0.4, 0.3, 0.7, 16), M(0xc8643c), { x: -4.9, y: 0.35, z: 5.4, line: 1.05 }));
+[[0, 1.2, 0, .55], [.3, 1.6, .1, .38], [-.25, 1.65, -.1, .35], [0, 1.95, 0.1, .3]].forEach(([x, y, z, r]) => living.add(mesh(new THREE.SphereGeometry(r, 16, 12), M(0x6fae5a), { x: -4.9 + x, y, z: 5.4 + z, line: 1.05 })));
 // windows: rectangles normally, round portholes on the spaceship
 const livingSky = new THREE.MeshBasicMaterial({ color: 0x9fd3f5 });
 const rectWins = new THREE.Group(), portholes = new THREE.Group(); living.add(rectWins); living.add(portholes);
-[-3.4].forEach(x => {
-  const w = new THREE.Group(); w.position.set(x, 3.4, -5.93); rectWins.add(w);
+[0.5].forEach(x => {
+  const w = new THREE.Group(); w.position.set(x, 3.95, -5.93); rectWins.add(w);
   w.add(mesh(new THREE.BoxGeometry(1.9, 1.9, 0.12), M(0xfff6ea), { line: 1.02 }));
   w.add(mesh(new THREE.PlaneGeometry(1.6, 1.6), livingSky, { z: 0.07, shadow: false }));
   w.add(mesh(new THREE.BoxGeometry(0.07, 1.6, 0.05), M(0xfff6ea), { z: 0.1 }));
@@ -976,7 +1045,7 @@ const portPlanet = canvasTex(256, 256, (c) => {
   c.fillStyle = '#d9a35f'; c.beginPath(); c.arc(150, 140, 60, 0, 7); c.fill();
   c.strokeStyle = '#f3e0b5'; c.lineWidth = 9; c.beginPath(); c.ellipse(150, 144, 105, 22, -0.3, 0, 7); c.stroke();
 });
-[[-3.5, 3.4, 0.95, portPlanet], [-1.4, 4.45, 0.5, portSpace], [2.0, 4.55, 0.45, portSpace]].forEach(([x, y, r, tex]) => {
+[[0.5, 4.0, 0.9, portPlanet], [-1.6, 4.7, 0.4, portSpace], [2.5, 4.65, 0.42, portSpace]].forEach(([x, y, r, tex]) => {
   const p = new THREE.Group(); p.position.set(x, y, -5.92); portholes.add(p);
   p.add(mesh(new THREE.CircleGeometry(r, 32), new THREE.MeshBasicMaterial({ map: tex }), { z: 0.03, shadow: false }));
   p.add(mesh(new THREE.TorusGeometry(r, 0.12, 10, 36), M(0x9fb1ca), { z: 0.08, line: 1.03 }));
@@ -987,9 +1056,9 @@ portholes.visible = false;
 const lp = mesh(new THREE.PlaneGeometry(1.0, 0.75), M(0xffffff, { map: canvasTex(160, 120, (c) => {
   c.fillStyle = '#fde4ea'; c.fillRect(0, 0, 160, 120); c.fillStyle = '#d9643f'; c.beginPath(); c.roundRect(55, 35, 50, 40, 8); c.fill();
   c.fillStyle = '#9fd0f3'; c.fillRect(62, 42, 36, 26); c.fillStyle = '#3a2622'; c.font = 'bold 13px sans-serif'; c.textAlign = 'center'; c.fillText('home sweet home', 80, 105);
-}) }), { x: -5.92, y: 3.3, z: 2.8, shadow: false });
-lp.rotation.y = Math.PI / 2; living.add(lp);
-living.add((() => { const f = mesh(new THREE.BoxGeometry(0.06, 0.9, 1.15), M(0x8a5a3a), { x: -5.96, y: 3.3, z: 2.8, shadow: false }); return f; })());
+}) }), { x: -1.7, y: 3.2, z: -5.92, shadow: false });
+living.add(lp);
+living.add(mesh(new THREE.BoxGeometry(1.15, 0.9, 0.06), M(0x8a5a3a), { x: -1.7, y: 3.2, z: -5.96, shadow: false }));
 
 // game console on the TV cabinet + a controller he holds while playing
 const consoleBox = new THREE.Group(); consoleBox.position.set(1.55, 0.72, -5.25); living.add(consoleBox);
@@ -1149,21 +1218,619 @@ function openShells() {
     SHELLS.map(sh => { const f = state.shells.includes(sh.id); return `<div class="card ${f ? '' : 'off'}"><img src="${shellThumb(sh.id, f)}" alt=""><div class="name">${f ? sh.name : '???'}</div><div class="desc">${f ? sh.where : 'not found yet'}</div></div>`; }).join('') + `</div>`);
 }
 
+// ---------- making the living room cozier ----------
+// time-out corner: a little stool facing the corner, a sign and an hourglass
+const timeout = new THREE.Group(); timeout.position.set(-5.25, 0, -5.25); living.add(timeout);
+timeout.add(mesh(new THREE.CylinderGeometry(0.32, 0.36, 0.08, 16), M(0x9c6b43), { y: 0.5, line: 1.06 }));
+[[0.2, 0.2], [-0.2, 0.2], [0.2, -0.2], [-0.2, -0.2]].forEach(([x, z]) => timeout.add(mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.5, 6), M(0x8a5a3a), { x, y: 0.25, z })));
+const toSign = mesh(new THREE.PlaneGeometry(1.0, 0.45), M(0xffffff, { map: canvasTex(200, 90, c => { c.fillStyle = '#fff6ea'; c.fillRect(0, 0, 200, 90); c.strokeStyle = '#e5604f'; c.lineWidth = 8; c.strokeRect(4, 4, 192, 82); c.fillStyle = '#e5604f'; c.font = 'bold 32px sans-serif'; c.textAlign = 'center'; c.fillText('TIME OUT', 100, 58); }) }), { x: -4.75, y: 2.2, z: -5.93, shadow: false });
+living.add(toSign);
+const hourglass = new THREE.Group(); hourglass.position.set(-4.55, 0, -5.6); living.add(hourglass);
+[0.08, 0.62].forEach(y => hourglass.add(mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.05, 12), M(0x9c6b43), { y, line: 1.1 })));
+[-1, 1].forEach(sd => hourglass.add(mesh(new THREE.ConeGeometry(0.13, 0.26, 12), new THREE.MeshBasicMaterial({ color: 0xf2d39b, transparent: true, opacity: 0.85 }), { y: 0.35 + sd * 0.12 }).rotateX(sd > 0 ? Math.PI : 0)));
+// side table with a lamp and a mug at the end of the couch
+const sideT = new THREE.Group(); sideT.position.set(-1.8, 0, -1.4); living.add(sideT);
+sideT.add(mesh(new THREE.CylinderGeometry(0.4, 0.4, 0.06, 18), M(0xb9784a), { y: 0.75, line: 1.05 }));
+sideT.add(mesh(new THREE.CylinderGeometry(0.05, 0.08, 0.75, 8), M(0x8a5a3a), { y: 0.37 }));
+sideT.add(mesh(new THREE.CylinderGeometry(0.1, 0.13, 0.3, 12), M(0x9fd3f5), { x: -0.1, y: 0.93, line: 1.08 }));
+const sideShade = M(0xfff1d6, { emissive: 0x000000 });
+sideT.add(mesh(new THREE.ConeGeometry(0.22, 0.25, 16, 1, true), sideShade, { x: -0.1, y: 1.2, line: 1.06 }));
+sideT.add(mesh(new THREE.CylinderGeometry(0.07, 0.06, 0.13, 12), M(0xf2a7c3), { x: 0.18, y: 0.84, z: 0.1, line: 1.1 }));
+// a floor cushion to sit on while gaming
+const cushion = mesh(new RoundedBoxGeometry(0.85, 0.22, 0.85, 3, 0.1), M(0xf2a04a), { x: 2.15, y: 0.11, z: -4.05, line: 1.04 }); living.add(cushion);
+// hanging plant by the window, art above the bookshelf, a rug by the door
+const hang = new THREE.Group(); hang.position.set(-4.6, 4.4, -5.3); living.add(hang);
+hang.add(mesh(new THREE.CylinderGeometry(0.005, 0.005, 1.6, 4), M(0x3a2622), { y: 0.8, shadow: false }));
+hang.add(mesh(new THREE.CylinderGeometry(0.25, 0.18, 0.28, 12), M(0xfff1dc), { line: 1.06 }));
+for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2, v = mesh(new THREE.CapsuleGeometry(0.035, rand(0.4, 0.9), 4, 6), M(0x6fae5a), { x: Math.cos(a) * 0.2, y: -0.35, z: Math.sin(a) * 0.2, shadow: false }); v.rotation.z = Math.cos(a) * 0.3; hang.add(v); }
+hang.add(mesh(new THREE.SphereGeometry(0.24, 12, 8), M(0x6fae5a), { y: 0.12, line: 1.05 }));
+const art = mesh(new THREE.PlaneGeometry(1.3, 0.9), M(0xffffff, { map: canvasTex(200, 140, c => {
+  c.fillStyle = '#fbe3c8'; c.fillRect(0, 0, 200, 140); c.fillStyle = '#f2a04a'; c.beginPath(); c.arc(140, 50, 26, 0, 7); c.fill();
+  c.fillStyle = '#7fb069'; c.beginPath(); c.moveTo(0, 140); c.quadraticCurveTo(60, 60, 120, 140); c.fill(); c.fillStyle = '#5c9a59'; c.beginPath(); c.moveTo(80, 140); c.quadraticCurveTo(150, 80, 200, 140); c.fill();
+}) }), { x: -5.92, y: 3.85, z: -2.6, shadow: false });
+art.rotation.y = Math.PI / 2; living.add(art);
+living.add(mesh(new THREE.BoxGeometry(0.06, 1.05, 1.45), M(0x8a5a3a), { x: -5.96, y: 3.85, z: -2.6, shadow: false }));
+const doorRug = mesh(new THREE.PlaneGeometry(1.3, 2.0), M(0xffffff, { map: canvasTex(100, 150, c => { c.fillStyle = '#d9643f'; c.fillRect(0, 0, 100, 150); c.strokeStyle = '#fff1dc'; c.lineWidth = 6; c.strokeRect(8, 8, 84, 134); c.fillStyle = '#fff1dc'; c.font = 'bold 22px sans-serif'; c.textAlign = 'center'; c.fillText('♥', 50, 82); }) }), { x: -5.0, y: 0.025, z: DOOR_Z, shadow: false });
+doorRug.rotation.x = -Math.PI / 2; living.add(doorRug);
+// a little Christmas tree with presents (it's December!)
+const xtree = new THREE.Group(); xtree.position.set(4.6, 0, 2.85); xtree.scale.setScalar(0.85); living.add(xtree);
+xtree.add(mesh(new THREE.CylinderGeometry(0.35, 0.3, 0.4, 12), M(0xc8643c), { y: 0.2, line: 1.06 }));
+xtree.add(mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.4, 8), M(0x6b4430), { y: 0.5 }));
+[[0.95, 1.0, 0.75], [0.75, 0.9, 1.35], [0.52, 0.8, 1.9]].forEach(([r, h, y]) => xtree.add(mesh(new THREE.ConeGeometry(r, h, 16), M(0x3e8a55), { y, line: 1.04 })));
+const starTop = mesh(new THREE.OctahedronGeometry(0.16), new THREE.MeshBasicMaterial({ color: 0xffd86b }), { y: 2.42, line: 1.15 }); xtree.add(starTop);
+const baubles = [];
+for (let i = 0; i < 14; i++) { const y = rand(0.7, 2.05), r = (2.4 - y) * 0.4 + 0.05, a = rand(0, Math.PI * 2); const b = mesh(new THREE.SphereGeometry(0.06, 8, 6), new THREE.MeshBasicMaterial({ color: pick([0xe5604f, 0xf2c14e, 0x9fd3f5, 0xff8fb0, 0xffffff]) }), { x: Math.cos(a) * r, y, z: Math.sin(a) * r, shadow: false }); xtree.add(b); baubles.push(b); }
+[[0.5, 0.45, 0xe5604f], [-0.45, 0.6, 0x6aa0d8], [0.05, 0.75, 0xf2c14e]].forEach(([x, z, c]) => {
+  const g = mesh(new THREE.BoxGeometry(0.4, 0.32, 0.4), M(c), { x, y: 0.16, z, line: 1.05 }); xtree.add(g);
+  xtree.add(mesh(new THREE.BoxGeometry(0.42, 0.06, 0.08), M(0xffffff), { x, y: 0.33, z }));
+});
+function updateCozy(t, night) {
+  sideShade.emissive.set(night ? 0x8a6a30 : 0x000000);
+  baubles.forEach((b, i) => b.scale.setScalar(night ? 1 + Math.sin(t * 3 + i) * 0.25 : 1));
+  starTop.rotation.y = t * 0.8;
+}
+
+// ---------- kitchen (through a second door in the living room) ----------
+const KDOOR_Z = 3.7;
+const kitchenDoor = door.clone(true); kitchenDoor.position.z = KDOOR_Z; living.add(kitchenDoor);
+const kSignTex = canvasTex(256, 64, (c) => { c.fillStyle = '#fff6ea'; c.fillRect(0, 0, 256, 64); c.strokeStyle = '#3a2622'; c.lineWidth = 6; c.strokeRect(3, 3, 250, 58); c.fillStyle = '#3a2622'; c.font = 'bold 28px sans-serif'; c.textAlign = 'center'; c.fillText('Kitchen →', 128, 42); });
+kitchenDoor.children.forEach(ch => { if (ch.material && ch.material.map === doorSignTex) ch.material = M(0xffffff, { map: kSignTex }); });
+
+const kitchen = new THREE.Group(); kitchen.visible = false; scene.add(kitchen);
+const cabMat = M(0xfff1dc), cabDark = M(0xe9d6b8), counterMat = M(0xb9784a), steel = M(0xc9d1db), blackMat = M(0x2b2f3a);
+// counters + base cabinets along the back wall
+kitchen.add(mesh(new THREE.BoxGeometry(7.8, 0.95, 0.9), cabMat, { x: -0.3, y: 0.475, z: -5.5, line: 1.01 }));
+kitchen.add(mesh(new THREE.BoxGeometry(7.95, 0.08, 1.0), counterMat, { x: -0.3, y: 0.99, z: -5.47, line: 1.02 }));
+for (let i = 0; i < 9; i++) { const x = -4.0 + i * 0.86; if (Math.abs(x - 0.9) < 0.5) continue; kitchen.add(mesh(new THREE.BoxGeometry(0.78, 0.8, 0.03), cabDark, { x, y: 0.48, z: -5.04 })); kitchen.add(mesh(new THREE.BoxGeometry(0.2, 0.04, 0.04), steel, { x, y: 0.78, z: -5.01 })); }
+// sink + window above it
+kitchen.add(mesh(new THREE.BoxGeometry(1.1, 0.06, 0.6), M(0x8f9aa8), { x: -2.2, y: 1.02, z: -5.45 }));
+const faucet = new THREE.Group(); faucet.position.set(-2.2, 1.03, -5.8); kitchen.add(faucet);
+faucet.add(mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.5, 8), steel, { y: 0.25, line: 1.15 }));
+const spout = mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.35, 8), steel, { y: 0.48, z: 0.15, line: 1.15 }); spout.rotation.x = Math.PI / 2; faucet.add(spout);
+const kWin = new THREE.Group(); kWin.position.set(-2.2, 3.0, -5.93); kitchen.add(kWin);
+const kRect = new THREE.Group(); kWin.add(kRect);
+kRect.add(mesh(new THREE.BoxGeometry(1.9, 1.5, 0.12), M(0xfff6ea), { line: 1.02 }));
+kRect.add(mesh(new THREE.PlaneGeometry(1.6, 1.2), livingSky, { z: 0.07, shadow: false }));
+kRect.add(mesh(new THREE.BoxGeometry(0.06, 1.2, 0.05), M(0xfff6ea), { z: 0.1 }));
+kRect.add(mesh(new THREE.BoxGeometry(2.0, 0.35, 0.12), curtainMat, { y: 0.75, z: 0.12, line: 1.04 }));
+const kPort = new THREE.Group(); kWin.add(kPort);
+kPort.add(mesh(new THREE.CircleGeometry(0.7, 32), new THREE.MeshBasicMaterial({ map: portSpace }), { z: 0.03, shadow: false }));
+kPort.add(mesh(new THREE.TorusGeometry(0.7, 0.11, 10, 36), M(0x9fb1ca), { z: 0.08, line: 1.03 }));
+// stove + oven + hood
+const stove = new THREE.Group(); stove.position.set(0.9, 0, -5.45); kitchen.add(stove);
+stove.add(mesh(new THREE.BoxGeometry(0.95, 0.96, 0.92), M(0xf4f2ec), { y: 0.48, line: 1.02 }));
+stove.add(mesh(new THREE.BoxGeometry(0.95, 0.05, 0.92), blackMat, { y: 1.0 }));
+[[-0.22, -0.2], [0.22, -0.2], [-0.22, 0.2], [0.22, 0.2]].forEach(([x, z]) => { const b = mesh(new THREE.TorusGeometry(0.12, 0.02, 6, 20), M(0x55595f), { x, y: 1.035, z, shadow: false }); b.rotation.x = Math.PI / 2; stove.add(b); });
+const ovenGlassMat = new THREE.MeshBasicMaterial({ color: 0x3a3030 });
+stove.add(mesh(new THREE.BoxGeometry(0.7, 0.4, 0.03), ovenGlassMat, { y: 0.45, z: 0.47, shadow: false }));
+stove.add(mesh(new THREE.BoxGeometry(0.6, 0.04, 0.05), steel, { y: 0.74, z: 0.49 }));
+for (let i = 0; i < 4; i++) stove.add(mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.04, 10), blackMat, { x: -0.3 + i * 0.2, y: 0.88, z: 0.48, shadow: false }).rotateX(Math.PI / 2));
+const pot = new THREE.Group(); pot.position.set(-0.22, 1.03, 0.2); stove.add(pot);
+pot.add(mesh(new THREE.CylinderGeometry(0.2, 0.18, 0.26, 18), M(0xd9643f), { y: 0.13, line: 1.06 }));
+pot.add(mesh(new THREE.TorusGeometry(0.2, 0.025, 6, 18), M(0xd9643f), { y: 0.26 }).rotateX(Math.PI / 2));
+const pan = new THREE.Group(); pan.position.set(0.24, 1.03, -0.15); stove.add(pan);
+pan.add(mesh(new THREE.CylinderGeometry(0.2, 0.17, 0.06, 18), blackMat, { y: 0.03, line: 1.08 }));
+pan.add(mesh(new THREE.BoxGeometry(0.05, 0.03, 0.3), blackMat, { z: 0.32, y: 0.05 }));
+stove.add(mesh(new THREE.BoxGeometry(1.1, 0.5, 0.75), steel, { y: 2.85, z: -0.08, line: 1.03 }));
+stove.add(mesh(new THREE.BoxGeometry(0.4, 1.3, 0.35), steel, { y: 3.75, z: -0.25 }));
+// cookbook on the counter next to the stove
+const cookbook = new THREE.Group(); cookbook.position.set(1.85, 1.03, -5.2); cookbook.rotation.y = -0.3; kitchen.add(cookbook);
+cookbook.add(mesh(new THREE.BoxGeometry(0.42, 0.08, 0.55), M(0xd9643f), { y: 0.04, line: 1.08 }));
+cookbook.add(mesh(new THREE.BoxGeometry(0.38, 0.06, 0.5), M(0xfff6ea), { y: 0.05 }));
+cookbook.add(mesh(new THREE.PlaneGeometry(0.3, 0.3), M(0xffffff, { map: canvasTex(64, 64, c => { c.fillStyle = '#d9643f'; c.fillRect(0, 0, 64, 64); c.font = '38px sans-serif'; c.textAlign = 'center'; c.fillText('🍳', 32, 46); }) }), { y: 0.085, shadow: false }).rotateX(-Math.PI / 2));
+// cutting board, upper cabinets, jars, microwave
+kitchen.add(mesh(new THREE.BoxGeometry(0.7, 0.04, 0.45), M(0xd9a46a), { x: -0.7, y: 1.05, z: -5.35, line: 1.06 }));
+kitchen.add(mesh(new THREE.BoxGeometry(1.7, 1.0, 0.55), cabMat, { x: 2.75, y: 3.2, z: -5.7, line: 1.02 }));
+[2.33, 3.17].forEach(x => { kitchen.add(mesh(new THREE.BoxGeometry(0.78, 0.9, 0.03), cabDark, { x, y: 3.2, z: -5.41 })); kitchen.add(mesh(new THREE.BoxGeometry(0.04, 0.2, 0.04), steel, { x: x + (x < 2.75 ? 0.3 : -0.3), y: 3.0, z: -5.38 })); });
+kitchen.add(mesh(new THREE.BoxGeometry(1.4, 0.06, 0.35), counterMat, { x: -4.0 + 0.6, y: 2.6, z: -5.8, line: 1.04 }));
+[[0xf2c14e, 0.24], [0xe86f5a, 0.3], [0x8fc77e, 0.2]].forEach(([c, h], i) => { kitchen.add(mesh(new THREE.CylinderGeometry(0.1, 0.1, h, 12), M(c), { x: -3.8 + i * 0.35, y: 2.63 + h / 2, z: -5.8, line: 1.08 })); });
+const micro = new THREE.Group(); micro.position.set(3.1, 1.03, -5.55); kitchen.add(micro);
+micro.add(mesh(new RoundedBoxGeometry(0.85, 0.45, 0.5, 2, 0.04), M(0xf4f2ec), { y: 0.225, line: 1.05 }));
+micro.add(mesh(new THREE.PlaneGeometry(0.5, 0.3), blackMat, { x: -0.1, y: 0.23, z: 0.26, shadow: false }));
+// fridge (back-left corner) with a hinged door and a note listing what's inside
+const fridge = new THREE.Group(); fridge.position.set(-5.0, 0, -5.25); kitchen.add(fridge);
+const fridgeMat = M(0xe9f2f7);
+fridge.add(mesh(new RoundedBoxGeometry(1.45, 3.0, 1.25, 3, 0.08), fridgeMat, { y: 1.5, line: 1.02 }));
+fridge.add(mesh(new THREE.BoxGeometry(1.36, 0.82, 0.04), fridgeMat, { y: 2.55, z: 0.64, line: 1.03 }));
+fridge.add(mesh(new THREE.BoxGeometry(0.06, 0.45, 0.06), steel, { x: 0.55, y: 2.45, z: 0.7 }));
+const fridgeDoor = new THREE.Group(); fridgeDoor.position.set(-0.68, 0, 0.64); fridge.add(fridgeDoor); // hinge on the left
+fridgeDoor.add(mesh(new THREE.BoxGeometry(1.36, 2.0, 0.06), fridgeMat, { x: 0.68, y: 1.08, line: 1.03 }));
+fridgeDoor.add(mesh(new THREE.BoxGeometry(0.06, 0.8, 0.06), steel, { x: 1.23, y: 1.55, z: 0.06 }));
+const fridgeNoteTex = canvasTex(256, 320, () => {});
+fridgeDoor.add(mesh(new THREE.PlaneGeometry(0.8, 1.0), M(0xffffff, { map: fridgeNoteTex }), { x: 0.62, y: 1.15, z: 0.035, shadow: false }));
+[[0.3, 1.66, 0xff8fb0], [0.92, 1.66, 0x7ab8ff]].forEach(([x, y, c]) => fridgeDoor.add(mesh(new THREE.SphereGeometry(0.05, 10, 8), M(c), { x, y, z: 0.05, shadow: false })));
+const fridgeLight = mesh(new THREE.PlaneGeometry(1.2, 1.8), new THREE.MeshBasicMaterial({ color: 0xfffbe8 }), { y: 1.08, z: 0.6, shadow: false }); fridgeLight.visible = false; fridge.add(fridgeLight);
+// pantry cabinet on the left wall
+const pantry = new THREE.Group(); pantry.position.set(-5.6, 0, -2.4); pantry.rotation.y = Math.PI / 2; kitchen.add(pantry);
+pantry.add(mesh(new THREE.BoxGeometry(1.8, 3.0, 0.7), counterMat, { y: 1.5, line: 1.02 }));
+[-0.44, 0.44].forEach(x => { pantry.add(mesh(new THREE.BoxGeometry(0.84, 2.8, 0.04), M(0xa86a3f), { x, y: 1.5, z: 0.36 })); pantry.add(mesh(new THREE.SphereGeometry(0.05, 8, 6), M(0xf2c14e), { x: x + (x < 0 ? 0.34 : -0.34), y: 1.5, z: 0.4, shadow: false })); });
+const pantryNoteTex = canvasTex(256, 320, () => {});
+pantry.add(mesh(new THREE.PlaneGeometry(0.7, 0.88), M(0xffffff, { map: pantryNoteTex }), { x: -0.44, y: 1.9, z: 0.385, shadow: false }));
+// table with two chairs, fruit bowl and a lamp hanging above
+const ktable = new THREE.Group(); ktable.position.set(1.9, 0, 1.3); kitchen.add(ktable);
+ktable.add(mesh(new THREE.CylinderGeometry(0.95, 0.95, 0.08, 28), counterMat, { y: 1.0, line: 1.03 }));
+ktable.add(mesh(new THREE.CylinderGeometry(0.08, 0.1, 1.0, 10), M(0x8a5a3a), { y: 0.5 }));
+ktable.add(mesh(new THREE.CylinderGeometry(0.45, 0.5, 0.06, 20), M(0x8a5a3a), { y: 0.03 }));
+ktable.add(mesh(new THREE.CylinderGeometry(0.3, 0.22, 0.16, 16), M(0x9fd3f5), { y: 1.12, line: 1.06 }));
+[[0xe86f5a, -0.08, 0], [0xf2c14e, 0.1, 0.05], [0x8fc77e, 0, -0.1]].forEach(([c, x, z]) => ktable.add(mesh(new THREE.SphereGeometry(0.1, 10, 8), M(c), { x, y: 1.25, z })));
+const kchairs = [[-1.25, 0], [1.25, 0]].map(([x, z]) => {
+  const ch = new THREE.Group(); ch.position.set(x, 0, z); ktable.add(ch);
+  ch.add(mesh(new THREE.BoxGeometry(0.7, 0.08, 0.7), M(0xd27b4f), { y: 0.6, line: 1.05 }));
+  ch.add(mesh(new THREE.BoxGeometry(0.08, 0.8, 0.7), M(0xd27b4f), { x: x < 0 ? -0.33 : 0.33, y: 1.02, line: 1.05 }));
+  [[-.28, -.28], [.28, -.28], [-.28, .28], [.28, .28]].forEach(([a, b]) => ch.add(mesh(new THREE.BoxGeometry(0.06, 0.6, 0.06), M(0x8a5a3a), { x: a, y: 0.3, z: b })));
+  return ch;
+});
+kitchen.add(mesh(new THREE.CylinderGeometry(1.7, 1.7, 0.03, 40), M(0xbfe3b0), { x: 1.9, y: 0.015, z: 1.3, shadow: false }));
+kitchen.add(mesh(new THREE.CylinderGeometry(0.01, 0.01, 1.6, 4), M(0x3a2622), { x: 1.9, y: 5.2, z: 1.3, shadow: false }));
+const kLampShade = M(0xf2c14e, { emissive: 0x000000 });
+kitchen.add(mesh(new THREE.ConeGeometry(0.45, 0.4, 20, 1, true), kLampShade, { x: 1.9, y: 4.25, z: 1.3, line: 1.04 }));
+const kLamp = new THREE.PointLight(0xffd6a0, 0, 8, 1.5); kLamp.position.set(1.9, 3.9, 1.3); kitchen.add(kLamp);
+// wall clock with the real time
+const clockTex = canvasTex(128, 128, () => {});
+function drawClock() {
+  const c = clockTex.image.getContext('2d'), d = new Date();
+  c.clearRect(0, 0, 128, 128); c.fillStyle = '#fff6ea'; c.beginPath(); c.arc(64, 64, 60, 0, 7); c.fill(); c.lineWidth = 6; c.strokeStyle = '#d9643f'; c.stroke();
+  c.fillStyle = '#3a2622'; for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; c.fillRect(64 + Math.sin(a) * 48 - 2, 64 - Math.cos(a) * 48 - 2, 4, 4); }
+  const hand = (a, len, w) => { c.lineWidth = w; c.lineCap = 'round'; c.beginPath(); c.moveTo(64, 64); c.lineTo(64 + Math.sin(a) * len, 64 - Math.cos(a) * len); c.stroke(); };
+  c.strokeStyle = '#3a2622'; hand((d.getHours() % 12 + d.getMinutes() / 60) / 12 * Math.PI * 2, 28, 6); hand(d.getMinutes() / 60 * Math.PI * 2, 42, 4);
+  clockTex.needsUpdate = true;
+}
+const wallClock = mesh(new THREE.CircleGeometry(0.5, 32), M(0xffffff, { map: clockTex, transparent: true }), { x: -5.92, y: 3.8, z: 2.6, shadow: false });
+wallClock.rotation.y = Math.PI / 2; kitchen.add(wallClock); drawClock();
+// little plant on the counter + floor plant
+kitchen.add(mesh(new THREE.CylinderGeometry(0.16, 0.12, 0.25, 12), M(0xc8643c), { x: -3.4, y: 1.15, z: -5.5, line: 1.08 }));
+kitchen.add(mesh(new THREE.SphereGeometry(0.22, 12, 10), M(0x6fae5a), { x: -3.4, y: 1.4, z: -5.5, line: 1.06 }));
+kitchen.add(mesh(new THREE.CylinderGeometry(0.35, 0.28, 0.6, 16), M(0xc8643c), { x: -5.1, y: 0.3, z: 5.2, line: 1.05 }));
+[[0, 1.0, 0, .45], [.25, 1.35, .1, .32]].forEach(([x, y, z, r]) => kitchen.add(mesh(new THREE.SphereGeometry(r, 14, 10), M(0x6fae5a), { x: -5.1 + x, y, z: 5.2 + z, line: 1.05 })));
+function kitchenTheme(theme) {
+  cabMat.color.set(theme === 'kitty' ? 0xffd6e2 : theme === 'space' ? 0xd3deee : 0xfff1dc);
+  cabDark.color.set(theme === 'kitty' ? 0xf7b8cb : theme === 'space' ? 0xb7c5d9 : 0xe9d6b8);
+  counterMat.color.set(theme === 'space' ? 0x8fa1bb : 0xb9784a);
+  kRect.visible = theme !== 'space'; kPort.visible = theme === 'space';
+}
+
+// ---------- front door (living room back wall) ----------
+const frontDoor = new THREE.Group(); frontDoor.position.set(-3.3, 0, -5.93); living.add(frontDoor);
+const fdCozy = new THREE.Group(), fdAir = new THREE.Group(); frontDoor.add(fdCozy); frontDoor.add(fdAir);
+fdCozy.add(mesh(new THREE.BoxGeometry(1.85, 3.3, 0.1), M(0xfff6ea), { y: 1.65, line: 1.02 }));
+const fdSlab = mesh(new RoundedBoxGeometry(1.55, 3.05, 0.1, 2, 0.04), M(0x3f8f8a), { y: 1.55, z: 0.07, line: 1.02 }); fdCozy.add(fdSlab);
+fdCozy.add(mesh(new THREE.CircleGeometry(0.26, 24), new THREE.MeshBasicMaterial({ color: 0xbfe6ff }), { y: 2.45, z: 0.13, shadow: false }));
+fdCozy.add(mesh(new THREE.TorusGeometry(0.3, 0.09, 8, 24), M(0x3e8a55), { y: 1.75, z: 0.18, line: 1.06 }));
+fdCozy.add(mesh(new THREE.SphereGeometry(0.07, 8, 6), M(0xe5604f), { y: 1.45, z: 0.25 }));
+[0, 1, 2, 3, 4, 5].forEach(i => { const a = i / 6 * Math.PI * 2; fdCozy.add(mesh(new THREE.SphereGeometry(0.04, 6, 4), new THREE.MeshBasicMaterial({ color: pick([0xe5604f, 0xf2c14e]) }), { x: Math.cos(a) * 0.3, y: 1.75 + Math.sin(a) * 0.3, z: 0.27, shadow: false })); });
+fdCozy.add(mesh(new THREE.SphereGeometry(0.07, 10, 8), M(0xf2c14e), { x: 0.58, y: 1.4, z: 0.2, line: 1.12 }));
+fdAir.add(mesh(new THREE.BoxGeometry(2.0, 3.4, 0.14), M(0x8fa1bb), { y: 1.7, line: 1.02 }));
+[-0.38, 0.38].forEach(x => fdAir.add(mesh(new THREE.BoxGeometry(0.74, 3.0, 0.08), M(0xc9d3e6), { x, y: 1.55, z: 0.1, line: 1.03 })));
+fdAir.add(mesh(new THREE.PlaneGeometry(1.5, 0.3), M(0xffffff, { map: canvasTex(128, 32, c => { for (let i = -2; i < 10; i++) { c.fillStyle = i % 2 ? '#2b2f3a' : '#f2c14e'; c.beginPath(); c.moveTo(i * 16, 0); c.lineTo(i * 16 + 16, 0); c.lineTo(i * 16, 32); c.lineTo(i * 16 - 16, 32); c.fill(); } }) }), { y: 0.25, z: 0.15, shadow: false }));
+fdAir.add(mesh(new THREE.CircleGeometry(0.25, 24), new THREE.MeshBasicMaterial({ map: portSpace }), { y: 2.4, z: 0.15, shadow: false }));
+fdAir.add(mesh(new THREE.TorusGeometry(0.25, 0.05, 8, 24), M(0x6a7a96), { y: 2.4, z: 0.16 }));
+const fdSignTex = canvasTex(256, 64, () => {});
+frontDoor.add(mesh(new THREE.PlaneGeometry(1.3, 0.32), M(0xffffff, { map: fdSignTex }), { y: 3.62, z: 0.1, shadow: false }));
+function drawFrontSign(space) {
+  const c = fdSignTex.image.getContext('2d'); c.fillStyle = space ? '#18234f' : '#fff6ea'; c.fillRect(0, 0, 256, 64);
+  c.strokeStyle = space ? '#7fe9ff' : '#3a2622'; c.lineWidth = 6; c.strokeRect(3, 3, 250, 58);
+  c.fillStyle = space ? '#7fe9ff' : '#3a2622'; c.font = 'bold 26px sans-serif'; c.textAlign = 'center'; c.fillText(space ? '↑ Space station' : '↑ Go to town', 128, 42); fdSignTex.needsUpdate = true;
+}
+
+// ---------- the outside world: a little town, or a space station for the space theme ----------
+const outside = new THREE.Group(); outside.visible = false; scene.add(outside);
+const town = new THREE.Group(), station = new THREE.Group(); outside.add(town); outside.add(station);
+const SHOP_X = { market: -4.6, cafe: 0.4, mall: 5.2 };
+const HOME_SPOT = v3o(-5.85, 1.2), FRONT_SPOT = v3o(-3.3, -4.75);
+function v3o(x, z) { return new THREE.Vector3(x, 0, z); }
+function signCanvas(text, bg, fg, w = 320, h = 80, glow = false) {
+  return canvasTex(w, h, c => { c.fillStyle = bg; c.fillRect(0, 0, w, h); c.strokeStyle = fg; c.lineWidth = 6; c.strokeRect(4, 4, w - 8, h - 8); c.fillStyle = fg; c.textAlign = 'center'; c.font = `bold ${Math.floor(h * 0.48)}px sans-serif`; if (glow) { c.shadowColor = fg; c.shadowBlur = 14; } c.fillText(text, w / 2, h * 0.66); });
+}
+const nightGlowMats = [];
+function shopBuilding(g, x, w, h, body, roof, label, fg, bg, space) {
+  const b = new THREE.Group(); b.position.set(x, 0, -7.2); g.add(b);
+  b.add(mesh(new THREE.BoxGeometry(w, h, 3.4), M(body), { y: h / 2, line: 1.01 }));
+  b.add(mesh(new THREE.BoxGeometry(w + 0.3, 0.3, 3.7), M(roof), { y: h + 0.15, line: 1.02 }));
+  const glass = new THREE.MeshBasicMaterial({ color: 0x9fc8e8 }); nightGlowMats.push(glass);
+  b.add(mesh(new THREE.PlaneGeometry(1.1, 2.0), new THREE.MeshBasicMaterial({ color: space ? 0x2b3266 : 0x5a4a44 }), { y: 1.0, z: 1.71, shadow: false })); // door
+  [-1, 1].forEach(sd => b.add(mesh(new THREE.PlaneGeometry(w * 0.28, 1.3), glass, { x: sd * w * 0.3, y: 1.4, z: 1.71, shadow: false })));
+  if (!space) { // striped awning
+    const aw = mesh(new THREE.BoxGeometry(w * 0.95, 0.1, 1.0), M(0xffffff, { map: canvasTex(128, 16, c => { for (let i = 0; i < 8; i++) { c.fillStyle = i % 2 ? '#ffffff' : bg; c.fillRect(i * 16, 0, 16, 16); } }) }), { y: 2.45, z: 2.1, line: 1.03 });
+    aw.rotation.x = 0.35; b.add(aw);
+  } else b.add(mesh(new THREE.BoxGeometry(w * 0.95, 0.08, 0.15), new THREE.MeshBasicMaterial({ color: new THREE.Color(fg) }), { y: 2.4, z: 1.75, shadow: false }));
+  b.add(mesh(new THREE.PlaneGeometry(w * 0.8, w * 0.2), new THREE.MeshBasicMaterial({ map: signCanvas(label, bg, fg, 320, 80, space) }), { y: h - 0.55, z: 1.72, shadow: false }));
+  return b;
+}
+function makePerson(skin, shirt, pants, hair, helmet = false) {
+  const g = new THREE.Group(), body = new THREE.Group(); g.add(body);
+  const legs = [-1, 1].map(sd => { const p = new THREE.Group(); p.position.set(0.12 * sd, 0.55, 0); body.add(p); p.add(mesh(new THREE.CapsuleGeometry(0.09, 0.35, 4, 8), M(pants), { y: -0.27, line: 1.1 })); return p; });
+  body.add(mesh(new THREE.CapsuleGeometry(0.22, 0.35, 4, 10), M(shirt), { y: 0.92, line: 1.06 }));
+  const armsP = [-1, 1].map(sd => { const p = new THREE.Group(); p.position.set(0.29 * sd, 1.12, 0); p.rotation.z = 0.15 * sd; body.add(p); p.add(mesh(new THREE.CapsuleGeometry(0.07, 0.3, 4, 8), M(shirt), { y: -0.2, line: 1.12 })); p.add(mesh(new THREE.SphereGeometry(0.07, 8, 6), M(skin), { y: -0.42 })); return p; });
+  body.add(mesh(new THREE.SphereGeometry(0.27, 16, 12), M(skin), { y: 1.55, line: 1.05 }));
+  const hr = mesh(new THREE.SphereGeometry(0.29, 16, 10, 0, Math.PI * 2, 0, Math.PI * 0.55), M(hair), { y: 1.58, z: -0.02, line: 1.05 }); body.add(hr);
+  [-1, 1].forEach(sd => body.add(mesh(new THREE.SphereGeometry(0.03, 6, 4), M(0x2a1a16), { x: 0.09 * sd, y: 1.57, z: 0.25, shadow: false })));
+  if (helmet) {
+    body.add(mesh(new THREE.SphereGeometry(0.38, 18, 14), new THREE.MeshBasicMaterial({ color: 0xbfe6ff, transparent: true, opacity: 0.28, depthWrite: false }), { y: 1.56, shadow: false }));
+    body.add(mesh(new RoundedBoxGeometry(0.42, 0.5, 0.2, 2, 0.05), M(0xf4f6fa), { y: 1.0, z: -0.27, line: 1.06 }));
+  }
+  return { g, body, legs, arms: armsP };
+}
+function makeRobot(color) {
+  const g = new THREE.Group(), body = new THREE.Group(); g.add(body);
+  body.add(mesh(new THREE.CylinderGeometry(0.3, 0.35, 0.25, 16), M(0x55595f), { y: 0.13, line: 1.06 }));
+  body.add(mesh(new RoundedBoxGeometry(0.6, 0.7, 0.45, 3, 0.08), M(color), { y: 0.65, line: 1.04 }));
+  body.add(mesh(new RoundedBoxGeometry(0.55, 0.42, 0.42, 3, 0.08), M(color), { y: 1.25, line: 1.04 }));
+  body.add(mesh(new THREE.PlaneGeometry(0.42, 0.26), new THREE.MeshBasicMaterial({ color: 0x18234f }), { y: 1.25, z: 0.215, shadow: false }));
+  [-1, 1].forEach(sd => body.add(mesh(new THREE.CircleGeometry(0.04, 10), new THREE.MeshBasicMaterial({ color: 0x7fe9ff }), { x: 0.09 * sd, y: 1.27, z: 0.22, shadow: false })));
+  body.add(mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.25, 6), M(0x55595f), { y: 1.58 }));
+  body.add(mesh(new THREE.SphereGeometry(0.05, 8, 6), new THREE.MeshBasicMaterial({ color: 0xff7a7a }), { y: 1.72, shadow: false }));
+  const armsP = [-1, 1].map(sd => { const p = new THREE.Group(); p.position.set(0.36 * sd, 0.85, 0); body.add(p); p.add(mesh(new THREE.CapsuleGeometry(0.06, 0.3, 4, 8), M(0x8fa1bb), { y: -0.2, line: 1.12 })); return p; });
+  return { g, body, legs: [], arms: armsP, robot: true };
+}
+function makeDog(color, robo = false) {
+  const g = new THREE.Group(), body = new THREE.Group(); g.add(body); const m = M(color);
+  const b = mesh(new THREE.CapsuleGeometry(0.16, 0.4, 4, 10), m, { y: 0.42, line: 1.07 }); b.rotation.x = Math.PI / 2; body.add(b);
+  body.add(mesh(new THREE.SphereGeometry(0.17, 14, 10), m, { y: 0.62, z: 0.33, line: 1.07 }));
+  body.add(mesh(new THREE.SphereGeometry(0.07, 8, 6), M(robo ? 0x2b2f3a : 0xf1d3ad), { y: 0.57, z: 0.48 }));
+  body.add(mesh(new THREE.SphereGeometry(0.025, 6, 4), M(0x2a1a16), { y: 0.6, z: 0.55, shadow: false }));
+  [-1, 1].forEach(sd => {
+    const ear = mesh(new THREE.SphereGeometry(1, 8, 6), M(robo ? 0x55595f : 0x8a5a3a), { x: 0.12 * sd, y: 0.72, z: 0.3, line: 1.1 }); ear.scale.set(0.05, 0.1, 0.07); body.add(ear);
+    body.add(mesh(new THREE.SphereGeometry(0.025, 6, 4), robo ? new THREE.MeshBasicMaterial({ color: 0x7fe9ff }) : M(0x2a1a16), { x: 0.07 * sd, y: 0.67, z: 0.47, shadow: false }));
+  });
+  const legs = [[-0.1, 0.2], [0.1, 0.2], [-0.1, -0.2], [0.1, -0.2]].map(([x, z]) => { const p = new THREE.Group(); p.position.set(x, 0.32, z); body.add(p); p.add(mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.3, 6), m, { y: -0.15 })); return p; });
+  const tail = mesh(new THREE.CylinderGeometry(0.03, 0.02, 0.25, 6), m, { y: 0.55, z: -0.35 }); tail.rotation.x = -0.6; body.add(tail);
+  return { g, body, legs, arms: [], dog: true, tail };
+}
+const npcs = [];
+function addNPC(scene3, made, x, z, opts = {}) { made.g.position.set(x, 0, z); scene3.add(made.g); const n = Object.assign({ target: null, wait: rand(0, 2), speed: made.dog ? 1.6 : rand(0.6, 0.95), scene3 }, made, opts); npcs.push(n); return n; }
+function buildOutside(g, space) {
+  // ground
+  const groundTex = canvasTex(256, 256, c => {
+    if (space) { c.fillStyle = '#aebdd3'; c.fillRect(0, 0, 256, 256); for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) { c.fillStyle = (x + y) % 2 ? '#b7c5d9' : '#a6b6cd'; c.fillRect(x * 64 + 2, y * 64 + 2, 60, 60); } }
+    else { c.fillStyle = '#86c06c'; c.fillRect(0, 0, 256, 256); for (let i = 0; i < 2500; i++) { c.fillStyle = pick(['#7ab563', '#93cb76', '#6fae5a']); c.fillRect(Math.random() * 256, Math.random() * 256, 2, 3); } }
+  });
+  groundTex.wrapS = groundTex.wrapT = THREE.RepeatWrapping; groundTex.repeat.set(10, 10);
+  const ground = mesh(new THREE.PlaneGeometry(70, 70), M(0xffffff, { map: groundTex }), { shadow: false }); ground.rotation.x = -Math.PI / 2; g.add(ground);
+  const walk = mesh(new THREE.PlaneGeometry(22, 2.2), M(space ? 0x8fa1bb : 0xd9cdb8), { y: 0.01, z: -4.6, shadow: false }); walk.rotation.x = -Math.PI / 2; g.add(walk);
+  const plaza = mesh(new THREE.CircleGeometry(4.2, 40), M(space ? 0x9fb1ca : 0xe3d6bf), { x: 1.0, y: 0.012, z: 1.6, shadow: false }); plaza.rotation.x = -Math.PI / 2; g.add(plaza);
+  const path = mesh(new THREE.PlaneGeometry(4.6, 1.4), M(space ? 0x8fa1bb : 0xd9cdb8), { x: -3.6, y: 0.011, z: 1.3, shadow: false }); path.rotation.x = -Math.PI / 2; g.add(path);
+  // shops
+  const shops = {
+    market: shopBuilding(g, SHOP_X.market, 4.4, 3.6, space ? 0xd3deee : 0xfff1dc, space ? 0x6a7a96 : 0x6aa0d8, space ? 'SPACE MART' : 'SUPERMARKET', space ? '#7fe9ff' : '#ffffff', space ? '#18234f' : '#4c8fe0', space),
+    cafe: shopBuilding(g, SHOP_X.cafe, 3.8, 3.3, space ? 0xc9d3e6 : 0xf7dfcc, space ? 0x6a7a96 : 0x8a5a3a, space ? 'ZERO-G CAFÉ' : 'CAFÉ', space ? '#ff9fd8' : '#ffffff', space ? '#2b1d3a' : '#c0603f', space),
+    mall: shopBuilding(g, SHOP_X.mall, 4.8, 4.6, space ? 0xb7c5d9 : 0xe8e0fa, space ? 0x6a7a96 : 0xb48cff, space ? 'ORBIT MALL' : 'MALL', space ? '#ffd86b' : '#ffffff', space ? '#18234f' : '#8a5cd6', space),
+  };
+  // café tables outside
+  const cafeTable = new THREE.Group(); cafeTable.position.set(2.6, 0, -3.0); g.add(cafeTable);
+  cafeTable.add(mesh(new THREE.CylinderGeometry(0.55, 0.55, 0.06, 20), M(0xfff6ea), { y: 1.0, line: 1.05 }));
+  cafeTable.add(mesh(new THREE.CylinderGeometry(0.05, 0.05, 1.0, 8), M(0x3a3f4c), { y: 0.5 }));
+  if (!space) { cafeTable.add(mesh(new THREE.CylinderGeometry(0.03, 0.03, 1.6, 6), M(0x3a3f4c), { y: 1.8 })); cafeTable.add(mesh(new THREE.ConeGeometry(1.1, 0.5, 12), M(0xe86f5a), { y: 2.6, line: 1.03 })); }
+  const cafeChair = new THREE.Group(); cafeChair.position.set(3.45, 0, -3.0); g.add(cafeChair);
+  cafeChair.add(mesh(new THREE.BoxGeometry(0.6, 0.07, 0.6), M(0x3a3f4c), { y: 0.6, line: 1.06 }));
+  cafeChair.add(mesh(new THREE.BoxGeometry(0.07, 0.6, 0.6), M(0x3a3f4c), { x: 0.28, y: 0.9, line: 1.06 }));
+  // home
+  const home = new THREE.Group(); home.position.set(-7.8, 0, 1.2); g.add(home);
+  home.add(mesh(new THREE.BoxGeometry(3.4, 3.2, 4.2), M(space ? 0xd3deee : 0xf7dfcc), { y: 1.6, line: 1.01 }));
+  if (space) { const dome = mesh(new THREE.SphereGeometry(2.3, 20, 12, 0, Math.PI * 2, 0, Math.PI / 2), M(0x9fb1ca), { y: 3.2, line: 1.02 }); dome.scale.set(0.8, 0.5, 1); home.add(dome); }
+  else { const rf = mesh(new THREE.ConeGeometry(3.3, 1.8, 4), M(0xd9643f), { y: 4.1, line: 1.02 }); rf.rotation.y = Math.PI / 4; rf.scale.set(0.8, 1, 1.05); home.add(rf); }
+  home.add(mesh(new THREE.BoxGeometry(0.08, 2.3, 1.2), M(space ? 0x8fa1bb : 0x3f8f8a), { x: 1.72, y: 1.15, line: 1.03 }));
+  home.add(mesh(new THREE.SphereGeometry(0.06, 8, 6), M(0xf2c14e), { x: 1.78, y: 1.15, z: 0.4 }));
+  home.add(mesh(new THREE.PlaneGeometry(1.4, 0.35), new THREE.MeshBasicMaterial({ map: signCanvas('HOME ♥', space ? '#18234f' : '#fff6ea', space ? '#7fe9ff' : '#d9643f', 256, 64, space) }), { x: 1.74, y: 2.75, shadow: false }).rotateY(Math.PI / 2));
+  [-1.3, 1.3].forEach(z => home.add(mesh(new THREE.PlaneGeometry(0.8, 0.8), (() => { const m = new THREE.MeshBasicMaterial({ color: 0x9fc8e8 }); nightGlowMats.push(m); return m; })(), { x: 1.71, y: 1.9, z, shadow: false }).rotateY(Math.PI / 2)));
+  // plaza: fountain (or hologram), benches, trees (or alien plants), lamps
+  const centre = new THREE.Group(); centre.position.set(1.0, 0, 1.6); g.add(centre);
+  let spin = null, water = null;
+  if (!space) {
+    centre.add(mesh(new THREE.CylinderGeometry(1.4, 1.5, 0.5, 28), M(0xc9c1b6), { y: 0.25, line: 1.02 }));
+    water = mesh(new THREE.CylinderGeometry(1.25, 1.25, 0.05, 28), new THREE.MeshBasicMaterial({ color: 0x6fc4f0 }), { y: 0.47, shadow: false }); centre.add(water);
+    centre.add(mesh(new THREE.CylinderGeometry(0.15, 0.25, 1.2, 12), M(0xc9c1b6), { y: 0.8, line: 1.05 }));
+    centre.add(mesh(new THREE.CylinderGeometry(0.55, 0.3, 0.2, 18), M(0xc9c1b6), { y: 1.4, line: 1.05 }));
+    spin = new THREE.Group(); spin.position.y = 1.55; centre.add(spin);
+    for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2; const d = mesh(new THREE.SphereGeometry(0.05, 6, 4), new THREE.MeshBasicMaterial({ color: 0xbfe6ff }), { x: Math.cos(a) * 0.4, z: Math.sin(a) * 0.4, shadow: false }); spin.add(d); }
+  } else {
+    centre.add(mesh(new THREE.CylinderGeometry(0.9, 1.1, 0.6, 24), M(0x8fa1bb), { y: 0.3, line: 1.03 }));
+    centre.add(mesh(new THREE.CylinderGeometry(0.7, 0.7, 0.05, 24), new THREE.MeshBasicMaterial({ color: 0x7fe9ff }), { y: 0.63, shadow: false }));
+    spin = new THREE.Group(); spin.position.y = 1.9; centre.add(spin);
+    spin.add(mesh(new THREE.SphereGeometry(0.6, 20, 14), new THREE.MeshBasicMaterial({ color: 0x7fe9ff, transparent: true, opacity: 0.5, wireframe: true }), { shadow: false }));
+    spin.add(mesh(new THREE.TorusGeometry(0.85, 0.03, 6, 32), new THREE.MeshBasicMaterial({ color: 0xffd86b }), { shadow: false }).rotateX(1.2));
+  }
+  const benches = [[-2.2, 4.0, 0.35], [4.4, 4.0, -0.35]].map(([x, z, r]) => {
+    const b = new THREE.Group(); b.position.set(x, 0, z); b.rotation.y = r; g.add(b);
+    b.add(mesh(new THREE.BoxGeometry(1.8, 0.1, 0.6), M(space ? 0xc9d3e6 : 0xb9784a), { y: 0.55, line: 1.04 }));
+    b.add(mesh(new THREE.BoxGeometry(1.8, 0.5, 0.08), M(space ? 0xc9d3e6 : 0xb9784a), { y: 0.9, z: -0.28, line: 1.04 }));
+    [-0.75, 0.75].forEach(xx => b.add(mesh(new THREE.BoxGeometry(0.08, 0.55, 0.5), M(0x3a3f4c), { x: xx, y: 0.27 })));
+    return b;
+  });
+  [[-7.0, 6.2], [7.6, 0.8], [-3.2, 9.5], [8.6, 6.4], [-8.5, -3.5], [8.8, -3.8]].forEach(([x, z]) => {
+    const tr = new THREE.Group(); tr.position.set(x, 0, z); g.add(tr);
+    if (!space) { tr.add(mesh(new THREE.CylinderGeometry(0.15, 0.2, 1.4, 8), M(0x8a5a3a), { y: 0.7, line: 1.06 })); [[0, 1.9, 0.9], [0.4, 2.4, 0.6], [-0.35, 2.35, 0.6]].forEach(([a, y, r]) => tr.add(mesh(new THREE.SphereGeometry(r, 14, 10), M(0x6fae5a), { x: a, y, line: 1.04 }))); }
+    else { tr.add(mesh(new THREE.CylinderGeometry(0.4, 0.3, 0.6, 12), M(0x8fa1bb), { y: 0.3, line: 1.05 })); for (let i = 0; i < 5; i++) { const s2 = mesh(new THREE.CapsuleGeometry(0.08, rand(0.6, 1.3), 4, 8), M(pick([0xb48cff, 0x7fd8c8, 0xff8fd0])), { x: rand(-0.2, 0.2), y: 1.0, z: rand(-0.2, 0.2), line: 1.1 }); s2.rotation.set(rand(-0.4, 0.4), 0, rand(-0.4, 0.4)); tr.add(s2); } }
+  });
+  const lampMats = [];
+  [[-3.0, -3.3], [3.8, -3.3], [-4.6, 5.6], [6.4, 2.6]].forEach(([x, z]) => {
+    g.add(mesh(new THREE.CylinderGeometry(0.06, 0.08, 3.0, 8), M(0x3a3f4c), { x, y: 1.5, z }));
+    const lm = new THREE.MeshBasicMaterial({ color: 0xfff1d6 }); lampMats.push(lm);
+    g.add(mesh(new THREE.SphereGeometry(0.22, 12, 10), lm, { x, y: 3.1, z, line: 1.08 }));
+  });
+  if (space) { // big planet and Earth hanging in the sky
+    g.add(mesh(new THREE.SphereGeometry(6, 32, 20), new THREE.MeshBasicMaterial({ color: 0xd9a35f }), { x: -14, y: 17, z: -34, shadow: false }));
+    g.add(mesh(new THREE.TorusGeometry(9, 0.6, 6, 48), new THREE.MeshBasicMaterial({ color: 0xf3e0b5 }), { x: -14, y: 17, z: -34, shadow: false }).rotateX(1.25));
+    g.add(mesh(new THREE.SphereGeometry(3, 24, 16), new THREE.MeshBasicMaterial({ color: 0x4f8fd6 }), { x: 17, y: 15, z: -32, shadow: false }));
+    const starsGeo = new THREE.BufferGeometry(), pts = [];
+    for (let i = 0; i < 700; i++) { const v = new THREE.Vector3(rand(-1, 1), rand(0.05, 1), rand(-1, 1)).normalize().multiplyScalar(45); pts.push(v.x, v.y, v.z); }
+    starsGeo.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
+    g.add(new THREE.Points(starsGeo, new THREE.PointsMaterial({ color: 0xffffff, size: 0.25 })));
+  }
+  // people, robots and pets
+  const skins = [0xf1d3ad, 0xd9a47a, 0x8d5a3b, 0xffe0c4, 0xb8835a];
+  const add = (made, x, z) => addNPC(g, made, x, z);
+  if (!space) {
+    const a = add(makePerson(pick(skins), 0xe86f5a, 0x3f4b5c, 0x3a2622), -1.5, -2.6);
+    add(makeDog(0xd9a46a), -1.0, -2.0).owner = a;
+    add(makePerson(pick(skins), 0x6aa0d8, 0x2b2f3a, 0xf2c14e), 4.0, 0.5);
+    const c = add(makePerson(pick(skins), 0x8fc77e, 0x6b4430, 0x8a5a3a), -3.0, 4.6);
+    const cat2 = new THREE.Group(); makeCat(cat2, 0x3a3f4c, 0xffffff, 0.6); add({ g: cat2, body: cat2, legs: [], arms: [], dog: true }, -2.4, 4.8).owner = c;
+    add(makePerson(pick(skins), 0xf2a7c3, 0xffffff, 0x2a1a16), 5.5, -2.8);
+  } else {
+    const a = add(makePerson(pick(skins), 0xf4f6fa, 0xf4f6fa, 0x3a2622, true), -1.5, -2.6);
+    add(makeDog(0xc9d3e6, true), -1.0, -2.0).owner = a;
+    add(makeRobot(0xf2c14e), 4.0, 0.5);
+    add(makeRobot(0x9fd3f5), -3.0, 4.6);
+    add(makePerson(pick(skins), 0xffb27a, 0xf4f6fa, 0x8a5a3a, true), 5.5, -2.8);
+    add(makeRobot(0xff8fb0), 2.5, 5.0);
+  }
+  return { shops, home, cafeTable, cafeChair, benches, centre, spin, water, lampMats };
+}
+const TOWN = buildOutside(town, false), STATION = buildOutside(station, true);
+const OUT = () => state.decor.theme === 'space' ? STATION : TOWN;
+
+// ---------- more life around town / the station ----------
+function V3(x, y, z) { return new THREE.Vector3(x, y, z); }
+function makeTVBot(body, screen = 0x18234f) { // little cousins of Mini Claude
+  const g = new THREE.Group(), b = new THREE.Group(); g.add(b);
+  const legs = [-1, 1].map(sd => { const p = new THREE.Group(); p.position.set(0.12 * sd, 0.42, 0); b.add(p); p.add(mesh(new THREE.CapsuleGeometry(0.07, 0.22, 4, 8), M(0x55595f), { y: -0.2, line: 1.1 })); return p; });
+  b.add(mesh(new RoundedBoxGeometry(0.44, 0.42, 0.34, 3, 0.08), M(body), { y: 0.66, line: 1.05 }));
+  const head = new THREE.Group(); head.position.y = 1.2; b.add(head);
+  head.add(mesh(new RoundedBoxGeometry(0.8, 0.62, 0.52, 3, 0.1), M(body), { line: 1.04 }));
+  head.add(mesh(new THREE.PlaneGeometry(0.6, 0.44), new THREE.MeshBasicMaterial({ color: screen }), { z: 0.265, shadow: false }));
+  const eyeC = pick([0x7fe9ff, 0xffd86b, 0xff9fd8, 0xa8ff9f]);
+  [-1, 1].forEach(sd => {
+    head.add(mesh(new THREE.CircleGeometry(0.045, 10), new THREE.MeshBasicMaterial({ color: eyeC }), { x: 0.12 * sd, y: 0.03, z: 0.27, shadow: false }));
+    const ear = mesh(new THREE.SphereGeometry(1, 10, 8), M(body), { x: 0.47 * sd, y: 0.12, line: 1.1 }); ear.scale.set(0.1, 0.16, 0.12); ear.rotation.z = -0.4 * sd; head.add(ear);
+  });
+  head.add(mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.2, 5), M(0x55595f), { y: 0.4 }));
+  head.add(mesh(new THREE.SphereGeometry(0.045, 8, 6), new THREE.MeshBasicMaterial({ color: eyeC }), { y: 0.52, shadow: false }));
+  const arms = [-1, 1].map(sd => { const p = new THREE.Group(); p.position.set(0.27 * sd, 0.8, 0); b.add(p); p.add(mesh(new THREE.CapsuleGeometry(0.05, 0.2, 4, 8), M(0x8fa1bb), { y: -0.15, line: 1.12 })); return p; });
+  return { g, body: b, legs, arms };
+}
+function makeAlien(col) { // a friendly blob with eye stalks
+  const g = new THREE.Group(), b = new THREE.Group(); g.add(b);
+  const bl = mesh(new THREE.SphereGeometry(1, 18, 14), M(col), { y: 0.75, line: 1.05 }); bl.scale.set(0.42, 0.6, 0.38); b.add(bl);
+  [-1, 0, 1].forEach(i => {
+    const st = mesh(new THREE.CylinderGeometry(0.025, 0.03, 0.4, 6), M(col), { x: i * 0.16, y: 1.45, z: 0.05 }); st.rotation.z = -i * 0.35; b.add(st);
+    b.add(mesh(new THREE.SphereGeometry(0.09, 10, 8), M(0xffffff), { x: i * 0.24, y: 1.66, z: 0.08, line: 1.15 }));
+    b.add(mesh(new THREE.SphereGeometry(0.04, 8, 6), M(0x1a1030), { x: i * 0.24, y: 1.66, z: 0.16, shadow: false }));
+  });
+  b.add(mesh(new THREE.TorusGeometry(0.08, 0.02, 6, 12, Math.PI), M(0x1a1030), { y: 0.92, z: 0.37 }).rotateZ(Math.PI));
+  const legs = [-1, 1].map(sd => { const p = new THREE.Group(); p.position.set(0.18 * sd, 0.3, 0); b.add(p); p.add(mesh(new THREE.ConeGeometry(0.1, 0.32, 8), M(col), { y: -0.14, line: 1.1 }).rotateX(Math.PI)); return p; });
+  const arms = [-1, 1].map(sd => { const p = new THREE.Group(); p.position.set(0.4 * sd, 0.85, 0); p.rotation.z = 0.5 * sd; b.add(p); p.add(mesh(new THREE.CapsuleGeometry(0.05, 0.3, 4, 8), M(col), { y: -0.18, line: 1.12 })); return p; });
+  return { g, body: b, legs, arms };
+}
+// passers-by walk along a route from off-screen to off-screen, then come back later
+function addPasser(g, made, route, y = 0) {
+  const n = addNPC(g, made, route[0].x, route[0].z, { path: route, pi: 1, speed: rand(0.9, 1.3) });
+  n.g.position.y = y; n.hideUntil = 0; n.pi = 1 + Math.floor(Math.random() * (route.length - 1));
+  n.g.position.set(route[n.pi - 1].x, y, route[n.pi - 1].z).lerp(V3(route[n.pi].x, y, route[n.pi].z), Math.random());
+  return n;
+}
+const lane = (z, x0 = -17, x1 = 17) => [V3(x0, 0, z), V3(x1, 0, z)];
+const arcPath = (cx, cz, r, a0, a1, steps = 14) => Array.from({ length: steps + 1 }, (_, i) => { const a = a0 + (a1 - a0) * i / steps; return V3(cx + r * Math.sin(a), 0, cz + r * Math.cos(a)); });
+const nightBldgMats = [];
+function windowTex(cols, rows, base, glow) {
+  return canvasTex(cols * 16, rows * 20, (c, w, h) => {
+    c.fillStyle = glow ? '#000' : base; c.fillRect(0, 0, w, h);
+    for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) { c.fillStyle = glow ? (Math.random() < 0.6 ? '#ffd98a' : '#000') : '#5f7594'; c.fillRect(x * 16 + 4, y * 20 + 4, 8, 11); }
+  });
+}
+function tower(g, x, z, w, h, d, col) {
+  const cols = Math.max(2, Math.round(w * 1.6)), rows = Math.max(2, Math.round(h * 1.2)), base = '#' + new THREE.Color(col).getHexString();
+  const m = M(col, { map: windowTex(cols, rows, base, false), emissiveMap: windowTex(cols, rows, base, true), emissive: 0x000000 }); nightBldgMats.push(m);
+  const b = mesh(new THREE.BoxGeometry(w, h, d), m, { x, y: h / 2, z, line: 1.01, shadow: false }); g.add(b); return b;
+}
+function buildExtras(g, O, space) {
+  if (!space) {
+    // sky dome with a gradient, stars, sun/moon and drifting clouds
+    O.skyTex = canvasTex(8, 256, () => {});
+    const dome = mesh(new THREE.SphereGeometry(58, 32, 16), new THREE.MeshBasicMaterial({ map: O.skyTex, side: THREE.BackSide, fog: false, depthWrite: false }), { shadow: false }); dome.renderOrder = -1; g.add(dome);
+    const pts = []; for (let i = 0; i < 900; i++) { const v = new THREE.Vector3(rand(-1, 1), rand(0.08, 1), rand(-1, 1)).normalize().multiplyScalar(55); pts.push(v.x, v.y, v.z); }
+    const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
+    O.stars = new THREE.Points(sg, new THREE.PointsMaterial({ color: 0xffffff, size: 0.35, transparent: true, opacity: 0 })); g.add(O.stars);
+    O.moon = mesh(new THREE.SphereGeometry(2.2, 20, 14), new THREE.MeshBasicMaterial({ color: 0xfff3c8 }), { x: -18, y: 26, z: -42, shadow: false }); g.add(O.moon);
+    O.sunBall = mesh(new THREE.SphereGeometry(2.6, 20, 14), new THREE.MeshBasicMaterial({ color: 0xfff1b0 }), { x: 22, y: 24, z: -44, shadow: false }); g.add(O.sunBall);
+    O.clouds = [];
+    for (let i = 0; i < 7; i++) {
+      const c = new THREE.Group(); c.position.set(rand(-40, 40), rand(15, 22), rand(-45, -25)); g.add(c); O.clouds.push(c);
+      for (let k = 0; k < 4; k++) c.add(mesh(new THREE.SphereGeometry(rand(1.4, 2.4), 12, 8), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.9 }), { x: k * 1.8 - 2.7, y: rand(-0.4, 0.6), shadow: false }));
+    }
+    // the beach (just out of reach… for now)
+    const sand = mesh(new THREE.PlaneGeometry(8, 110), M(0xf3dca8), { x: -15, y: 0.015, shadow: false }); sand.rotation.x = -Math.PI / 2; g.add(sand);
+    O.seaTex = canvasTex(64, 64, c => { c.fillStyle = '#3fa9d8'; c.fillRect(0, 0, 64, 64); c.fillStyle = '#6cc6ea'; for (let i = 0; i < 4; i++) c.fillRect(i * 16 + 3, 0, 3, 64); });
+    O.seaTex.wrapS = O.seaTex.wrapT = THREE.RepeatWrapping; O.seaTex.repeat.set(10, 4);
+    const sea = mesh(new THREE.PlaneGeometry(40, 110), new THREE.MeshBasicMaterial({ map: O.seaTex }), { x: -39, y: 0.03, shadow: false }); sea.rotation.x = -Math.PI / 2; g.add(sea); O.seaMat = sea.material;
+    O.foam = mesh(new THREE.PlaneGeometry(0.6, 110), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.8 }), { x: -19, y: 0.04, shadow: false }); O.foam.rotation.x = -Math.PI / 2; g.add(O.foam);
+    [[-13, -9], [-14.5, -1], [-12.5, 9], [-15.5, 15]].forEach(([x, z], i) => { // palm trees
+      const p = new THREE.Group(); p.position.set(x, 0, z); g.add(p);
+      for (let k = 0; k < 6; k++) p.add(mesh(new THREE.CylinderGeometry(0.16, 0.2, 0.7, 8), M(0xb9845a), { x: k * 0.08, y: 0.35 + k * 0.62, line: 1.05 }));
+      for (let k = 0; k < 6; k++) { const lf = mesh(new THREE.SphereGeometry(1, 10, 6), M(0x4f9a4a), { x: 0.4 + Math.sin(k) * 0.9, y: 3.85, z: Math.cos(k) * 0.9, line: 1.06 }); lf.scale.set(0.9, 0.08, 0.3); lf.rotation.y = -k; lf.rotation.z = -0.3; p.add(lf); }
+      if (i % 2 === 0) p.add(mesh(new THREE.SphereGeometry(0.13, 8, 6), M(0x7a4a2a), { x: 0.4, y: 3.65, z: 0.2 }));
+    });
+    const umb = new THREE.Group(); umb.position.set(-16, 0, 4); g.add(umb);
+    umb.add(mesh(new THREE.CylinderGeometry(0.04, 0.04, 2.2, 6), M(0xffffff), { y: 1.1 }));
+    umb.add(mesh(new THREE.ConeGeometry(1.4, 0.55, 10), M(0xffffff, { map: canvasTex(64, 16, c => { for (let i = 0; i < 8; i++) { c.fillStyle = i % 2 ? '#ffffff' : '#e5604f'; c.fillRect(i * 8, 0, 8, 16); } }) }), { y: 2.3, line: 1.03 }));
+    const towel = mesh(new THREE.PlaneGeometry(0.9, 1.8), M(0x6aa0d8), { x: -15, y: 0.03, z: 5.5, shadow: false }); towel.rotation.x = -Math.PI / 2; g.add(towel);
+    const ball = mesh(new THREE.SphereGeometry(0.3, 12, 10), M(0xffffff, { map: canvasTex(64, 32, c => { ['#e5604f', '#ffffff', '#f2c14e', '#ffffff', '#4c8fe0', '#ffffff'].forEach((col, i) => { c.fillStyle = col; c.fillRect(i * 11, 0, 11, 32); }); }) }), { x: -17, y: 0.3, z: 7, line: 1.08 }); g.add(ball);
+    const sign = mesh(new THREE.PlaneGeometry(2.0, 0.6), new THREE.MeshBasicMaterial({ map: signCanvas('BEACH · coming soon', '#fff6ea', '#3a8fb5', 320, 80) }), { x: -11.2, y: 1.6, z: -3.5, shadow: false }); sign.rotation.y = Math.PI / 2; g.add(sign);
+    g.add(mesh(new THREE.CylinderGeometry(0.05, 0.05, 1.3, 6), M(0x8a5a3a), { x: -11.2, y: 0.65, z: -3.5 }));
+    // skyline, houses, a clock tower and a radio tower in the distance
+    [[-9, -17, 3, 7, 3, 0xc9b8a8], [-5.5, -19, 2.6, 11, 2.6, 0xa9b9d3], [-2, -18, 3.2, 8, 3, 0xd8c3e8], [1.5, -21, 3, 15, 3, 0x8fa1bb], [5, -18, 2.8, 9, 2.8, 0xf2d3b3], [8.5, -20, 3.4, 13, 3, 0xb7c5d9], [12, -17, 3, 6, 3, 0xd3e2c8], [15, -22, 3, 10, 3, 0xc9b8a8], [-1, -27, 4, 19, 4, 0x9fb1ca], [7, -28, 4, 22, 4, 0xa9b9d3]].forEach(([x, z, w, h, d, c]) => tower(g, x, z, w, h * 0.6, d, c));
+    const ct = new THREE.Group(); ct.position.set(-6.5, 0, -12.5); g.add(ct); // clock tower
+    ct.add(mesh(new THREE.BoxGeometry(1.8, 8, 1.8), M(0xe8d4b8), { y: 4, line: 1.01 }));
+    const roof = mesh(new THREE.ConeGeometry(1.6, 2, 4), M(0x6a8fb3), { y: 9, line: 1.02 }); roof.rotation.y = Math.PI / 4; ct.add(roof);
+    ct.add(mesh(new THREE.CircleGeometry(0.6, 24), M(0xfff6ea), { y: 6.6, z: 0.91, shadow: false }));
+    O.clockHands = [0.45, 0.32].map((l, i) => { const hnd = mesh(new THREE.BoxGeometry(0.06, l, 0.02), M(0x3a2622), { shadow: false }); hnd.geometry.translate(0, l / 2, 0); hnd.position.set(0, 6.6, 0.93); ct.add(hnd); return hnd; });
+    const rt = new THREE.Group(); rt.position.set(13, 0, -26); g.add(rt); // radio tower
+    for (let k = 0; k < 7; k++) rt.add(mesh(new THREE.CylinderGeometry(0.35 - k * 0.04, 0.4 - k * 0.04, 2.4, 8), M(k % 2 ? 0xffffff : 0xe5604f), { y: 1.2 + k * 2.4, line: 1.03, shadow: false }));
+    O.blink = mesh(new THREE.SphereGeometry(0.25, 8, 6), new THREE.MeshBasicMaterial({ color: 0xff3b3b }), { y: 17.2, shadow: false }); rt.add(O.blink);
+    [[10.5, -3, 0xf7dfcc, 0xd9643f], [11, 2.5, 0xd3e2c8, 0x6a8fb3], [10.5, 8, 0xf2d3b3, 0x8a5a3a], [-8, -10, 0xe8e0fa, 0xb48cff], [-2.5, -11.5, 0xfff1dc, 0x5c9a59], [9.5, -11, 0xd3deee, 0xd9643f]].forEach(([x, z, wall, rf], i) => {
+      const h = new THREE.Group(); h.position.set(x, 0, z); h.rotation.y = i < 3 ? -Math.PI / 2 : 0; g.add(h);
+      h.add(mesh(new THREE.BoxGeometry(3, 2.6, 2.6), M(wall), { y: 1.3, line: 1.01 }));
+      const r = mesh(new THREE.ConeGeometry(2.4, 1.4, 4), M(rf), { y: 3.3, line: 1.02 }); r.rotation.y = Math.PI / 4; r.scale.set(1, 1, 0.85); h.add(r);
+      h.add(mesh(new THREE.PlaneGeometry(0.6, 1.2), M(0x6b4430), { y: 0.6, z: 1.31, shadow: false }));
+      const wm = new THREE.MeshBasicMaterial({ color: 0x9fc8e8 }); nightGlowMats.push(wm);
+      [-0.85, 0.85].forEach(xx => h.add(mesh(new THREE.PlaneGeometry(0.6, 0.6), wm, { x: xx, y: 1.6, z: 1.31, shadow: false })));
+    });
+    // fountain spray + ripples
+    O.spray = [];
+    for (let i = 0; i < 36; i++) { const d = mesh(new THREE.SphereGeometry(0.045, 6, 4), new THREE.MeshBasicMaterial({ color: 0xbfe6ff }), { shadow: false }); d.userData.a = i / 36 * Math.PI * 2; d.userData.ph = Math.random(); O.centre.add(d); O.spray.push(d); }
+    O.ripples = [0, 0.5].map(ph => { const r = mesh(new THREE.RingGeometry(0.3, 0.36, 28), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.6, depthWrite: false }), { y: 0.5, shadow: false }); r.rotation.x = -Math.PI / 2; r.userData.ph = ph; O.centre.add(r); return r; });
+    // people (and a few TV-head robots) coming and going
+    const skins = [0xf1d3ad, 0xd9a47a, 0x8d5a3b, 0xffe0c4, 0xb8835a];
+    const P = () => makePerson(pick(skins), pick([0xe86f5a, 0x6aa0d8, 0x8fc77e, 0xf2a7c3, 0xf2c14e, 0xb48cff]), pick([0x3f4b5c, 0x2b2f3a, 0x6b4430, 0xffffff]), pick([0x3a2622, 0xf2c14e, 0x8a5a3a, 0x2a1a16, 0xd9643f]));
+    addPasser(g, P(), lane(-3.8)); addPasser(g, P(), lane(-4.3).reverse()); addPasser(g, P(), lane(7.5).reverse()); addPasser(g, P(), [V3(-17, 0, 1.3), V3(-6.5, 0, 1.3), V3(-2, 0, 5.5), V3(17, 0, 6.5)]);
+    const dogWalker = addPasser(g, P(), lane(-3.5).reverse()); addNPC(g, makeDog(0x3a2622), dogWalker.g.position.x + 0.6, -3.0).owner = dogWalker;
+    addPasser(g, makeTVBot(0xf2a7c3), lane(-4.0)); addPasser(g, makeTVBot(0x7fd8c8), lane(7.0));
+  } else {
+    // a big curved concourse: back wall, second-floor balcony with shops, pillars and a glass rim
+    const CX = 0.6, CZ = 10, R = 20, L = 2.5;
+    const wallTex = canvasTex(512, 64, (c, w, h) => { c.fillStyle = '#c9d3e6'; c.fillRect(0, 0, w, h); c.fillStyle = '#b7c5d9'; for (let i = 0; i < 32; i++) c.fillRect(i * 16, 0, 2, h); c.fillStyle = '#7fe9ff'; c.fillRect(0, 30, w, 3); });
+    wallTex.wrapS = THREE.RepeatWrapping; wallTex.repeat.set(4, 1);
+    const wall = mesh(new THREE.CylinderGeometry(R, R, 10, 64, 1, true, Math.PI - L / 2, L), M(0xffffff, { map: wallTex, side: THREE.DoubleSide }), { x: CX, y: 5, z: CZ, shadow: false }); g.add(wall);
+    const ringShape = (r0, r1) => { const ge = new THREE.RingGeometry(r0, r1, 64, 1, -Math.PI / 2 - L / 2, L); ge.rotateX(-Math.PI / 2); return ge; };
+    const deck = mesh(ringShape(16.2, R), M(0xa6b6cd, { side: THREE.DoubleSide }), { x: CX, y: 5.3, z: CZ, shadow: false }); g.add(deck);
+    g.add(mesh(ringShape(16.0, 16.3), new THREE.MeshBasicMaterial({ color: 0x7fe9ff, side: THREE.DoubleSide }), { x: CX, y: 5.25, z: CZ, shadow: false }));
+    const rail = mesh(new THREE.TorusGeometry(16.3, 0.05, 6, 80, L), M(0x6a7a96), { x: CX, y: 6.15, z: CZ }); rail.rotation.x = Math.PI / 2; rail.rotation.z = Math.PI / 2 - L / 2; g.add(rail);
+    const glassRail = mesh(new THREE.CylinderGeometry(16.3, 16.3, 0.85, 64, 1, true, Math.PI - L / 2, L), new THREE.MeshBasicMaterial({ color: 0x9fe6ff, transparent: true, opacity: 0.22, side: THREE.DoubleSide, depthWrite: false }), { x: CX, y: 5.72, z: CZ, shadow: false }); g.add(glassRail);
+    const rim = mesh(new THREE.TorusGeometry(R, 0.3, 8, 80, L), M(0x8fa1bb), { x: CX, y: 10, z: CZ }); rim.rotation.x = Math.PI / 2; rim.rotation.z = Math.PI / 2 - L / 2; g.add(rim);
+    for (let i = 0; i <= 10; i++) { // pillars and ceiling ribs
+      const a = Math.PI - L / 2 + L * i / 10;
+      g.add(mesh(new THREE.BoxGeometry(0.5, 10, 0.5), M(0x8fa1bb), { x: CX + 19.6 * Math.sin(a), y: 5, z: CZ + 19.6 * Math.cos(a), line: 1.02, shadow: false }));
+      if (i % 2 === 0) { const rib = mesh(new THREE.BoxGeometry(0.3, 0.3, 6), M(0x8fa1bb), { x: CX + 17 * Math.sin(a), y: 10.6, z: CZ + 17 * Math.cos(a), shadow: false }); rib.rotation.y = a; rib.rotation.x = -0.25; g.add(rib); }
+    }
+    const UP = [['NOODLE NEBULA', '#ffb27a'], ['ROBO REPAIR', '#7fe9ff'], ['STAR ARCADE', '#ff9fd8'], ['COSMIC CUTS', '#a8ff9f'], ['ASTRO BOOKS', '#ffd86b'], ['GRAVITY GYM', '#b48cff']];
+    UP.forEach(([name, col], i) => { // upstairs shops you can't reach
+      const a = Math.PI - L / 2 + L * (i + 0.5) / UP.length, x = CX + 19.85 * Math.sin(a), z = CZ + 19.85 * Math.cos(a);
+      const f = new THREE.Group(); f.position.set(x, 5.3, z); f.rotation.y = a + Math.PI; g.add(f);
+      const glow = new THREE.MeshBasicMaterial({ color: 0xffe9b8 });
+      f.add(mesh(new THREE.PlaneGeometry(2.4, 2.0), glow, { y: 1.3, shadow: false }));
+      f.add(mesh(new THREE.PlaneGeometry(2.6, 0.55), new THREE.MeshBasicMaterial({ map: signCanvas(name, '#18234f', col, 320, 70, true) }), { y: 2.75, z: 0.02, shadow: false }));
+      f.add(mesh(new THREE.PlaneGeometry(0.8, 1.6), new THREE.MeshBasicMaterial({ color: 0x2b3266 }), { y: 0.8, z: 0.01, shadow: false }));
+    });
+    [[-0.9, 'SPA'], [0.9, 'DOCK 7 →'], [-1.15, 'LAB'], [1.15, '← TRAMS']].forEach(([da, name]) => { // ground-floor fronts at the sides
+      const a = Math.PI + da, x = CX + 19.85 * Math.sin(a), z = CZ + 19.85 * Math.cos(a);
+      const f = new THREE.Group(); f.position.set(x, 0, z); f.rotation.y = a + Math.PI; g.add(f);
+      f.add(mesh(new THREE.PlaneGeometry(2.6, 3.0), new THREE.MeshBasicMaterial({ color: 0x2b3266 }), { y: 1.5, shadow: false }));
+      f.add(mesh(new THREE.PlaneGeometry(2.4, 0.6), new THREE.MeshBasicMaterial({ map: signCanvas(name, '#18234f', '#7fe9ff', 256, 64, true) }), { y: 3.5, z: 0.02, shadow: false }));
+    });
+    O.holoAd = mesh(new THREE.PlaneGeometry(3.2, 1.6), new THREE.MeshBasicMaterial({ map: signCanvas('VISIT MARS ♥', '#2b1d3a', '#ff9fd8', 320, 160, true), transparent: true, opacity: 0.85, side: THREE.DoubleSide }), { x: -4.5, y: 8.2, z: -3.5, shadow: false }); g.add(O.holoAd);
+    // ground-floor crowd plus folks on the balcony
+    const skins = [0xf1d3ad, 0xd9a47a, 0x8d5a3b, 0xffe0c4, 0xb8835a];
+    const who = () => { const r = Math.random(); return r < 0.3 ? makeTVBot(pick([0xd9643f, 0xf2a7c3, 0x7fd8c8, 0xf2c14e, 0x9fb1ca])) : r < 0.55 ? makeAlien(pick([0x8fdc7a, 0xb48cff, 0xff9fd8, 0x7fd8c8])) : r < 0.75 ? makeRobot(pick([0xf2c14e, 0x9fd3f5, 0xff8fb0])) : makePerson(pick(skins), pick([0xf4f6fa, 0xffb27a, 0x9fd3f5]), 0xf4f6fa, pick([0x3a2622, 0xf2c14e, 0x2a1a16]), Math.random() < 0.6); };
+    addPasser(g, who(), lane(-3.8)); addPasser(g, who(), lane(-4.3).reverse()); addPasser(g, who(), lane(7.0).reverse()); addPasser(g, who(), [V3(17, 0, 7.5), V3(6, 0, 5.8), V3(-3, 0, 6.2), V3(-17, 0, 8)]);
+    addPasser(g, makeTVBot(0xd9643f), lane(-3.5).reverse());
+    const deckArc = arcPath(CX, CZ, 18, Math.PI - L / 2 - 0.15, Math.PI + L / 2 + 0.15, 20);
+    for (let i = 0; i < 5; i++) addPasser(g, who(), i % 2 ? deckArc.slice().reverse() : deckArc, 5.3);
+    addNPC(g, makeAlien(0x8fdc7a), 6.5, 2.2); addNPC(g, makeTVBot(0x7fd8c8), -2.5, 5.0);
+  }
+}
+function updateExtras(dt, t) {
+  const O = OUT();
+  if (O === TOWN) {
+    O.clouds.forEach((c, i) => { c.position.x += dt * (0.3 + i * 0.05); if (c.position.x > 45) c.position.x = -45; });
+    O.seaTex.offset.x = (O.seaTex.offset.x + dt * 0.06) % 1;
+    O.foam.position.x = -19 + Math.sin(t * 0.8) * 0.45; O.foam.material.opacity = 0.5 + Math.sin(t * 0.8) * 0.3;
+    O.spray.forEach(d => { const p = (d.userData.ph + t * 0.55) % 1, r = 0.15 + p * 1.0; d.position.set(Math.cos(d.userData.a) * r, 1.55 + 1.3 * p - 2.45 * p * p, Math.sin(d.userData.a) * r); });
+    O.ripples.forEach(r => { const p = (r.userData.ph + t * 0.35) % 1; r.scale.setScalar(1 + p * 2.9); r.material.opacity = 0.6 * (1 - p); });
+    if (O.water) O.water.material.color.setHSL(0.55, 0.75, 0.66 + Math.sin(t * 2) * 0.03);
+    const now = new Date(); O.clockHands[0].rotation.z = -(now.getMinutes() / 60) * Math.PI * 2; O.clockHands[1].rotation.z = -((now.getHours() % 12) / 12 + now.getMinutes() / 720) * Math.PI * 2;
+    O.blink.visible = (t % 1.6) < 0.8;
+  } else if (O.holoAd) { O.holoAd.material.opacity = 0.7 + Math.sin(t * 3) * 0.15; O.holoAd.position.y = 8.2 + Math.sin(t) * 0.15; }
+}
+function drawTownSky(night, evening) {
+  const O = TOWN, c = O.skyTex.image.getContext('2d'), gr = c.createLinearGradient(0, 0, 0, 256);
+  const [top, mid, hor] = night ? ['#060a26', '#1b2156', '#5a4a8f'] : evening ? ['#2f3a8c', '#c77dba', '#ffb27a'] : ['#3f95e6', '#8fcaf5', '#fff0d6'];
+  gr.addColorStop(0, top); gr.addColorStop(0.38, mid); gr.addColorStop(0.5, hor); gr.addColorStop(1, hor);
+  c.fillStyle = gr; c.fillRect(0, 0, 8, 256); O.skyTex.needsUpdate = true;
+  O.stars.material.opacity = night ? 1 : evening ? 0.35 : 0;
+  O.seaMat.color.set(night ? 0x4a5a9a : evening ? 0xe8c0c8 : 0xffffff);
+  O.moon.visible = night || evening; O.sunBall.visible = !night;
+  O.sunBall.position.y = evening ? 9 : 24; O.sunBall.material.color.set(evening ? 0xffa26b : 0xfff1b0);
+  O.clouds.forEach(cl => cl.children.forEach(m => m.material.color.set(night ? 0x3a4170 : evening ? 0xffc8b0 : 0xffffff)));
+}
+buildExtras(town, TOWN, false); buildExtras(station, STATION, true);
+
+const OUT_BLOCKERS = [[-10, 10, -10, -5.3], [-10, -5.9, -1.4, 3.8], [-0.6, 2.6, 0, 3.2], [-3.2, -1.2, 3.5, 4.6], [3.4, 5.4, 3.5, 4.6], [1.9, 3.9, -3.7, -2.3]];
+function updateOutside(dt, t) {
+  const O = OUT();
+  if (O.spin) O.spin.rotation.y += dt * (O === STATION ? 0.6 : 2);
+  updateExtras(dt, t);
+  npcs.forEach(n => {
+    if (!n.scene3.visible) return;
+    if (n.greetUntil && t < n.greetUntil) { // stops to say hi
+      const d = claude.position.clone().sub(n.g.position); n.g.rotation.y = Math.atan2(d.x, d.z);
+      if (n.arms[1]) n.arms[1].rotation.x = -2.4 + Math.sin(t * 10) * 0.3;
+      n.legs.forEach(l => l.rotation.x = 0); return;
+    }
+    if (n.arms[1]) n.arms[1].rotation.x = 0;
+    let goal = n.target;
+    if (n.path) { // passers-by: walk the route, vanish off-screen, come back later
+      if (!n.g.visible) { if (t < n.hideUntil) return; n.g.visible = true; if (Math.random() < 0.5) n.path = n.path.slice().reverse(); n.g.position.set(n.path[0].x, n.g.position.y, n.path[0].z); n.pi = 1; }
+      goal = n.path[n.pi].clone(); goal.y = n.g.position.y;
+      if (n.g.position.distanceTo(goal) < 0.15) { n.pi++; if (n.pi >= n.path.length) { n.g.visible = false; n.hideUntil = t + rand(1, 7); return; } goal = n.path[n.pi].clone(); goal.y = n.g.position.y; }
+    } else if (n.owner) {
+      if (n.g.visible !== n.owner.g.visible) { n.g.visible = n.owner.g.visible; n.g.position.copy(n.owner.g.position).add(v3(0.6, 0, 0.5)); }
+      if (!n.g.visible) return; goal = n.owner.g.position.clone().add(v3(0.7, 0, 0.6)); }
+    else if (!goal || (n.wait > 0 && (n.wait -= dt) > 0)) { if (!goal) { n.target = freeOutsideSpot(); } goal = null; }
+    let moving = false;
+    if (goal) {
+      const d = goal.clone().sub(n.g.position); d.y = 0; const dist = d.length();
+      if (dist > (n.owner ? 0.4 : 0.1)) {
+        d.normalize(); n.g.position.addScaledVector(d, Math.min(dist, n.speed * dt) * (n.owner && dist > 2 ? 1.5 : 1)); moving = true;
+        const want = Math.atan2(d.x, d.z); let df = want - n.g.rotation.y; df = Math.atan2(Math.sin(df), Math.cos(df)); n.g.rotation.y += df * Math.min(1, dt * 6);
+      } else if (!n.owner) { n.target = freeOutsideSpot(); n.wait = rand(1, 4); }
+    }
+    const sw = moving ? Math.sin(t * (n.dog ? 14 : 8) + n.speed * 10) * 0.5 : 0;
+    if (n.dog) { n.legs.forEach((l, i) => l.rotation.x = i % 3 === 0 ? sw : -sw); if (n.tail) n.tail.rotation.z = Math.sin(t * 12) * 0.5; n.body.position.y = moving ? Math.abs(Math.sin(t * 14)) * 0.04 : 0; }
+    else if (n.robot) { n.body.position.y = Math.sin(t * 3 + n.speed * 9) * 0.03; n.arms.forEach((a, i) => a.rotation.x = moving ? Math.sin(t * 6 + i * 3) * 0.3 : 0); }
+    else { n.legs[0].rotation.x = sw; n.legs[1].rotation.x = -sw; n.arms[0].rotation.x = -sw * 0.7; n.body.position.y = moving ? Math.abs(Math.sin(t * 8 + n.speed * 10)) * 0.04 : 0; }
+  });
+}
+function freeOutsideSpot() {
+  for (let i = 0; i < 30; i++) {
+    const p = v3(rand(-5, 7.5), 0, rand(-3.9, 5.4));
+    if (!OUT_BLOCKERS.some(([x0, x1, z0, z1]) => p.x > x0 - 0.5 && p.x < x1 + 0.5 && p.z > z0 - 0.5 && p.z < z1 + 0.5)) return p;
+  }
+  return v3(0, 0, 5);
+}
+
 // ---------- rooms ----------
-const ROOM_NAMES = { bedroom: 'Bedroom', living: 'Living room' };
+const ROOM_NAMES = { bedroom: 'Bedroom', living: 'Living room', kitchen: 'Kitchen', outside: 'Town' };
 const ROOM_BLOCKERS = {
   bedroom: [[2.75, 5.3, -5.8, -2.1], [-5.8, -3.4, -3.8, -1.0], [-5.8, -4.6, -5.8, -4.6]], // bed, desk+chair, plant
-  living: [[-1.2, 2.2, -2.1, -0.7], [-1.1, 2.1, -6, -4.9], [-0.5, 1.5, -3.85, -2.75], [-6, -5.2, -3.6, -1.6], [-5.7, -4.5, 4.3, 5.5], [2.5, 4.9, -6, -4.9], [4.4, 5.7, -0.4, 1.8], [-5.1, -4.1, -5.3, -4.3]], // couch, tv, table, shelf, plant, fireplace, aquarium, lamp
+  kitchen: [[-5.9, -4.2, -6, -4.5], [-6, -5.1, -3.4, -1.4], [-4.3, 3.7, -6, -4.95], [0.5, 3.3, 0.1, 2.5], [-5.5, -4.6, 4.7, 5.7]], // fridge, pantry, counter, table+chairs, plant
+  living: [[-1.2, 2.2, -2.1, -0.7], [-1.1, 2.1, -6, -4.9], [-0.5, 1.5, -3.85, -2.75], [-6, -5.2, -3.6, -1.6], [-5.5, -4.3, 4.8, 6], [2.5, 4.9, -6, -4.9], [4.4, 5.7, -0.4, 1.8], [-2.25, -1.25, -5.8, -4.7], [-2.4, -1.2, -1.9, -0.9], [3.8, 5.4, 2.05, 3.65]], // couch, tv, table, shelf, plant, fireplace, aquarium, lamp
 };
-const blockers = () => ROOM_BLOCKERS[state.room] || [];
+const blockers = () => state.room === 'outside' ? OUT_BLOCKERS : ROOM_BLOCKERS[state.room] || [];
 function setRoom(r) {
   state.room = r;
-  room.visible = r === 'bedroom'; living.visible = r === 'living';
-  drawDoorSign(r === 'bedroom' ? 'Living room →' : '← Bedroom');
+  room.visible = r === 'bedroom'; living.visible = r === 'living'; kitchen.visible = r === 'kitchen';
+  if ((r === 'outside') !== outside.visible) { // step back for a wider view of the street
+    if (r === 'outside') { camera.position.set(4.5, 6.8, 16); controls.target.set(0.6, 2.4, -1.2); }
+    else { camera.position.set(7.5, 6.5, 10); controls.target.set(-0.3, 1.2, -0.8); }
+  }
+  outside.visible = r === 'outside'; house.visible = r !== 'outside';
+  claude.scale.setScalar(r === 'outside' ? 0.7 : 1); // he's a little guy next to grown-ups
+  controls.maxDistance = r === 'outside' ? 22 : 17;
+  drawDoorSign(r === 'bedroom' ? 'Living room →' : r === 'kitchen' ? '← Living room' : '← Bedroom');
   if (r !== 'living') setTV(false);
   applyDecor();
 }
 function freeSpot() { // a random spot on the floor that isn't inside furniture
+  if (state.room === 'outside') return freeOutsideSpot();
   for (let i = 0; i < 20; i++) {
     const p = new THREE.Vector3(rand(-3.6, 3.4), 0, rand(-2.2, 4.2));
     if (!blockers().some(([x0, x1, z0, z1]) => p.x > x0 - 0.6 && p.x < x1 + 0.6 && p.z > z0 - 0.6 && p.z < z1 + 0.6)) return p;
@@ -1171,6 +1838,129 @@ function freeSpot() { // a random spot on the floor that isn't inside furniture
   return new THREE.Vector3(0, 0, 2);
 }
 
+
+// ---------- 3D food ----------
+const SLICES = { cake: 4, pizza: 4 }; // dishes that get cut and kept on the counter
+function plate(g, r = 0.28, col = 0xffffff) { g.add(mesh(new THREE.CylinderGeometry(r, r * 0.8, 0.04, 24), M(col), { y: 0.02, line: 1.04 })); }
+function wedge(r, h, a0, len, col) { const m = mesh(new THREE.CylinderGeometry(r, r, h, 16, 1, false, a0, len), M(col), { line: 1.04 }); return m; }
+function cakeLayers(g, r, a0, len, base, y0 = 0) { // sponge / cream / sponge / frosting
+  [[base, 0.09], [0xfff1dc, 0.025], [base, 0.09], [0x4a2a1c, 0.03]].reduce((y, [c, h]) => { const w = wedge(r, h, a0, len, c); w.position.y = y + h / 2; g.add(w); return y + h; }, y0);
+}
+function mug(g, body, top, foam = false) {
+  g.add(mesh(new THREE.CylinderGeometry(0.1, 0.09, 0.2, 18), M(body), { y: 0.1, line: 1.06 }));
+  g.add(mesh(new THREE.CylinderGeometry(0.088, 0.088, 0.01, 18), M(top), { y: 0.195 }));
+  if (foam) g.add(mesh(new THREE.SphereGeometry(0.05, 10, 6), M(0xffffff), { y: 0.2 }));
+  const h = mesh(new THREE.TorusGeometry(0.05, 0.015, 6, 12), M(body), { x: 0.11, y: 0.1, line: 1.15 }); h.rotation.y = Math.PI / 2; g.add(h);
+}
+function foodModel(id, slices) {
+  const g = new THREE.Group(), f = new THREE.Group(); g.add(f); g.userData.food = f; // f is the part that gets eaten
+  switch (id) {
+    case 'cookie': { f.add(mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.04, 18), M(0xd9a46a), { y: 0.02, line: 1.06 })); for (let i = 0; i < 5; i++) f.add(mesh(new THREE.SphereGeometry(0.022, 6, 4), M(0x4a2a1c), { x: rand(-0.09, 0.09), y: 0.045, z: rand(-0.09, 0.09) })); break; }
+    case 'coffee': mug(f, 0xffffff, 0x5a3a24); break;
+    case 'latte': mug(f, 0xf2a7c3, 0xd9b48a, true); break;
+    case 'cocoa': { mug(f, 0x6aa0d8, 0x6b4430); [-0.03, 0.03].forEach(x => f.add(mesh(new THREE.BoxGeometry(0.04, 0.03, 0.04), M(0xfff6ea), { x, y: 0.21 }))); break; }
+    case 'ramen': {
+      const b = mesh(new THREE.SphereGeometry(0.22, 20, 10, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), M(0xe5604f, { side: THREE.DoubleSide }), { y: 0.22, line: 1.04 }); g.add(b);
+      f.add(mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.01, 20), M(0xe8b06a), { y: 0.19 }));
+      for (let i = 0; i < 5; i++) f.add(mesh(new THREE.TorusGeometry(0.06, 0.012, 4, 12), M(0xf6d97a), { x: rand(-0.08, 0.08), y: 0.2, z: rand(-0.08, 0.08) }).rotateX(Math.PI / 2));
+      f.add(mesh(new THREE.SphereGeometry(0.05, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2), M(0xffffff), { x: 0.07, y: 0.2, z: 0.05 })); f.add(mesh(new THREE.CircleGeometry(0.025, 10), M(0xf2a23a), { x: 0.07, y: 0.251, z: 0.05 }).rotateX(-Math.PI / 2));
+      [-0.02, 0.02].forEach(z => g.add(mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.5, 5), M(0xb9784a), { x: -0.05, y: 0.27, z }).rotateZ(1.2)));
+      break;
+    }
+    case 'cake': case 'cakeslice': { plate(g, 0.2); cakeLayers(f, 0.2, 0, Math.PI / 3, 0xf6c9d6, 0.04); f.children[f.children.length - 1].material = M(0xffffff); f.add(mesh(new THREE.SphereGeometry(0.035, 8, 6), M(0xe5604f), { x: 0.06, y: 0.3, z: 0.1 })); break; }
+    case 'sushi': { // gas station tray
+      g.add(mesh(new THREE.BoxGeometry(0.45, 0.04, 0.22), M(0x2b2f3a), { y: 0.02, line: 1.05 }));
+      [-0.13, 0, 0.13].forEach(x => { f.add(mesh(new THREE.CapsuleGeometry(0.04, 0.06, 4, 8), M(0xfff6ea), { x, y: 0.08 }).rotateZ(Math.PI / 2)); f.add(mesh(new THREE.BoxGeometry(0.12, 0.02, 0.08), M(0xf2955a), { x, y: 0.12 })); });
+      g.add(mesh(new THREE.BoxGeometry(0.46, 0.14, 0.23), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.25, depthWrite: false }), { y: 0.09, shadow: false }));
+      break;
+    }
+    case 'croissant': { const c = mesh(new THREE.TorusGeometry(0.11, 0.055, 10, 16, Math.PI * 1.25), M(0xe0a34e), { y: 0.06, line: 1.06 }); c.rotation.x = -Math.PI / 2; c.rotation.z = -0.3; f.add(c); plate(g, 0.2); f.position.y = 0.03; break; }
+    case 'boba': {
+      f.add(mesh(new THREE.CylinderGeometry(0.09, 0.07, 0.3, 16), new THREE.MeshToonMaterial({ color: 0xe8c6a0, gradientMap: gradMap, transparent: true, opacity: 0.9 }), { y: 0.15, line: 1.05 }));
+      for (let i = 0; i < 8; i++) f.add(mesh(new THREE.SphereGeometry(0.02, 6, 4), M(0x2a1a16), { x: rand(-0.05, 0.05), y: 0.03, z: rand(-0.05, 0.05) }));
+      g.add(mesh(new THREE.SphereGeometry(0.09, 14, 6, 0, Math.PI * 2, 0, Math.PI / 2), M(0xffffff, { transparent: true, opacity: 0.7 }), { y: 0.3 }));
+      g.add(mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.25, 6), M(0xff8fb0), { x: 0.02, y: 0.42 }).rotateZ(-0.2));
+      break;
+    }
+    case 'r:pizza': case 'r:pizza:slice': {
+      const n = id.endsWith('slice') ? 1 : (slices ?? 4), len = Math.PI / 2;
+      if (n > 1 || !id.endsWith('slice')) g.add(mesh(new THREE.CylinderGeometry(0.38, 0.38, 0.03, 24), M(0xc89a6a), { y: 0.015, line: 1.03 })); else plate(g, 0.22);
+      for (let i = 0; i < n; i++) {
+        const sl = new THREE.Group(); const a0 = i * len; f.add(sl);
+        const r = n === 1 && id.endsWith('slice') ? 0.2 : 0.34;
+        sl.add(wedge(r, 0.04, a0, len, 0xf2c14e)).children.at(-1).position.y = 0.05;
+        for (let k = 0; k < 3; k++) { const a = a0 + len * (k + 0.5) / 3, d = r * (k % 2 ? 0.6 : 0.4); sl.add(mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.012, 10), M(0xc0392b), { x: Math.sin(a) * d, y: 0.075, z: Math.cos(a) * d })); }
+        const crust = mesh(new THREE.TorusGeometry(r, 0.025, 6, 16, len), M(0xd9a46a), { y: 0.06 }); crust.rotation.x = Math.PI / 2; crust.rotation.z = Math.PI / 2 - a0 - len; sl.add(crust);
+      }
+      break;
+    }
+    case 'r:pancakes': { plate(g); for (let i = 0; i < 3; i++) f.add(mesh(new THREE.CylinderGeometry(0.17 - i * 0.005, 0.17, 0.05, 20), M(0xe0a34e), { y: 0.065 + i * 0.05, line: 1.05 })); f.add(mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.012, 20), M(0x9a5a1c), { y: 0.19 })); f.add(mesh(new THREE.BoxGeometry(0.06, 0.04, 0.06), M(0xfff1a8), { y: 0.215 })); break; }
+    case 'r:omelette': { plate(g); const o = mesh(new THREE.SphereGeometry(0.18, 16, 10, 0, Math.PI), M(0xf6d04a), { y: 0.04, line: 1.05 }); o.scale.set(1, 0.4, 0.6); o.rotation.x = -Math.PI / 2; f.add(o); f.add(mesh(new THREE.SphereGeometry(0.03, 6, 4), M(0x5c9a59), { x: 0.05, y: 0.11 })); break; }
+    case 'r:grilledcheese': { plate(g); [[-0.05, 0.3], [0.08, -0.4]].forEach(([x, r]) => { const s2 = new THREE.Group(); s2.position.set(x, 0.07, 0); s2.rotation.y = r; f.add(s2); s2.add(mesh(new THREE.BoxGeometry(0.2, 0.025, 0.2), M(0xd9a046), { line: 1.06 })); s2.add(mesh(new THREE.BoxGeometry(0.21, 0.02, 0.21), M(0xf6c84a), { y: 0.022 })); s2.add(mesh(new THREE.BoxGeometry(0.2, 0.025, 0.2), M(0xd9a046), { y: 0.044, line: 1.06 })); }); break; }
+    case 'r:salad': {
+      g.add(mesh(new THREE.SphereGeometry(0.22, 18, 8, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), M(0xfff6ea, { side: THREE.DoubleSide }), { y: 0.22, line: 1.04 }));
+      for (let i = 0; i < 12; i++) f.add(mesh(new THREE.SphereGeometry(rand(0.04, 0.06), 6, 4), M(pick([0x6fae5a, 0x8fc77e, 0x5c9a59])), { x: rand(-0.12, 0.12), y: 0.2 + rand(0, 0.04), z: rand(-0.12, 0.12) }));
+      for (let i = 0; i < 4; i++) f.add(mesh(new THREE.SphereGeometry(0.03, 8, 6), M(0xe5604f), { x: rand(-0.1, 0.1), y: 0.25, z: rand(-0.1, 0.1) }));
+      break;
+    }
+    case 'r:sushi': { plate(g, 0.28, 0x3a3f4c); for (let i = 0; i < 4; i++) { const x = -0.15 + i * 0.1; f.add(mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.06, 14), M(0x2b3a2a), { x, y: 0.07, line: 1.08 })); f.add(mesh(new THREE.CircleGeometry(0.038, 12), M(0xfff6ea), { x, y: 0.101 }).rotateX(-Math.PI / 2)); f.add(mesh(new THREE.CircleGeometry(0.015, 8), M(0xf2955a), { x, y: 0.102 }).rotateX(-Math.PI / 2)); } break; }
+    case 'r:onigiri': { plate(g); [-0.08, 0.09].forEach((x, i) => { const o = new THREE.Group(); o.position.set(x, 0.04, 0); o.rotation.y = i ? -0.3 : 0.3; f.add(o); o.add(mesh(new THREE.CylinderGeometry(0.02, 0.1, 0.16, 3), M(0xfff6ea), { y: 0.08, line: 1.08 })); o.add(mesh(new THREE.BoxGeometry(0.08, 0.06, 0.1), M(0x2b3a2a), { y: 0.03 })); }); break; }
+    case 'r:cake': case 'r:cake:slice': {
+      if (id.endsWith('slice')) { plate(g, 0.2); cakeLayers(f, 0.22, 0, Math.PI / 2, 0x6b3a24, 0.04); f.add(mesh(new THREE.SphereGeometry(0.035, 8, 6), M(0xe5604f), { x: 0.08, y: 0.3, z: 0.08 })); break; }
+      g.add(mesh(new THREE.CylinderGeometry(0.36, 0.3, 0.05, 24), M(0xffffff), { y: 0.025, line: 1.03 }));
+      for (let i = 0; i < (slices ?? 4); i++) { cakeLayers(f, 0.3, i * Math.PI / 2, Math.PI / 2, 0x6b3a24, 0.05); const a = i * Math.PI / 2 + Math.PI / 4; f.add(mesh(new THREE.SphereGeometry(0.04, 8, 6), M(0xe5604f), { x: Math.sin(a) * 0.18, y: 0.33, z: Math.cos(a) * 0.18 })); }
+      break;
+    }
+    case 'r:milkshake': {
+      f.add(mesh(new THREE.CylinderGeometry(0.09, 0.06, 0.32, 16), M(0xf6b8cf), { y: 0.16, line: 1.05 }));
+      f.add(mesh(new THREE.SphereGeometry(0.09, 12, 8), M(0xffffff), { y: 0.34 })); f.add(mesh(new THREE.SphereGeometry(0.03, 8, 6), M(0xd9342b), { y: 0.43 }));
+      g.add(mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.3, 6), M(0x6aa0d8), { x: 0.04, y: 0.42 }).rotateZ(-0.25));
+      break;
+    }
+    default: f.add(mesh(new THREE.SphereGeometry(0.12, 10, 8), M(0xf2c14e), { y: 0.12, line: 1.06 }));
+  }
+  return g;
+}
+// bites: shrink the food part of a model a step at a time
+function bite(model, n, of) { const k = Math.max(0, 1 - n / of); model.userData.food.scale.set(Math.max(k, 0.001), Math.max(k, 0.001), Math.max(k, 0.001)); }
+const mealModelId = m => SLICES[m.id] ? `r:${m.id}:slice` : `r:${m.id}`;
+const mealSlices = m => SLICES[m.id] ? (m.slices ?? SLICES[m.id]) : 1;
+
+// leftovers wait on the kitchen counter
+const leftovers = new THREE.Group(); kitchen.add(leftovers);
+const LEFT_SPOTS = [[2.4, -5.35], [-0.05, -5.3], [-0.65, -5.3], [-1.3, -5.3], [-2.95, -5.35], [-3.6, -5.35]];
+function refreshLeftovers() {
+  while (leftovers.children.length) leftovers.remove(leftovers.children[0]);
+  state.meals.slice(0, LEFT_SPOTS.length).forEach((m, i) => {
+    const md = foodModel(SLICES[m.id] ? `r:${m.id}` : `r:${m.id}`, mealSlices(m)); const [x, z] = LEFT_SPOTS[i];
+    md.position.set(x, 1.03, z); md.rotation.y = 0.4; if (SLICES[m.id]) md.scale.setScalar(0.85); leftovers.add(md);
+  });
+}
+
+// the snack in your hand is a little 3D model at the cursor
+let heldModel = null; const lastPtr = { x: 0, y: 0 };
+function placeHeldModel() {
+  if (!heldModel) return;
+  const r = canvas.getBoundingClientRect(), m2 = new THREE.Vector2(((lastPtr.x - r.left) / r.width) * 2 - 1, -((lastPtr.y - r.top) / r.height) * 2 + 1), rc = new THREE.Raycaster();
+  rc.setFromCamera(m2, camera); const p = new THREE.Vector3();
+  if (rc.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), -2.4), p)) heldModel.position.copy(p).add(v3(0, -0.15, 0));
+}
+// a snack he holds up and munches
+let eatProp = null;
+function startEatProp(id) {
+  if (eatProp) claude.remove(eatProp.obj);
+  const obj = foodModel(id); obj.position.set(0, 1.2, 0.8); obj.scale.setScalar(1.1); claude.add(obj);
+  eatProp = { obj, t0: clock.elapsedTime, n: 0 };
+}
+function updateFoodFx(t) {
+  if (heldModel) { heldModel.rotation.y = t * 1.2; heldModel.userData.food.position.y = Math.sin(t * 4) * 0.03; }
+  if (eatProp) {
+    const k = Math.floor((t - eatProp.t0) / 0.6);
+    if (k > eatProp.n) { eatProp.n = k; bite(eatProp.obj, k, 3); if (k < 3) sfx.munch(); }
+    eatProp.obj.position.y = 1.2 + Math.sin(t * 9) * 0.03;
+    if (k >= 4) { claude.remove(eatProp.obj); eatProp = null; }
+  }
+}
 
 // ---------- Mini Claude ----------
 const C = { orange: 0xd9643f, claw: 0xc8532e, outline: 0x2a1a16 };
@@ -1528,7 +2318,7 @@ function pop(emoji) {
 }
 const tmpV = new THREE.Vector3();
 function screenPos(h) {
-  if (state.sleeping) tmpV.set(bed.position.x, 1.6, bed.position.z - 0.8); else tmpV.copy(claude.position).add(new THREE.Vector3(0, h, 0));
+  if (state.sleeping) tmpV.set(bed.position.x, 1.6, bed.position.z - 0.8); else tmpV.copy(claude.position).add(new THREE.Vector3(0, h * claude.scale.y, 0));
   tmpV.project(camera);
   const r = canvas.getBoundingClientRect();
   return { x: (tmpV.x * 0.5 + 0.5) * r.width, y: (-tmpV.y * 0.5 + 0.5) * r.height };
@@ -1541,7 +2331,7 @@ function resetPose() {
 function goToSleep() {
   if (typeof stopActivity === 'function') stopActivity();
   if (held) dropHeld(true);
-  state.sleeping = true; mode = 'free'; applyOutfit('jammies'); resetPose();
+  state.sleeping = true; mode = 'free'; applyOutfit(state.owned.includes(state.pajama) ? state.pajama : 'jammies'); resetPose();
   claude.position.set(bed.position.x, 0.98, bed.position.z + 1.3);
   claude.rotation.set(-Math.PI / 2, 0, 0);
   sleepBlanket.visible = true; blanket.visible = false;
@@ -1569,20 +2359,22 @@ function sitDown() {
 }
 function finishWork() {
   mode = 'free'; resetPose(); claude.position.copy(DESK_SPOT); drawCRT();
-  state.coins += 15; state.energy = clamp(state.energy - 15, 0, 100); state.fun = clamp(state.fun - 8, 0, 100);
-  pop('🪙'); sfx.coin(); say('done! +15 coins'); setTempExpr('happy', 1.5); waitUntil = clock.elapsedTime + 2; save(); refreshUI();
+  state.coins += 15; state.energy = clamp(state.energy - 15, 0, statMax()); state.fun = clamp(state.fun - 8, 0, statMax());
+  pop('🪙'); sfx.coin(); say('done! +15 coins'); gainXP(8); setTempExpr('happy', 1.5); waitUntil = clock.elapsedTime + 2; save(); refreshUI();
 }
 
 // food that sticks to the cursor
 function startHolding(f) {
   if (typeof stopActivity === 'function') stopActivity();
   held = f; mode = 'chase'; target = null;
-  $('held').textContent = f.emoji; $('held').classList.add('show');
+  if (heldModel) scene.remove(heldModel);
+  heldModel = foodModel(f.id); heldModel.scale.setScalar(1.6); scene.add(heldModel); placeHeldModel();
   $('heldTip').classList.add('show'); $('app').classList.add('holding'); $('app').classList.remove('pet');
   say('ooh! is that for me?', 2); refreshUI();
 }
 function dropHeld(silent) {
   held = null; mode = 'free'; resetPose(); waitUntil = clock.elapsedTime + 1.5;
+  if (heldModel) { scene.remove(heldModel); heldModel = null; }
   $('held').classList.remove('show'); $('heldTip').classList.remove('show'); $('app').classList.remove('holding');
   if (!silent) { say('aw…', 1.5); setTempExpr('sad', 1.5); }
   refreshUI();
@@ -1591,9 +2383,11 @@ function giveFood() {
   const f = held;
   if (state.coins < f.cost) { dropHeld(); return; }
   state.coins -= f.cost;
-  for (const k in f.fx) state[k] = clamp(state[k] + f.fx[k], 0, 100);
-  dropHeld(true); hopT = 0.35;
-  setTempExpr('eat', 2); pop(f.emoji); sfx.munch();
+  if (f.meal) { const i = state.meals.indexOf(f.meal); if (i >= 0) state.meals.splice(i, 1); }
+  setTimeout(() => gainXP(f.meal ? 5 : 2), 0);
+  for (const k in f.fx) state[k] = clamp(state[k] + f.fx[k], 0, statMax());
+  const fid = f.id; dropHeld(true); hopT = 0.35;
+  setTempExpr('eat', 2.6); startEatProp(fid);
   if (f.sketchy) {
     hurt(18);
     const infected = Date.now() >= state.firewallUntil && Math.random() < 0.5;
@@ -1604,6 +2398,7 @@ function giveFood() {
 }
 const floorPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -2.4); // the food floats at about head height
 $('app').addEventListener('pointermove', e => {
+  lastPtr.x = e.clientX; lastPtr.y = e.clientY; placeHeldModel();
   const ar = $('app').getBoundingClientRect();
   if (held) {
     $('held').style.left = (e.clientX - ar.left) + 'px'; $('held').style.top = (e.clientY - ar.top) + 'px';
@@ -1623,11 +2418,13 @@ $('app').addEventListener('contextmenu', e => { if (held) { e.preventDefault(); 
 
 // ---------- UI ----------
 function refreshUI() {
-  $('f-hunger').style.width = state.hunger + '%';
-  $('f-energy').style.width = state.energy + '%';
-  $('f-fun').style.width = state.fun + '%';
-  $('f-health').style.width = state.health + '%';
-  $('f-health').style.background = state.health > 50 ? '#6cc070' : state.health > 25 ? '#f2b84a' : '#e5604f';
+  $('f-hunger').style.width = pct('hunger') + '%';
+  $('lvlNum').textContent = 'Lv ' + state.level; $('f-xp').style.width = Math.min(100, state.xp / xpNeed(state.level) * 100) + '%'; $('xpTxt').textContent = `${Math.floor(state.xp)}/${xpNeed(state.level)}`;
+  $('hud').style.width = (220 + Math.min(10, state.level - 1) * 14) + 'px';
+  $('f-energy').style.width = pct('energy') + '%';
+  $('f-fun').style.width = pct('fun') + '%';
+  $('f-health').style.width = pct('health') + '%';
+  $('f-health').style.background = pct('health') > 50 ? '#6cc070' : pct('health') > 25 ? '#f2b84a' : '#e5604f';
   const fw = state.firewallUntil - Date.now();
   $('status').innerHTML = (state.crashed ? '<span class="bad">💥 Crashed</span>' : '') + (state.virus ? '<span class="bad">🦠 Virus</span>' : '') +
     (fw > 0 ? `<span class="good">🔥 Firewall ${Math.floor(fw / 60000)}:${String(Math.floor(fw / 1000) % 60).padStart(2, '0')}</span>` : '');
@@ -1635,7 +2432,7 @@ function refreshUI() {
   const want = state.sleeping ? SPRITES.btn_wake : SPRITES.btn_sleep;
   if ($('i-sleep').src !== want) $('i-sleep').src = want;
   $('b-sleep').title = state.sleeping ? 'Wake up' : 'Sleep';
-  const lock = state.sleeping || isBusy() || !!held || mode === 'game' || mode === 'dragged' || mode === 'falling' || mode === 'care' || mode === 'traveling' || mode === 'toDoor';
+  const lock = state.sleeping || isBusy() || !!held || mode === 'game' || mode === 'dragged' || mode === 'falling' || mode === 'care' || mode === 'traveling' || mode === 'toDoor' || mode === 'cook';
   ['b-play', 'b-feed', 'b-work', 'b-wardrobe'].forEach(id => $(id).disabled = lock || state.crashed);
   $('b-care').disabled = state.sleeping || isBusy() || !!held || (mode !== 'free' && mode !== 'activity');
   $('b-sleep').disabled = isBusy() || mode === 'game' || mode === 'care' || (state.crashed && !state.sleeping);
@@ -1666,9 +2463,18 @@ function closePanel() { $('overlay').classList.remove('show'); }
 $('overlay').addEventListener('click', e => { if (e.target.id === 'overlay') closePanel(); });
 
 $('b-feed').onclick = () => {
-  openPanel(`<h2>Snacks</h2><p class="sub">Pick a snack, then click Claude to give it to him.</p><div class="grid">` +
+  const meals = state.meals.map((m, i) => { const r = RECIPES.find(x => x.id === m.id); return `<div class="card"><div class="big">${r.e}</div><div class="name">${r.name}</div><div class="desc"><span class="stars">${'★'.repeat(m.stars)}${'☆'.repeat(3 - m.stars)}</span> ${SLICES[m.id] ? mealSlices(m) + ' slice' + (mealSlices(m) > 1 ? 's' : '') + ' left' : 'home-cooked'}</div><button data-meal="${i}">${SLICES[m.id] ? 'Eat a slice' : 'Eat at the table'}</button></div>`; }).join('');
+  openPanel(`<h2>Feed</h2><p class="sub">Pick something, then click Claude to give it to him.</p><button id="goCook">🍳 Cook a meal</button> <button id="goFish">🐟 Feed the fish</button>` +
+    (meals ? `<div class="section">Your meals</div><div class="grid">${meals}</div>` : '') + `<div class="section">Snacks</div><div class="grid">` +
     FOOD.map(f => `<div class="card"><div class="big">${f.emoji}</div><div class="name">${f.name}</div><div class="desc">${f.desc}</div>
       <button data-food="${f.id}" ${state.coins < f.cost ? 'disabled' : ''}>🪙 ${f.cost}</button></div>`).join('') + `</div>`);
+  $('goCook').onclick = openCookbook;
+  $('goFish').onclick = () => { closePanel(); if (state.sleeping || (mode !== 'free' && mode !== 'activity')) { say('busy right now!', 1.4); return; } if (act) stopActivity(); goToRoom('living', () => startActivity('fish', true, 'feed')); };
+  $('panel').querySelectorAll('[data-meal]').forEach(b => b.onclick = e => {
+    const m = state.meals[+b.dataset.meal]; closePanel();
+    const ar = $('app').getBoundingClientRect(); $('held').style.left = (e.clientX - ar.left) + 'px'; $('held').style.top = (e.clientY - ar.top) + 'px';
+    holdMeal(m);
+  });
   $('panel').querySelectorAll('[data-food]').forEach(b => b.onclick = e => {
     const f = FOOD.find(x => x.id === b.dataset.food);
     if (state.coins < f.cost) return;
@@ -1678,27 +2484,28 @@ $('b-feed').onclick = () => {
     startHolding(f);
   });
 };
-$('b-work').onclick = () => { if (state.room !== 'bedroom') travel('bedroom', startWork); else startWork(); };
-$('b-sleep').onclick = () => { if (state.sleeping) wakeUp(); else if (state.room !== 'bedroom') travel('bedroom', goToSleep); else goToSleep(); };
-$('b-shop').onclick = () => {
-  openPanel(`<h2>Shop</h2><p class="sub">Earn coins by petting Claude and doing homework together.</p><div class="grid">` +
-    SHOP.map(s => {
-      const owned = state.owned.includes(s.id);
-      return `<div class="card"><img src="${s.img}" alt="${s.name}"><div class="name">${s.name}</div><div class="desc">${s.desc}</div>
-        <button data-buy="${s.id}" ${owned || state.coins < s.cost ? 'disabled' : ''}>${owned ? 'Owned ✓' : '🪙 ' + s.cost}</button></div>`;
-    }).join('') + `</div>`);
-  $('panel').querySelectorAll('[data-buy]').forEach(b => b.onclick = () => {
-    const s = SHOP.find(x => x.id === b.dataset.buy);
-    if (state.coins < s.cost || state.owned.includes(s.id)) return;
-    state.coins -= s.cost; state.owned.push(s.id); save(); refreshUI(); closePanel();
-    pop('🎁'); sfx.buy(); say(`a ${s.name.toLowerCase()}?! for me?`); setTempExpr('happy', 2);
-  });
-};
+$('b-work').onclick = () => goToRoom('bedroom', startWork);
+$('b-sleep').onclick = () => { if (state.sleeping) wakeUp(); else goToRoom('bedroom', goToSleep); };
+$('b-shop').onclick = () => openStore('online');
+const PAJAMAS = ['jammies', 'onesie', 'xmaspj'];
 $('b-wardrobe').onclick = () => {
-  const list = Object.keys(OUTFITS).filter(k => state.owned.includes(k));
-  openPanel(`<h2>Wardrobe</h2><p class="sub">Pick an outfit.</p><div class="grid">` +
-    list.map(k => `<div class="card ${state.outfit === k ? 'on' : ''}"><img src="${WARDROBE_IMG[k]}" alt="${OUTFITS[k].name}"><div class="name">${OUTFITS[k].name}</div>
-      <button data-wear="${k}" ${state.outfit === k ? 'disabled' : ''}>${state.outfit === k ? 'Wearing' : 'Wear'}</button></div>`).join('') + `</div>`);
+  const day = Object.keys(OUTFITS).filter(k => state.owned.includes(k) && !PAJAMAS.includes(k));
+  const pjs = PAJAMAS.filter(k => state.owned.includes(k));
+  const lockedPjs = PAJAMAS.filter(k => !state.owned.includes(k));
+  openPanel(`<h2>Wardrobe</h2><p class="sub">Pick an outfit for the day, and the pajamas he wears to bed.</p>
+    <div class="section">👕 Outfits</div><div class="grid">` +
+    day.map(k => `<div class="card ${state.outfit === k ? 'on' : ''}"><img src="${WARDROBE_IMG[k]}" alt="${OUTFITS[k].name}"><div class="name">${OUTFITS[k].name}</div>
+      <button data-wear="${k}" ${state.outfit === k ? 'disabled' : ''}>${state.outfit === k ? 'Wearing' : 'Wear'}</button></div>`).join('') + `</div>
+    <div class="section">🌙 Pajamas <span style="font-weight:500;font-size:12px;opacity:.7">he changes into these when you press Sleep</span></div><div class="grid">` +
+    pjs.map(k => `<div class="card ${state.pajama === k ? 'on' : ''}"><img src="${WARDROBE_IMG[k]}" alt="${OUTFITS[k].name}"><div class="name">${OUTFITS[k].name}</div>
+      <button data-pj="${k}" ${state.pajama === k ? 'disabled' : ''}>${state.pajama === k ? '🌙 Bedtime' : 'Use for bed'}</button>
+      <button data-wear="${k}" ${state.outfit === k ? 'disabled' : ''} style="margin-top:4px">${state.outfit === k ? 'Wearing' : 'Wear now'}</button></div>`).join('') +
+    lockedPjs.map(k => `<div class="card off"><img src="${WARDROBE_IMG[k]}" alt=""><div class="name">${OUTFITS[k].name}</div><div class="desc">buy it in the Shop</div></div>`).join('') + `</div>`);
+  $('panel').querySelectorAll('[data-pj]').forEach(b => b.onclick = () => {
+    state.pajama = b.dataset.pj; save(); sfx.click(); say(pick(['cozy choice', 'can\'t wait for bedtime', 'sleepy fit secured']), 1.8);
+    if (state.sleeping) applyOutfit(state.pajama);
+    $('b-wardrobe').onclick();
+  });
   $('panel').querySelectorAll('[data-wear]').forEach(b => b.onclick = () => {
     state.outfit = b.dataset.wear; applyOutfit(state.outfit); save(); closePanel();
     pop('✨'); say(pick(['how do I look?', 'new fit', 'very fancy'])); setTempExpr('happy', 1.5);
@@ -1719,11 +2526,14 @@ function applyDecor() {
   portholes.visible = d.theme === 'space'; rectWins.visible = d.theme !== 'space';
   brickMat.map = d.theme === 'space' ? null : brickTex; brickMat.color.set(d.theme === 'space' ? 0x9fb1ca : d.theme === 'kitty' ? 0xffc8d8 : 0xffffff); brickMat.needsUpdate = true;
   hearthMat.color.set(d.theme === 'space' ? 0x6a7a96 : 0x8f8a86);
+  kitchenTheme(d.theme);
   for (const k in themeGroups) themeGroups[k].visible = d.theme === k;
   trimMat.color.set(d.theme === 'space' ? 0x8fa1bb : d.theme === 'kitty' ? 0xf3b6c6 : 0xe2a47c);
   curtainMat.color.set(d.theme === 'space' ? 0x9fb1ca : 0xf2a7a7);
+  fdCozy.visible = d.theme !== 'space'; fdAir.visible = d.theme === 'space'; drawFrontSign(d.theme === 'space');
+  town.visible = d.theme !== 'space'; station.visible = d.theme === 'space';
   updateSky();
-  for (const k in DECOR) DECOR[k].g.visible = !!d.items[k];
+  for (const k in DECOR) DECOR[k].g.visible = !!d.items[k] && (!DECOR[k].cost || state.owned.includes('f_' + k));
   lastExpr = null;
 }
 function renderDecor() {
@@ -1735,7 +2545,8 @@ function renderDecor() {
     <div class="section">Wallpaper</div><div class="chips">${Object.entries(WALLS).map(([k, w]) => chip('wall', k, w.name, d.wall === k, w.base)).join('')}</div>
     <div class="section">Floor</div><div class="chips">${Object.entries(FLOORS).map(([k, f]) => chip('floor', k, f.name, d.floor === k, f.sw)).join('')}</div>
     <div class="section">Bed</div><div class="chips">${chip('bed', 'bed', '🛏️ Bed', d.bed === 'bed')}${chip('bed', 'crib', '🍼 Crib (baby Claude)', d.bed === 'crib')}</div>
-    <div class="section">Decorations</div><div class="chips">${Object.entries(DECOR).map(([k, o]) => chip('item', k, `${o.emoji} ${o.name}`, !!d.items[k])).join('')}</div>`, true);
+    <div class="section">Decorations</div><div class="chips">${Object.entries(DECOR).filter(([k, o]) => !o.cost || state.owned.includes('f_' + k)).map(([k, o]) => chip('item', k, `${o.emoji} ${o.name}`, !!d.items[k])).join('')}</div>
+    ${Object.values(DECOR).some(o => o.cost && !state.owned.includes('f_' + o.id)) ? '<p class="sub">More furniture at the mall in town 🛍️</p>' : ''}`, true);
   $('panel').scrollTop = keep;
   const bind = (attr, fn) => $('panel').querySelectorAll(`[data-${attr}]`).forEach(b => b.onclick = () => { fn(b.dataset[attr]); applyDecor(); save(); renderDecor(); });
   bind('theme', k => {
@@ -1777,8 +2588,18 @@ canvas.addEventListener('pointerup', e => {
   if (!hit) {
     const d = clickedDecoration();
     if (d && d.id === 'door') { goThroughDoor(); return; }
+    if (d && d.id === 'kdoor') { goThroughDoor('kitchen'); return; }
+    if (d && d.id === 'front') { goThroughDoor('front'); return; }
+    if (d && d.id === 'home') { goThroughDoor('home'); return; }
+    if (d && d.id === 'shop') { openStore(d.arg); if (mode === 'free' || mode === 'activity') startActivity('shopvisit', true, d.arg); return; }
+    if (d && d.id === 'npc') { greetNPC(d.arg); return; }
+    if (d && d.id === 'timeout') { sendToTimeout(); return; }
+    if (d && d.id === 'fridge') { openStorage('fridge'); if (mode === 'free') startActivity('fridgepeek', true); return; }
+    if (d && d.id === 'pantry') { openStorage('pantry'); return; }
+    if (d && d.id === 'cookbook') { openCookbook(); return; }
+    if (d && d.id === 'ktable') { if (mode === 'free' || mode === 'activity') startActivity('ktable', true); return; }
     if (d && d.id === 'shellcase') { openShells(); if (mode === 'free') startActivity('shells', true); return; }
-    if (d && d.id === 'aquarium') { feedFish(); popAt(v3(5.05, 2.2, 0.7), '🍤'); if (mode === 'free') startActivity('fish', true); return; }
+    if (d && d.id === 'aquarium') { if (mode === 'free' || mode === 'activity') { if (act) stopActivity(); startActivity('fish', true, 'feed'); } else { feedFish(); popAt(v3(5.05, 2.2, 0.7), '🍤'); } return; }
     if (d && d.id === 'tvset') {
       setTV(!tvOn); sfx.click();
       if (tvOn && mode === 'free') startActivity('tv', true);
@@ -1792,8 +2613,9 @@ canvas.addEventListener('pointerup', e => {
   if (isBusy()) { say('shh, I\'m writing!', 1.5); return; }
   if (clock.elapsedTime - lastPet < 0.5) return;
   lastPet = clock.elapsedTime;
-  state.fun = clamp(state.fun + 4, 0, 100); state.coins += 1;
+  state.fun = clamp(state.fun + 4, 0, statMax()); state.coins += 1;
   if (mode !== 'activity') { hopT = 0.35; target = null; waitUntil = clock.elapsedTime + 2; }
+  gainXP(1);
   setTempExpr('happy', 1.4); pop(pick(['💛', '✨', '🧡', '♪'])); say(pick(LINES.pet), 2); sfx.chirp(rand(0.9, 1.2));
   save(); refreshUI();
 });
@@ -1845,7 +2667,7 @@ function startDangle() {
   swing.x = swing.z = swing.vx = swing.vz = 0;
   dragYaw = claude.rotation.y; claude.rotation.set(0, dragYaw, 0);
   $('app').classList.add('dragging'); $('app').classList.remove('pet');
-  state.fun = clamp(state.fun + 3, 0, 100);
+  state.fun = clamp(state.fun + 3, 0, statMax());
   say(pick(['whoa!', 'hey!', 'up we go!', 'eep!']), 1.4); setTempExpr('wow', 1.2); sfx.chirp(1.3); refreshUI();
 }
 function dropClaude() {
@@ -1890,7 +2712,8 @@ function updateDangle(dt, t) {
 function updateFall(dt, t) {
   fallVel.y -= 20 * dt;
   claude.position.addScaledVector(fallVel, dt);
-  claude.position.x = clamp(claude.position.x, -5.2, 5.2); claude.position.z = clamp(claude.position.z, -5.2, 5.2);
+  const out = state.room === 'outside';
+  claude.position.x = clamp(claude.position.x, out ? -5.5 : -5.2, out ? 8 : 5.2); claude.position.z = clamp(claude.position.z, out ? -4.2 : -5.2, out ? 6.5 : 5.2);
   // straighten up while falling
   swing.x *= Math.max(0, 1 - dt * 6); swing.z *= Math.max(0, 1 - dt * 6);
   eul.set(-swing.z, 0, swing.x); tiltQ.setFromEuler(eul); yawQ.setFromAxisAngle(UP, dragYaw);
@@ -1911,7 +2734,7 @@ function updateFall(dt, t) {
     sfx.thud(0); if (impact > 9) sfx.oof();
     if (shake > 3) hurt(6); else if (impact > 9) hurt(4);
     if (state.crashed) { shake = 0; save(); refreshUI(); return; }
-    if (shake > 3) { setTempExpr('dizzy', 3); say(pick(['everything is spinning…', 'which way is up?', 'blehh… again!']), 2.5); state.fun = clamp(state.fun + 4, 0, 100); }
+    if (shake > 3) { setTempExpr('dizzy', 3); say(pick(['everything is spinning…', 'which way is up?', 'blehh… again!']), 2.5); state.fun = clamp(state.fun + 4, 0, statMax()); }
     else if (impact > 9) { setTempExpr('sad', 1.5); say(pick(['oof!', 'ouch, my screen!', 'ten out of ten landing']), 2); }
     else { setTempExpr('happy', 1.5); say(pick(['again!', 'that was fun!', 'safe landing!']), 1.8); }
     shake = 0; save(); refreshUI();
@@ -1922,7 +2745,7 @@ function updateFall(dt, t) {
 let act = null;
 const v3 = (x, y, z) => new THREE.Vector3(x, y, z);
 function seatPose(h, yaw) {
-  claude.position.y = h - 0.56; claude.rotation.set(0, yaw, 0);
+  claude.position.y = h - 0.56 * claude.scale.y; claude.rotation.set(0, yaw, 0);
   legs.forEach(l => l.pivot.rotation.x = -Math.PI / 2);
   arms.forEach(a => { a.pivot.rotation.x = -0.35; a.pivot.rotation.z = 0.35 * a.s; });
   bodyPivot.position.y = 0;
@@ -1961,14 +2784,14 @@ const ACTIVITIES = {
       if (petCat) petCat.userData.tail.rotation.z = 1.5 + Math.sin(t * 6) * 0.4;
       if (t > (act.nextFx || 0)) { act.nextFx = t + 1.1; sfx.purr(); popAt(DECOR.cat.g.position.clone().add(v3(0, 1.3, 0)), pick(['💗', '♪', '💤'])); }
     },
-    end() { say(pick(['the kitty likes me!', 'purr purr', 'best cat']), 2); state.fun = clamp(state.fun + 6, 0, 100); },
+    end() { say(pick(['the kitty likes me!', 'purr purr', 'best cat']), 2); state.fun = clamp(state.fun + 6, 0, statMax()); },
   },
   beanbag: {
     ok: () => DECOR.beanbag.g.visible, say: ['beanbag time', 'flop!', 'gonna relax a bit'],
     spot: () => v3(-3.55, 0, 2.5), dur: [9, 14], exit: () => v3(-3.55, 0, 2.5),
     begin() { seatPose(0.82, Math.PI / 2); claude.position.set(-4.45, claude.position.y, 2.5); sfx.plop(); DECOR.beanbag.g.userData.bag.scale.y = 0.42; say(pick(['ahh, comfy', 'so squishy', 'five minutes of rest']), 2); setTempExpr('happy', 2); },
     update(dt, t) { seatPose(0.82, Math.PI / 2); head.rotation.z = Math.sin(t * 0.8) * 0.06; arms.forEach(a => a.pivot.rotation.z = 0.7 * a.s); },
-    end() { DECOR.beanbag.g.userData.bag.scale.y = 0.5; state.energy = clamp(state.energy + 6, 0, 100); },
+    end() { DECOR.beanbag.g.userData.bag.scale.y = 0.5; state.energy = clamp(state.energy + 6, 0, statMax()); },
   },
   armchair: {
     ok: () => state.decor.theme === 'kitty', say: ['armchair time', 'my comfy chair'],
@@ -1979,7 +2802,7 @@ const ACTIVITIES = {
       say(pick(['so fancy', 'ahh, pink and soft', 'me and stuffed kitty']), 2);
     },
     update(dt, t) { seatPose(0.72, chairYaw()); hugPose(t); head.rotation.z = Math.sin(t * 0.8) * 0.06; },
-    end() { hugEnd(); bodyPivot.rotation.z = 0; state.energy = clamp(state.energy + 6, 0, 100); },
+    end() { hugEnd(); bodyPivot.rotation.z = 0; state.energy = clamp(state.energy + 6, 0, statMax()); },
   },
   duck: {
     ok: () => DECOR.ducks.g.visible, say: ['duck!', 'squeak time'],
@@ -1992,17 +2815,17 @@ const ACTIVITIES = {
       bigDuck.scale.set(2.6, 2.6 * (k > 0.35 && k < 0.6 ? 0.72 : 1), 2.6);
       if (k > 0.35 && act.squeaks < Math.floor(t - act.t0) + 1) { act.squeaks++; sfx.squeak(); popAt(bigDuck.position.clone().add(v3(0, 1, 0)), pick(['💛', '♪', '✨'])); setTempExpr('happy', 0.8); }
     },
-    end() { bigDuck.scale.setScalar(2.6); say(pick(['hehe, squeaky', 'the duck agrees with me', 'quack']), 2); state.fun = clamp(state.fun + 5, 0, 100); },
+    end() { bigDuck.scale.setScalar(2.6); say(pick(['hehe, squeaky', 'the duck agrees with me', 'quack']), 2); state.fun = clamp(state.fun + 5, 0, statMax()); },
   },
   toys: {
     ok: () => DECOR.toys.g.visible && mode !== 'game', say: ['blocks!', 'let\'s build something', 'construction time'],
     spot: () => v3(0.2, 0, 1.7), look: () => DECOR.toys.g.position.clone().add(v3(0.2, 0, 0.2)), dur: [11, 11],
     begin() {
       act.moves = []; act.stacked = 0; act.next = act.t0 + 0.6; act.knocked = false;
-      claude.position.y = -0.44; legs.forEach(l => l.pivot.rotation.x = -Math.PI / 2);
+      claude.position.y = -0.44 * claude.scale.y; legs.forEach(l => l.pivot.rotation.x = -Math.PI / 2);
     },
     update(dt, t) {
-      claude.position.y = -0.44; legs.forEach(l => l.pivot.rotation.x = -Math.PI / 2);
+      claude.position.y = -0.44 * claude.scale.y; legs.forEach(l => l.pivot.rotation.x = -Math.PI / 2);
       head.rotation.x = 0.2;
       arms.forEach((a, i) => { a.pivot.rotation.x = -1.0 + Math.sin(t * 4 + i) * 0.2; a.pivot.rotation.z = 0.25 * a.s; });
       if (!act.knocked && act.stacked < toyBlocks.length && t > act.next) {
@@ -2020,7 +2843,7 @@ const ACTIVITIES = {
         if (k >= 1) { act.moves.splice(i, 1); if (!m.arc) sfx.thud(0); }
       }
     },
-    end() { toyBlocks.forEach(b => { b.position.copy(b.userData.home); b.rotation.y = b.userData.homeRot; }); say(pick(['that was a great tower', 'architect Claude', 'again later!']), 2); state.fun = clamp(state.fun + 8, 0, 100); },
+    end() { toyBlocks.forEach(b => { b.position.copy(b.userData.home); b.rotation.y = b.userData.homeRot; }); say(pick(['that was a great tower', 'architect Claude', 'again later!']), 2); state.fun = clamp(state.fun + 8, 0, statMax()); },
   },
   plush: {
     ok: () => PLUSHES.some(p => p.ok()), say: ['hug time!', 'come here, little guy', 'plushie!!'],
@@ -2028,14 +2851,14 @@ const ACTIVITIES = {
     look: () => act.lookAt, faceCam: true, dur: [5, 7],
     begin() { hugStart(act.target); sfx.chirp(1.1); setTempExpr('happy', 99); say(pick(['so soft!', `I love you, ${act.target.name.toLowerCase()}`, 'squish']), 2); },
     update(dt, t) { hugPose(t); head.rotation.x = 0.1; },
-    end() { hugEnd(); bodyPivot.rotation.z = 0; tempExpr = null; state.fun = clamp(state.fun + 6, 0, 100); },
+    end() { hugEnd(); bodyPivot.rotation.z = 0; tempExpr = null; state.fun = clamp(state.fun + 6, 0, statMax()); },
   },
   floor: {
     ok: () => true, say: null,
     spot: () => claude.position.clone(), look: () => camera.position, dur: [7, 11],
-    begin() { claude.position.y = -0.44; say(pick(['sitting break', 'just vibing', 'floor time']), 2); },
+    begin() { claude.position.y = -0.44 * claude.scale.y; say(pick(['sitting break', 'just vibing', 'floor time']), 2); },
     update(dt, t) {
-      claude.position.y = -0.44; legs.forEach(l => l.pivot.rotation.x = -Math.PI / 2);
+      claude.position.y = -0.44 * claude.scale.y; legs.forEach(l => l.pivot.rotation.x = -Math.PI / 2);
       arms.forEach(a => { a.pivot.rotation.x = -0.5; a.pivot.rotation.z = 0.3 * a.s; });
       head.rotation.z = Math.sin(t * 2) * 0.1; bodyPivot.position.y = 0;
       if (t > (act.nextFx || act.t0 + 1)) { act.nextFx = t + 2.2; sfx.hum(); popAt(claude.position.clone().add(v3(0, 2.9, 0)), '♪'); }
@@ -2049,6 +2872,7 @@ function startActivity(id, fromClick = false, arg = null) {
   if (mode === 'activity') stopActivity(); else if (mode !== 'free') return false;
   mode = 'activity'; target = null; hopT = 0;
   act = { id, A, phase: 'walk', deadline: clock.elapsedTime + 10 };
+  act.arg = arg;
   if (id === 'plush') { act.target = arg || pick(PLUSHES.filter(p => p.ok())); act.lookAt = act.target.obj.getWorldPosition(new THREE.Vector3()); }
   act.spot = A.spot();
   if (A.say && (fromClick || Math.random() < 0.6)) say(pick(A.say), 1.8);
@@ -2078,14 +2902,34 @@ function updateActivity(dt, t) {
   return false;
 }
 function pickActivity() {
-  const ids = Object.keys(ACTIVITIES).filter(k => inRoom(k) && ACTIVITIES[k].ok());
+  const ids = Object.keys(ACTIVITIES).filter(k => inRoom(k) && !ACTIVITIES[k].noAuto && ACTIVITIES[k].ok());
   if (state.health < 30 || state.energy < 25) return 'floor';
   return pick(ids);
 }
 // which decoration did you click?
 function clickedDecoration() {
+  if (state.room === 'outside') {
+    const O = OUT();
+    if (ray.intersectObject(O.home, true).length) return { id: 'home' };
+    for (const k in O.shops) if (ray.intersectObject(O.shops[k], true).length) return { id: 'shop', arg: k };
+    if (ray.intersectObject(O.cafeTable, true).length || ray.intersectObject(O.cafeChair, true).length) return { id: 'shop', arg: 'cafe' };
+    for (const n of npcs) if (n.scene3.visible && n.g.visible && ray.intersectObject(n.g, true).length) return { id: 'npc', arg: n };
+    if (ray.intersectObject(O.centre, true).length) return { id: 'fountain' };
+    for (const b of O.benches) if (ray.intersectObject(b, true).length) return { id: 'bench', arg: b };
+    return null;
+  }
   if (ray.intersectObject(door, true).length) return { id: 'door' };
+  if (state.room === 'kitchen') {
+    if (ray.intersectObject(fridge, true).length) return { id: 'fridge' };
+    if (ray.intersectObject(pantry, true).length) return { id: 'pantry' };
+    if (ray.intersectObject(stove, true).length || ray.intersectObject(cookbook, true).length) return { id: 'cookbook' };
+    if (ray.intersectObject(ktable, true).length) return { id: 'ktable' };
+    return null;
+  }
   if (state.room === 'living') {
+    if (ray.intersectObject(kitchenDoor, true).length) return { id: 'kdoor' };
+    if (ray.intersectObject(frontDoor, true).length) return { id: 'front' };
+    if (ray.intersectObject(timeout, true).length || ray.intersectObject(toSign, true).length) return { id: 'timeout' };
     if (ray.intersectObject(tv, true).length) return { id: 'tvset' };
     if (ray.intersectObject(couch, true).length) return { id: 'tv' };
     if (ray.intersectObject(consoleBox, true).length || ray.intersectObject(pad, true).length) return { id: 'console' };
@@ -2106,33 +2950,63 @@ function clickedDecoration() {
 
 // ---------- moving between rooms ----------
 let afterTravel = null;
-function travel(dest, after) {
+const FRONT_ARR = { x: -3.3, z: -5.0, yaw: 0, toX: -3.3, toZ: -3.9 }, HOME_ARR = { x: -5.85, z: 1.2, yaw: Math.PI / 2, toX: -4.4, toZ: 1.4 };
+const leftArr = z => ({ x: -4.9, z, yaw: Math.PI / 2, toX: -3.4, toZ: z + (z > 2 ? -0.4 : 0.4) });
+function travel(dest, after, arrive = DOOR_Z) {
+  const A = typeof arrive === 'number' ? leftArr(arrive) : arrive;
   if (mode === 'traveling') return;
   stopActivity(); if (held) dropHeld(true);
   mode = 'traveling'; target = null; afterTravel = after || null; refreshUI();
   $('fade').classList.add('on'); sfx.click();
   setTimeout(() => {
     setRoom(dest); resetPose();
-    claude.position.set(-4.9, 0, DOOR_Z); claude.rotation.set(0, Math.PI / 2, 0);
+    claude.position.set(A.x, 0, A.z); claude.rotation.set(0, A.yaw, 0);
     tone('triangle', 520, 520, 0.1, 0.1); tone('triangle', 660, 660, 0.12, 0.1, 0.1); // door chime
     setTimeout(() => {
-      $('fade').classList.remove('on'); mode = 'free'; target = new THREE.Vector3(-3.4, 0, DOOR_Z + 0.4); waitUntil = 0;
+      $('fade').classList.remove('on'); mode = 'free'; target = new THREE.Vector3(A.toX, 0, A.toZ); waitUntil = 0;
       save(); refreshUI();
       if (afterTravel) { const f = afterTravel; afterTravel = null; f(); }
-      else say(dest === 'living' ? pick(['living room time!', 'ooh, the couch', 'hi living room']) : pick(['back in my room', 'home base!']), 2);
+      else if (dest === 'outside') say(state.decor.theme === 'space' ? pick(['the station is so big!', 'hi robots!', 'zero-g café, here I come']) : pick(['fresh air!', 'town trip!', 'look, people!']), 2.2);
+      else say(dest === 'living' ? pick(['living room time!', 'ooh, the couch', 'hi living room']) : dest === 'kitchen' ? pick(['kitchen time!', 'something smells good', 'snack o\'clock?']) : pick(['back in my room', 'home base!']), 2);
     }, 350);
   }, 320);
 }
-function goThroughDoor() {
+// which door leads where: [where to walk to, destination room, where he comes out]
+const DOOR_WALK = { left: z => v3(-5.0, 0, z), front: () => v3(-3.3, 0, -5.1), home: () => v3(-5.85, 0, 1.2) };
+function arriveFor(from, to) {
+  if (to === 'outside') return HOME_ARR;
+  if (to === 'living' && from === 'outside') return FRONT_ARR;
+  if (to === 'living' && from === 'kitchen') return KDOOR_Z;
+  return DOOR_Z;
+}
+function doorRoute(which) {
+  const r = state.room;
+  if (r === 'outside') return { walk: DOOR_WALK.home(), dest: 'living', arrive: FRONT_ARR };
+  if (r === 'bedroom') return { walk: DOOR_WALK.left(DOOR_Z), dest: 'living', arrive: DOOR_Z };
+  if (r === 'kitchen') return { walk: DOOR_WALK.left(DOOR_Z), dest: 'living', arrive: KDOOR_Z };
+  if (which === 'kitchen') return { walk: DOOR_WALK.left(KDOOR_Z), dest: 'kitchen', arrive: DOOR_Z };
+  if (which === 'front') return { walk: DOOR_WALK.front(), dest: 'outside', arrive: HOME_ARR };
+  return { walk: DOOR_WALK.left(DOOR_Z), dest: 'bedroom', arrive: DOOR_Z };
+}
+let doorRouteNow = null;
+function goThroughDoor(which = 'main') {
   if (mode !== 'free' && mode !== 'activity') { say('busy right now!', 1.4); return; }
   if (state.sleeping || state.crashed) return;
-  stopActivity(); mode = 'toDoor'; target = null; doorDeadline = clock.elapsedTime + 9; refreshUI();
+  stopActivity(); doorRouteNow = doorRoute(which); mode = 'toDoor'; target = null; doorDeadline = clock.elapsedTime + 9; refreshUI();
+}
+// go somewhere from anywhere (used by Sleep/Homework/Cook buttons)
+function goToRoom(r, after) { // every room connects through the living room
+  const cur = state.room;
+  if (cur === r) { after && after(); return; }
+  const hop = (to, then) => travel(to, then, arriveFor(state.room, to));
+  if (cur !== 'living' && r !== 'living') hop('living', () => hop(r, after));
+  else hop(r, after);
 }
 let doorDeadline = 0;
 const ACTIVITY_ROOM = { cat: 'bedroom', beanbag: 'bedroom', armchair: 'bedroom', duck: 'bedroom', toys: 'bedroom', plush: 'bedroom', shells: 'bedroom', tv: 'living', window: 'living', console: 'living', fish: 'living', fire: 'living' };
 const inRoom = id => !ACTIVITY_ROOM[id] || ACTIVITY_ROOM[id] === state.room;
 let tvByClaude = false;
-const WIN_SPOTS = () => state.decor.theme === 'space' ? [v3(-3.5, 0, -4.9)] : [v3(-3.4, 0, -4.9)];
+const WIN_SPOTS = () => [v3(0.5, 0, -4.45)];
 Object.assign(ACTIVITIES, {
   tv: {
     ok: () => true, say: ['TV time!', 'what\'s on?', 'couch time'],
@@ -2152,7 +3026,7 @@ Object.assign(ACTIVITIES, {
         setTempExpr(pick(['happy', 'wow']), 1.5); sfx.chirp(rand(0.9, 1.2));
       }
     },
-    end() { if (tvByClaude) setTV(false); state.fun = clamp(state.fun + 8, 0, 100); state.energy = clamp(state.energy + 4, 0, 100); },
+    end() { if (tvByClaude) setTV(false); state.fun = clamp(state.fun + 8, 0, statMax()); state.energy = clamp(state.energy + 4, 0, statMax()); },
   },
   window: {
     ok: () => true, say: ['let me look outside', 'what\'s out there?'],
@@ -2162,7 +3036,7 @@ Object.assign(ACTIVITIES, {
       say(state.decor.theme === 'space' ? pick(['I can see a planet!', 'hi, space', 'is that Saturn?']) : night ? pick(['so many stars', 'the moon is out', 'sleepy sky']) : pick(['nice view', 'a bird!', 'the weather looks great']), 2.5);
     },
     update(dt, t) { arms.forEach((a, i) => { a.pivot.rotation.x = -1.5 + Math.sin(t * 2 + i) * 0.05; a.pivot.rotation.z = 0.35 * a.s; }); head.rotation.x = -0.15; head.rotation.z = Math.sin(t * 1.2) * 0.08; },
-    end() { state.fun = clamp(state.fun + 3, 0, 100); },
+    end() { state.fun = clamp(state.fun + 3, 0, statMax()); },
   },
 });
 
@@ -2171,20 +3045,20 @@ Object.assign(ACTIVITIES, {
     ok: () => true, say: ['game time!', 'one more level…', 'I\'m gonna win this time'],
     spot: () => v3(2.15, 0, -4.05), look: () => v3(0.5, 0, -5.5), dur: [11, 13],
     begin() {
-      claude.position.y = -0.44; legs.forEach(l => l.pivot.rotation.x = -Math.PI / 2);
+      claude.position.y = -0.24; legs.forEach(l => l.pivot.rotation.x = -Math.PI / 2);
       bodyPivot.add(pad); pad.position.set(0, 0.62, 0.55); pad.rotation.set(0.5, 0, 0); // controller in his hands
       tvGame = { t0: clock.elapsedTime, dur: act.until - clock.elapsedTime, result: Math.random() < 0.6 ? 'win' : 'lose' };
       act.cheered = false; sfx.beep();
     },
     update(dt, t) {
-      claude.position.y = -0.44; legs.forEach(l => l.pivot.rotation.x = -Math.PI / 2);
+      claude.position.y = -0.24; legs.forEach(l => l.pivot.rotation.x = -Math.PI / 2);
       arms.forEach((a, i) => { a.pivot.rotation.x = -0.9 + Math.sin(t * 18 + i * 2) * 0.06; a.pivot.rotation.z = -0.1 * a.s; });
       head.rotation.x = -0.12; bodyPivot.rotation.z = Math.sin(t * 3) * 0.05;
       if (Math.random() < dt * 2.5) sfx.beep();
       if (!act.cheered && t > act.until - 1.5) {
         act.cheered = true;
-        if (tvGame.result === 'win') { say(pick(['YES! I WON!', 'new high score!!', 'gg ez']), 2); setTempExpr('happy', 2); sfx.fanfare(); state.fun = clamp(state.fun + 10, 0, 100); }
-        else { say(pick(['nooo, so close…', 'that jump was impossible', 'the controller lagged!']), 2); setTempExpr('sad', 2); sfx.error(); state.fun = clamp(state.fun + 4, 0, 100); }
+        if (tvGame.result === 'win') { say(pick(['YES! I WON!', 'new high score!!', 'gg ez']), 2); setTempExpr('happy', 2); sfx.fanfare(); state.fun = clamp(state.fun + 10, 0, statMax()); }
+        else { say(pick(['nooo, so close…', 'that jump was impossible', 'the controller lagged!']), 2); setTempExpr('sad', 2); sfx.error(); state.fun = clamp(state.fun + 4, 0, statMax()); }
       }
     },
     end() { tvGame = null; living.add(pad); pad.position.copy(padHome.pos); pad.rotation.copy(padHome.rot); bodyPivot.rotation.z = 0; drawTV(clock.elapsedTime); },
@@ -2192,27 +3066,31 @@ Object.assign(ACTIVITIES, {
   fish: {
     ok: () => true, say: ['fishies!', 'let me check on the fish', 'hi fish friends'],
     spot: () => v3(3.85, 0, 0.7), look: () => v3(6, 0, 0.7), dur: [6, 8],
-    begin() { say(pick(['hi fishies', 'that one is named Byte', 'blub blub']), 2); setTempExpr('wow', 1.5); },
+    begin() {
+      if (act.arg === 'feed') { feedFish(); popAt(v3(5.05, 2.2, 0.7), '🍤'); say(pick(['dinner time, fishies!', 'here you go, Byte!', 'eat up!']), 2); state.fun = clamp(state.fun + 3, 0, statMax()); }
+      else say(pick(['hi fishies', 'that one is named Byte', 'blub blub']), 2);
+      setTempExpr('wow', 1.5);
+    },
     update(dt, t) {
       arms.forEach((a, i) => { a.pivot.rotation.x = -1.7; a.pivot.rotation.z = (0.55 + Math.sin(t * 2 + i) * 0.05) * a.s; });
       bodyPivot.rotation.x = 0.12; head.rotation.z = Math.sin(t * 1.5) * 0.06;
       if (t > (act.nextFx || act.t0 + 1.5)) { act.nextFx = t + rand(1.6, 2.4); popAt(v3(4.6, 2.3, 0.7), pick(['🐟', '🐠', '💙', '🫧'])); if (Math.random() < 0.4) setTempExpr('happy', 1); }
     },
-    end() { bodyPivot.rotation.x = 0; state.fun = clamp(state.fun + 5, 0, 100); },
+    end() { bodyPivot.rotation.x = 0; state.fun = clamp(state.fun + 5, 0, statMax()); },
   },
   fire: {
     ok: () => true, say: ['warming up', 'cozy time', 'by the fire'],
     spot: () => v3(3.7, 0, -4.05), look: () => v3(3.7, 0, -6), dur: [8, 12],
     begin() {
-      claude.position.y = -0.44; legs.forEach(l => l.pivot.rotation.x = -Math.PI / 2);
+      claude.position.y = -0.44 * claude.scale.y; legs.forEach(l => l.pivot.rotation.x = -Math.PI / 2);
       say(state.decor.theme === 'space' ? pick(['the reactor hums so nicely', 'warm cosmic glow']) : pick(['toasty~', 'so warm', 'crackle crackle']), 2);
     },
     update(dt, t) {
-      claude.position.y = -0.44; legs.forEach(l => l.pivot.rotation.x = -Math.PI / 2);
+      claude.position.y = -0.44 * claude.scale.y; legs.forEach(l => l.pivot.rotation.x = -Math.PI / 2);
       arms.forEach((a, i) => { a.pivot.rotation.x = -1.35 + Math.sin(t * 1.5 + i) * 0.05; a.pivot.rotation.z = 0.2 * a.s; });
       head.rotation.z = Math.sin(t * 0.9) * 0.07;
     },
-    end() { state.energy = clamp(state.energy + 6, 0, 100); state.health = clamp(state.health + 3, 0, 100); },
+    end() { state.energy = clamp(state.energy + 6, 0, statMax()); state.health = clamp(state.health + 3, 0, statMax()); },
   },
   shells: {
     ok: () => true, say: ['let me look at my shells', 'my collection…'],
@@ -2222,6 +3100,414 @@ Object.assign(ACTIVITIES, {
     end() { bodyPivot.rotation.z = 0; },
   },
 });
+
+// ---------- ingredients, groceries, cooking ----------
+const INGREDIENTS = {
+  tomato: { e: '🍅', name: 'Tomato', where: 'fridge', price: 3 }, cheese: { e: '🧀', name: 'Cheese', where: 'fridge', price: 4 },
+  pepperoni: { e: '🍖', name: 'Pepperoni', where: 'fridge', price: 5 }, egg: { e: '🥚', name: 'Egg', where: 'fridge', price: 2 },
+  milk: { e: '🥛', name: 'Milk', where: 'fridge', price: 3 }, butter: { e: '🧈', name: 'Butter', where: 'fridge', price: 3 },
+  fish: { e: '🐟', name: 'Fish', where: 'fridge', price: 6 }, lettuce: { e: '🥬', name: 'Lettuce', where: 'fridge', price: 2 },
+  strawberry: { e: '🍓', name: 'Strawberry', where: 'fridge', price: 3 },
+  flour: { e: '🌾', name: 'Flour', where: 'pantry', price: 2 }, sugar: { e: '🍬', name: 'Sugar', where: 'pantry', price: 2 },
+  rice: { e: '🍚', name: 'Rice', where: 'pantry', price: 3 }, chocolate: { e: '🍫', name: 'Chocolate', where: 'pantry', price: 4 },
+  bread: { e: '🍞', name: 'Bread', where: 'pantry', price: 3 }, seaweed: { e: '🌿', name: 'Seaweed', where: 'pantry', price: 3 },
+};
+const RECIPES = [
+  { id: 'pizza', e: '🍕', name: 'Pepperoni pizza', need: { flour: 2, tomato: 3, pepperoni: 1, cheese: 1 }, step: 'bake', fx: { hunger: 60, fun: 15 } },
+  { id: 'pancakes', e: '🥞', name: 'Pancakes', need: { flour: 1, egg: 1, milk: 1, butter: 1 }, step: 'flip', fx: { hunger: 40, fun: 10 } },
+  { id: 'omelette', e: '🍳', name: 'Omelette', need: { egg: 2, cheese: 1, butter: 1 }, step: 'flip', fx: { hunger: 35, health: 5 } },
+  { id: 'grilledcheese', e: '🥪', name: 'Grilled cheese', need: { bread: 2, cheese: 1, butter: 1 }, step: 'flip', fx: { hunger: 35, fun: 5 } },
+  { id: 'salad', e: '🥗', name: 'Salad', need: { lettuce: 2, tomato: 1, cheese: 1 }, step: 'chop', fx: { hunger: 25, health: 12 } },
+  { id: 'sushi', e: '🍣', name: 'Homemade sushi', need: { rice: 2, fish: 1, seaweed: 1 }, step: 'roll', fx: { hunger: 45, health: 8 } },
+  { id: 'onigiri', e: '🍙', name: 'Onigiri', need: { rice: 1, seaweed: 1 }, step: 'roll', fx: { hunger: 25, fun: 5 } },
+  { id: 'cake', e: '🎂', name: 'Chocolate cake', need: { flour: 2, sugar: 1, egg: 2, chocolate: 1, butter: 1 }, step: 'bake', fx: { hunger: 40, fun: 30 } },
+  { id: 'milkshake', e: '🥤', name: 'Strawberry milkshake', need: { strawberry: 2, milk: 1, sugar: 1 }, step: 'blend', fx: { hunger: 20, fun: 20, energy: 10 } },
+];
+const STEPS = {
+  bake: { verb: 'Bake', msg: 'Take it out of the oven when the needle is in the green!', hits: 1, speed: 0.55, great: 0.12, ok: 0.26 },
+  flip: { verb: 'Flip', msg: 'Flip it when the needle hits the green. Twice!', hits: 2, speed: 0.8, great: 0.12, ok: 0.26 },
+  roll: { verb: 'Roll', msg: 'Roll it tight: hit the green zone twice!', hits: 2, speed: 0.75, great: 0.1, ok: 0.22 },
+  chop: { verb: 'Chop', msg: 'Chop chop! Hit the green zone five times.', hits: 5, speed: 1.15, great: 0.14, ok: 0.28 },
+  blend: { verb: 'Blend', msg: 'Hold the button to blend, let go in the green.', hits: 1, hold: true, speed: 0.4, great: 0.1, ok: 0.22 },
+};
+if (!state.ingredients) state.ingredients = { flour: 3, egg: 4, milk: 2, butter: 2, tomato: 3, lettuce: 2, cheese: 2, bread: 2 };
+if (!state.meals) state.meals = [];
+const have = k => state.ingredients[k] || 0;
+const canCook = r => Object.entries(r.need).every(([k, n]) => have(k) >= n);
+function noteLines(where) { return Object.entries(INGREDIENTS).filter(([k, v]) => v.where === where); }
+function drawStorageNotes() {
+  [[fridgeNoteTex, 'fridge', 'In the fridge'], [pantryNoteTex, 'pantry', 'Pantry']].forEach(([tex, where, title]) => {
+    const c = tex.image.getContext('2d');
+    c.fillStyle = '#fffdf3'; c.fillRect(0, 0, 256, 320); c.fillStyle = '#9fd3f5'; for (let y = 64; y < 320; y += 28) c.fillRect(10, y, 236, 2);
+    c.fillStyle = '#d9643f'; c.font = 'bold 26px sans-serif'; c.fillText(title, 14, 40);
+    c.font = '20px sans-serif'; c.fillStyle = '#3a2622';
+    noteLines(where).forEach(([k, v], i) => c.fillText(`${v.e} ${v.name}  x${have(k)}`, 16, 86 + i * 28));
+    tex.needsUpdate = true;
+  });
+}
+drawStorageNotes();
+function ingredientCards(list, buy) {
+  return list.map(([k, v]) => `<div class="card"><div class="big" style="font-size:40px;line-height:70px;height:70px">${v.e}</div><div class="name">${v.name}</div>
+    <div class="desc">you have ${have(k)}</div>${buy ? `<button data-ing="${k}" ${state.coins < v.price ? 'disabled' : ''}>🪙 ${v.price}</button>` : ''}</div>`).join('');
+}
+function openStorage(where) {
+  openPanel(`<h2>${where === 'fridge' ? '🧊 Fridge' : '🥫 Pantry'}</h2><p class="sub">${where === 'fridge' ? 'Cold stuff.' : 'Dry stuff.'} Buy more at the supermarket in town (or the Shop). Meals you cooked: ${state.meals.length}</p>
+    <div class="grid">${ingredientCards(noteLines(where), false)}</div><button id="toBook" style="margin-top:12px">📖 Open cookbook</button>`);
+  $('toBook').onclick = openCookbook;
+}
+function openCookbook() {
+  openPanel(`<h2>📖 Cookbook</h2><p class="sub">Pick a recipe. Green = you have enough, red = you need more.</p><div class="grid">` +
+    RECIPES.map(r => `<div class="card ${canCook(r) ? '' : 'off'}"><div class="big">${r.e}</div><div class="name">${r.name}</div>
+      <div class="desc">${Object.entries(r.need).map(([k, n]) => `<span class="need ${have(k) >= n ? '' : 'miss'}">${INGREDIENTS[k].e} ${have(k)}/${n}</span>`).join('')}</div>
+      <button data-cook="${r.id}" ${canCook(r) ? '' : 'disabled'}>${STEPS[r.step].verb} it!</button></div>`).join('') + `</div>`);
+  $('panel').querySelectorAll('[data-cook]').forEach(b => b.onclick = () => { closePanel(); goToRoom('kitchen', () => startCooking(RECIPES.find(r => r.id === b.dataset.cook))); });
+}
+
+// the cooking minigame
+let cook = null;
+const STOVE_SPOT = v3(0.65, 0, -4.35);
+function startCooking(r) {
+  if (!canCook(r) || state.sleeping || state.crashed) return;
+  stopActivity(); if (held) dropHeld(true);
+  for (const [k, n] of Object.entries(r.need)) state.ingredients[k] -= n; // used up (refunded if you stop early)
+  drawStorageNotes();
+  const chips = [];
+  for (const [k, n] of Object.entries(r.need)) for (let i = 0; i < n; i++) chips.push({ k, good: true });
+  const others = Object.keys(INGREDIENTS).filter(k => !r.need[k]);
+  for (let i = 0; i < 3; i++) chips.push({ k: pick(others), good: false });
+  chips.sort(() => Math.random() - 0.5);
+  cook = { r, phase: 'walk', chips, mistakes: 0, hits: 0, score: 0, pos: 0, dir: 1, fill: 0, holding: false, zone: 0, t0: clock.elapsedTime };
+  mode = 'cook'; target = null; refreshUI();
+  $('cookHud').classList.add('show'); $('ckTitle').textContent = `${r.e} ${r.name}`; $('ckMsg').textContent = 'heading to the stove…'; $('ckArea').innerHTML = ''; $('ckGo').style.display = 'none';
+  say(pick(['chef Claude reporting for duty!', 'let\'s cook!', `${r.name}, coming right up`]), 2);
+}
+function cookAddPhase() {
+  cook.phase = 'add';
+  $('ckMsg').textContent = 'Add the right ingredients to the pot (watch out for the wrong ones!)';
+  $('ckArea').innerHTML = cook.chips.map((c, i) => `<button class="chip" data-chip="${i}" title="${INGREDIENTS[c.k].name}">${INGREDIENTS[c.k].e}</button>`).join('');
+  $('ckArea').querySelectorAll('[data-chip]').forEach(b => b.onclick = () => {
+    const c = cook.chips[+b.dataset.chip];
+    if (c.good) { b.remove(); c.used = true; sfx.plop(); popAt(pot.getWorldPosition(new THREE.Vector3()).add(v3(0, 0.6, 0)), INGREDIENTS[c.k].e); }
+    else { b.classList.remove('bad'); void b.offsetWidth; b.classList.add('bad'); cook.mistakes++; sfx.error(); say(pick(['that doesn\'t go in there!', 'hmm, no', 'not that one!']), 1.2); }
+    if (cook.chips.every(x => !x.good || x.used)) cookStepPhase();
+  });
+}
+function cookStepPhase() {
+  const st = STEPS[cook.r.step];
+  cook.phase = 'step'; cook.st = st; cook.hits = 0; cook.zone = rand(0.2, 0.8); cook.pos = 0; cook.dir = 1; cook.fill = 0;
+  $('ckMsg').textContent = st.msg;
+  $('ckArea').innerHTML = `<div class="meter"><div class="ok"></div><div class="great"></div>${st.hold ? '<div class="fillbar"></div>' : '<div class="needle"></div>'}</div>`;
+  placeZone();
+  const go = $('ckGo'); go.style.display = ''; go.textContent = st.hold ? 'Hold to blend' : st.verb + '!';
+  go.onpointerdown = () => { if (st.hold) { cook.holding = true; } };
+  go.onpointerup = go.onpointerleave = () => { if (st.hold && cook.holding) { cook.holding = false; cookHit(cook.fill); } };
+  go.onclick = () => { if (!st.hold) cookHit(cook.pos); };
+}
+function placeZone() {
+  const st = cook.st, m = $('ckArea').querySelector('.meter'); if (!m) return;
+  const ok = m.querySelector('.ok'), gr = m.querySelector('.great');
+  ok.style.left = (cook.zone - st.ok / 2) * 100 + '%'; ok.style.width = st.ok * 100 + '%';
+  gr.style.left = (cook.zone - st.great / 2) * 100 + '%'; gr.style.width = st.great * 100 + '%';
+}
+function cookHit(p) {
+  if (!cook || cook.phase !== 'step') return;
+  const st = cook.st, d = Math.abs(p - cook.zone);
+  const pts = d <= st.great / 2 ? 2 : d <= st.ok / 2 ? 1 : 0;
+  cook.score += pts; cook.hits++;
+  popAt(pot.getWorldPosition(new THREE.Vector3()).add(v3(0, 0.8, 0)), pts === 2 ? '✨' : pts === 1 ? '👍' : '💨');
+  if (pts === 2) { sfx.perfect(); setTempExpr('happy', 0.8); } else if (pts === 1) sfx.thud(4); else { sfx.oof(); setTempExpr('wow', 0.8); }
+  if (cook.hits >= st.hits) { finishCooking(); return; }
+  cook.zone = rand(0.2, 0.8); cook.fill = 0; placeZone();
+}
+function finishCooking() {
+  const r = cook.r, st = cook.st, maxPts = st.hits * 2;
+  const ratio = Math.max(0, cook.score - cook.mistakes) / maxPts;
+  const stars = ratio >= 0.85 ? 3 : ratio >= 0.45 ? 2 : 1;
+  state.meals.push(SLICES[r.id] ? { id: r.id, stars, slices: SLICES[r.id] } : { id: r.id, stars }); refreshLeftovers(); setTimeout(() => gainXP(4 + stars * 2), 0);
+  state.fun = clamp(state.fun + 6, 0, statMax()); state.cooked = (state.cooked || 0) + 1;
+  cook = null; mode = 'free'; resetPose(); $('cookHud').classList.remove('show'); waitUntil = clock.elapsedTime + 2; ovenGlassMat.color.set(0x3a3030);
+  sfx.fanfare(); hopT = 0.35; setTempExpr('happy', 2);
+  say(stars === 3 ? pick(['masterpiece!!', 'chef\'s kiss', 'Michelin star material']) : stars === 2 ? pick(['pretty good!', 'tasty enough']) : pick(['it\'s… edible', 'a little burnt, but made with love']), 2.5);
+  save(); refreshUI();
+  openPanel(`<h2>${r.e} ${r.name}</h2><p class="sub"><span class="stars">${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}</span> · ${stars === 3 ? 'Perfect!' : stars === 2 ? 'Nicely done.' : 'Could be better…'} It's saved in your meals.</p>
+    <button id="eatNow">${SLICES[r.id] ? 'Have a slice now' : 'Eat it now'}</button> <button id="eatLater">Save for later</button>`);
+  $('eatNow').onclick = () => { closePanel(); holdMeal(state.meals[state.meals.length - 1]); };
+  $('eatLater').onclick = closePanel;
+}
+function stopCooking() {
+  if (!cook) return;
+  for (const [k, n] of Object.entries(cook.r.need)) state.ingredients[k] = have(k) + n; // give the ingredients back
+  drawStorageNotes(); cook = null; mode = 'free'; resetPose(); $('cookHud').classList.remove('show'); ovenGlassMat.color.set(0x3a3030); say('maybe later', 1.4); save(); refreshUI();
+}
+$('ckStop').onclick = stopCooking;
+addEventListener('keydown', e => {
+  if (!cook || cook.phase !== 'step' || e.code !== 'Space') return;
+  e.preventDefault();
+  if (cook.st.hold) { if (!e.repeat) cook.holding = true; } else if (!e.repeat) cookHit(cook.pos);
+});
+addEventListener('keyup', e => { if (cook && cook.phase === 'step' && cook.st.hold && e.code === 'Space' && cook.holding) { cook.holding = false; cookHit(cook.fill); } });
+function updateCooking(dt, t) {
+  if (cook.phase === 'walk') {
+    const moving = walkTo(STOVE_SPOT, dt, 1.4, 0.05);
+    if (!moving || t - cook.t0 > 9) { claude.rotation.y = Math.PI; cookAddPhase(); }
+    return moving;
+  }
+  turnToward(STOVE_SPOT.x, -6, dt, 6);
+  arms.forEach((a, i) => { a.pivot.rotation.x = -1.3 + Math.sin(t * 6 + i * 1.5) * 0.25; a.pivot.rotation.z = 0.15 * a.s; });
+  if (Math.random() < dt * 1.5) popAt(pot.getWorldPosition(new THREE.Vector3()).add(v3(rand(-0.2, 0.2), 0.7, 0)), pick(['💨', '♨️']));
+  if (cook.phase === 'step') {
+    const st = cook.st, m = $('ckArea').querySelector('.meter');
+    if (st.hold) { if (cook.holding) { cook.fill = Math.min(1, cook.fill + dt * st.speed); if (cook.fill >= 1) { cook.holding = false; cookHit(1); return false; } } if (m) m.querySelector('.fillbar').style.width = cook.fill * 100 + '%'; }
+    else { cook.pos += cook.dir * dt * st.speed; if (cook.pos > 1) { cook.pos = 1; cook.dir = -1; } if (cook.pos < 0) { cook.pos = 0; cook.dir = 1; } if (m) m.querySelector('.needle').style.left = cook.pos * 100 + '%'; }
+    ovenGlassMat.color.set(cook.r.step === 'bake' ? 0xff8a3d : 0x3a3030);
+  }
+  return false;
+}
+// meals you cooked show up in the Feed menu
+const MULT = { 1: 0.7, 2: 1, 3: 1.3 };
+function holdMeal(m) { eatMeal(m); }
+function eatMeal(m) {
+  closePanel();
+  if (state.sleeping || state.crashed) return;
+  if (mode !== 'free' && mode !== 'activity') { say('busy right now!', 1.4); return; }
+  if (act) stopActivity();
+  say(pick(['dinner time!', 'to the table!', 'I\'ll eat at the table']), 1.8);
+  goToRoom('kitchen', () => startActivity('dine', true, m));
+}
+function oldHoldMeal(m) {
+  const r = RECIPES.find(x => x.id === m.id), fx = {};
+  for (const k in r.fx) fx[k] = Math.round(r.fx[k] * MULT[m.stars]);
+  startHolding({ id: 'meal', emoji: r.e, name: r.name, cost: 0, fx, meal: m });
+}
+function openGroceries() { openStore('online', 'groceries'); }
+// one panel for every shop: the online Shop button, and the stores in town
+const CAFE = [
+  { id: 'latte', emoji: '☕', name: 'Latte', cost: 6, desc: '+10 hunger, +20 energy', fx: { hunger: 10, energy: 20 } },
+  { id: 'croissant', emoji: '🥐', name: 'Croissant', cost: 7, desc: '+25 hunger', fx: { hunger: 25 } },
+  { id: 'boba', emoji: '🧋', name: 'Boba tea', cost: 9, desc: '+10 hunger, +20 fun', fx: { hunger: 10, fun: 20 } },
+  { id: 'cakeslice', emoji: '🍰', name: 'Cake slice', cost: 10, desc: '+20 hunger, +15 fun', fx: { hunger: 20, fun: 15 } },
+  { id: 'cocoa', emoji: '🍫', name: 'Hot cocoa', cost: 6, desc: '+5 hunger, +10 fun, +10 energy', fx: { hunger: 5, fun: 10, energy: 10 } },
+];
+const STORE_INFO = {
+  online: { title: '🛍️ Shop', tabs: ['clothes', 'furniture', 'groceries'], sub: 'Online shopping. Groceries cost +1 for delivery, they\'re cheaper at the supermarket in town.' },
+  market: { title: '🛒 Supermarket', tabs: ['groceries'], sub: 'Ingredients for cooking. They go straight into the fridge and pantry.' },
+  mall: { title: '🛍️ Mall', tabs: ['clothes', 'furniture'], sub: 'Clothes go in the wardrobe, furniture shows up in Decorate.' },
+  cafe: { title: '☕ Café', tabs: ['cafe'], sub: 'Pick a treat and he\'ll sit at the café table to eat it.' },
+};
+const TAB_LABEL = { clothes: '👕 Clothes', furniture: '🪑 Furniture', groceries: '🛒 Groceries', cafe: '☕ Menu' };
+function openStore(where, tab) {
+  const info = STORE_INFO[where]; tab = tab || info.tabs[0];
+  const space = state.decor.theme === 'space';
+  const title = where === 'online' ? info.title : space ? { market: '🛒 Space Mart', mall: '🛍️ Orbit Mall', cafe: '☕ Zero-G Café' }[where] : info.title;
+  const btn = (attr, id, cost, owned) => `<button data-${attr}="${id}" ${owned || state.coins < cost ? 'disabled' : ''}>${owned ? 'Owned ✓' : '🪙 ' + cost}</button>`;
+  let body = '';
+  if (tab === 'clothes') body = SHOP.map(x => `<div class="card"><img src="${x.img}" alt="${x.name}"><div class="name">${x.name}</div><div class="desc">${x.desc}${PAJAMAS.includes(x.id) ? ' · pajamas' : ''}</div>${btn('buy', x.id, x.cost, state.owned.includes(x.id))}</div>`).join('');
+  if (tab === 'furniture') body = Object.values(DECOR).filter(o => o.cost).map(o => `<div class="card"><div class="big" style="font-size:40px;line-height:70px;height:70px">${o.emoji}</div><div class="name">${o.name}</div><div class="desc">${o.desc}</div>${btn('furn', o.id, o.cost, state.owned.includes('f_' + o.id))}</div>`).join('');
+  if (tab === 'groceries') {
+    const extra = where === 'online' ? 1 : 0;
+    body = Object.entries(INGREDIENTS).map(([k, v]) => `<div class="card"><div class="big" style="font-size:40px;line-height:70px;height:70px">${v.e}</div><div class="name">${v.name}</div><div class="desc">you have ${have(k)}</div>${btn('ing', k, v.price + extra, false)}</div>`).join('');
+  }
+  if (tab === 'cafe') body = CAFE.map(f => `<div class="card"><div class="big">${f.emoji}</div><div class="name">${f.name}</div><div class="desc">${f.desc}</div>${btn('cafe', f.id, f.cost, false)}</div>`).join('');
+  const tabs = info.tabs.length > 1 ? `<div class="tabs">${info.tabs.map(k => `<button data-tab="${k}" class="${k === tab ? 'on' : ''}">${TAB_LABEL[k]}</button>`).join('')}</div>` : '';
+  const keep = $('overlay').classList.contains('show') ? $('panel').scrollTop : 0;
+  openPanel(`<h2>${title}</h2>${tabs}<p class="sub">${info.sub}</p><div class="grid">${body}</div>${where === 'online' ? '' : '<p class="sub" style="margin-top:10px">Earn coins by petting Claude, doing homework and leveling up.</p>'}`);
+  const again = () => { openStore(where, tab); $('panel').scrollTop = keep; };
+  const P = $('panel');
+  P.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => openStore(where, b.dataset.tab));
+  P.querySelectorAll('[data-buy]').forEach(b => b.onclick = () => {
+    const x = SHOP.find(y => y.id === b.dataset.buy);
+    if (state.coins < x.cost || state.owned.includes(x.id)) return;
+    state.coins -= x.cost; state.owned.push(x.id); save(); refreshUI(); closePanel();
+    pop('🎁'); sfx.buy(); say(`a ${x.name.toLowerCase()}?! for me?`); setTempExpr('happy', 2);
+  });
+  P.querySelectorAll('[data-furn]').forEach(b => b.onclick = () => {
+    const o = DECOR[b.dataset.furn];
+    if (state.coins < o.cost || state.owned.includes('f_' + o.id)) return;
+    state.coins -= o.cost; state.owned.push('f_' + o.id); state.decor.items[o.id] = true; applyDecor(); save(); refreshUI(); closePanel();
+    pop('🎁'); sfx.buy(); say(pick([`a ${o.name.toLowerCase()} for my room!`, 'new furniture!!', 'I\'ll put it in my room!']), 2.5); setTempExpr('happy', 2);
+    toast(`${o.emoji} ${o.name} is in his bedroom now<small>You can turn it on and off in Decorate.</small>`);
+  });
+  P.querySelectorAll('[data-ing]').forEach(b => b.onclick = () => {
+    const k = b.dataset.ing, price = INGREDIENTS[k].price + (where === 'online' ? 1 : 0); if (state.coins < price) return;
+    state.coins -= price; state.ingredients[k] = have(k) + 1; sfx.coin(); drawStorageNotes(); save(); refreshUI(); again();
+  });
+  P.querySelectorAll('[data-cafe]').forEach(b => b.onclick = () => {
+    const f = CAFE.find(x => x.id === b.dataset.cafe); if (state.coins < f.cost) return;
+    state.coins -= f.cost; sfx.coin(); save(); refreshUI(); closePanel();
+    if (act) stopActivity();
+    if (!startActivity('cafe', true, f)) { feedFx(f); say('yum, to go!', 1.6); }
+  });
+}
+function feedFx(f) {
+  for (const k in f.fx) state[k] = clamp(state[k] + f.fx[k], 0, statMax());
+  sfx.munch(); gainXP(3); setTempExpr('happy', 2); save(); refreshUI();
+}
+// say hi to the people, robots and pets in town
+function greetNPC(n) {
+  const t = clock.elapsedTime;
+  n.greetUntil = t + 3; if (n.owner) n.owner.greetUntil = t + 3;
+  if (n.dog) {
+    popAt(n.g.position.clone().add(v3(0, 1.1, 0)), '💗'); sfx.squeak();
+    if (mode === 'free' || mode === 'activity') startActivity('petpet', true, n);
+  } else {
+    popAt(n.g.position.clone().add(v3(0, n.robot ? 2.1 : 2.2, 0)), n.robot ? pick(['beep!', '👋', '🤖']) : pick(['👋', 'hi!', '😊']));
+    sfx.chirp();
+    if (!state.sleeping && mode !== 'cook') { say(n.robot ? pick(['hello fellow robot!', 'beep boop to you too', 'nice antenna!']) : pick(['hi!!', 'hello!', 'nice to meet you!', 'I like your shirt']), 2); arms[1].pivot.rotation.x = -2.6; hopT = 0.35; }
+    state.fun = clamp(state.fun + 2, 0, statMax());
+  }
+}
+Object.assign(ACTIVITIES, {
+  fridgepeek: {
+    ok: () => true, say: ['snack check', 'what\'s in the fridge…'],
+    spot: () => v3(-4.6, 0, -3.6), look: () => v3(-5.0, 0, -6), dur: [3.5, 4.5],
+    begin() { fridgeDoor.rotation.y = -1.6; fridgeLight.visible = true; say(state.hunger < 40 ? pick(['so… hungry…', 'cook something with me?']) : pick(['hmm, what\'s in here?', 'the light turns on by itself!', `${Object.values(state.ingredients).reduce((a, b) => a + b, 0)} ingredients, nice`]), 2); },
+    update(dt, t) { arms[1].pivot.rotation.x = -1.4; head.rotation.x = 0.1; bodyPivot.rotation.x = 0.08; },
+    end() { fridgeDoor.rotation.y = 0; fridgeLight.visible = false; bodyPivot.rotation.x = 0; },
+  },
+  ktable: {
+    ok: () => true, say: ['tea time', 'sitting at the table'],
+    spot: () => v3(1.9, 0, 2.7), dur: [8, 12], exit: () => v3(1.9, 0, 2.7),
+    begin() { seatPose(0.64, -Math.PI / 2); claude.position.set(3.1, claude.position.y, 1.3); sfx.plop(); say(pick(['ahh, kitchen table vibes', 'waiting for food…', 'is it dinner time?']), 2); },
+    update(dt, t) { seatPose(0.64, -Math.PI / 2); arms.forEach(a => { a.pivot.rotation.x = -1.3; a.pivot.rotation.z = 0.1 * a.s; }); head.rotation.z = Math.sin(t * 1.1) * 0.06; },
+    end() {},
+  },
+});
+Object.assign(ACTIVITY_ROOM, { fridgepeek: 'kitchen', ktable: 'kitchen' });
+
+// ---------- XP & levels ----------
+let toastTimer = 0;
+function toast(html, ms = 3200) { const t = $('toast'); t.innerHTML = html; t.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), ms); }
+function gainXP(n) {
+  state.xp += n;
+  while (state.xp >= xpNeed(state.level)) {
+    state.xp -= xpNeed(state.level); state.level++;
+    const bonus = 10 * state.level; state.coins += bonus;
+    sfx.fanfare(); pop('⭐'); hopT = 0.35; setTempExpr('happy', 2.5);
+    say(`LEVEL UP! I'm level ${state.level}!`, 3);
+    toast(`⭐ Level ${state.level}! +${bonus} coins<small>His bars got bigger (max ${statMax()}), but he gets hungry and bored a little faster now.</small>`, 4500);
+  }
+  save(); refreshUI();
+}
+
+Object.assign(ACTIVITIES, {
+  timeout: {
+    ok: () => true, say: null, noAuto: true,
+    spot: () => v3(-4.5, 0, -4.5), dur: [20, 20], exit: () => v3(-4.4, 0, -4.4),
+    begin() {
+      seatPose(0.54, -3 * Math.PI / 4); claude.position.set(-5.25, claude.position.y, -5.25);
+      setTempExpr('sad', 99); say(pick(['I didn\'t even do anything!', 'this is so unfair', 'fine. FINE.']), 2.5); act.nextFx = clock.elapsedTime + 4;
+    },
+    update(dt, t) {
+      seatPose(0.54, -3 * Math.PI / 4); arms.forEach(a => { a.pivot.rotation.x = -0.2; a.pivot.rotation.z = 0.15 * a.s; }); head.rotation.x = 0.25;
+      state.fun = clamp(state.fun - dt * 0.9, 0, statMax());
+      hourglass.rotation.z = 0;
+      if (t > act.nextFx) { act.nextFx = t + rand(4, 6); say(pick(['…', '*sigh*', 'I\'m reflecting on my actions', 'is it over yet?', 'the corner is very boring', 'I can hear the TV…']), 2); }
+    },
+    end() { tempExpr = null; say(pick(['I\'m free!!', 'I learned… something', 'sorry (I guess)']), 2); },
+  },
+});
+ACTIVITY_ROOM.timeout = 'living';
+
+Object.assign(ACTIVITIES, {
+  dine: {
+    ok: () => true, say: null, noAuto: true,
+    spot: () => v3(0.65, 0, 2.4), dur: [8, 9], exit: () => v3(0.65, 0, 2.5),
+    begin() {
+      seatPose(0.64, Math.PI / 2); claude.position.set(0.7, claude.position.y, 1.3); sfx.plop();
+      const m = act.arg, r = RECIPES.find(x => x.id === m.id);
+      // take one portion: a slice off the cake, or the whole dish
+      if (SLICES[m.id]) { m.slices = mealSlices(m) - 1; if (m.slices <= 0) state.meals.splice(state.meals.indexOf(m), 1); }
+      else { const i = state.meals.indexOf(m); if (i >= 0) state.meals.splice(i, 1); }
+      refreshLeftovers(); save(); refreshUI();
+      act.dish = foodModel(mealModelId(m)); act.dish.position.set(1.35, 1.04, 1.3); act.dish.rotation.y = Math.PI / 2; act.dish.scale.setScalar(1.2); kitchen.add(act.dish);
+      act.r = r; act.n = 0; act.nextBite = clock.elapsedTime + 1.2;
+      say(pick([`${r.name.toLowerCase()}!!`, 'itadakimasu!', 'it smells amazing', 'I made this!']), 2); setTempExpr('happy', 1.2);
+    },
+    update(dt, t) {
+      seatPose(0.64, Math.PI / 2);
+      const up = t < act.nextBite - 0.9; // arm comes up for a bite
+      arms[1].pivot.rotation.x = up ? -2.1 : -1.2; arms[1].pivot.rotation.z = 0.1 * arms[1].s;
+      arms[0].pivot.rotation.x = -1.2; arms[0].pivot.rotation.z = 0.1 * arms[0].s;
+      if (t > act.nextBite && act.n < 5) { act.n++; act.nextBite = t + 1.4; bite(act.dish, act.n, 5); sfx.munch(); setTempExpr('eat', 0.8); if (Math.random() < 0.4) popAt(claude.position.clone().add(v3(0, 2.0, 0)), pick(['😋', '💛', '♪'])); }
+    },
+    end() {
+      if (act.dish) kitchen.remove(act.dish);
+      const m = act.arg, fx = {};
+      for (const k in act.r.fx) fx[k] = Math.round(act.r.fx[k] * MULT[m.stars]);
+      for (const k in fx) state[k] = clamp(state[k] + fx[k], 0, statMax());
+      setTimeout(() => gainXP(5), 0); tempExpr = null; setTempExpr('happy', 2);
+      say(pick(['that was delicious', 'I\'m so full', 'compliments to the chef (us)', 'best meal ever']), 2.2); save(); refreshUI();
+    },
+  },
+});
+ACTIVITY_ROOM.dine = 'kitchen';
+
+
+// ---------- things to do in town ----------
+Object.assign(ACTIVITIES, {
+  shopvisit: {
+    ok: () => true, say: null, noAuto: true,
+    spot: () => v3(SHOP_X[act.arg] + 0.9, 0, -4.6), look: () => v3(SHOP_X[act.arg] + 0.9, 0, -6), dur: [3, 4],
+    begin() { say(pick(act.arg === 'cafe' ? ['it smells like coffee!', 'treat time?'] : act.arg === 'mall' ? ['window shopping!', 'ooh, shiny'] : ['groceries!', 'can we get snacks?']), 2); },
+    update(dt, t) { head.rotation.x = -0.1; bodyPivot.position.y = Math.abs(Math.sin(t * 4)) * 0.03; },
+    end() { head.rotation.x = 0; },
+  },
+  cafe: {
+    ok: () => true, say: ['café time!', 'treat time!'], noAuto: true,
+    spot: () => v3(3.45, 0, -2.05), dur: [7, 8], exit: () => v3(3.45, 0, -2.05),
+    begin() {
+      const c = OUT().cafeChair.position; seatPose(0.6, -Math.PI / 2); claude.position.set(c.x - 0.05, claude.position.y, c.z); sfx.plop();
+      act.nextFx = clock.elapsedTime + 0.6; setTempExpr('happy', 99);
+      act.dish = foodModel(act.arg.id); act.dish.position.set(0.38, 1.03, 0); act.dish.scale.setScalar(1.3); OUT().cafeTable.add(act.dish); act.n = 0;
+    },
+    update(dt, t) {
+      seatPose(0.6, -Math.PI / 2); arms.forEach(a => { a.pivot.rotation.x = -1.2 + (a.s > 0 ? Math.max(0, Math.sin(t * 4)) * -0.6 : 0); a.pivot.rotation.z = 0.1 * a.s; });
+      if (t > act.nextFx) { act.nextFx = t + 1.4; sfx.munch(); act.n++; bite(act.dish, act.n, 5); if (Math.random() < 0.4) popAt(claude.position.clone().add(v3(-0.3, 2.0, 0)), pick(['😋', '♪', '💛'])); }
+    },
+    end() { if (act.dish) act.dish.parent.remove(act.dish); tempExpr = null; feedFx(act.arg); say(pick(['that was SO good', 'best café ever', 'can we come back tomorrow?']), 2); },
+  },
+  bench: {
+    ok: () => true, say: ['bench break', 'people watching time'],
+    spot: () => benchSpot(1.0), dur: [8, 12], exit: () => benchSpot(1.0),
+    begin() { const b = benchOf(); const p = benchSpot(0.05); seatPose(0.55, b.rotation.y); claude.position.set(p.x, claude.position.y, p.z); sfx.plop(); say(pick(['nice day for it', 'ahh, sitting', 'look at everyone walking around']), 2); },
+    update(dt, t) { seatPose(0.55, benchOf().rotation.y); legs.forEach((l, i) => l.pivot.rotation.x = -Math.PI / 2 + Math.sin(t * 3 + i * 3) * 0.25); head.rotation.y = Math.sin(t * 0.6) * 0.4; },
+    end() { head.rotation.y = 0; state.energy = clamp(state.energy + 5, 0, statMax()); },
+  },
+  fountain: {
+    ok: () => true, say: ['ooh, the fountain', 'make a wish!'],
+    spot: () => v3(1.0, 0, 3.75), look: () => v3(1.0, 0, 1.6), dur: [4, 5],
+    begin() {
+      if (state.coins > 0 && state.decor.theme !== 'space') { state.coins--; refreshUI(); popAt(v3(1.0, 1.2, 2.4), '🪙'); sfx.coin(); }
+      else { popAt(v3(1.0, 2.4, 1.6), '✨'); sfx.zap(); }
+      say(state.decor.theme === 'space' ? pick(['it\'s a hologram planet!', 'whoa, spinny']) : pick(['I wished for more cake', 'I can\'t tell you my wish!', 'plop!']), 2);
+      act.nextFx = clock.elapsedTime + 1.5;
+    },
+    update(dt, t) { arms.forEach(a => { a.pivot.rotation.x = -0.6; a.pivot.rotation.z = 0.3 * a.s; }); if (t > act.nextFx) { act.nextFx = t + 1.5; popAt(v3(1.0, 2.2, 1.6), pick(['✨', '💧', '⭐'])); } },
+    end() { state.fun = clamp(state.fun + 6, 0, statMax()); },
+  },
+  petpet: {
+    ok: () => npcs.some(n => n.dog && n.scene3.visible && n.g.visible), say: ['puppy!!', 'can I pet it?'],
+    spot: () => { act.pet = act.arg || pick(npcs.filter(n => n.dog && n.scene3.visible && n.g.visible)); const p = act.pet.g.position; const d = claude.position.clone().sub(p).setY(0); if (d.length() < 0.01) d.set(0, 0, 1); return p.clone().add(d.normalize().multiplyScalar(0.8)); },
+    look: () => act.pet.g.position, dur: [4, 5],
+    begin() { act.pet.greetUntil = clock.elapsedTime + 6; if (act.pet.owner) act.pet.owner.greetUntil = clock.elapsedTime + 6; setTempExpr('happy', 99); act.nextFx = 0; },
+    update(dt, t) {
+      act.pet.greetUntil = t + 1; if (act.pet.owner) act.pet.owner.greetUntil = t + 1;
+      arms[1].pivot.rotation.x = -1.0 + Math.sin(t * 6) * 0.3; bodyPivot.position.y = -0.04; head.rotation.x = 0.2;
+      if (act.pet.tail) act.pet.tail.rotation.z = Math.sin(t * 20) * 0.7;
+      if (t > act.nextFx) { act.nextFx = t + 1.1; sfx.squeak(); popAt(act.pet.g.position.clone().add(v3(0, 1.0, 0)), pick(['💗', '🐾', '♪'])); }
+    },
+    end() { tempExpr = null; head.rotation.x = 0; state.fun = clamp(state.fun + 8, 0, statMax()); say(pick(['so fluffy', 'I want a pet…', 'good doggy!']), 2); },
+  },
+});
+Object.assign(ACTIVITY_ROOM, { shopvisit: 'outside', cafe: 'outside', bench: 'outside', fountain: 'outside', petpet: 'outside' });
+function benchOf() { return act && act.arg && act.arg.isObject3D ? act.arg : (act && act.bench) || (act ? (act.bench = pick(OUT().benches)) : OUT().benches[0]); }
+function benchSpot(d) { const b = benchOf(); const yaw = b.rotation.y; return b.position.clone().add(v3(Math.sin(yaw) * d, 0, Math.cos(yaw) * d)); }
+
+function sendToTimeout() {
+  closePanel();
+  if (state.sleeping || state.crashed || (mode !== 'free' && mode !== 'activity')) { say('not now!', 1.2); return; }
+  goToRoom('living', () => startActivity('timeout', true));
+}
 
 // ---------- care: keeping his systems healthy ----------
 let lastBeep = 0, careEnd = 0, careStart = 0, careType = null, boostUntil = 0, cacheCdUntil = 0, rebootCdUntil = 0;
@@ -2247,9 +3533,11 @@ function careAvailable(c) {
 }
 function openCare() {
   openPanel(`<h2>Care</h2><p class="sub">Health ${Math.round(state.health)}%${state.virus ? ' · 🦠 infected' : ''}${state.crashed ? ' · 💥 crashed' : ''}. Keep his systems running!</p><div class="grid">` +
+    `<div class="card"><div class="big">⏳</div><div class="name">Time-out</div><div class="desc">Sends him to the corner for 20 seconds. Just for fun… his fun goes down.</div><button id="careTimeout">Time-out!</button></div>` +
     CARE.map(c => { const why = careAvailable(c); return `<div class="card ${why ? 'off' : ''}"><div class="big">${c.emoji}</div><div class="name">${c.name}</div><div class="desc">${c.desc}</div>
       <button data-care="${c.id}" ${why ? 'disabled' : ''}>${why || (c.cost ? '🪙 ' + c.cost : 'Free')}</button></div>`; }).join('') + `</div>`);
   $('panel').querySelectorAll('[data-care]').forEach(b => b.onclick = () => startCare(b.dataset.care));
+  $('careTimeout').onclick = sendToTimeout;
 }
 function startCare(id) {
   if (typeof stopActivity === 'function') stopActivity();
@@ -2266,7 +3554,7 @@ function startCare(id) {
 }
 function finishCare() {
   const id = careType, t = clock.elapsedTime; mode = 'free'; careType = null; resetPose(); waitUntil = t + 2;
-  const heal = n => state.health = clamp(state.health + n, 0, 100);
+  const heal = n => state.health = clamp(state.health + n, 0, statMax());
   if (id === 'ram') { heal(30); boostUntil = t + 7; say('ZOOM ZOOM', 1.5); }
   if (id === 'reboot') {
     heal(25); shake = 0; rebootCdUntil = t + 60; sfx.bootJingle();
@@ -2286,7 +3574,7 @@ function finishCare() {
     heal(5); cacheCdUntil = t + 30; setTempExpr('wow', 1.5);
     say('…who are you?', 1.6); setTimeout(() => { say('just kidding!! hi :)', 2); setTempExpr('happy', 1.5); }, 1800);
   }
-  hopT = 0.3; save(); refreshUI();
+  hopT = 0.3; gainXP(2); save(); refreshUI();
 }
 function crash() {
   state.crashed = true; state.health = 0;
@@ -2527,7 +3815,8 @@ function endGame() {
   controls.target.copy(camHome.target); camera.position.copy(camHome.pos);
   $('gameHud').classList.remove('show');
   const coins = g.type === 'bubbles' ? Math.floor(g.score / 2) : g.score;
-  state.coins += coins; state.fun = clamp(state.fun + Math.min(45, 10 + g.score * 2), 0, 100); state.energy = clamp(state.energy - 10, 0, 100);
+  gainXP(3 + Math.min(20, g.score));
+  state.coins += coins; state.fun = clamp(state.fun + Math.min(45, 10 + g.score * 2), 0, statMax()); state.energy = clamp(state.energy - 10 * (1 + 0.06 * (state.level - 1)), 0, statMax());
   const best = state.best[g.type] || 0, record = g.score > best;
   if (record) state.best[g.type] = g.score;
   waitUntil = clock.elapsedTime + 2; save(); refreshUI();
@@ -2562,14 +3851,22 @@ function updateSky() {
   lamp.intensity = dark ? (state.sleeping ? 4 : 9) : 0;
   shadeMat.emissive.set(dark ? 0x6a4a20 : 0x000000);
   livingLamp.intensity = night ? 9 : 0; livingShade.emissive.set(night ? 0x6a4a20 : 0x000000);
+  kLamp.intensity = night ? 10 : 0; kLampShade.emissive.set(night ? 0x8a6a20 : 0x000000); drawClock();
+  scene.background = state.room === 'outside' ? new THREE.Color(space ? 0x070b22 : night ? 0x1b2450 : evening ? 0xf4b183 : 0x9fd3f5) : new THREE.Color('#2b1d1a');
+  nightGlowMats.forEach(m => m.color.set(night || space ? 0xffd98a : 0x9fc8e8));
+  nightBldgMats.forEach(m => m.emissive.set(night ? 0xffd98a : evening ? 0x6a5530 : 0x000000));
+  drawTownSky(night, evening);
+  [TOWN, STATION].forEach(O => O.lampMats.forEach(m => m.color.set(night || space ? 0xffe08a : 0xfff6e0)));
+  if (state.room === 'outside') { hemi.intensity = night ? 0.8 : 1.4; sun.intensity = night ? 0.4 : space ? 1.2 : 1.7; }
 }
 
 // ---------- offline catch-up ----------
 function hurt(n) {
   if (Date.now() < state.firewallUntil) n *= 0.5;
-  state.health = clamp(state.health - n, 0, 100);
+  state.health = clamp(state.health - n, 0, statMax());
   if (state.health <= 0 && !state.crashed) crash();
 }
+let wakeTimer = 0;
 function decay(sec) {
   // health slowly wears down; worse when starving, exhausted or infected
   let hl = 0.004;
@@ -2577,18 +3874,21 @@ function decay(sec) {
   if (state.energy < 10) hl += 0.015;
   if (state.virus) hl += 0.03;
   if (state.sleeping) hl -= 0.012;
-  state.health = clamp(state.health - hl * sec, 0, 100);
+  state.health = clamp(state.health - hl * sec, 0, statMax());
   if (state.health <= 0 && !state.crashed && typeof crash === 'function' && clock.elapsedTime > 1) crash();
   if (state.sleeping) {
-    state.energy = clamp(state.energy + 0.25 * sec, 0, 100);
-    state.hunger = clamp(state.hunger - 0.012 * sec, 0, 100);
+    state.energy = clamp(state.energy + statMax() / 75 * sec, 0, statMax()); // full bar in ~75 s, whatever his level
+    if (state.energy >= statMax() && !wakeTimer) wakeTimer = setTimeout(() => { wakeTimer = 0; if (state.sleeping) { wakeUp(); toast('Fully recharged! ⚡'); } }, 4000);
+    state.hunger = clamp(state.hunger - 0.012 * sec, 0, statMax());
   } else {
-    state.hunger = clamp(state.hunger - 0.03 * sec, 0, 100);
-    state.energy = clamp(state.energy - 0.018 * sec, 0, 100);
-    state.fun = clamp(state.fun - 0.035 * sec, 0, 100);
+    const lv = 1 + 0.08 * (state.level - 1); // bigger Claude, bigger appetite (and attention span problems)
+    state.hunger = clamp(state.hunger - 0.03 * lv * sec, 0, statMax());
+    state.energy = clamp(state.energy - 0.018 * sec, 0, statMax());
+    state.fun = clamp(state.fun - 0.035 * lv * sec, 0, statMax());
   }
 }
 // no catch-up while the page was closed: his stats stay frozen while you're away
+refreshLeftovers();
 setRoom(state.sleeping ? 'bedroom' : (state.room || 'bedroom'));
 applyOutfit(state.outfit);
 if (state.sleeping) goToSleep(); else say('hi! welcome home', 3);
@@ -2647,7 +3947,9 @@ function loop() {
     if (t > workStart + 3.5 && t < workStart + 3.6) say(pick(LINES.work), 3);
     if (t > workEnd) finishWork();
   } else {
-    if (mode === 'activity') {
+    if (mode === 'cook') {
+      moving = updateCooking(dt, t);
+    } else if (mode === 'activity') {
       moving = updateActivity(dt, t);
     } else if (mode === 'care') {
       updateCare(dt, t);
@@ -2668,8 +3970,9 @@ function loop() {
     } else if (mode === 'traveling') {
       // fading between rooms
     } else if (mode === 'toDoor') {
-      moving = walkTo(v3(-5.0, 0, DOOR_Z), dt, 1.5, 0.05);
-      if (!moving || t > doorDeadline) travel(state.room === 'bedroom' ? 'living' : 'bedroom');
+      const rt = doorRouteNow || doorRoute('main');
+      moving = walkTo(rt.walk, dt, 1.5, 0.05);
+      if (!moving || t > doorDeadline) travel(rt.dest, null, rt.arrive);
     } else if (mode === 'toDesk') {
       moving = walkTo(DESK_SPOT, dt, 1.4, 0.05);
       if (!moving || t > deskDeadline) sitDown();
@@ -2684,7 +3987,7 @@ function loop() {
       if (boosted && moving && Math.random() < dt * 3) pop(pick(['⚡', '✨']));
       if (!moving) turnToward(camera.position.x, camera.position.z, dt, 2.5);
     }
-    if (mode !== 'work' && mode !== 'dragged' && mode !== 'falling' && mode !== 'care' && !(mode === 'activity' && act && act.phase === 'do')) {
+    if (mode !== 'work' && mode !== 'dragged' && mode !== 'falling' && mode !== 'care' && !(mode === 'cook' && cook && cook.phase !== 'walk') && !(mode === 'activity' && act && act.phase === 'do')) {
       const sw = moving ? Math.sin(t * (mode === 'chase' || t < boostUntil ? 13 : 9)) * 0.55 : 0;
       legs[0].pivot.rotation.x = sw; legs[1].pivot.rotation.x = -sw;
       if (reaching) {
@@ -2714,7 +4017,10 @@ function loop() {
     bricks.children.forEach(b => { const a = b.userData.a + t * 2.5; b.position.set(claude.position.x + Math.cos(a) * 1.0, 0.3 + b.userData.h * 0.55 + Math.sin(t * 3 + a) * 0.05, claude.position.z + Math.sin(a) * 1.0); b.rotation.y = -a; b.scale.setScalar(t > bricksUntil ? Math.max(0.01, 1 - (t - bricksUntil) / 0.6) : 1); });
   }
   const night = (new Date().getHours() < 6 || new Date().getHours() >= 19) || state.sleeping;
-  if (living.visible) { updateAquarium(dt, t, act && act.id === 'fish' && act.phase === 'do'); updateFire(t); } else fireLight.intensity = 0;
+  updateFoodFx(t);
+  if (outside.visible) updateOutside(dt, t);
+  if (room.visible) updateFurniture(t);
+  if (living.visible) { updateAquarium(dt, t, act && act.id === 'fish' && act.phase === 'do'); updateFire(t); updateCozy(t, new Date().getHours() < 6 || new Date().getHours() >= 19); } else fireLight.intensity = 0;
   if ((tvOn || tvGame) && living.visible) { if (t - lastTvDraw > 0.08) { drawTV(t); lastTvDraw = t; } tvLight.intensity = 2.2 + Math.sin(t * 7) * 0.4 + Math.random() * 0.3; } else tvLight.intensity = 0;
   bulbs.forEach((b, i) => b.scale.setScalar(night ? 1 + Math.sin(t * 3 + i) * 0.15 : 0.9));
 
@@ -2751,7 +4057,7 @@ $('loading').remove();
 updateSky(); refreshUI();
 loop();
 addEventListener('beforeunload', save);
-window.MC = { scene, room, living, house, resetPose, head, thumbMode: () => { mode = 'traveling'; target = null; }, openShells, feedFish, travel, setRoom, setTV, goThroughDoor, startActivity, getAct: () => act, hurt, startCare, getMode: () => mode, startGame, endGame, getGame: () => game, claude, camera, controls, state, applyOutfit, applyDecor, goToSleep, wakeUp, startWork, startHolding, giveFood, FOOD, heldPoint, freeze: () => { mode = 'work'; workEnd = 1e9; } };
+window.MC = { gainXP, sendToTimeout, startCooking, openCookbook, openStorage, RECIPES, getCook: () => cook, cookHit, goToRoom, scene, room, living, house, resetPose, head, thumbMode: () => { mode = 'traveling'; target = null; }, openShells, feedFish, travel, setRoom, setTV, goThroughDoor, startActivity, getAct: () => act, hurt, startCare, getMode: () => mode, startGame, endGame, getGame: () => game, claude, camera, controls, state, applyOutfit, applyDecor, goToSleep, wakeUp, startWork, startHolding, giveFood, FOOD, heldPoint, freeze: () => { mode = 'work'; workEnd = 1e9; }, openStore, npcs, greetNPC, refreshLeftovers, eatMeal, foodModel };
 </script>
 </body>
 </html>
