@@ -3028,7 +3028,7 @@ cdecor('crabrug', 'bedroom', 'Crab rug', '🦀', 35, 'a giant fluffy crab for th
   const m = mesh(new THREE.PlaneGeometry(4.6, 3.45), M(0xffffff, { map: crabRugTex, transparent: true, alphaTest: 0.5 }), { x: 0.2, y: 0.03, z: 0.8, shadow: false }); m.rotation.x = -Math.PI / 2; g.add(m);
 });
 cdecor('clawd', 'bedroom', 'Little Clawd figurine', '🦀', 40, 'a tiny blocky crab buddy for the shelf', g => {
-  g.position.set(2.45, 3.25, -5.72);
+  g.position.set(3.0, 3.25, -5.72);
   const o = M(ORANGE), body = new THREE.Group(); g.add(body); g.userData.body = body;
   body.add(mesh(new THREE.BoxGeometry(0.42, 0.24, 0.22), o, { y: 0.2, line: 1.06 }));
   [-1, 1].forEach(s => { body.add(mesh(new THREE.BoxGeometry(0.1, 0.12, 0.12), o, { x: 0.27 * s, y: 0.24, line: 1.08 })); [0.1, 0.18].forEach(x => body.add(mesh(new THREE.BoxGeometry(0.05, 0.1, 0.05), o, { x: x * s, y: 0.05 }))); });
@@ -3680,7 +3680,8 @@ function renderDecor(roomTab) {
   bind('bstyle', k => d.bedStyle = k);
   bind('cstyle', k => d.cribStyle = k);
   bind('wd', k => d.wardrobe = k);
-  bind('item', k => { if (!d.items[k] && decorCount(DECOR[k].room || 'bedroom') >= DECOR_LIMIT) { toast(`🏠 This room is full! (${DECOR_LIMIT}/${DECOR_LIMIT})<small>Put something away first to make space.</small>`, 3500); sfx.bleh && sfx.bleh(); return; } d.items[k] = !d.items[k]; if (d.items[k] && !state.sleeping) { say(pick(['ooh, new stuff!', 'I love it here', 'cozy'])); setTempExpr('happy', 1.5); } });
+  bind('item', k => { const swapsOut = !d.items[k] && homeReady && DECOR_SPOTS.some(g => g.includes(k) && g.some(o => o !== k && d.items[o]));
+    if (!d.items[k] && !swapsOut && decorCount(DECOR[k].room || 'bedroom') >= DECOR_LIMIT) { toast(`🏠 This room is full! (${DECOR_LIMIT}/${DECOR_LIMIT})<small>Put something away first to make space.</small>`, 3500); sfx.bleh && sfx.bleh(); return; } if (!d.items[k] && homeReady) { const off = decorSwap(k); if (off.length) toast(`🔄 Swapped spots<small>${off.map(o => DECOR[o].name).join(', ')} went back in the closet to make room.</small>`, 3000); } d.items[k] = !d.items[k]; if (d.items[k] && !state.sleeping) { say(pick(['ooh, new stuff!', 'I love it here', 'cozy'])); setTempExpr('happy', 1.5); } });
 }
 
 $('b-decor').onclick = () => { // the button toggles the side panel
@@ -4482,7 +4483,7 @@ function openStore(where, tab) {
 function HOME_GOODS() {
   const d = state.decor, out = [];
   const add = (head, list) => list.forEach((x, i) => out.push(Object.assign(x, { head: i === 0 ? head : null })));
-  add('Decorations', Object.values(DECOR).filter(o => o.cost && !o.coll).map(o => ({ key: 'f_' + o.id, icon: ['decor', o.id], name: o.name, emoji: o.emoji, desc: o.desc, cost: o.cost, use: () => { if (pv || decorCount('bedroom') < DECOR_LIMIT) d.items[o.id] = true; }, msg: decorCount('bedroom') < DECOR_LIMIT ? 'It\'s in his bedroom now. Turn it on and off in Decorate.' : 'The bedroom is full, so it\'s waiting in Decorate.' })));
+  add('Decorations', Object.values(DECOR).filter(o => o.cost && !o.coll).map(o => ({ key: 'f_' + o.id, icon: ['decor', o.id], name: o.name, emoji: o.emoji, desc: o.desc, cost: o.cost, use: () => { if (pv || decorCount('bedroom') < DECOR_LIMIT) { decorSwap(o.id); d.items[o.id] = true; } }, msg: decorCount('bedroom') < DECOR_LIMIT ? 'It\'s in his bedroom now. Turn it on and off in Decorate.' : 'The bedroom is full, so it\'s waiting in Decorate.' })));
   add('Beds & cribs', [
     ...Object.entries(BED_STYLES).filter(([, b]) => b.cost).map(([k, b]) => ({ key: 'bed_' + k, icon: ['bed', k], name: b.name, emoji: b.emoji, desc: b.desc, cost: b.cost, use: () => { d.bed = 'bed'; d.bedStyle = k; }, msg: 'It\'s in his bedroom now. Switch beds in Decorate.' })),
     ...Object.entries(CRIB_STYLES).filter(([, b]) => b.cost).map(([k, b]) => ({ key: 'crib_' + k, icon: ['crib', k], name: b.name, emoji: b.emoji, desc: b.desc, cost: b.cost, use: () => { d.bed = 'crib'; d.cribStyle = k; }, msg: 'It\'s in his bedroom now. Switch cribs in Decorate.' })),
@@ -6380,12 +6381,12 @@ Object.assign(ACTIVITIES, {
   },
   clawd: {
     ok: () => DECOR.clawd.g.visible, say: null,
-    spot: () => v3(2.45, 0, -4.4), look: () => v3(2.45, 0, -6), dur: [4, 5],
+    spot: () => v3(3.0, 0, -4.4), look: () => v3(3.0, 0, -6), dur: [4, 5],
     begin() { say(pick(['hi little buddy!', 'who\'s a good crab', 'you\'re my favorite figurine', 'clack clack!']), 2); setTempExpr('happy', 3); act.nextFx = clock.elapsedTime + 0.4; },
     update(dt, t) {
       head.rotation.x = -0.35; arms[1].pivot.rotation.x = -2.6 + Math.sin(t * 9) * 0.35; arms[1].pivot.rotation.z = 0.3;
       DECOR.clawd.g.userData.body.position.y = Math.abs(Math.sin(t * 7)) * 0.12;
-      if (t > act.nextFx) { act.nextFx = t + 0.9; popAt(v3(2.45, 3.8, -5.6), pick(['🦀', '💛', '!'])); }
+      if (t > act.nextFx) { act.nextFx = t + 0.9; popAt(v3(3.0, 3.8, -5.6), pick(['🦀', '💛', '!'])); }
     },
     end() { head.rotation.x = 0; DECOR.clawd.g.userData.body.position.y = 0; state.fun = clamp(state.fun + 4, 0, statMax()); },
   },
@@ -6496,7 +6497,7 @@ function homeApplyDecor() {
 STORE_INFO.online.tabs.splice(2, 0, 'claude'); STORE_INFO.mall.tabs.push('claude');
 TAB_LABEL.claude = '✨ Collections';
 function homeGoods(add, d) {
-  const item = (o, extra) => ({ key: 'f_' + o.id, icon: ['decor', o.id], name: o.name, emoji: o.emoji, desc: o.desc, cost: o.cost, coll: 'claude', use: () => { if (pv || decorCount(o.room) < DECOR_LIMIT) d.items[o.id] = true; }, msg: decorCount(o.room) < DECOR_LIMIT ? `It's in the ${ROOM_NAMES[o.room].toLowerCase()} now.${extra || ''}` : `The ${ROOM_NAMES[o.room].toLowerCase()} is full, so it's waiting in Decorate.` });
+  const item = (o, extra) => ({ key: 'f_' + o.id, icon: ['decor', o.id], name: o.name, emoji: o.emoji, desc: o.desc, cost: o.cost, coll: 'claude', use: () => { if (pv || decorCount(o.room) < DECOR_LIMIT) { decorSwap(o.id); d.items[o.id] = true; } }, msg: decorCount(o.room) < DECOR_LIMIT ? `It's in the ${ROOM_NAMES[o.room].toLowerCase()} now.${extra || ''}` : `The ${ROOM_NAMES[o.room].toLowerCase()} is full, so it's waiting in Decorate.` });
   ['living', 'kitchen', 'bedroom', 'bathroom'].forEach(r => add(ROOM_LABEL[r], collItems().filter(o => o.room === r && !['crabrug', 'clawd'].includes(o.id)).map(o => item(o))));
   add('🦀 Extras', [{ key: 'w_crab', name: WALLS.crab.name, sw: WALLS.crab.base, emoji: '🦀', desc: 'tiny crabs all over the walls', cost: WALLS.crab.cost, coll: 'claude', use: () => {}, msg: 'Put it up in any room from Decorate.' }, item(DECOR.crabrug), item(DECOR.clawd)]);
 }
@@ -6673,7 +6674,11 @@ function bathExtrasFrame(dt, t) {
   const fogOn = t < fogUntil || (act && act.id === 'fogheart');
   fogMat.opacity = fogOn ? Math.min(0.95, (fogUntil - t) / 6 + (act && act.id === 'fogheart' ? 1 : 0)) : 0;
 }
-const DECOR_LIMIT = 12;
+const DECOR_LIMIT = 20;
+// pieces that sit in the same spot: turning one on puts the others away
+const DECOR_SPOTS = [['catrug', 'crabrug'], ['pictures', 'advent'], ['monstera', 'rockkitty'], ['cranes', 'catlamp']];
+DECOR_SPOTS.forEach(g => g.filter(o => state.decor.items[o]).slice(1).forEach(o => state.decor.items[o] = false)); // older saves could have both on
+function decorSwap(k) { const grp = DECOR_SPOTS.find(g => g.includes(k)); if (!grp) return []; const off = grp.filter(o => o !== k && state.decor.items[o]); off.forEach(o => state.decor.items[o] = false); return off; }
 function decorCount(r) { return Object.values(DECOR).filter(o => (o.room || 'bedroom') === r && state.decor.items[o.id] && (!o.cost || state.owned.includes('f_' + o.id))).length; }
 function choresPending() {
   return ((state.dirt || 0) >= 60 ? 1 : 0) + (state.dishes ? 1 : 0) + (state.grime.stove ? 1 : 0) + (state.grime.table ? 1 : 0) + (state.grime.tv > 0.35 ? 1 : 0) + (totalDust() ? 1 : 0);
@@ -7022,7 +7027,7 @@ function bindAccShop(again) {
 var collSub = null;
 function winterGoods(add, d) {
   if (!isWinter() && !WINTER_IDS().some(k => state.owned.includes(k))) return;
-  const item = o => ({ key: 'f_' + o.id, icon: ['decor', o.id], name: o.name, emoji: o.emoji, desc: o.desc, cost: o.cost, coll: 'winter', use: () => { if (pv || decorCount(o.room) < DECOR_LIMIT) d.items[o.id] = true; }, msg: `It's in the ${ROOM_NAMES[o.room].toLowerCase()} now.` });
+  const item = o => ({ key: 'f_' + o.id, icon: ['decor', o.id], name: o.name, emoji: o.emoji, desc: o.desc, cost: o.cost, coll: 'winter', use: () => { if (pv || decorCount(o.room) < DECOR_LIMIT) { decorSwap(o.id); d.items[o.id] = true; } }, msg: `It's in the ${ROOM_NAMES[o.room].toLowerCase()} now.` });
   ['living', 'kitchen', 'bedroom', 'bathroom'].forEach(r => add('❄️ ' + ROOM_LABEL[r], Object.values(DECOR).filter(o => o.coll === 'winter' && o.room === r).map(item)));
   add('❄️ Walls & floors', [
     { key: 'w_snowflakes', name: WALLS.snowflakes.name, sw: WALLS.snowflakes.base, emoji: '❄️', desc: 'soft blue with white snowflakes', cost: 40, coll: 'winter', use: () => {}, msg: 'Put it up in any room from Decorate.' },
@@ -7071,7 +7076,7 @@ drawMagnets(state.magnetWord || 'HI'); drawRecipeBoard();
 var homeReady = true;
 applyDecor();
 
-window.MC = { leaveForSanta, openSantaNote, winterApply, winter: on => { state.forceWinter = on; applyDecor(); }, W: () => state.winter, collectOrnament, startBath, startChore, startVacuum, spawnDust, refreshChoreVisuals, addDirt, homeState: () => ({ bathS, chore, vac, scrub }), endBath, checkCollectionReward, DECOR, enterPhoto, exitPhoto, takePhoto, startPreview, endPreview, openNews, iconFor, arms, legs, bodyPivot, renderer, gainXP, sendToTimeout, startCooking, openCookbook, openStorage, RECIPES, getCook: () => cook, cookHit, goToRoom, scene, room, living, house, resetPose, head, thumbMode: () => { mode = 'traveling'; target = null; }, openShells, feedFish, travel, setRoom, setTV, goThroughDoor, startActivity, getAct: () => act, hurt, startCare, getMode: () => mode, startGame, endGame, getGame: () => game, claude, camera, controls, state, applyOutfit, applyDecor, goToSleep, wakeUp, startWork, startHolding, giveFood, FOOD, heldPoint, freeze: () => { mode = 'work'; workEnd = 1e9; }, openStore, npcs, greetNPC, refreshLeftovers, eatMeal, foodModel, questEvent, openDaily, dailyState, say, setTempExpr, CAFE, hold: s => { mode = 'free'; target = null; waitUntil = clock.elapsedTime + s; }, crash, leaveHome, trust, forgive, refreshGuide };
+window.MC = { Box3: THREE.Box3, leaveForSanta, openSantaNote, winterApply, winter: on => { state.forceWinter = on; applyDecor(); }, W: () => state.winter, collectOrnament, startBath, startChore, startVacuum, spawnDust, refreshChoreVisuals, addDirt, homeState: () => ({ bathS, chore, vac, scrub }), endBath, checkCollectionReward, DECOR, enterPhoto, exitPhoto, takePhoto, startPreview, endPreview, openNews, iconFor, arms, legs, bodyPivot, renderer, gainXP, sendToTimeout, startCooking, openCookbook, openStorage, RECIPES, getCook: () => cook, cookHit, goToRoom, scene, room, living, house, resetPose, head, thumbMode: () => { mode = 'traveling'; target = null; }, openShells, feedFish, travel, setRoom, setTV, goThroughDoor, startActivity, getAct: () => act, hurt, startCare, getMode: () => mode, startGame, endGame, getGame: () => game, claude, camera, controls, state, applyOutfit, applyDecor, goToSleep, wakeUp, startWork, startHolding, giveFood, FOOD, heldPoint, freeze: () => { mode = 'work'; workEnd = 1e9; }, openStore, npcs, greetNPC, refreshLeftovers, eatMeal, foodModel, questEvent, openDaily, dailyState, say, setTempExpr, CAFE, hold: s => { mode = 'free'; target = null; waitUntil = clock.elapsedTime + s; }, crash, leaveHome, trust, forgive, refreshGuide };
 </script>
 </body>
 </html>
