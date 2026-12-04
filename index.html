@@ -105,6 +105,11 @@
   /* qol: what's new button, try-it bar, photo mode, 3D icons */
   button#b-news { top: 282px; }
   .nDesc { font-size: 12.5px; opacity: .85; } details.nOld { margin-top: 12px; } details.nOld summary { cursor: pointer; font-weight: bold; color: #c2276f; }
+  .pIco { display: inline-flex; align-items: center; justify-content: center; gap: 3px; width: 26px; height: 26px; border-radius: 8px; vertical-align: middle; border: 1.5px solid rgba(255,255,255,.95);
+    background: linear-gradient(180deg, #ffc2df 0%, #ff7fb8 55%, #e84a94 100%); box-shadow: 0 2px 4px rgba(170,30,100,.35), inset 0 1px 0 rgba(255,255,255,.8); }
+  .pIco i { width: 4px; height: 12px; border-radius: 2px; background: #fff; box-shadow: 0 1px 1px rgba(150,20,80,.4); }
+  #t-pause.paused .pIco i:first-child { width: 0; height: 0; border-radius: 0; background: none; box-shadow: none; border-left: 10px solid #fff; border-top: 6.5px solid transparent; border-bottom: 6.5px solid transparent; margin-left: 2px; }
+  #t-pause.paused .pIco i:last-child { display: none; }
   #t-light.on { background: #3a2622; border-radius: 8px; }
   #pvBar { position: absolute; left: 50%; bottom: 22px; transform: translateX(-50%); display: none; gap: 10px; align-items: center; padding: 10px 14px; z-index: 25; font-size: 15px; }
   #pvBar.show { display: flex; }
@@ -340,7 +345,7 @@
   </div>
   <button id="b-daily" title="Daily rewards & quests"><span class="dGlow"></span><span class="dEmo">☀️</span><span class="dLbl">Daily</span><span id="dailyDot"></span></button>
   <div id="dailyOv"><div id="dailyWin"></div></div>
-  <div id="topright"><div id="sound" class="box"><button id="t-pause" title="Pause (P)">⏸️</button><button id="t-light" title="Lights on/off">💡</button><button id="t-photo" title="Photo mode">📷</button><button id="t-music" title="Volume">🎵</button><button id="t-sfx" title="Volume">🔊</button>
+  <div id="topright"><div id="sound" class="box"><button id="t-pause" title="Pause (P)"><span class="pIco"><i></i><i></i></span></button><button id="t-light" title="Lights on/off">💡</button><button id="t-photo" title="Photo mode">📷</button><button id="t-music" title="Volume">🎵</button><button id="t-sfx" title="Volume">🔊</button>
     <div id="volPop" class="box">
       <label><span>Music</span><input id="v-music" type="range" min="0" max="100" step="1"><span class="val" id="vv-music"></span></label>
       <label><span>Effects</span><input id="v-sfx" type="range" min="0" max="100" step="1"><span class="val" id="vv-sfx"></span></label>
@@ -4748,7 +4753,7 @@ function walkTo(p, dt, speed, stopAt) {
 let acc = 0, uiAcc = 0, nextReachLine = 0, lastTvDraw = 0;
 let paused = false;
 function setPaused(p) {
-  paused = p; $('pauseOv').classList.toggle('show', p); if (p) syncPauseVol(); $('t-pause').textContent = p ? '▶️' : '⏸️';
+  paused = p; $('pauseOv').classList.toggle('show', p); if (p) syncPauseVol(); $('t-pause').classList.toggle('paused', p);
   if (ac) { if (p) ac.suspend(); else ac.resume(); }
   if (!p) save();
 }
