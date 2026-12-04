@@ -2682,10 +2682,80 @@ const plainMat = mesh(new RoundedBoxGeometry(1.6, 0.04, 0.9, 2, 0.02), M(0xbfe3f
 const basket = new THREE.Group(); basket.position.set(-1.6, 0, -0.6); bath.add(basket);
 basket.add(mesh(new THREE.CylinderGeometry(0.42, 0.34, 0.85, 16, 1, true), M(0xe8c69a, { side: THREE.DoubleSide }), { y: 0.43, line: 1.05 }));
 basket.add(mesh(new THREE.SphereGeometry(0.3, 10, 8), M(0xf7a8b8), { y: 0.75, x: 0.08 })); basket.add(mesh(new THREE.SphereGeometry(0.24, 10, 8), M(0x9fd3f5), { y: 0.8, x: -0.14, z: 0.1 }));
+// ---- bathroom extras: vanity, rug, towel stool, shower curtain, fern, wall cabinet, toothbrush, duck basket, scale, fog, bubbles ----
+bSink.children[0].visible = false; // the pedestal becomes a vanity cabinet
+const vanityMat = M(0xbfe3f7);
+bSink.add(mesh(new RoundedBoxGeometry(1.25, 1.22, 0.7, 2, 0.06), vanityMat, { y: 0.61, z: -0.02, line: 1.02 }));
+[-0.3, 0.3].forEach(x => { bSink.add(mesh(new THREE.BoxGeometry(0.54, 0.95, 0.03), M(0xd7eefb), { x, y: 0.58, z: 0.34 })); bSink.add(mesh(new THREE.SphereGeometry(0.045, 8, 6), M(0xf2c14e), { x: x + (x < 0 ? 0.18 : -0.18), y: 0.7, z: 0.37, line: 1.2 })); });
+const bathRug = mesh(new THREE.CircleGeometry(1.5, 48), M(0xffffff, { map: canvasTex(256, 256, (g, w) => {
+  ['#f7c3d0', '#ffffff', '#bfe3f7', '#ffffff', '#f7c3d0'].forEach((c, i) => { g.fillStyle = c; g.beginPath(); g.arc(128, 128, 128 - i * 24, 0, 7); g.fill(); });
+  for (let i = 0; i < 2500; i++) { g.fillStyle = Math.random() < .5 ? 'rgba(255,255,255,.25)' : 'rgba(160,90,120,.06)'; g.fillRect(Math.random() * w, Math.random() * w, 2, 2); }
+}) }), { x: 0.4, y: 0.025, z: 1.0, shadow: false }); bathRug.rotation.x = -Math.PI / 2; bath.add(bathRug);
+const towelStool = new THREE.Group(); towelStool.position.set(5.3, 0, -3.15); bath.add(towelStool);
+towelStool.add(mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.1, 20), bathWood, { y: 0.75, line: 1.05 }));
+[0, 2.1, 4.2].forEach(a => { const l = mesh(new THREE.CylinderGeometry(0.04, 0.05, 0.76, 6), bathWood, { x: Math.cos(a) * 0.28, y: 0.37, z: Math.sin(a) * 0.28 }); l.rotation.z = Math.cos(a) * 0.12; l.rotation.x = -Math.sin(a) * 0.12; towelStool.add(l); });
+[[0xffffff, 0], [0x9fd3f5, 1], [0xf7a8b8, 2]].forEach(([c, i]) => towelStool.add(mesh(new RoundedBoxGeometry(0.6, 0.13, 0.45, 2, 0.05), M(c), { y: 0.87 + i * 0.13, x: (i % 2) * 0.03, line: 1.05 })));
+// shower curtain on a rail in front of the tub (slides shut for the rinse)
+bath.add(mesh(new THREE.CylinderGeometry(0.03, 0.03, 3.2, 8), chrome, { x: 3.6, y: 4.55, z: -3.95, line: 1.15 }).rotateZ(Math.PI / 2));
+const curtainTex = canvasTex(256, 256, (g, w, h) => {
+  g.fillStyle = '#d6efff'; g.fillRect(0, 0, w, h);
+  for (let x = 0; x < w; x += 32) { g.fillStyle = 'rgba(120,170,220,.18)'; g.fillRect(x, 0, 12, h); }
+  g.strokeStyle = 'rgba(255,255,255,.95)'; g.lineWidth = 3; for (let i = 0; i < 28; i++) { g.beginPath(); g.arc(Math.random() * w, Math.random() * h, rand(5, 14), 0, 7); g.stroke(); }
+});
+const showerCurtain = mesh(new THREE.PlaneGeometry(3.1, 3.15), M(0xffffff, { map: curtainTex, transparent: true, opacity: 0.78, side: THREE.DoubleSide }), { y: 2.95, z: -3.95, line: 0 });
+bath.add(showerCurtain); let curtainK = 0.12;
+// a fern in the front corner
+const fern = new THREE.Group(); fern.position.set(-5.2, 0, 5.1); bath.add(fern);
+fern.add(mesh(new THREE.CylinderGeometry(0.38, 0.3, 0.6, 16), M(0xf2a7a7), { y: 0.3, line: 1.05 }));
+for (let i = 0; i < 11; i++) { const a = i / 11 * Math.PI * 2, leaf = mesh(new THREE.SphereGeometry(1, 10, 8), M(i % 2 ? 0x6fae5a : 0x83c26a), { line: 1.06 }); leaf.scale.set(0.09, 0.55, 0.2); leaf.position.set(Math.cos(a) * 0.3, 0.95, Math.sin(a) * 0.3); leaf.rotation.set(Math.sin(a) * 0.7, 0, -Math.cos(a) * 0.7); fern.add(leaf); }
+// mirror cabinet above the toilet
+const wallCab = new THREE.Group(); wallCab.position.set(-3.3, 3.35, -5.82); bath.add(wallCab);
+wallCab.add(mesh(new RoundedBoxGeometry(1.0, 0.85, 0.26, 2, 0.05), porcelain, { line: 1.03 }));
+wallCab.add(mesh(new THREE.PlaneGeometry(0.82, 0.68), new THREE.MeshBasicMaterial({ color: 0xcfe9f7 }), { z: 0.135, shadow: false }));
+wallCab.add(mesh(new THREE.PlaneGeometry(0.1, 0.5), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.6 }), { x: -0.2, z: 0.14, shadow: false }).rotateZ(-0.5));
+wallCab.add(mesh(new THREE.SphereGeometry(0.04, 8, 6), M(0xf2c14e), { x: 0.36, z: 0.16 }));
+// toothbrush cup (a screen-polishing brush, he has no teeth)
+const brushCup = new THREE.Group(); brushCup.position.set(-0.15, 1.53, -5.35); bath.add(brushCup);
+brushCup.add(mesh(new THREE.CylinderGeometry(0.08, 0.07, 0.2, 14), M(0xf7c3d0), { y: 0.1, line: 1.08 }));
+function makeBrush() { const b = new THREE.Group(); b.add(mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.36, 8), M(0xff8fb0), { line: 1.15 })); b.add(mesh(new RoundedBoxGeometry(0.08, 0.12, 0.06, 2, 0.02), M(0xffffff), { y: 0.2, line: 1.12 })); return b; }
+const cupBrush = makeBrush(); cupBrush.position.set(0.02, 0.28, 0); cupBrush.rotation.z = -0.2; brushCup.add(cupBrush);
+const handBrush = makeBrush(); handBrush.visible = false; handBrush.position.set(0, -0.12, 0.1); handBrush.rotation.x = 1.2; arms[1].hand.add(handBrush);
+// basket of rubber ducks in different colors
+const duckBasket = new THREE.Group(); duckBasket.position.set(-2.15, 0, -5.25); bath.add(duckBasket);
+duckBasket.add(mesh(new THREE.CylinderGeometry(0.42, 0.36, 0.45, 16, 1, true), M(0xd9a46a, { side: THREE.DoubleSide }), { y: 0.23, line: 1.05 }));
+duckBasket.add(mesh(new THREE.CylinderGeometry(0.36, 0.36, 0.03, 16), M(0xb9784a), { y: 0.05 }));
+const basketDucks = [];
+[[0xffd84d, -0.12, 0.08, 0.5], [0xff9fb6, 0.14, 0.05, -0.4], [0x9fd3f5, 0, -0.14, 2.5], [0xbfe3b0, -0.18, -0.12, 1.4]].forEach(([c, x, z, r]) => {
+  const g = new THREE.Group(); g.position.set(x, 0.32, z); duckBasket.add(g); duck(g, 0, 0, 0, 1.3, r); g.children[0].traverse(o => { if (o.isMesh && o.material.color && o.material.color.getHex() === 0xffd84d) o.material = M(c); }); basketDucks.push(g);
+});
+// bathroom scale
+const bathScale = new THREE.Group(); bathScale.position.set(-4.6, 0, -3.9); bath.add(bathScale);
+bathScale.add(mesh(new RoundedBoxGeometry(0.8, 0.1, 0.8, 2, 0.04), M(0xffffff), { y: 0.05, line: 1.05 }));
+const scaleTex = canvasTex(128, 48, () => {});
+function drawScale(txt) { const c = scaleTex.image.getContext('2d'); c.fillStyle = '#2b3266'; c.fillRect(0, 0, 128, 48); c.fillStyle = '#9fffcf'; c.font = 'bold 24px monospace'; c.textAlign = 'center'; c.fillText(txt, 64, 33); scaleTex.needsUpdate = true; }
+drawScale('--');
+bathScale.add(mesh(new THREE.PlaneGeometry(0.4, 0.15), new THREE.MeshBasicMaterial({ map: scaleTex }), { y: 0.105, z: 0.24, shadow: false }).rotateX(-Math.PI / 2));
+// fog on the mirror after a bath (he draws a heart in it)
+const fogTex = canvasTex(128, 128, () => {});
+const fogMat = new THREE.MeshBasicMaterial({ map: fogTex, transparent: true, opacity: 0, depthWrite: false });
+mirrorG.add(mesh(new THREE.CircleGeometry(0.72, 36), fogMat, { z: 0.07, shadow: false }));
+function drawFog(heartK) {
+  const c = fogTex.image.getContext('2d'); c.clearRect(0, 0, 128, 128); c.fillStyle = 'rgba(245,250,255,.9)'; c.fillRect(0, 0, 128, 128);
+  for (let i = 0; i < 40; i++) { c.fillStyle = 'rgba(255,255,255,.5)'; c.beginPath(); c.arc(Math.random() * 128, Math.random() * 128, rand(2, 6), 0, 7); c.fill(); }
+  if (heartK > 0) { c.globalCompositeOperation = 'destination-out'; c.lineWidth = 9; c.lineCap = 'round'; c.beginPath();
+    for (let k = 0; k <= heartK; k += 0.02) { const a = k * Math.PI * 2, x = 64 + 16 * Math.sin(a) ** 3 * 2.2, y = 60 - (13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a)) * 2.2; if (k === 0) c.moveTo(x, y); else c.lineTo(x, y); }
+    c.stroke(); c.globalCompositeOperation = 'source-over'; }
+  fogTex.needsUpdate = true;
+}
+let fogUntil = 0;
+// bubbles floating over the tub
+const airBubbles = new THREE.Group(); bath.add(airBubbles);
+const bubMat = new THREE.MeshBasicMaterial({ color: 0xe8f7ff, transparent: true, opacity: 0.45 });
+for (let i = 0; i < 12; i++) { const b = new THREE.Mesh(new THREE.SphereGeometry(rand(0.05, 0.11), 10, 8), bubMat); b.userData = { x: 3.6 + rand(-1.2, 1.2), z: -4.85 + rand(-0.6, 0.6), ph: Math.random(), sp: rand(0.12, 0.25) }; airBubbles.add(b); }
 function bathTheme(theme) {
   const sp = theme === 'space';
   porcelain.color.set(sp ? 0xe1e9f4 : 0xffffff); bathTrim.color.set(sp ? 0x9fb1ca : 0x9fd3f5);
-  mirrorFrameMat.color.set(sp ? 0x9fb1ca : 0xf2a7a7); lidCover.material.color.set(sp ? 0x8fa1bb : 0xf7c3d0);
+  mirrorFrameMat.color.set(sp ? 0x9fb1ca : 0xf2a7a7); vanityMat.color.set(sp ? 0xc9d6e8 : 0xbfe3f7); lidCover.material.color.set(sp ? 0x8fa1bb : 0xf7c3d0);
   bathRect.visible = !sp; bathPort.visible = sp;
 }
 
@@ -5500,7 +5570,7 @@ function hud2(title, msg, fill, go) {
 }
 const hideHud2 = () => hh.classList.remove('show');
 $('hhStop').onclick = () => { if (mode === 'bath') endBath(false); else if (mode === 'vacuum') endVacuum(); };
-$('hhGo').onclick = () => { if (mode === 'bath' && bathS && bathS.phase === 'ready') { bathS.phase = 'rinse'; bathS.t0 = clock.elapsedTime; } };
+$('hhGo').onclick = () => { if (mode === 'bath' && bathS && bathS.phase === 'ready') { bathS.phase = 'rinse'; bathS.t0 = clock.elapsedTime; fogUntil = clock.elapsedTime + 40; drawFog(0); } };
 
 // ---------- bath time ----------
 let bathS = null;
@@ -5584,6 +5654,7 @@ function endBath(done) {
   bathDuckG.visible = false; tubFoam.visible = false; showerDrops.visible = false; foamOnHim.visible = false; towelWrap.visible = false; bodyPivot.rotation.z = 0;
   controls.enabled = true; camera.position.copy(B.cam); controls.target.copy(B.tgt); hideHud2();
   if (done) {
+    setTimeout(() => { if (mode === 'free' && state.room === 'bathroom') startActivity('fogheart'); }, 700);
     state.dirt = 0; state.dirtAsked = false; state.dirtyPlay = 0; state.dirtLine = 0; dirtWarned = false;
     state.fun = clamp(state.fun + 12, 0, statMax()); state.health = clamp(state.health + 5, 0, statMax());
     questEvent('bath'); gainXP(5);
@@ -5800,10 +5871,12 @@ function homeCareHtml() {
   const ch = Object.entries(CHORES).map(([k, C]) => { const n = C.count(); return `<div class="card ${n ? '' : 'off'}"><div class="big">${C.e}</div><div class="name">${C.name}</div><div class="desc">${n ? (k === 'dishes' ? `${n} dirty plate${n > 1 ? 's' : ''} · +${C.coins} 🪙 each` : `+${C.coins} 🪙`) : 'Already clean ✨'}</div><button data-chore="${k}" ${n ? '' : 'disabled'}>${n ? 'Clean it' : 'Clean'}</button></div>`; }).join('');
   const dn = totalDust();
   const vacCard = `<div class="card ${dn ? '' : 'off'}"><div class="big">🧹</div><div class="name">Vacuum</div><div class="desc">${dn ? `${dn} dust bunn${dn > 1 ? 'ies' : 'y'} around the house · +2 🪙 each` : 'No dust bunnies ✨'}</div><button id="careVac" ${dn ? '' : 'disabled'}>Ride the vacuum</button></div>`;
-  return `<div class="section">🫧 Bath & chores <span style="font-weight:500;font-size:12px;opacity:.7">chores earn coins</span></div><div class="grid">${bathCard}${ch}${vacCard}</div>`;
+  const brushCard = `<div class="card"><div class="big">🪥</div><div class="name">Brush his screen</div><div class="desc">A quick polish at the sink. Free!</div><button id="careBrush">Brush</button></div>`;
+  return `<div class="section">🫧 Bath & chores <span style="font-weight:500;font-size:12px;opacity:.7">chores earn coins</span></div><div class="grid">${bathCard}${brushCard}${ch}${vacCard}</div>`;
 }
 function homeCareBind() {
   $('careBath').onclick = startBath;
+  $('careBrush').onclick = () => { closePanel(); if (state.sleeping || (mode !== 'free' && mode !== 'activity')) { say('busy right now!', 1.4); return; } if (act) stopActivity(); goToRoom('bathroom', () => startActivity('brush', true)); };
   $('panel').querySelectorAll('[data-chore]').forEach(b => b.onclick = () => startChore(b.dataset.chore));
   if ($('careVac')) $('careVac').onclick = () => startVacuum();
 }
@@ -6027,7 +6100,10 @@ function homeClick() {
     if (vis('foamcrown')) return { id: 'home2', arg: () => { if (state.sleeping) return; crownUntil = clock.elapsedTime + 20; say(pick(['your majesty, Claude the Clean', 'a crown for me?', 'bow before the bath king']), 2.2); setTempExpr('happy', 2); hopT = 0.35; sfx.chirp(1.3); } };
     for (const k of ['wipecloth', 'debugduck']) if (vis(k)) return { id: 'home2', arg: () => { if (k === 'debugduck') { sfx.squeak(); popAt(DECOR.debugduck.g.position.clone().add(v3(0, 0.6, 0)), 'quack!'); } if (mode === 'free' || mode === 'activity') { if (k === 'wipecloth' && state.dirt < 30) { say('my screen is already shiny!', 1.8); return; } startActivity(k, true); } } };
     if (hit(tub)) return { id: 'home2', arg: startBath };
-    if (hit(mirrorG) || hit(bSink)) return { id: 'mirror' };
+    if (hit(brushCup)) return { id: 'brush' };
+    if (hit(duckBasket)) return { id: 'home2', arg: quackChord };
+    if (hit(bathScale)) return { id: 'scale' };
+    if (hit(mirrorG) || hit(bSink)) return { id: clock.elapsedTime < fogUntil ? 'fogheart' : 'mirror' };
     if (hit(toilet)) return { id: 'home2', arg: () => { say(pick(['privacy please!', 'not now!!', 'hey! no peeking']), 1.8); setTempExpr('wow', 1.5); sfx.squeak(); } };
   }
   return null;
@@ -6058,7 +6134,7 @@ function homeFrame(dt, t) {
     if (DECOR.cranes.g.visible) DECOR.cranes.g.userData.cranes.forEach((c, i) => { c.rotation.z = Math.sin(t * 1.3 + i) * 0.12; c.rotation.y += dt * 0.25 * (i % 2 ? 1 : -1); });
     if (DECOR.glowstars.g.visible) glowMat.color.set(dark ? 0xc8ffb8 : 0xfff6c8), glowMat.opacity = dark ? 1 : 0.75;
   }
-  if (bath.visible) bathDuckG.visible && (bathDuckG.rotation.z = Math.sin(t * 3) * 0.1);
+  if (bath.visible) { bathDuckG.visible && (bathDuckG.rotation.z = Math.sin(t * 3) * 0.1); bathExtrasFrame(dt, t); }
   HOUSE_ROOMS.forEach(r => { if (ROOM_GROUP[r].visible) dustMeshes[r].forEach((b, i) => { if (!(vac && vac.suck && vac.suck.mesh === b)) b.position.y = Math.abs(Math.sin(t * 2 + i)) * 0.03; }); });
 }
 function homeApplyDecor() {
@@ -6198,6 +6274,57 @@ setInterval(() => { // a little heads-up when a new star is ready
   if (!homeReady) return;
   ACH.forEach(a => { const key = a.id + achTier(a); if (achReady(a) && !achSeen[key]) { achSeen[key] = 1; if (clock.elapsedTime > 5) toast(`🏆 Achievement ready!<small>${a.name}: claim it in the Daily menu.</small>`, 4000); updateDailyBadge(); } });
 }, 4000);
+// ---- bathroom extras: things he does with them ----
+BATH_BLOCK.push([4.8, 5.8, -3.6, -2.7], [-2.6, -1.7, -5.7, -4.8], [-5.8, -4.6, 4.5, 5.8]);
+Object.assign(ACTIVITIES, {
+  brush: {
+    ok: () => true, say: ['screen brushing time!', 'polish polish'], faceCam: true, noAuto: true,
+    spot: () => v3(-0.15, 0, -4.3), dur: [4.5, 5],
+    begin() { handBrush.visible = true; cupBrush.visible = false; act.nextFx = clock.elapsedTime + 0.3; },
+    update(dt, t) {
+      arms[1].pivot.rotation.x = -2.0 + Math.sin(t * 14) * 0.18; arms[1].pivot.rotation.z = -0.55 + Math.cos(t * 14) * 0.15;
+      if (t > act.nextFx) { act.nextFx = t + 0.35; tone('sine', rand(1500, 2100), rand(1800, 2400), 0.04, 0.03); popAt(claude.position.clone().add(v3(rand(-0.4, 0.4), 2.0, 0.6)), pick(['🫧', '✨'])); }
+    },
+    end() { handBrush.visible = false; cupBrush.visible = true; state.dirt = Math.max(0, (state.dirt || 0) - 15); questEvent('brush'); say(pick(['sparkly screen!', 'minty fresh pixels', 'look how shiny!']), 2); setTempExpr('happy', 2); },
+  },
+  scale: {
+    ok: () => true, say: null,
+    spot: () => v3(-4.6, 0, -3.9), faceCam: true, dur: [4, 4.5],
+    begin() { claude.position.y = 0.1; act.done = false; sfx.plop(); },
+    update(dt, t) {
+      claude.position.y = 0.1; head.rotation.x = 0.35; const k = (t - act.t0) / 1.8;
+      if (k < 1) drawScale(String(Math.floor(k * 100)).padStart(2, ' ') + '%');
+      else if (!act.done) { act.done = true; drawScale('100% cute'); sfx.perfect(); say(pick(['100% cute! very accurate', 'the scale knows the truth', 'cute levels: maximum']), 2.4); setTempExpr('happy', 2.5); }
+    },
+    end() { head.rotation.x = 0; setTimeout(() => drawScale('--'), 1500); state.fun = clamp(state.fun + 3, 0, statMax()); },
+  },
+  fogheart: {
+    ok: () => clock.elapsedTime < fogUntil, say: null, noAuto: true,
+    spot: () => v3(-0.6, 0, -4.4), look: () => v3(-0.6, 0, -6), dur: [3.6, 3.6],
+    begin() { say('the mirror is all foggy…', 1.6); },
+    update(dt, t) {
+      const k = clamp((t - act.t0 - 0.8) / 2.2, 0, 1);
+      arms[1].pivot.rotation.x = -2.5 + Math.sin(k * Math.PI * 2) * 0.25; arms[1].pivot.rotation.z = -0.3 + Math.cos(k * Math.PI * 2) * 0.25;
+      drawFog(k);
+      if (k >= 1 && !act.done) { act.done = true; popAt(v3(-0.6, 3.6, -5.7), '💗'); say('for you 💗', 2); setTempExpr('happy', 2); }
+    },
+    end() { fogUntil = clock.elapsedTime + 25; },
+  },
+});
+Object.assign(ACTIVITY_ROOM, { brush: 'bathroom', scale: 'bathroom', fogheart: 'bathroom' });
+QUESTS.brush = { t: () => 'Brush his screen', n: [1], e: '🪥', coins: 10 };
+function quackChord() {
+  [523, 659, 784, 1047].forEach((f, i) => tone('square', f, f * 0.8, 0.14, 0.05, i * 0.11));
+  basketDucks.forEach((d, i) => setTimeout(() => { d.scale.y = 0.7; popAt(duckBasket.position.clone().add(v3(d.position.x, 0.9, d.position.z)), pick(['💛', '♪', 'quack!'])); setTimeout(() => d.scale.y = 1, 120); }, i * 110));
+}
+function bathExtrasFrame(dt, t) {
+  const want = mode === 'bath' && bathS && bathS.phase === 'rinse' ? 1 : 0.12;
+  curtainK += (want - curtainK) * Math.min(1, dt * 4);
+  showerCurtain.scale.x = curtainK; showerCurtain.position.x = 5.15 - 1.55 * curtainK;
+  airBubbles.children.forEach(b => { const u = b.userData, k = (t * u.sp + u.ph) % 1; b.position.set(u.x + Math.sin(t + u.ph * 9) * 0.15, 1.4 + k * 2.4, u.z); b.scale.setScalar(Math.sin(k * Math.PI) + 0.05); });
+  const fogOn = t < fogUntil || (act && act.id === 'fogheart');
+  fogMat.opacity = fogOn ? Math.min(0.95, (fogUntil - t) / 6 + (act && act.id === 'fogheart' ? 1 : 0)) : 0;
+}
 drawMagnets(state.magnetWord || 'HI'); drawRecipeBoard();
 var homeReady = true;
 applyDecor();
