@@ -122,6 +122,10 @@
   .card.coll { position: relative; }
   .collBadge { position: absolute; top: 6px; right: 8px; font-size: 16px; }
   .card.wantIt { box-shadow: 0 0 0 3px #ffb0d4, 0 4px 14px rgba(240,106,168,.35); }
+  .collTabs { display: flex; gap: 8px; flex-wrap: wrap; }
+  .collTabs button { border: 2px solid #fff; border-radius: 999px; padding: 6px 14px; font: bold 13px inherit; font-family: inherit; color: #b04a7e; background: linear-gradient(180deg, #fff, #ffe6f1); box-shadow: 0 2px 6px rgba(240,106,168,.2); cursor: pointer; }
+  .collTabs button.on { color: #fff; background: linear-gradient(180deg, #ffb27a, #e0703f); text-shadow: 0 1px 2px rgba(120,40,10,.5); }
+  .collTabs button:disabled { opacity: .55; cursor: default; } .collTabs small { font-weight: 600; opacity: .8; }
   .collHead { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 10px 14px; border-radius: 18px; background: linear-gradient(180deg, #fff4ea, #ffe4d2); border: 2px solid #fff; box-shadow: 0 3px 10px rgba(217,100,63,.18); }
   .collHead b { display: block; color: #c4502a; font-size: 16px; } .collHead span { font-size: 12.5px; color: #8a4a30; }
   .collBar { position: relative; width: 150px; height: 18px; border-radius: 99px; background: #fff; border: 2px solid #fff; overflow: hidden; flex: none; box-shadow: inset 0 1px 3px rgba(160,60,30,.25); }
@@ -5475,7 +5479,7 @@ function updateBath(dt, t) {
   bathDuckG.position.set(Math.cos(t * 0.6) * 0.9, 1.27 + Math.sin(t * 3) * 0.02, Math.sin(t * 0.6) * 0.45); bathDuckG.rotation.y = -t * 0.6;
   if (B.phase === 'walk') {
     const moving = walkTo(TUB_OUT, dt, 1.3, 0.05);
-    if (!moving || t - B.t0 > 8) { B.phase = 'hop'; B.t0 = t; B.from = claude.position.clone(); sfx.whoosh && sfx.whoosh(); }
+    if (!moving || t - B.t0 > 8) { B.phase = 'hop'; B.t0 = t; B.from = claude.position.clone(); sfx.whoosh && sfx.whoosh(); applyOutfit('swim'); pop('✨'); say('swimsuit on!', 1.4); }
     return moving;
   }
   if (B.phase === 'hop') {
@@ -5524,7 +5528,7 @@ function updateBath(dt, t) {
 }
 function endBath(done) {
   const B = bathS; if (!B) return;
-  bathS = null; mode = 'free'; resetPose(); claude.position.copy(TUB_OUT); claude.position.y = 0;
+  bathS = null; mode = 'free'; resetPose(); claude.position.copy(TUB_OUT); claude.position.y = 0; if (wearing === 'swim') applyOutfit(state.outfit);
   bathDuckG.visible = false; tubFoam.visible = false; showerDrops.visible = false; foamOnHim.visible = false; towelWrap.visible = false; bodyPivot.rotation.z = 0;
   controls.enabled = true; camera.position.copy(B.cam); controls.target.copy(B.tgt); hideHud2();
   if (done) {
@@ -6018,7 +6022,7 @@ function homeApplyDecor() {
 
 // ---------- shop: the Claude Collection ----------
 STORE_INFO.online.tabs.splice(2, 0, 'claude'); STORE_INFO.mall.tabs.push('claude');
-TAB_LABEL.claude = '🦀 Claude Collection';
+TAB_LABEL.claude = '✨ Collections';
 function homeGoods(add, d) {
   const item = (o, extra) => ({ key: 'f_' + o.id, icon: ['decor', o.id], name: o.name, emoji: o.emoji, desc: o.desc, cost: o.cost, coll: 'claude', use: () => d.items[o.id] = true, msg: `It's in the ${ROOM_NAMES[o.room].toLowerCase()} now.${extra || ''}` });
   ['living', 'kitchen', 'bedroom', 'bathroom'].forEach(r => add(ROOM_LABEL[r], collItems().filter(o => o.room === r && !['crabrug', 'clawd'].includes(o.id)).map(o => item(o))));
@@ -6026,7 +6030,8 @@ function homeGoods(add, d) {
 }
 function collIntro() {
   const n = collOwned(), total = COLL_KEYS().length, done = state.owned.includes('crabhoodie');
-  return `<div class="collHead" style="grid-column:1/-1"><div><b>🦀 The Claude Collection</b><span>All about Mini Claude, for every room of the house. ${done ? 'Collection complete! 🎉' : `Collect all ${total} pieces to unlock an outfit you can't buy.`}</span></div><div class="collBar"><i style="width:${Math.round(n / total * 100)}%"></i><em>${n} / ${total}</em></div></div>`;
+  const subs = `<div class="collTabs" style="grid-column:1/-1"><button class="on">🦀 Claude</button><button disabled>🌴 Synthwave <small>soon</small></button><button disabled>🍰 Sweet <small>soon</small></button></div>`;
+  return subs + `<div class="collHead" style="grid-column:1/-1"><div><b>🦀 The Claude Collection</b><span>All about Mini Claude, for every room of the house. ${done ? 'Collection complete! 🎉' : `Collect all ${total} pieces to unlock an outfit you can't buy.`}</span></div><div class="collBar"><i style="width:${Math.round(n / total * 100)}%"></i><em>${n} / ${total}</em></div></div>`;
 }
 function checkCollectionReward() {
   if (state.owned.includes('crabhoodie') || collOwned() < COLL_KEYS().length) return;
@@ -6053,6 +6058,12 @@ const crabHood = new THREE.Group(); head.add(crabHood);
   });
 }
 crabHood.visible = false; EXTRAS.crabHood = crabHood;
+{
+  const swimTex = canvasTex(128, 128, (g, w, h) => { for (let y = 0; y < h; y += 16) { g.fillStyle = (y / 16) % 2 ? '#ffffff' : '#4c8fe0'; g.fillRect(0, y, w, 16); } });
+  swimTex.wrapS = swimTex.wrapT = THREE.RepeatWrapping; swimTex.repeat.set(1, 2);
+  topMats.swim = M(0xffffff, { map: swimTex }); pantsMats.swim = topMats.swim; topMats.bare = M(C.orange);
+  OUTFITS.swim = { name: 'Bathing suit', top: 'swim', arm: 'bare', bottom: 'swim', shoe: C.orange, hand: C.orange, hem: 0xff8fb0, show: [], hidden: true };
+}
 OUTFITS.crabhoodie = { name: 'Crab-claw hoodie', top: 'crabhoodie', bottom: 'crabhoodie', shoe: 0xe0603f, hand: 0xc8532e, show: ['crabHood'], warm: true };
 let hoodieImg = null;
 Object.defineProperty(WARDROBE_IMG, 'crabhoodie', { get() {
