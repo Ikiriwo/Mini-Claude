@@ -181,11 +181,11 @@
   .gbWin { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 16px 18px 14px; max-width: 94vw; }
   .gbTitle { font-size: 18px; color: #c2276f; } .gbSub { font-size: 12.5px; font-weight: 600; color: #b04a7e; margin-top: -4px; }
   .gbRow { display: flex; gap: 14px; align-items: flex-start; }
-  #gbCv { width: min(240px, 46vw); aspect-ratio: 4 / 5; border-radius: 16px; background: repeating-conic-gradient(#fff 0 25%, #fdeef5 0 50%) 0 0 / 20px 20px; border: 2px solid #fff; box-shadow: 0 3px 10px rgba(170,30,100,.2); cursor: crosshair; touch-action: none; }
+  #gbCv { width: min(300px, 50vw); aspect-ratio: 320 / 380; border-radius: 16px; background: repeating-conic-gradient(#fff 0 25%, #fdeef5 0 50%) 0 0 / 20px 20px; border: 2px solid #fff; box-shadow: 0 3px 10px rgba(170,30,100,.2); cursor: crosshair; touch-action: none; }
   .gbTools { display: flex; flex-direction: column; gap: 6px; width: 160px; } .gbLbl { font-size: 12px; font-weight: 800; color: #b04a7e; }
   .gbCols, .gbStamps { display: flex; flex-wrap: wrap; gap: 6px; }
   .gbCol { width: 30px; height: 30px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 2px 5px rgba(170,30,100,.3); cursor: pointer; padding: 0; }
-  .gbStamp { width: 38px; height: 38px; border-radius: 12px; border: 2px solid #fff; background: rgba(255,255,255,.75); font-size: 20px; cursor: pointer; padding: 0; box-shadow: 0 2px 5px rgba(170,30,100,.2); }
+  .gbStamp { width: 42px; height: 42px; border-radius: 12px; border: 2px solid #fff; background: rgba(255,255,255,.75); cursor: pointer; padding: 3px; box-shadow: 0 2px 5px rgba(170,30,100,.2); } .gbStamp img { width: 100%; height: 100%; display: block; }
   .gbCol.on, .gbStamp.on { outline: 3px solid #f0559a; outline-offset: 1px; transform: scale(1.08); }
   #gbSize { accent-color: #f0559a; } .gbBtns { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
   .dTabs { position: relative; display: flex; gap: 8px; margin: 4px 0 2px; }
@@ -7019,21 +7019,78 @@ Object.assign(ACTIVITY_ROOM, { towntree: 'outside', hangorn: 'living', snowglobe
 TOY_ACTS.push('snowglobe', 'gingerbread', 'cocoadrink', 'candyjar', 'penguinhug', 'snowman');
 
 // ---------- decorate the gingerbread house: a little drawing minigame ----------
+const CANDY_COLS = { skittle: ['#ff4b4b', '#ff9a3c', '#ffd93c', '#5ccf5c', '#a259e0'], mm: ['#e8352f', '#2f7fe8', '#f6c430', '#3cb44b', '#8a4b2a', '#f08a2c'] };
+function candySprite(kind, col, rot = 0) {
+  const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d');
+  g.translate(32, 32); g.rotate(rot); g.lineJoin = 'round'; g.lineCap = 'round';
+  const gloss = (x, y, rx, ry) => { g.fillStyle = 'rgba(255,255,255,.75)'; g.beginPath(); g.ellipse(x, y, rx, ry, -0.5, 0, 7); g.fill(); };
+  const shade = (r) => { const gr = g.createRadialGradient(-r * 0.3, -r * 0.35, r * 0.1, 0, 0, r); gr.addColorStop(0, 'rgba(255,255,255,.35)'); gr.addColorStop(1, 'rgba(0,0,0,.22)'); return gr; };
+  if (kind === 'skittle' || kind === 'mm') {
+    const r = kind === 'mm' ? 22 : 20; g.save(); g.scale(1, kind === 'mm' ? 0.88 : 0.8);
+    g.fillStyle = col; g.beginPath(); g.arc(0, 0, r, 0, 7); g.fill(); g.fillStyle = shade(r); g.fill(); g.strokeStyle = 'rgba(0,0,0,.25)'; g.lineWidth = 2; g.stroke(); g.restore();
+    g.fillStyle = '#fff'; g.font = `bold ${kind === 'mm' ? 17 : 14}px sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(kind === 'mm' ? 'm' : 's', 1, 1);
+    gloss(-8, -8, 6, 3);
+  } else if (kind === 'cane') {
+    g.lineWidth = 11; const path = () => { g.beginPath(); g.moveTo(4, 26); g.lineTo(4, -8); g.arc(-8, -8, 12, 0, Math.PI, true); };
+    g.strokeStyle = '#ffffff'; path(); g.stroke();
+    g.save(); path(); g.lineWidth = 11; g.setLineDash([6, 7]); g.strokeStyle = '#e8352f'; g.stroke(); g.restore();
+    g.lineWidth = 2; g.strokeStyle = 'rgba(0,0,0,.15)'; g.lineWidth = 11; g.globalAlpha = 0.12; path(); g.stroke(); g.globalAlpha = 1;
+    g.strokeStyle = 'rgba(255,255,255,.7)'; g.lineWidth = 3; g.beginPath(); g.moveTo(1, 22); g.lineTo(1, -6); g.stroke();
+  } else if (kind === 'star') {
+    g.beginPath(); for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2 - Math.PI / 2, r = i % 2 ? 11 : 26; g.lineTo(Math.cos(a) * r, Math.sin(a) * r); } g.closePath();
+    g.fillStyle = col || '#ffcf3a'; g.fill(); g.fillStyle = shade(26); g.fill(); g.strokeStyle = 'rgba(160,100,0,.45)'; g.lineWidth = 2.5; g.stroke();
+    g.fillStyle = 'rgba(255,255,255,.85)'; for (let i = 0; i < 7; i++) { g.beginPath(); g.arc(Math.random() * 24 - 12, Math.random() * 24 - 12, 1.3, 0, 7); g.fill(); }
+    gloss(-6, -9, 5, 2.5);
+  } else if (kind === 'heart') {
+    g.beginPath(); g.moveTo(0, 22); g.bezierCurveTo(-30, 2, -20, -26, 0, -10); g.bezierCurveTo(20, -26, 30, 2, 0, 22); g.closePath();
+    g.fillStyle = col || '#ff8fb8'; g.fill(); g.fillStyle = shade(24); g.fill(); g.strokeStyle = 'rgba(150,30,70,.35)'; g.lineWidth = 2.5; g.stroke();
+    g.fillStyle = '#d62a6a'; g.font = 'bold 9px sans-serif'; g.textAlign = 'center'; g.fillText('SWEET', 0, 6);
+    gloss(-9, -8, 6, 3);
+  } else if (kind === 'glass') {
+    g.strokeStyle = 'rgba(120,190,255,.95)'; g.lineWidth = 7;
+    for (let k = 0; k < 3; k++) { g.save(); g.rotate(k * Math.PI / 3); g.beginPath(); g.moveTo(-24, 0); g.lineTo(24, 0); [-14, 14].forEach(x => { g.moveTo(x, 0); g.lineTo(x + (x > 0 ? 6 : -6), -7); g.moveTo(x, 0); g.lineTo(x + (x > 0 ? 6 : -6), 7); }); g.stroke(); g.restore(); }
+    g.strokeStyle = 'rgba(235,248,255,.95)'; g.lineWidth = 2.5;
+    for (let k = 0; k < 3; k++) { g.save(); g.rotate(k * Math.PI / 3); g.beginPath(); g.moveTo(-22, -1); g.lineTo(22, -1); g.stroke(); g.restore(); }
+    g.fillStyle = 'rgba(200,235,255,.9)'; g.beginPath(); g.arc(0, 0, 6, 0, 7); g.fill();
+  }
+  return c;
+}
+const CANDY_KINDS = [['skittle', 'Skittles'], ['cane', 'Candy cane'], ['star', 'Candy star'], ['heart', 'Candy heart'], ['mm', 'Chocolate candy'], ['glass', 'Candy glass']];
+const candyPick = k => k === 'skittle' || k === 'mm' ? pick(CANDY_COLS[k]) : null;
 const gbOv = document.createElement('div'); gbOv.id = 'gbOv';
 gbOv.innerHTML = `<div class="gbWin aeroPanel"><b class="gbTitle">🏠 Decorate the gingerbread house!</b><span class="gbSub">Draw with icing, then tap a candy to stamp it.</span>
-  <div class="gbRow"><canvas id="gbCv" width="${GB_W}" height="${GB_H}"></canvas>
+  <div class="gbRow"><canvas id="gbCv" width="320" height="380"></canvas>
   <div class="gbTools"><div class="gbLbl">Icing</div><div class="gbCols">${['#ffffff', '#ff9fc8', '#ff5a5a', '#7fd36a', '#6ab8ff', '#ffd34a'].map((c, i) => `<button class="gbCol${i ? '' : ' on'}" data-gbc="${c}" style="background:${c}"></button>`).join('')}</div>
-  <div class="gbLbl">Candy</div><div class="gbStamps">${['🍬', '🍭', '⭐', '❤️', '🟣', '❄️'].map(e => `<button class="gbStamp" data-gbs="${e}">${e}</button>`).join('')}</div>
+  <div class="gbLbl">Candy</div><div class="gbStamps">${CANDY_KINDS.map(([k, n]) => `<button class="gbStamp" data-gbs="${k}" title="${n}"><img src="${candySprite(k, CANDY_COLS[k] ? CANDY_COLS[k][0] : null).toDataURL()}" alt="${n}"></button>`).join('')}</div>
   <div class="gbLbl">Size</div><input type="range" id="gbSize" min="3" max="16" value="7">
   <div class="gbBtns"><button id="gbUndo">↩️ Undo</button><button id="gbClear">🧽 Clear</button></div></div></div>
   <div class="gbBtns"><button id="gbCancel">Cancel</button><button id="gbDone" class="primary">Done! ✨</button></div></div>`;
 $('app').appendChild(gbOv);
 let gbGame = null;
 const gbCv = $('gbCv'), gbG = gbCv.getContext('2d');
-function gbRender() { gbBase(gbG); gbG.drawImage(gbGame.art, 0, 0); }
+const GBD = { W: 320, H: 380, x0: 19, y0: 50, fw: 282, fh: 300 }; // where the house front sits in the drawing window
+let gbR = null, gbBg = null;
+function gbBackdrop() { // an orthographic render straight at the house front
+  if (!gbR) { gbR = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); gbR.setPixelRatio(2); gbR.setSize(GBD.W, GBD.H); gbR.outputColorSpace = renderer.outputColorSpace; }
+  const sc = new THREE.Scene(); sc.add(new THREE.HemisphereLight(0xfff4e6, 0xb08060, 1.5)); const dl = new THREE.DirectionalLight(0xffffff, 1.4); dl.position.set(1, 2, 3); sc.add(dl);
+  const house = DECOR.gingerbread.g.clone(true); house.position.set(0, 0, 0); house.rotation.set(0, 0, 0); house.visible = true;
+  const baseTex = canvasTex(GB_W, GB_H, c => gbBase(c));
+  house.traverse(o => { if (o.isMesh && o.material && o.material.map === gbTex) o.material = new THREE.MeshToonMaterial({ map: baseTex, transparent: true, alphaTest: 0.1 }); });
+  sc.add(house);
+  const s = GBD.fw / 0.46, cam = new THREE.OrthographicCamera(-GBD.x0 / s - 0.23, (GBD.W - GBD.x0) / s - 0.23, 0.52 + GBD.y0 / s, 0.52 - (GBD.H - GBD.y0) / s, 0.01, 10);
+  cam.position.set(0, 0, 3); cam.lookAt(0, 0, 0); cam.position.set(0, 0, 3); cam.updateProjectionMatrix();
+  gbR.setClearColor(0x000000, 0); gbR.render(sc, cam); const img = new Image(); img.src = gbR.domElement.toDataURL('image/png'); return img;
+}
+function gbRender() {
+  gbG.clearRect(0, 0, GBD.W, GBD.H);
+  if (gbBg && gbBg.complete) gbG.drawImage(gbBg, 0, 0, GBD.W, GBD.H);
+  gbG.drawImage(gbGame.art, GBD.x0, GBD.y0, GBD.fw, GBD.fh);
+}
 function openGbGame() {
   const art = document.createElement('canvas'); art.width = GB_W; art.height = GB_H;
   gbGame = { art, ctx: art.getContext('2d'), col: '#ffffff', stamp: null, undo: [], down: false, last: null };
+  const cx = gbGame.ctx; cx.save(); cx.beginPath(); cx.moveTo(0, 104); cx.lineTo(GB_W / 2, 0); cx.lineTo(GB_W, 104); cx.lineTo(GB_W, GB_H); cx.lineTo(0, GB_H); cx.closePath(); cx.clip(); // icing stays on the house
+  gbBg = gbBackdrop(); gbBg.onload = () => { if (gbGame) gbRender(); };
   const done = () => { gbRender(); gbOv.classList.add('show'); };
   if (W.gbArt) { const im = new Image(); im.onload = () => { gbGame.ctx.drawImage(im, 0, 0); done(); }; im.src = W.gbArt; } else done();
   gbOv.querySelectorAll('.gbCol').forEach(b => b.classList.toggle('on', b.dataset.gbc === '#ffffff')); gbOv.querySelectorAll('.gbStamp').forEach(b => b.classList.remove('on'));
@@ -7048,11 +7105,11 @@ function closeGbGame(keep) {
   }
   if (act && act.id === 'gingerbread') stopActivity();
 }
-function gbPos(e) { const r = gbCv.getBoundingClientRect(); return [(e.clientX - r.left) * GB_W / r.width, (e.clientY - r.top) * GB_H / r.height]; }
+function gbPos(e) { const r = gbCv.getBoundingClientRect(), px = (e.clientX - r.left) * GBD.W / r.width, py = (e.clientY - r.top) * GBD.H / r.height; return [(px - GBD.x0) * GB_W / GBD.fw, (py - GBD.y0) * GB_H / GBD.fh]; }
 function gbSnap() { const G = gbGame; G.undo.push(G.ctx.getImageData(0, 0, GB_W, GB_H)); if (G.undo.length > 25) G.undo.shift(); }
 gbCv.addEventListener('pointerdown', e => {
   const G = gbGame; if (!G) return; gbSnap(); const [x, y] = gbPos(e);
-  if (G.stamp) { G.ctx.font = `${+$('gbSize').value * 4 + 8}px sans-serif`; G.ctx.textAlign = 'center'; G.ctx.textBaseline = 'middle'; G.ctx.fillText(G.stamp, x, y); sfx.plop(); gbRender(); return; }
+  if (G.stamp) { const sz = +$('gbSize').value * 3.2 + 14, sp = candySprite(G.stamp, candyPick(G.stamp), G.stamp === 'cane' || G.stamp === 'glass' ? rand(-0.6, 0.6) : rand(-0.25, 0.25)); G.ctx.drawImage(sp, x - sz / 2, y - sz / 2, sz, sz); sfx.plop(); gbRender(); return; }
   G.down = true; G.last = [x, y]; G.ctx.fillStyle = G.col; G.ctx.beginPath(); G.ctx.arc(x, y, +$('gbSize').value / 2, 0, 7); G.ctx.fill(); gbRender();
 });
 gbCv.addEventListener('pointermove', e => {
