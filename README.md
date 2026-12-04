@@ -4,6 +4,8 @@ A little 3D virtual pet that lives in your browser, inspired by the tamagotchi s
 
 Mini Claude has a TV for a head, crab claws for ears and a cozy house with a bedroom and a living room. You feed him, play with him, dress him up, decorate his room and keep his systems healthy.
 
+OBSERVATION! Yes this IS AI slop, it was fully made by Claude based off my own artwork.
+
 ## Play
 
 Open `index.html` in a browser, or play the online version here: **https://ikiriwo.github.io/Mini-Claude/**
