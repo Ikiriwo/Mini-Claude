@@ -19,10 +19,30 @@
   @keyframes wiggle { from { rotate: -8deg; } to { rotate: 8deg; } }
   #pauseOv { position: absolute; inset: 0; background: rgba(30,18,15,.45); display: none; align-items: center; justify-content: center; z-index: 7; }
   #pauseOv.show { display: flex; }
-  #pauseOv .box { padding: 18px 28px; text-align: center; }
-  #pauseOv h2 { margin: 0 0 4px; font-size: 26px; }
-  #pauseOv p { margin: 0 0 12px; font-size: 14px; opacity: .8; }
-  #pauseOv button { font: inherit; font-weight: 700; font-size: 16px; padding: 8px 18px; border: 3px solid #3a2622; border-radius: 12px; background: #ffd9b8; box-shadow: 0 3px 0 #3a2622; cursor: var(--cur-arrow), pointer; }
+  #pauseOv { background: rgba(90,20,60,.28); }
+  .pWin { position: relative; width: min(400px, 90vw); padding: 20px 22px 16px; border-radius: 30px; text-align: center; color: #6a1a45;
+    background: radial-gradient(circle at 12% 88%, rgba(255,240,250,.7), transparent 35%), radial-gradient(circle at 92% 8%, rgba(255,255,255,.9), transparent 30%), linear-gradient(180deg, #fff0f7 0%, #ffcfe5 45%, #ff9ccb 100%);
+    border: 2px solid rgba(255,255,255,.95); box-shadow: 0 18px 40px rgba(150,30,90,.4), inset 0 2px 0 #fff, inset 0 -10px 30px rgba(230,80,150,.25); }
+  .pWin::before { content: ''; position: absolute; left: 4%; right: 4%; top: 4px; height: 60px; border-radius: 26px 26px 50% 50%; background: linear-gradient(180deg, rgba(255,255,255,.85), rgba(255,255,255,0)); pointer-events: none; }
+  .pWin > * { position: relative; }
+  .pWin h2 { margin: 0 0 4px; font-size: 26px; color: #c2276f; text-shadow: 0 1px 0 #fff, 0 2px 6px rgba(255,255,255,.9); }
+  .pWin p { margin: 0 0 14px; font-size: 13.5px; color: #9a4a76; }
+  .pTiles { display: flex; justify-content: center; gap: 12px; }
+  .gTile { position: relative; width: 84px; height: 84px; border-radius: 24px; border: 2px solid rgba(255,255,255,.9); cursor: pointer; padding: 0; overflow: hidden; font-family: inherit;
+    background: radial-gradient(circle at 30% 110%, rgba(255,214,240,.95), transparent 55%), linear-gradient(180deg, #ffc2df 0%, #ff7fb8 55%, #e84a94 100%);
+    box-shadow: 0 6px 14px rgba(170,30,100,.35), inset 0 -6px 12px rgba(150,20,80,.25), inset 0 2px 0 rgba(255,255,255,.8); transition: transform .15s; }
+  .gTile:hover { transform: translateY(-2px) scale(1.04); }
+  .gTile.big { width: 104px; height: 104px; border-radius: 28px; background: radial-gradient(circle at 30% 110%, rgba(255,236,200,.95), transparent 55%), linear-gradient(180deg, #ffd8b0 0%, #ffa06a 55%, #e9673c 100%); box-shadow: 0 6px 16px rgba(200,80,30,.4), inset 0 -6px 12px rgba(160,60,20,.25), inset 0 2px 0 rgba(255,255,255,.8); }
+  .gTile .dGlow { position: absolute; left: 6%; right: 6%; top: 3px; height: 46%; border-radius: 20px 20px 50% 50%; background: linear-gradient(180deg, rgba(255,255,255,.95), rgba(255,255,255,.15)); }
+  .gTile .dEmo { position: absolute; left: 0; right: 0; top: 12px; font-size: 32px; text-align: center; filter: drop-shadow(0 2px 2px rgba(150,20,80,.4)); }
+  .gTile.big .dEmo { font-size: 42px; top: 14px; }
+  .gTile .dLbl { position: absolute; left: 0; right: 0; bottom: 8px; text-align: center; font: bold 13px sans-serif; color: #fff; text-shadow: 0 1px 2px rgba(140,20,80,.7); }
+  .gTile.big .dLbl { font-size: 15px; bottom: 10px; }
+  .pTiles .gTile:not(.big) { margin-top: 10px; }
+  .pVol { display: flex; flex-direction: column; gap: 6px; margin: 16px 6px 6px; padding: 10px 14px; border-radius: 18px; background: rgba(255,255,255,.55); border: 2px solid #fff; }
+  .pVol label { display: flex; align-items: center; gap: 10px; font-weight: bold; font-size: 13.5px; color: #b04a7e; }
+  .pVol input { flex: 1; accent-color: #f0559a; } .pVol b { width: 38px; text-align: right; font-size: 12.5px; }
+  .pTip { font-size: 12px; color: #9a4a76; margin-top: 6px; } .pTip kbd { display: inline-block; padding: 0 6px; border-radius: 6px; background: #fff; border: 1px solid #f2b6d2; font: bold 11px inherit; }
   #fade { position: absolute; inset: 0; background: #1a0f0c; opacity: 0; pointer-events: none; transition: opacity .3s; z-index: 4; }
   #fade.on { opacity: 1; }
   #heldTip { position: absolute; top: 70px; left: 50%; transform: translateX(-50%); padding: 6px 12px; font-size: 13px; font-weight: bold; display: none; }
@@ -293,7 +313,12 @@
 <body>
 <div id="app">
   <div id="fade"></div>
-  <div id="pauseOv"><div class="box"><h2>⏸️ Paused</h2><p>Mini Claude is frozen in time. His stats won't change.</p><button id="resume">▶️ Resume</button></div></div>
+  <div id="pauseOv"><div class="pWin"><h2>⏸️ Paused</h2><p>Mini Claude is frozen in time. His stats won't change.</p>
+    <div class="pTiles"><button class="gTile big" id="resume"><span class="dGlow"></span><span class="dEmo">▶️</span><span class="dLbl">Resume</span></button>
+      <button class="gTile" id="pDaily"><span class="dGlow"></span><span class="dEmo">☀️</span><span class="dLbl">Daily</span></button>
+      <button class="gTile" id="pNews"><span class="dGlow"></span><span class="dEmo">✨</span><span class="dLbl">What's new</span></button></div>
+    <div class="pVol"><label>🎵 Music <input type="range" min="0" max="100" id="pv-music"><b id="pvv-music"></b></label><label>🔊 Effects <input type="range" min="0" max="100" id="pv-sfx"><b id="pvv-sfx"></b></label></div>
+    <div class="pTip">press <kbd>P</kbd> to pause or resume</div></div></div>
   <div id="loading">Loading Mini Claude's house…</div>
   <script>
     (function () {
@@ -4723,13 +4748,19 @@ function walkTo(p, dt, speed, stopAt) {
 let acc = 0, uiAcc = 0, nextReachLine = 0, lastTvDraw = 0;
 let paused = false;
 function setPaused(p) {
-  paused = p; $('pauseOv').classList.toggle('show', p); $('t-pause').textContent = p ? '▶️' : '⏸️';
+  paused = p; $('pauseOv').classList.toggle('show', p); if (p) syncPauseVol(); $('t-pause').textContent = p ? '▶️' : '⏸️';
   if (ac) { if (p) ac.suspend(); else ac.resume(); }
   if (!p) save();
 }
 $('t-pause').onclick = e => { e.stopPropagation(); setPaused(!paused); };
 $('resume').onclick = () => setPaused(false);
 $('pauseOv').addEventListener('click', e => { if (e.target.id === 'pauseOv') setPaused(false); });
+function syncPauseVol() { $('pv-music').value = state.musicVol; $('pv-sfx').value = state.sfxVol; $('pvv-music').textContent = state.musicVol + '%'; $('pvv-sfx').textContent = state.sfxVol + '%'; }
+$('pv-music').oninput = e => { state.musicVol = +e.target.value; applyVolumes(); syncPauseVol(); };
+$('pv-sfx').oninput = e => { state.sfxVol = +e.target.value; applyVolumes(); syncPauseVol(); };
+$('pv-music').onchange = $('pv-sfx').onchange = save;
+$('pDaily').onclick = () => { setPaused(false); openDaily(); };
+$('pNews').onclick = () => { setPaused(false); openNews(); };
 addEventListener('keydown', e => { if ((e.key === 'p' || e.key === 'P') && !e.repeat && !(e.target instanceof HTMLInputElement)) setPaused(!paused); });
 function loop() {
   if (paused) { // freeze the game clock too, so timers don't run out while paused
