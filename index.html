@@ -44,6 +44,7 @@
   .pVol { display: flex; flex-direction: column; gap: 6px; margin: 16px 6px 6px; padding: 10px 14px; border-radius: 18px; background: rgba(255,255,255,.55); border: 2px solid #fff; }
   .pVol label { display: flex; align-items: center; gap: 10px; font-weight: bold; font-size: 13.5px; color: #b04a7e; }
   .pVol input { flex: 1; accent-color: #f0559a; } .pVol b { width: 38px; text-align: right; font-size: 12.5px; }
+  .pLegal { font-size: 11px; color: #9a4a76; opacity: .7; margin-top: 12px; line-height: 1.4; }
   .pTip { font-size: 12px; color: #9a4a76; margin-top: 6px; } .pTip kbd { display: inline-block; padding: 0 6px; border-radius: 6px; background: #fff; border: 1px solid #f2b6d2; font: bold 11px inherit; }
   #fade { position: absolute; inset: 0; background: #1a0f0c; opacity: 0; pointer-events: none; transition: opacity .3s; z-index: 4; }
   #fade.on { opacity: 1; }
@@ -362,8 +363,9 @@
   <div id="pauseOv"><div class="pWin"><h2>Paused</h2><p>Mini Claude is frozen in time. His stats won't change.</p>
     <div class="pTiles"><button class="gTile big" id="resume" title="Resume"><span class="dGlow"></span><span class="pBars"><i></i><i></i></span><span class="dLbl">Resume</span></button></div>
     <div class="pVol"><label>🎵 Music <input type="range" min="0" max="100" id="pv-music"><b id="pvv-music"></b></label><label>🔊 Effects <input type="range" min="0" max="100" id="pv-sfx"><b id="pvv-sfx"></b></label></div>
-    <div class="pTip">press <kbd>P</kbd> to pause or resume</div></div></div>
-  <div id="loading">Loading Mini Claude's house…</div>
+    <div class="pTip">press <kbd>P</kbd> to pause or resume</div>
+    <div class="pLegal">Unofficial fan game · not affiliated with, endorsed by or sponsored by Anthropic.<br>Claude is a trademark of Anthropic, PBC.</div></div></div>
+  <div id="loading" style="flex-direction: column; gap: 10px; text-align: center;">Loading Mini Claude's house…<small style="font-size: 12px; opacity: .7;">unofficial fan game · not affiliated with Anthropic</small></div>
   <script>
     (function () {
       function show(msg) { var l = document.getElementById('loading'); if (l) { l.style.flexDirection = 'column'; l.style.gap = '8px'; l.style.textAlign = 'center'; l.style.padding = '20px';
