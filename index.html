@@ -3625,7 +3625,7 @@ const PAJAMAS = ['jammies', 'onesie', 'xmaspj'];
 $('b-wardrobe').onclick = () => {
   const wf = homeReady ? wardrobeFilter : null; if (homeReady) wardrobeFilter = null;
   const X = homeReady ? wardrobeExtras(wf) : { warmNote: '', accs: '' }, tg = k => homeReady ? tagPills(OUTFIT_TAGS[k]) : '';
-  const day = Object.keys(OUTFITS).filter(k => state.owned.includes(k) && !PAJAMAS.includes(k) && (!wf || outfitWarm(k)) || (wf && PAJAMAS.includes(k) && state.owned.includes(k) && outfitWarm(k)));
+  const day = Object.keys(OUTFITS).filter(k => state.owned.includes(k) && !PAJAMAS.includes(k) && (!wf || outfitHas(k, wf)) || (wf && PAJAMAS.includes(k) && state.owned.includes(k) && outfitHas(k, wf)));
   const pjs = PAJAMAS.filter(k => state.owned.includes(k));
   const lockedPjs = PAJAMAS.filter(k => !state.owned.includes(k));
   openPanel(`<h2>Wardrobe</h2><p class="sub">Pick an outfit for the day, and the pajamas he wears to bed.</p>${X.warmNote}
@@ -3645,7 +3645,7 @@ $('b-wardrobe').onclick = () => {
   });
   $('panel').querySelectorAll('[data-wear]').forEach(b => b.onclick = () => {
     state.outfit = b.dataset.wear; applyOutfit(state.outfit); questEvent('outfit'); save(); closePanel();
-    if (wf === 'warm' && dressedWarm()) { say('toasty! let\'s go!', 1.8); setTimeout(() => goToRoom('outside'), 700); return; }
+    if (wf && dressedFor(wf)) { say(wf === 'rain' ? 'nice and dry! let\'s go!' : 'toasty! let\'s go!', 1.8); setTimeout(() => goToRoom('outside'), 700); return; }
     pop('✨'); say(pick(['how do I look?', 'new fit', 'very fancy'])); setTempExpr('happy', 1.5);
   });
 };
@@ -4124,7 +4124,7 @@ let afterTravel = null;
 const FRONT_ARR = { x: -3.3, z: -5.0, yaw: 0, toX: -3.3, toZ: -3.9 }, HOME_ARR = { x: -5.85, z: 1.2, yaw: Math.PI / 2, toX: -4.4, toZ: 1.4 };
 const leftArr = z => ({ x: -4.9, z, yaw: Math.PI / 2, toX: -3.4, toZ: z + (z > 2 ? -0.4 : 0.4) });
 function travel(dest, after, arrive = DOOR_Z) {
-  if (dest === 'outside' && homeReady && winterBlock()) return;
+  if (dest === 'outside' && homeReady && (winterBlock() || weatherBlock())) return;
   const A = typeof arrive === 'number' ? leftArr(arrive) : arrive;
   if (mode === 'traveling') return;
   stopActivity(); if (held) dropHeld(true);
@@ -5313,7 +5313,7 @@ function loop() {
     bricks.children.forEach(b => { const a = b.userData.a + t * 2.5; b.position.set(claude.position.x + Math.cos(a) * 1.0, 0.3 + b.userData.h * 0.55 + Math.sin(t * 3 + a) * 0.05, claude.position.z + Math.sin(a) * 1.0); b.rotation.y = -a; b.scale.setScalar(t > bricksUntil ? Math.max(0.01, 1 - (t - bricksUntil) / 0.6) : 1); });
   }
   const night = (new Date().getHours() < 6 || new Date().getHours() >= 19) || state.sleeping;
-  updateFoodFx(t); lightsFx(t); if (homeReady) homeFrame(dt, t);
+  updateFoodFx(t); lightsFx(t); if (typeof weatherFrame === 'function') weatherFrame(dt, t); if (homeReady) homeFrame(dt, t);
   if (outside.visible) updateOutside(dt, t);
   if (room.visible) updateFurniture(t);
   if (living.visible) { updateAquarium(dt, t, act && act.id === 'fish' && act.phase === 'do'); updateFire(t); updateCozy(t, new Date().getHours() < 6 || new Date().getHours() >= 19); } else fireLight.intensity = 0;
@@ -7141,10 +7141,10 @@ function winterBlock() {
 }
 function wardrobeExtras(wf) {
   const owned = Object.keys(ACC).filter(k => state.owned.includes('a_' + k));
-  const hasWarm = Object.keys(OUTFITS).some(k => state.owned.includes(k) && outfitWarm(k)) || owned.some(k => ACC[k].warm);
-  const warmNote = wf === 'warm' ? `<div class="warmNote">❄️ It's cold outside! Pick a 🧣 warm outfit, or add a warm accessory.${hasWarm ? '' : ' <button id="wShop">🛍️ Find something warm in the Shop</button>'}</div>` : '';
+  const tg = wf || 'warm', hasWarm = Object.keys(OUTFITS).some(k => state.owned.includes(k) && outfitHas(k, tg)) || owned.some(k => ACC[k][tg]);
+  const warmNote = wf === 'warm' ? `<div class="warmNote">❄️ It's cold outside! Pick a 🧣 warm outfit, or add a warm accessory.${hasWarm ? '' : ' <button id="wShop">🛍️ Find something warm in the Shop</button>'}</div>` : wf === 'rain' ? `<div class="warmNote rainNote">🌧️ It's raining! Put on a ☔ raincoat, or take the umbrella.${hasWarm ? '' : ' <button id="wShop">🛍️ Find rain gear in the Shop</button>'}</div>` : '';
   const accs = owned.length ? `<div class="section">🧤 Accessories <span style="font-weight:500;font-size:12px;opacity:.7">one per spot: head, neck, hands</span></div><div class="grid">` + owned.map(k => { const a = ACC[k], on = state.acc[a.slot] === k;
-    return `<div class="card ${on ? 'on' : ''}"><img src="${accIcon(k)}" alt=""><div class="name">${a.name}</div>${tagPills(a.warm ? ['warm'] : [])}<button data-acc="${k}">${on ? 'Take off' : 'Put on'}</button></div>`; }).join('') + `</div>` : '';
+    return `<div class="card ${on ? 'on' : ''}"><img src="${accIcon(k)}" alt=""><div class="name">${a.name}</div>${tagPills(accTags(a))}<button data-acc="${k}">${on ? 'Take off' : 'Put on'}</button></div>`; }).join('') + `</div>` : '';
   return { warmNote, accs };
 }
 function bindWardrobeExtras(f) {
@@ -7152,14 +7152,14 @@ function bindWardrobeExtras(f) {
   $('panel').querySelectorAll('[data-acc]').forEach(b => b.onclick = () => {
     const k = b.dataset.acc, a = ACC[k]; state.acc[a.slot] = state.acc[a.slot] === k ? null : k; applyOutfit(state.outfit); save(); sfx.click();
     if (state.acc[a.slot] === k) { pop('✨'); say(pick(['cozy!', 'how do I look?', 'so warm']), 1.6); questEvent('outfit'); }
-    if (f === 'warm' && dressedWarm()) { closePanel(); say('toasty! let\'s go!', 1.8); setTimeout(() => goToRoom('outside'), 600); return; }
+    if (f && dressedFor(f)) { closePanel(); say(f === 'rain' ? 'nice and dry! let\'s go!' : 'toasty! let\'s go!', 1.8); setTimeout(() => goToRoom('outside'), 600); return; }
     wardrobeFilter = f; $('b-wardrobe').onclick();
   });
 }
 
 // ---------- shop: accessories, the Winter tab with its ribbon ----------
 function accShopHtml() {
-  return `<div class="section" style="grid-column:1/-1">🧤 Accessories</div>` + Object.entries(ACC).map(([k, a]) => `<div class="card"><img src="${accIcon(k)}" alt=""><div class="name">${a.name}</div><div class="desc">${a.desc}</div>${tagPills(a.warm ? ['warm'] : [])}<button data-accbuy="${k}" ${state.owned.includes('a_' + k) ? 'disabled' : state.coins < a.cost ? 'disabled' : ''}>${state.owned.includes('a_' + k) ? 'Owned ✓' : '🪙 ' + a.cost}</button></div>`).join('');
+  return `<div class="section" style="grid-column:1/-1">🧤 Accessories</div>` + Object.entries(ACC).map(([k, a]) => `<div class="card"><img src="${accIcon(k)}" alt=""><div class="name">${a.name}</div><div class="desc">${a.desc}</div>${tagPills(accTags(a))}<button data-accbuy="${k}" ${state.owned.includes('a_' + k) ? 'disabled' : state.coins < a.cost ? 'disabled' : ''}>${state.owned.includes('a_' + k) ? 'Owned ✓' : '🪙 ' + a.cost}</button></div>`).join('');
 }
 function bindAccShop(again) {
   $('panel').querySelectorAll('[data-accbuy]').forEach(b => b.onclick = () => {
@@ -7220,7 +7220,236 @@ drawMagnets(state.magnetWord || 'HI'); drawRecipeBoard();
 var homeReady = true;
 applyDecor();
 
-window.MC = { Box3: THREE.Box3, leaveForSanta, openSantaNote, winterApply, winter: on => { state.forceWinter = on; applyDecor(); }, W: () => state.winter, collectOrnament, startBath, startChore, startVacuum, spawnDust, refreshChoreVisuals, addDirt, homeState: () => ({ bathS, chore, vac, scrub }), endBath, checkCollectionReward, DECOR, enterPhoto, exitPhoto, takePhoto, startPreview, endPreview, openNews, iconFor, arms, legs, bodyPivot, renderer, gainXP, sendToTimeout, startCooking, openCookbook, openStorage, RECIPES, getCook: () => cook, cookHit, goToRoom, scene, room, living, house, resetPose, head, thumbMode: () => { mode = 'traveling'; target = null; }, openShells, feedFish, travel, setRoom, setTV, goThroughDoor, startActivity, getAct: () => act, hurt, startCare, getMode: () => mode, startGame, endGame, getGame: () => game, claude, camera, controls, state, applyOutfit, applyDecor, goToSleep, wakeUp, startWork, startHolding, giveFood, FOOD, heldPoint, freeze: () => { mode = 'work'; workEnd = 1e9; }, openStore, npcs, greetNPC, refreshLeftovers, eatMeal, foodModel, questEvent, openDaily, dailyState, say, setTempExpr, CAFE, hold: s => { mode = 'free'; target = null; waitUntil = clock.elapsedTime + s; }, crash, leaveHome, trust, forgive, refreshGuide };
+
+// ---------- weather & seasons (part 1): a weather for each day, seen outside and through the windows ----------
+const WX = {
+  sunny:  { e: '☀️', name: 'Sunny' },
+  cloudy: { e: '☁️', name: 'Cloudy' },
+  rain:   { e: '🌧️', name: 'Rain' },
+  storm:  { e: '⛈️', name: 'Thunderstorm' },
+  snow:   { e: '🌨️', name: 'Snow' },
+  windy:  { e: '🌬️', name: 'Windy' },
+  fog:    { e: '🌫️', name: 'Foggy' },
+};
+const SEASON_W = {
+  spring: { sunny: 35, cloudy: 20, rain: 25, windy: 10, fog: 10 },
+  summer: { sunny: 55, cloudy: 10, rain: 10, storm: 15, windy: 10 },
+  autumn: { sunny: 20, cloudy: 25, rain: 25, windy: 20, fog: 10 },
+  winter: { sunny: 10, cloudy: 30, rain: 20, snow: 30, fog: 10 },
+};
+const SEASON_E = { spring: '🌸 Spring', summer: '☀️ Summer', autumn: '🍂 Autumn', winter: '❄️ Winter' };
+// which half of the world: guessed from the time zone, changeable in the pause menu
+if (!state.hemi) {
+  const tz = (Intl.DateTimeFormat().resolvedOptions().timeZone || '');
+  state.hemi = /Sao_Paulo|Buenos_Aires|Santiago|Montevideo|Asuncion|Lima|La_Paz|Bahia|Recife|Fortaleza|Belem|Manaus|Cuiaba|Campo_Grande|Porto_Velho|Maceio|Araguaina|Australia|Auckland|Johannesburg|Maputo|Harare|Windhoek|Antananarivo|Fiji|Noumea/.test(tz) ? 'S' : 'N';
+}
+function seasonOf(d = new Date()) {
+  let m = d.getMonth(); if (state.hemi === 'S') m = (m + 6) % 12;
+  return m < 2 || m === 11 ? 'winter' : m < 5 ? 'spring' : m < 8 ? 'summer' : 'autumn';
+}
+function weatherOf(d = new Date()) {
+  if (state.forceWeather) return state.forceWeather;
+  if (wxPeek && d.toDateString() === new Date().toDateString()) return wxPeek;
+  if (d.getMonth() === 11 || state.forceWinter) return 'snow'; // the December event: snow for everyone
+  // same weather for everyone on the same day: a tiny seeded random from the date
+  let h = 2166136261; for (const ch of `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}-${state.hemi}`) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); }
+  let r = ((h >>> 0) % 10000) / 10000, w = SEASON_W[seasonOf(d)];
+  const tot = Object.values(w).reduce((a, b) => a + b, 0);
+  for (const k in w) { r -= w[k] / tot; if (r <= 0) return k; }
+  return 'sunny';
+}
+const wxNow = () => weatherOf();
+const wxRainy = w => w === 'rain' || w === 'storm';
+const wxGray = () => ['cloudy', 'rain', 'storm', 'fog', 'snow'].includes(wxNow());
+
+// ---------- rain gear ----------
+ACC.rainhat = { slot: 'head', name: 'Rain hat', e: '🟡', cost: 25, rain: true, desc: 'a yellow rain hat with a floppy brim' };
+ACC.umbrella = { slot: 'hands', name: 'Umbrella', e: '☂️', cost: 30, rain: true, desc: 'pink and white; he opens it when he goes out' };
+{
+  const yel = M(0xf6cf4a), b = new THREE.Group(); b.position.y = 0.46; head.add(b); accMeshes.rainhat = b;
+  const dome = mesh(new THREE.SphereGeometry(0.72, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), yel, { line: 1.03 }); dome.scale.set(1.05, 0.62, 0.82); b.add(dome);
+  const brim = mesh(new THREE.CylinderGeometry(1.05, 1.18, 0.06, 28), yel, { y: 0.02, line: 1.03 }); brim.scale.z = 0.86; brim.rotation.x = -0.12; b.add(brim);
+  b.add(mesh(new THREE.TorusGeometry(0.74, 0.035, 6, 28), M(0xe0a92a), { y: 0.06 }).rotateX(Math.PI / 2));
+  b.visible = false;
+  const u = new THREE.Group(); bodyPivot.add(u); accMeshes.umbrella = u; u.visible = false;
+  u.add(mesh(new THREE.CylinderGeometry(0.03, 0.03, 2.3, 8), M(0xfff6ea), { x: 0.42, y: 1.75, z: 0.42, line: 1.2 }));
+  const hook = mesh(new THREE.TorusGeometry(0.1, 0.03, 6, 12, Math.PI), M(0xf48fb1), { x: 0.52, y: 0.6, z: 0.42 }); hook.rotation.z = Math.PI; u.add(hook);
+  const canTex = canvasTex(256, 64, (c, w, h) => { for (let i = 0; i < 8; i++) { c.fillStyle = i % 2 ? '#fff6ea' : '#f7a8c8'; c.fillRect(i * w / 8, 0, w / 8 + 1, h); } });
+  const can = mesh(new THREE.ConeGeometry(1.45, 0.6, 8, 1, true), new THREE.MeshToonMaterial({ map: canTex, gradientMap: gradMap, side: THREE.DoubleSide }), { x: 0.42, y: 3.0, z: 0.42, line: 1.03 }); u.add(can);
+  u.add(mesh(new THREE.SphereGeometry(0.06, 8, 6), M(0xf48fb1), { x: 0.42, y: 3.33, z: 0.42 }));
+}
+const RAINCOAT_TEX = canvasTex(64, 128, c => { c.fillStyle = '#f6cf4a'; c.fillRect(0, 0, 64, 128); c.fillStyle = '#e0a92a'; c.fillRect(30, 0, 4, 128); c.fillStyle = '#fff6ea'; [30, 62, 94].forEach(y => { c.beginPath(); c.arc(42, y, 4, 0, 7); c.fill(); }); });
+topMats.raincoat = M(0xffffff, { map: RAINCOAT_TEX }); topMats.raincoatArm = M(0xf6cf4a);
+OUTFITS.raincoat = { name: 'Raincoat & boots', top: 'raincoat', arm: 'raincoatArm', bottom: 'jeans', shoe: 0xf2b134, hand: C.orange, show: [] };
+OUTFIT_TAGS.raincoat = ['rain'];
+TAG_LABEL.rain = '☔ rain';
+SHOP.push({ id: 'raincoat', name: 'Raincoat & boots', cost: 60, desc: 'bright yellow, with matching rain boots' });
+let raincoatImg = null;
+Object.defineProperty(WARDROBE_IMG, 'raincoat', { get: () => raincoatImg ||= outfitShot('raincoat') });
+Object.defineProperty(SHOP[SHOP.length - 1], 'img', { get: () => WARDROBE_IMG.raincoat });
+const accTags = a => ['warm', 'rain'].filter(t => a[t]);
+const outfitHas = (k, tag) => !!(OUTFIT_TAGS[k] || []).includes(tag);
+function dressedFor(tag) { return tag === 'warm' ? dressedWarm() : outfitHas(state.outfit, tag) || Object.values(state.acc).some(a => a && ACC[a] && ACC[a][tag]); }
+// he won't go out in the rain without his umbrella or raincoat
+function weatherBlock() {
+  if (!wxRainy(wxNow()) || dressedFor('rain') || state.sleeping) return false;
+  setTempExpr('sad', 2); say(pick(['it\'s raining! I need my umbrella', 'I\'ll get soaked… raincoat first!']), 2.6);
+  setTimeout(() => { wardrobeFilter = 'rain'; $('b-wardrobe').onclick(); }, 900);
+  return true;
+}
+
+// ---------- what you see: rain outside, the windows, the light ----------
+const rainFall = (() => {
+  const n = 1100, geo = new THREE.BufferGeometry(), p = new Float32Array(n * 6);
+  for (let i = 0; i < n; i++) { const x = rand(-16, 18), y = rand(0, 12), z = rand(-10, 10); p.set([x, y, z, x, y + 0.45, z], i * 6); }
+  geo.setAttribute('position', new THREE.BufferAttribute(p, 3));
+  const l = new THREE.LineSegments(geo, new THREE.LineBasicMaterial({ color: 0xc8dcf0, transparent: true, opacity: 0.6 }));
+  l.visible = false; l.frustumCulled = false; town.add(l); return l;
+})();
+const leafFall = (() => {
+  const g = new THREE.Group(); g.visible = false; town.add(g);
+  for (let i = 0; i < 40; i++) { const m = mesh(new THREE.PlaneGeometry(0.18, 0.12), new THREE.MeshBasicMaterial({ color: pick([0x8fc46a, 0xe8a34a, 0xd96a3a, 0xf2c14e]), side: THREE.DoubleSide }), { x: rand(-16, 18), y: rand(0.3, 6), z: rand(-10, 10), shadow: false }); m.userData.sp = rand(2, 5); g.add(m); }
+  return g;
+})();
+// overlays for every window: rain streaks, snow, or mist, drawn on the glass
+const wxRainTex = canvasTex(128, 256, (c, w, h) => { c.clearRect(0, 0, w, h); c.strokeStyle = 'rgba(210,228,245,.75)'; c.lineWidth = 2; for (let i = 0; i < 40; i++) { const x = Math.random() * w, y = Math.random() * h; c.beginPath(); c.moveTo(x, y); c.lineTo(x - 3, y + rand(14, 26)); c.stroke(); } });
+const wxSnowTex = canvasTex(128, 256, (c, w, h) => { c.clearRect(0, 0, w, h); c.fillStyle = 'rgba(255,255,255,.95)'; for (let i = 0; i < 45; i++) { c.beginPath(); c.arc(Math.random() * w, Math.random() * h, rand(1.5, 3.5), 0, 7); c.fill(); } });
+[wxRainTex, wxSnowTex].forEach(t => { t.wrapS = t.wrapT = THREE.RepeatWrapping; });
+const wxRainMat = new THREE.MeshBasicMaterial({ map: wxRainTex, transparent: true, depthWrite: false });
+const wxSnowMat = new THREE.MeshBasicMaterial({ map: wxSnowTex, transparent: true, depthWrite: false });
+const wxMistMat = new THREE.MeshBasicMaterial({ color: 0xf0f2f6, transparent: true, opacity: 0.55, depthWrite: false });
+const wxFlashMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, depthWrite: false });
+const wxPanes = [];
+[[win, 2.2, 1.6, 0, () => themeOf('bedroom') !== 'space'], ...rectWins.children.map(w => [w, 1.6, 1.6, 0, () => themeOf('living') !== 'space']), [kRect, 1.6, 1.2, 0, () => themeOf('kitchen') !== 'space'], [bathRect, 1.06, 0.86, 0.25, () => themeOf('bathroom') !== 'space']].forEach(([g, w, h, y, ok]) => {
+  const set = { ok, rain: null, snow: null, mist: null, flash: null };
+  ['rain', 'snow', 'mist', 'flash'].forEach((k, i) => { const m = mesh(new THREE.PlaneGeometry(w, h), { rain: wxRainMat, snow: wxSnowMat, mist: wxMistMat, flash: wxFlashMat }[k], { y, z: 0.08 + i * 0.002, shadow: false }); m.visible = false; m.renderOrder = 2; g.add(m); set[k] = m; });
+  wxPanes.push(set);
+});
+// gray days: grayer sky through the windows and in town, softer light
+const plainUpdateSky = updateSky;
+updateSky = function () {
+  plainUpdateSky();
+  const w = wxNow(), h = new Date().getHours(), night = h < 6 || h >= 19;
+  if (wxGray() && !night) {
+    const gray = new THREE.Color(w === 'storm' ? 0x7d8796 : w === 'fog' ? 0xd6dbe2 : 0xaab6c4);
+    if (themeOf('bedroom') !== 'space') skyMat.color.copy(gray);
+    if (themeOf('living') !== 'space') livingSky.color.copy(gray);
+    cloud.visible = true;
+    if (!state.lightsOff || state.room === 'outside') { hemi.intensity *= w === 'storm' ? 0.72 : 0.84; sun.intensity *= w === 'storm' ? 0.45 : 0.6; }
+    if (state.room === 'outside') scene.background = gray;
+  }
+};
+const plainDrawTownSky = drawTownSky;
+drawTownSky = function (night, evening) {
+  plainDrawTownSky(night, evening);
+  if (!wxGray()) return;
+  const O = TOWN, c = O.skyTex.image.getContext('2d'), gr = c.createLinearGradient(0, 0, 0, 256), st = wxNow() === 'storm';
+  const [top, mid, hor] = night ? ['#0b0e1e', '#23283f', '#3b3f58'] : st ? ['#4f5868', '#6f7a8a', '#9aa3ae'] : ['#8796ab', '#aab5c3', '#d3d8de'];
+  gr.addColorStop(0, top); gr.addColorStop(0.38, mid); gr.addColorStop(0.5, hor); gr.addColorStop(1, hor);
+  c.fillStyle = gr; c.fillRect(0, 0, 8, 256); O.skyTex.needsUpdate = true;
+  O.sunBall.visible = false; O.clouds.forEach(cl => cl.children.forEach(m => m.material.color.set(night ? 0x2a2f48 : st ? 0x8a93a0 : 0xdfe3e8)));
+};
+
+// ---------- sounds: rain on the roof, thunder ----------
+let rainSrc = null, rainGain = null;
+function rainSound(vol) {
+  if (!ac || !noiseBuf) return;
+  if (!rainSrc) {
+    rainSrc = ac.createBufferSource(); rainSrc.buffer = noiseBuf; rainSrc.loop = true;
+    const bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1400; bp.Q.value = 0.6;
+    rainGain = ac.createGain(); rainGain.gain.value = 0; rainSrc.connect(bp); bp.connect(rainGain); rainGain.connect(sfxBus); rainSrc.start();
+  }
+  rainGain.gain.setTargetAtTime(state.sfx ? vol : 0, ac.currentTime, 0.4);
+}
+function thunderSound() { if (!ac) return; noise(1.8, 0.35, 0.15, 'lowpass', 220, 60, 0.7); noise(0.6, 0.2, 0, 'lowpass', 900, 200); }
+
+// ---------- he's a bit scared of thunder ----------
+Object.assign(ACTIVITIES, {
+  thunder: {
+    ok: () => !state.sleeping, say: null, noAuto: true, spot: () => claude.position.clone(), dur: [3.2, 3.2],
+    look: () => act.lookPt || (act.lookPt = v3(camera.position.x, 0, camera.position.z)),
+    begin() { say(pick(['eep!', 'w-what was that?!', 'eek!']), 1.6); hopT = 0.25; },
+    update(dt, t) {
+      bodyPivot.position.y = -0.18; arms.forEach(a => { a.pivot.rotation.x = -2.9; a.pivot.rotation.z = 0.55 * a.s; });
+      claude.rotation.z = Math.sin(t * 40) * 0.025; head.rotation.x = 0.25; setTempExpr('sad', 0.3);
+    },
+    end() { bodyPivot.position.y = 0; claude.rotation.z = 0; head.rotation.x = 0; say(pick(['is it over…?', 'I wasn\'t scared!', 'phew…']), 2); },
+  },
+});
+
+// ---------- every frame ----------
+let wxNextBolt = 0, wxFlashT = 0, wxShown = null;
+function weatherFrame(dt, t) {
+  if (!wxReady) return;
+  const w = wxNow(), out = state.room === 'outside', rainy = wxRainy(w), snowy = w === 'snow';
+  if (w !== wxShown) { wxShown = w; refreshWxChip(); updateSky(); }
+  // outside
+  rainFall.visible = out && rainy && !TOWN_HIDDEN();
+  if (rainFall.visible) {
+    const p = rainFall.geometry.attributes.position, a = p.array, sp = (w === 'storm' ? 22 : 16) * dt, drift = (w === 'storm' ? 4 : 1) * dt;
+    for (let i = 0; i < a.length; i += 6) { a[i + 1] -= sp; a[i + 4] -= sp; a[i] -= drift; a[i + 3] -= drift; if (a[i + 1] < 0) { const y = rand(10, 12); a[i + 1] = y; a[i + 4] = y + 0.45; a[i] += rand(-1, 1); a[i + 3] = a[i] + (w === 'storm' ? 0.12 : 0.03); } }
+    p.needsUpdate = true;
+  }
+  if (out && snowy && !isWinter()) { snowFall.visible = true; townSnow.visible = true; }
+  else if (!isWinter()) { snowFall.visible = false; townSnow.visible = false; }
+  leafFall.visible = out && w === 'windy';
+  if (leafFall.visible) leafFall.children.forEach(m => { m.position.x += m.userData.sp * dt; m.position.y += Math.sin(t * 3 + m.userData.sp) * dt * 0.6; m.rotation.x += dt * 4; m.rotation.y += dt * 3; if (m.position.x > 18) { m.position.x = -16; m.position.y = rand(0.3, 6); } });
+  const fogOn = out && (w === 'fog' || rainy);
+  if (fogOn) { const fc = w === 'fog' ? 0xd6dbe2 : 0x9aa6b4; if (!scene.fog) scene.fog = new THREE.Fog(fc, 6, 34); scene.fog.color.set(fc); scene.fog.near = w === 'fog' ? 3 : 10; scene.fog.far = w === 'fog' ? 22 : 42; }
+  else if (scene.fog) scene.fog = null;
+  // umbrella only comes out in town
+  if (state.acc.hands === 'umbrella' && wearing !== 'swim') {
+    accMeshes.umbrella.visible = out && rainy && mode !== 'game'; // he only opens it when it rains
+    if (accMeshes.umbrella.visible && (mode === 'free' || mode === 'activity' && act && act.phase === 'walk')) { arms[1].pivot.rotation.x = -0.55; arms[1].pivot.rotation.z = -0.05; }
+  }
+  // windows
+  wxPanes.forEach(P => { const ok = P.ok() && !out; P.rain.visible = ok && rainy; P.snow.visible = ok && snowy; P.mist.visible = ok && w === 'fog'; P.flash.visible = ok && w === 'storm'; });
+  wxRainTex.offset.y = (wxRainTex.offset.y + dt * (w === 'storm' ? 2.2 : 1.5)) % 1; wxRainTex.offset.x = w === 'storm' ? (wxRainTex.offset.x + dt * 0.2) % 1 : 0;
+  wxSnowTex.offset.y = (wxSnowTex.offset.y + dt * 0.18) % 1; wxSnowTex.offset.x = Math.sin(t * 0.6) * 0.05;
+  // rain sound: louder outside
+  if (ac) rainSound(rainy ? (out ? 0.09 : 0.035) * (w === 'storm' ? 1.4 : 1) : 0);
+  // lightning and thunder
+  if (w === 'storm' && !state.gone) {
+    if (!wxNextBolt) wxNextBolt = t + rand(6, 12);
+    if (t > wxNextBolt) {
+      wxNextBolt = t + rand(12, 26); wxFlashT = t; setTimeout(thunderSound, rand(300, 900));
+      if (!out && !state.sleeping && mode === 'free' && !held && Math.random() < 0.6) setTimeout(() => { if (mode === 'free') startActivity('thunder', true); }, 700);
+      if (state.sleeping && Math.random() < 0.5) setTimeout(() => popAt(claude.position.clone().add(v3(0, 1.4, 0)), '⚡'), 700);
+    }
+    const f = t - wxFlashT, k = f < 0.08 ? 1 : f < 0.16 ? 0.2 : f < 0.24 ? 0.8 : f < 0.5 ? (0.5 - f) * 2 : 0;
+    wxFlashMat.opacity = k * 0.85;
+    if (out && k > 0) hemi.intensity = 1.4 + k * 2.2;
+  } else { wxNextBolt = 0; wxFlashMat.opacity = 0; }
+}
+const TOWN_HIDDEN = () => typeof themeOf === 'function' && themeOf('living') === 'space'; // the space station has no rain
+
+// ---------- the weather chip and forecast ----------
+document.head.insertAdjacentHTML('beforeend', `<style>
+#wxChip { padding: 8px 12px; font-weight: bold; font-size: 15px; cursor: pointer; pointer-events: auto; }
+#wxChip:hover { filter: brightness(1.04); }
+.tagPill.t-rain { background: #eef7ff; color: #2f6e9c; border-color: #c9e2f5; }
+.warmNote.rainNote { background: #eef7ff; border-color: #c9e2f5; color: #2f6e9c; }
+.pHemi { display: flex; gap: 6px; align-items: center; justify-content: center; margin-top: 10px; font-size: 13px; font-weight: bold; color: #9a4a76; }
+.pHemi button { padding: 4px 10px !important; font-size: 12px !important; }
+</style>`);
+$('coins').insertAdjacentHTML('beforebegin', `<div id="wxChip" class="box" title="Today's weather"></div>`);
+// double-click the chip to preview other weather (just for this session, it isn't saved)
+var wxPeek = null;
+$('wxChip').ondblclick = () => { const ks = Object.keys(WX), i = ks.indexOf(wxNow()); wxPeek = ks[(i + 1) % ks.length]; toast(`${WX[wxPeek].e} Previewing: ${WX[wxPeek].name}<small>reload to go back to today's real weather</small>`, 2200); };
+function refreshWxChip() { const w = WX[wxNow()]; $('wxChip').textContent = `${w.e} ${w.name}`; }
+$('wxChip').onclick = () => {
+  const tm = new Date(); tm.setDate(tm.getDate() + 1);
+  const a = WX[wxNow()], b = WX[weatherOf(tm)];
+  toast(`${a.e} ${a.name} today<small>Tomorrow: ${b.e} ${b.name} · ${isWinter() ? '🎄 December snow event' : SEASON_E[seasonOf()]}${wxRainy(wxNow()) ? ' · he needs an umbrella or raincoat to go out' : ''}</small>`, 4200); sfx.click();
+};
+// hemisphere setting in the pause menu
+$('pauseOv').querySelector('.pTip').insertAdjacentHTML('beforebegin', `<div class="pHemi">🌎 Seasons: <button id="hemiN">Northern</button><button id="hemiS">Southern</button></div>`);
+function refreshHemi() { $('hemiN').classList.toggle('on', state.hemi === 'N'); $('hemiS').classList.toggle('on', state.hemi === 'S'); }
+['N', 'S'].forEach(k => $('hemi' + k).onclick = () => { state.hemi = k; save(); refreshHemi(); refreshWxChip(); updateSky(); sfx.click(); });
+refreshHemi(); refreshWxChip();
+var wxReady = true;
+
+window.MC = { wxNow, weatherOf, seasonOf, Box3: THREE.Box3, leaveForSanta, openSantaNote, winterApply, winter: on => { state.forceWinter = on; applyDecor(); }, W: () => state.winter, collectOrnament, startBath, startChore, startVacuum, spawnDust, refreshChoreVisuals, addDirt, homeState: () => ({ bathS, chore, vac, scrub }), endBath, checkCollectionReward, DECOR, enterPhoto, exitPhoto, takePhoto, startPreview, endPreview, openNews, iconFor, arms, legs, bodyPivot, renderer, gainXP, sendToTimeout, startCooking, openCookbook, openStorage, RECIPES, getCook: () => cook, cookHit, goToRoom, scene, room, living, house, resetPose, head, thumbMode: () => { mode = 'traveling'; target = null; }, openShells, feedFish, travel, setRoom, setTV, goThroughDoor, startActivity, getAct: () => act, hurt, startCare, getMode: () => mode, startGame, endGame, getGame: () => game, claude, camera, controls, state, applyOutfit, applyDecor, goToSleep, wakeUp, startWork, startHolding, giveFood, FOOD, heldPoint, freeze: () => { mode = 'work'; workEnd = 1e9; }, openStore, npcs, greetNPC, refreshLeftovers, eatMeal, foodModel, questEvent, openDaily, dailyState, say, setTempExpr, CAFE, hold: s => { mode = 'free'; target = null; waitUntil = clock.elapsedTime + s; }, crash, leaveHome, trust, forgive, refreshGuide };
 </script>
 </body>
 </html>
