@@ -4907,7 +4907,7 @@ const PASTEL = [0xf7a8b8, 0xf6d97a, 0x9fd3f5, 0xbfe3b0, 0xd5b8f2, 0xffc49a];
 const GAME_INFO = {
   ball:    { name: 'Ball', emoji: '⚽', desc: 'Click the floor to roll the ball. Claude kicks it back!', unit: 'passes' },
   blocks:  { name: 'Building blocks', emoji: '🧱', desc: 'Click (or Space) to drop each block. Build the tallest tower!', unit: 'blocks' },
-  bubbles: { name: 'Bubbles', emoji: '🫧', desc: 'Claude blows bubbles. Pop as many as you can in 30 seconds!', unit: 'pops' },
+  bubbles: { name: 'Bubbles', emoji: '🫧', desc: 'Claude runs and jumps around blowing bubbles. Pop as many as you can in 30 seconds! Golden ones are worth 3.', unit: 'pops' },
 };
 function hud(score) {
   const g = game, info = GAME_INFO[g.type];
@@ -5057,48 +5057,68 @@ function startBlocks() {
   };
 }
 
-// --- bubbles: he blows, you pop ---
+// --- bubbles: the camera holds still while he runs and jumps around the room blowing bubbles; you pop them ---
+const bubbleWand = new THREE.Group(); bubbleWand.visible = false; arms[1].hand.add(bubbleWand);
+bubbleWand.add(mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.55, 6), M(0xff8fb0), { y: -0.3, line: 1.15 }));
+bubbleWand.add(mesh(new THREE.TorusGeometry(0.12, 0.025, 6, 16), M(0x9fd6ff), { y: -0.62, line: 1.1 }));
 function startBubbles() {
   const bubbles = [], bubbleMat = new THREE.MeshBasicMaterial({ color: 0x9fd6ff, transparent: true, opacity: 0.5, depthWrite: false });
+  const goldMat = new THREE.MeshBasicMaterial({ color: 0xffd54a, transparent: true, opacity: 0.7, depthWrite: false });
   const shine = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.8 });
-  let nextBlow = 0;
-  claude.position.set(0.2, 0, 1.4); target = null;
+  let nextBlow = 0, goal = null, nextGoal = 0, jumpT = 0, nextJump = 0, combo = 0, lastPop = 0;
+  // a fixed camera that sees the whole floor
+  controls.enabled = false;
+  const room = state.room === 'outside' ? null : true;
+  camera.position.set(0.3, room ? 7.2 : 8, room ? 11.5 : 13); controls.target.set(0.3, 1.2, 0.2); camera.lookAt(controls.target);
+  claude.position.set(0.2, 0, 1.4); target = null; bubbleWand.visible = true;
+  const blow = (big) => {
+    const fwd = new THREE.Vector3(Math.sin(claude.rotation.y), 0, Math.cos(claude.rotation.y));
+    const gold = Math.random() < 0.08, r = gold ? 0.3 : big ? rand(0.38, 0.5) : rand(0.16, 0.34);
+    const m = new THREE.Mesh(new THREE.SphereGeometry(r, 16, 12), gold ? goldMat : bubbleMat);
+    m.position.copy(claude.position).addScaledVector(fwd, 0.6); m.position.y = claude.position.y + 1.6;
+    const hl = new THREE.Mesh(new THREE.SphereGeometry(r * 0.18, 8, 6), shine); hl.position.set(-r * 0.4, r * 0.45, r * 0.6); m.add(hl);
+    scene.add(m);
+    bubbles.push({ m, gold, v: new THREE.Vector3(rand(-0.6, 0.6) + fwd.x * 0.5, rand(0.45, 0.9) * (big ? 0.7 : 1), rand(-0.4, 0.4) + fwd.z * 0.5 + 0.25), life: rand(5, 8), seed: Math.random() * 9, popping: 0 });
+    setTempExpr('eat', 0.3); sfx.blow();
+  };
   return {
     dur: 30,
     click(e) {
       const r = canvas.getBoundingClientRect();
       mouse.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
       ray.setFromCamera(mouse, camera);
-      const hits = ray.intersectObjects(bubbles.map(b => b.m), false);
-      if (!hits.length) return;
-      const b = bubbles.find(x => x.m === hits[0].object);
-      b.popping = 0.15; sfx.pop(); game.score++; hud(game.score); popAt(b.m.position, pick(['✨', '💦', '⭐']));
-      if (game.score % 8 === 0) { say(pick(['pop pop pop!', 'you\'re so fast', 'bubble master!']), 1.4); setTempExpr('happy', 1); }
+      const hits = ray.intersectObjects(bubbles.filter(b => !b.popping).map(b => b.m), false);
+      if (!hits.length) { combo = 0; return; }
+      const b = bubbles.find(x => x.m === hits[0].object), t = clock.elapsedTime;
+      combo = t - lastPop < 1.2 ? combo + 1 : 1; lastPop = t;
+      const pts = (b.gold ? 3 : 1) + (combo >= 5 ? 1 : 0);
+      b.popping = 0.15; sfx.pop(); game.score += pts; hud(game.score); popAt(b.m.position, b.gold ? '🌟' : combo >= 5 ? `x${combo}` : pick(['✨', '💦', '⭐']));
+      if (b.gold) { say(pick(['a golden one!', 'shiny!!', 'ooh, +3!']), 1.2); setTempExpr('happy', 1); }
+      else if (game.score % 10 === 0) { say(pick(['pop pop pop!', 'you\'re so fast', 'bubble master!']), 1.4); setTempExpr('happy', 1); }
     },
     update(dt, t) {
-      turnToward(camera.position.x, camera.position.z, dt, 3);
-      if (t > nextBlow) {
-        nextBlow = t + rand(0.35, 0.8);
-        const fwd = new THREE.Vector3(Math.sin(claude.rotation.y), 0, Math.cos(claude.rotation.y));
-        const r = rand(0.18, 0.38);
-        const m = new THREE.Mesh(new THREE.SphereGeometry(r, 16, 12), bubbleMat);
-        m.position.copy(claude.position).addScaledVector(fwd, 0.7); m.position.y = 1.8;
-        const hl = new THREE.Mesh(new THREE.SphereGeometry(r * 0.18, 8, 6), shine); hl.position.set(-r * 0.4, r * 0.45, r * 0.6); m.add(hl);
-        scene.add(m);
-        bubbles.push({ m, v: new THREE.Vector3(rand(-0.9, 0.9) + fwd.x * 0.6, rand(0.35, 0.8), rand(-0.6, 0.6) + fwd.z * 0.6), life: rand(6, 9), seed: Math.random() * 9, popping: 0 });
-        setTempExpr('eat', 0.3); sfx.blow();
-      }
+      // run to a new spot every couple of seconds, blowing bubbles on the way
+      if (!goal || t > nextGoal) { goal = freeSpot(); goal.x = clamp(goal.x, -3.6, 4); goal.z = clamp(goal.z, -2.5, 3.6); nextGoal = t + rand(1.6, 3); }
+      const moving = walkTo(goal, dt, 2.6, 0.2);
+      if (!moving) turnToward(camera.position.x, camera.position.z, dt, 4);
+      if (t > nextJump && jumpT <= 0) { jumpT = 0.55; nextJump = t + rand(1.4, 3); blow(true); }
+      if (jumpT > 0) jumpT -= dt;
+      if (t > nextBlow) { nextBlow = t + (moving ? rand(0.22, 0.45) : rand(0.35, 0.7)); blow(false); }
       for (let i = bubbles.length - 1; i >= 0; i--) {
         const b = bubbles[i];
         if (b.popping > 0) { b.popping -= dt; b.m.scale.multiplyScalar(1 + dt * 8); if (b.popping <= 0) { scene.remove(b.m); bubbles.splice(i, 1); } continue; }
-        b.life -= dt; b.v.multiplyScalar(1 - 0.3 * dt);
-        b.m.position.addScaledVector(b.v, dt); b.m.position.x += Math.sin(t * 2 + b.seed) * 0.004;
-        if (b.life < 0 || b.m.position.y > 5.8) { scene.remove(b.m); bubbles.splice(i, 1); }
+        b.life -= dt; b.v.multiplyScalar(1 - 0.25 * dt);
+        b.m.position.addScaledVector(b.v, dt); b.m.position.x += Math.sin(t * 2 + b.seed) * 0.005;
+        if (b.gold) b.m.rotation.y += dt * 3;
+        if (b.life < 0 || b.m.position.y > 6.2) { scene.remove(b.m); bubbles.splice(i, 1); }
       }
-      return { moving: false };
+      return { moving: moving && jumpT <= 0 };
     },
-    post(t) { arms[1].pivot.rotation.x = -1.6; arms[1].pivot.rotation.z = 0.2; head.rotation.x = Math.sin(t * 3) * 0.05; }, // holding the bubble wand
-    cleanup() { bubbles.forEach(b => scene.remove(b.m)); },
+    post(t) {
+      if (jumpT > 0) { const k = 1 - jumpT / 0.55; claude.position.y = Math.sin(k * Math.PI) * 0.9; arms[0].pivot.rotation.x = -2.6; legs.forEach(l => l.pivot.rotation.x = -0.4); }
+      arms[1].pivot.rotation.x = -1.7 + Math.sin(t * 8) * 0.08; arms[1].pivot.rotation.z = 0.15; // holding the bubble wand up
+    },
+    cleanup() { bubbles.forEach(b => scene.remove(b.m)); bubbleWand.visible = false; controls.enabled = true; claude.position.y = 0; },
   };
 }
 const GAME_START = { ball: startBall, blocks: startBlocks, bubbles: startBubbles };
@@ -7866,6 +7886,7 @@ CHANGELOG.unshift({ v: '1.7', title: 'Sniffles & soup 🍲', items: [
   ['🤧', 'Colds', 'Bundle up! In the cold he needs a warm outfit AND a warm accessory, and rain gear in the rain. Otherwise he gets chilly and can catch a mild cold: sniffles, sneezes and a red nose.'],
   ['🍲', 'Getting better', 'Soup, hot cocoa, naps and his blanket fort help him recover. Colds never count against you.'],
   ['🍅', 'New recipe', 'Cozy tomato soup! Cook it at home, get a bowl at the café, or order instant soup online.'],
+  ['🫧', 'Bubbles, remade', 'The camera holds still while he runs and jumps around blowing bubbles. Pop them quickly for combos, and look out for golden ones!'],
   ['🚪', 'Go anyway', 'If he stops at the door for warm clothes or rain gear, click the door again to go out anyway… at your own risk!'],
 ] });
 var coldReady = true;
