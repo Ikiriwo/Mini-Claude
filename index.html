@@ -7205,7 +7205,7 @@ function bindWardrobeExtras(f) {
 
 // ---------- shop: accessories, the Winter tab with its ribbon ----------
 function accShopHtml() {
-  return `<div class="section" style="grid-column:1/-1">🧤 Accessories</div>` + Object.entries(ACC).map(([k, a]) => `<div class="card"><img src="${accIcon(k)}" alt=""><div class="name">${a.name}</div><div class="desc">${a.desc}</div>${tagPills(accTags(a))}<button data-accbuy="${k}" ${state.owned.includes('a_' + k) ? 'disabled' : state.coins < a.cost ? 'disabled' : ''}>${state.owned.includes('a_' + k) ? 'Owned ✓' : '🪙 ' + a.cost}</button></div>`).join('');
+  return `<div class="section" style="grid-column:1/-1">🧤 Accessories</div>` + Object.entries(ACC).filter(([k, a]) => !a.from).map(([k, a]) => `<div class="card"><img src="${accIcon(k)}" alt=""><div class="name">${a.name}</div><div class="desc">${a.desc}</div>${tagPills(accTags(a))}<button data-accbuy="${k}" ${state.owned.includes('a_' + k) ? 'disabled' : state.coins < a.cost ? 'disabled' : ''}>${state.owned.includes('a_' + k) ? 'Owned ✓' : '🪙 ' + a.cost}</button></div>`).join('');
 }
 function bindAccShop(again) {
   $('panel').querySelectorAll('[data-accbuy]').forEach(b => b.onclick = () => {
@@ -7727,11 +7727,35 @@ bindWardrobeExtras = (old => function (wf) {
   });
 })(bindWardrobeExtras);
 
+// ---------- hats that came with outfits are accessories now, so they mix with anything ----------
+const OUTFIT_HATS = {
+  jammies:  { k: 'nightcap', part: 'hat', name: 'Nightcap', e: '🌙', desc: 'the sleepy cap from the Jammies' },
+  sundress: { k: 'sunhat', part: 'sunHat', name: 'Sun hat', e: '👒', desc: 'the wide hat from the Sundress' },
+  chef:     { k: 'chefhat', part: 'chefHat', name: 'Chef hat', e: '👨‍🍳', desc: 'tall and puffy, from the Chef uniform' },
+  sweater:  { k: 'santahat', part: 'santa', name: 'Santa hat', e: '🎅', desc: 'from the Christmas sweater', warm: true },
+};
+for (const [o, H] of Object.entries(OUTFIT_HATS)) {
+  ACC[H.k] = { slot: 'head', name: H.name, e: H.e, cost: 0, desc: H.desc, from: o, warm: !!H.warm };
+  accMeshes[H.k] = EXTRAS[H.part]; delete EXTRAS[H.part];
+  OUTFITS[o].show = OUTFITS[o].show.filter(s => s !== H.part);
+}
+// owning the outfit means owning its hat
+function grantOutfitHats() { let n = 0; for (const [o, H] of Object.entries(OUTFIT_HATS)) if (state.owned.includes(o) && !state.owned.includes('a_' + H.k)) { state.owned.push('a_' + H.k); n++; } return n; }
+// put the hat on when he changes into its outfit and his head is free (so outfits still look like they used to)
+function hatWithOutfit(o) { const H = OUTFIT_HATS[o]; if (H && state.owned.includes('a_' + H.k) && !state.acc.head) { state.acc.head = H.k; applyOutfit(state.outfit); save(); } }
+grantOutfitHats(); hatWithOutfit(state.outfit); applyOutfit(state.outfit);
+bindWardrobeExtras = (old => function (wf) {
+  if (grantOutfitHats()) save();
+  old(wf);
+  $('panel').querySelectorAll('[data-wear]').forEach(b => b.addEventListener('click', () => hatWithOutfit(b.dataset.wear)));
+})(bindWardrobeExtras);
+
 CHANGELOG.unshift({ v: '1.6', title: 'Weather & Seasons ☔', items: [
   ['🌦️', 'Weather every day', 'Sun, rain, thunderstorms, wind, fog and snow, picked by the season. Check the chip by your coins for tomorrow\'s forecast.'],
   ['☔', 'Rain gear', 'A raincoat with boots, a rain hat and an umbrella. On rainy days he needs one to go out, and the townspeople bring theirs too.'],
   ['⛺', 'A new blanket fort', 'A starry tent with fairy lights and plushies. When thunder scares him, he closes the curtains and hides in it with Crabby.'],
   ['🧸', 'Bedtime buddy', 'Pick a plushie in the Wardrobe and he\'ll sleep hugging it.'],
+  ['👒', 'Hats on their own', 'The nightcap, sun hat, chef hat and Santa hat are accessories now. Mix them with any outfit!'],
   ['🚶', 'Smarter walking', 'He walks around furniture now, and so do the townspeople.'],
   ['🌎', 'Your seasons', 'Northern or southern hemisphere? Set it in the pause menu.'],
 ] });
