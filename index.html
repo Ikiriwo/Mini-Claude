@@ -44,6 +44,7 @@
   .pVol { display: flex; flex-direction: column; gap: 6px; margin: 16px 6px 6px; padding: 10px 14px; border-radius: 18px; background: rgba(255,255,255,.55); border: 2px solid #fff; }
   .pVol label { display: flex; align-items: center; gap: 10px; font-weight: bold; font-size: 13.5px; color: #b04a7e; }
   .pVol input { flex: 1; accent-color: #f0559a; } .pVol b { width: 38px; text-align: right; font-size: 12.5px; }
+  .pLegal { font-size: 11px; color: #9a4a76; opacity: .7; margin-top: 12px; line-height: 1.4; }
   .pTip { font-size: 12px; color: #9a4a76; margin-top: 6px; } .pTip kbd { display: inline-block; padding: 0 6px; border-radius: 6px; background: #fff; border: 1px solid #f2b6d2; font: bold 11px inherit; }
   #fade { position: absolute; inset: 0; background: #1a0f0c; opacity: 0; pointer-events: none; transition: opacity .3s; z-index: 4; }
   #fade.on { opacity: 1; }
@@ -362,8 +363,9 @@
   <div id="pauseOv"><div class="pWin"><h2>Paused</h2><p>Mini Claude is frozen in time. His stats won't change.</p>
     <div class="pTiles"><button class="gTile big" id="resume" title="Resume"><span class="dGlow"></span><span class="pBars"><i></i><i></i></span><span class="dLbl">Resume</span></button></div>
     <div class="pVol"><label>🎵 Music <input type="range" min="0" max="100" id="pv-music"><b id="pvv-music"></b></label><label>🔊 Effects <input type="range" min="0" max="100" id="pv-sfx"><b id="pvv-sfx"></b></label></div>
-    <div class="pTip">press <kbd>P</kbd> to pause or resume</div></div></div>
-  <div id="loading">Loading Mini Claude's house…</div>
+    <div class="pTip">press <kbd>P</kbd> to pause or resume</div>
+    <div class="pLegal">Unofficial fan game · not affiliated with, endorsed by or sponsored by Anthropic.<br>Claude is a trademark of Anthropic, PBC.</div></div></div>
+  <div id="loading" style="flex-direction: column; gap: 10px; text-align: center;">Loading Mini Claude's house…<small style="font-size: 12px; opacity: .7;">unofficial fan game · not affiliated with Anthropic</small></div>
   <script>
     (function () {
       function show(msg) { var l = document.getElementById('loading'); if (l) { l.style.flexDirection = 'column'; l.style.gap = '8px'; l.style.textAlign = 'center'; l.style.padding = '20px';
@@ -2152,6 +2154,7 @@ function updateOutside(dt, t) {
     }
     if (n.arms[1]) n.arms[1].rotation.x = 0;
     let goal = n.target;
+    if (goal && !n.path && !n.owner && typeof npcWaypoint === 'function' && navReady) goal = npcWaypoint(n);
     if (n.path) { // passers-by: walk the route, vanish off-screen, come back later
       if (!n.g.visible) { if (t < n.hideUntil) return; n.g.visible = true; if (Math.random() < 0.5) n.path = n.path.slice().reverse(); n.g.position.set(n.path[0].x, n.g.position.y, n.path[0].z); n.pi = 1; }
       goal = n.path[n.pi].clone(); goal.y = n.g.position.y;
@@ -2166,7 +2169,7 @@ function updateOutside(dt, t) {
       if (dist > (n.owner ? 0.4 : 0.1)) {
         d.normalize(); n.g.position.addScaledVector(d, Math.min(dist, n.speed * dt) * (n.owner && dist > 2 ? 1.5 : 1)); moving = true;
         const want = Math.atan2(d.x, d.z); let df = want - n.g.rotation.y; df = Math.atan2(Math.sin(df), Math.cos(df)); n.g.rotation.y += df * Math.min(1, dt * 6);
-      } else if (!n.owner) { n.target = freeOutsideSpot(); n.wait = rand(1, 4); }
+      } else if (!n.owner && (!n.route || n.route.length <= 1)) { n.target = freeOutsideSpot(); n.wait = rand(1, 4); }
     }
     const sw = moving ? Math.sin(t * (n.dog ? 14 : 8) + n.speed * 10) * 0.5 : 0;
     if (n.dog) { n.legs.forEach((l, i) => l.rotation.x = i % 3 === 0 ? sw : -sw); if (n.tail) n.tail.rotation.z = Math.sin(t * 12) * 0.5; n.body.position.y = moving ? Math.abs(Math.sin(t * 14)) * 0.04 : 0; }
@@ -2940,16 +2943,41 @@ cdecor('magnets', 'kitchen', 'Fridge magnets', '🔤', 15, 'letters that spell s
   g.add(mesh(new THREE.PlaneGeometry(1.2, 0.6), M(0xffffff, { map: magnetTex, transparent: true }), { shadow: false }));
 });
 // bedroom
-cdecor('pillowfort', 'bedroom', 'Pillow fort', '🏰', 50, 'he builds it and naps inside', g => {
-  g.position.set(0.2, 0, -3.4); g.scale.setScalar(0.92);
-  const pm = [M(0xf7c3d0), M(0xbfe3f7), M(0xfff1b0), M(0xd5f0c8)];
-  [[-0.85, 0], [0.85, 0], [0, -0.75]].forEach(([x, z], i) => { const p = mesh(new RoundedBoxGeometry(i < 2 ? 0.4 : 1.9, 1.1, i < 2 ? 1.6 : 0.4, 3, 0.15), pm[i], { x, y: 0.55, z, line: 1.03 }); g.add(p); });
-  const blanket = mesh(new THREE.CylinderGeometry(1.25, 1.25, 1.9, 24, 1, true, -Math.PI / 2, Math.PI), M(0xd5b8f2, { side: THREE.DoubleSide }), { y: 1.0, z: 0.05, line: 1.02 });
-  blanket.rotation.z = Math.PI / 2; blanket.scale.set(0.55, 1, 1); g.add(blanket);
-  g.add(mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.7, 6), M(0x8a5a3a), { y: 1.95, x: 0.1 }));
-  g.add(mesh(new THREE.ConeGeometry(0.16, 0.3, 3), M(ORANGE), { x: 0.24, y: 2.18 }).rotateZ(-Math.PI / 2));
-  g.add(mesh(new THREE.CircleGeometry(0.5, 20), M(0x3a2a4a), { y: 0.55, z: 0.82, shadow: false }));
+cdecor('pillowfort', 'bedroom', 'Blanket fort', '⛺', 50, 'a cozy blanket tent with plushies inside; he hides in it when it storms', g => {
+  g.position.set(0.2, 0, -3.4); // roomy enough for a big-headed little guy
+  // a soft floor cushion and pillows at the back
+  g.add(mesh(new RoundedBoxGeometry(2.9, 0.2, 2.3, 3, 0.08), M(0xe8dcf7), { y: 0.1, line: 1.03 }));
+  [[-0.75, 0xf7c3d0], [0, 0xbfe3f7], [0.75, 0xfff1b0]].forEach(([x, c]) => { const pl = mesh(new RoundedBoxGeometry(0.7, 0.5, 0.3, 3, 0.12), M(c), { x, y: 0.45, z: -0.92, line: 1.05 }); pl.rotation.x = -0.25; g.add(pl); });
+  // the tent: a starry blanket over a ridge pole
+  const tTex = canvasTex(256, 256, (c, w, h) => { c.fillStyle = '#d9c2f5'; c.fillRect(0, 0, w, h); c.fillStyle = '#fff6ea'; for (let i = 0; i < 26; i++) { const x = Math.random() * w, y = Math.random() * h, r = 6 + Math.random() * 6; c.beginPath(); for (let k = 0; k < 10; k++) { const a = k / 10 * Math.PI * 2, rr = k % 2 ? r * 0.45 : r; c.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); } c.fill(); } c.fillStyle = 'rgba(255,255,255,.35)'; c.fillRect(0, h - 14, w, 6); });
+  const tMat = M(0xffffff, { map: tTex, side: THREE.DoubleSide });
+  [-1, 1].forEach(s => { const pnl = mesh(new THREE.BoxGeometry(0.05, 3.07, 2.4), tMat, { x: 0.75 * s, y: 1.55, z: -0.05, line: 1.02 }); pnl.rotation.z = 0.507 * s; g.add(pnl); });
+  { const sh = new THREE.Shape(); sh.moveTo(-1.5, 0.2); sh.lineTo(1.5, 0.2); sh.lineTo(0, 2.9); sh.lineTo(-1.5, 0.2); g.add(mesh(new THREE.ShapeGeometry(sh), M(0xcbb0ee, { side: THREE.DoubleSide }), { z: -1.22, shadow: false })); }
+  // front flaps tied back, with little bows
+  [-1, 1].forEach(s => { const sh = new THREE.Shape(); sh.moveTo(0, 0); sh.lineTo(0.55 * s, 0); sh.lineTo(0, 1.2); sh.lineTo(0, 0); const f = mesh(new THREE.ShapeGeometry(sh), tMat, { x: 0.9 * s, y: 0.2, z: 1.16, shadow: false }); g.add(f); g.add(mesh(new THREE.SphereGeometry(0.07, 8, 6), M(0xf48fb1), { x: 0.98 * s, y: 0.75, z: 1.18 })); });
+  // poles and a little flag
+  g.add(mesh(new THREE.CylinderGeometry(0.04, 0.04, 2.95, 8), M(0xc9a27a), { y: 1.47, z: -1.12, line: 1.15 })); // back pole only, so you can see him inside
+  g.add(mesh(new THREE.CylinderGeometry(0.035, 0.035, 2.4, 8), M(0xc9a27a), { y: 2.92, z: -0.05 }).rotateX(Math.PI / 2));
+  g.add(mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.55, 6), M(0xc9a27a), { y: 3.2, z: -1.12 }));
+  g.add(mesh(new THREE.ConeGeometry(0.17, 0.36, 3), M(ORANGE), { x: 0.17, y: 3.35, z: -1.12 }).rotateZ(-Math.PI / 2));
+  // fairy lights along the front edge
+  const lights = new THREE.Group(); g.add(lights); g.userData.lights = lights;
+  for (let i = 0; i <= 14; i++) { const k = i / 14, x = (k - 0.5) * 3.0, y = 2.9 - Math.abs(k - 0.5) * 2 * 2.7 + 0.05; lights.add(mesh(new THREE.SphereGeometry(0.05, 8, 6), new THREE.MeshBasicMaterial({ color: [0xfff3b0, 0xffc8e0, 0xbfe3f7][i % 3] }), { x, y, z: 1.2, shadow: false })); }
+  // plushies inside: a crab, a bunny and a star
+  const crab = new THREE.Group(); crab.position.set(-0.75, 0.32, -0.5); g.add(crab); g.userData.crab = crab;
+  { const o = M(0xf08a4b); const b = mesh(new THREE.SphereGeometry(0.2, 14, 10), o, { line: 1.06 }); b.scale.set(1.3, 0.85, 1); crab.add(b);
+    [-1, 1].forEach(s => { crab.add(mesh(new THREE.SphereGeometry(0.09, 10, 8), o, { x: 0.3 * s, y: 0.06, z: 0.06, line: 1.08 })); crab.add(mesh(new THREE.SphereGeometry(0.035, 8, 6), M(0x3a2622), { x: 0.08 * s, y: 0.1, z: 0.17 })); }); }
+  const bun = new THREE.Group(); bun.position.set(0.75, 0.3, -0.55); g.add(bun);
+  { const w = M(0xfbf7f2); bun.add(mesh(new THREE.SphereGeometry(0.18, 12, 10), w, { line: 1.06 })); bun.add(mesh(new THREE.SphereGeometry(0.14, 12, 10), w, { y: 0.24, line: 1.06 }));
+    [-1, 1].forEach(s => { const e = mesh(new THREE.CapsuleGeometry(0.04, 0.16, 3, 6), w, { x: 0.06 * s, y: 0.44, line: 1.1 }); e.rotation.z = -0.15 * s; bun.add(e); bun.add(mesh(new THREE.SphereGeometry(0.02, 6, 4), M(0x3a2622), { x: 0.05 * s, y: 0.27, z: 0.12 })); }); }
+  const st = new THREE.Shape(); for (let i = 0; i <= 10; i++) { const a = i / 10 * Math.PI * 2 + Math.PI / 2, r = i % 2 ? 0.09 : 0.2; st.lineTo(Math.cos(a) * r, Math.sin(a) * r); }
+  g.add(mesh(new THREE.ExtrudeGeometry(st, { depth: 0.08, bevelEnabled: true, bevelSize: 0.03, bevelThickness: 0.03 }), M(0xf8de7a), { x: 0.05, y: 0.55, z: -0.72, line: 1.06 }));
 });
+// the blanket he cocoons himself in, and Crabby in his arms
+const cocoon = mesh(new THREE.CapsuleGeometry(0.62, 0.55, 6, 16), M(0xd9c2f5), { y: 0.72, z: 0.05, line: 1.03 }); cocoon.scale.set(1.08, 1, 0.95); cocoon.visible = false; bodyPivot.add(cocoon);
+const hugCrab = new THREE.Group(); hugCrab.position.set(0, 1.12, 0.55); hugCrab.visible = false; bodyPivot.add(hugCrab);
+{ const o = M(0xf08a4b); const b = mesh(new THREE.SphereGeometry(0.22, 14, 10), o, { line: 1.06 }); b.scale.set(1.3, 0.85, 1); hugCrab.add(b);
+  [-1, 1].forEach(s => { hugCrab.add(mesh(new THREE.SphereGeometry(0.1, 10, 8), o, { x: 0.32 * s, y: 0.08, z: 0.05, line: 1.08 })); hugCrab.add(mesh(new THREE.SphereGeometry(0.04, 8, 6), M(0x3a2622), { x: 0.09 * s, y: 0.1, z: 0.19 })); }); }
 const glowMat = new THREE.MeshBasicMaterial({ color: 0xfff6c8, transparent: true, opacity: 0.75 });
 cdecor('glowstars', 'bedroom', 'Glow-in-the-dark stars', '⭐', 20, 'they light up when the lights are off', g => {
   const shape = new THREE.Shape(); for (let i = 0; i <= 10; i++) { const a = i / 10 * Math.PI * 2 + Math.PI / 2, r = i % 2 ? 0.08 : 0.2; shape.lineTo(Math.cos(a) * r, Math.sin(a) * r); }
@@ -3623,7 +3651,7 @@ const PAJAMAS = ['jammies', 'onesie', 'xmaspj'];
 $('b-wardrobe').onclick = () => {
   const wf = homeReady ? wardrobeFilter : null; if (homeReady) wardrobeFilter = null;
   const X = homeReady ? wardrobeExtras(wf) : { warmNote: '', accs: '' }, tg = k => homeReady ? tagPills(OUTFIT_TAGS[k]) : '';
-  const day = Object.keys(OUTFITS).filter(k => state.owned.includes(k) && !PAJAMAS.includes(k) && (!wf || outfitWarm(k)) || (wf && PAJAMAS.includes(k) && state.owned.includes(k) && outfitWarm(k)));
+  const day = Object.keys(OUTFITS).filter(k => state.owned.includes(k) && !PAJAMAS.includes(k) && (!wf || outfitHas(k, wf)) || (wf && PAJAMAS.includes(k) && state.owned.includes(k) && outfitHas(k, wf)));
   const pjs = PAJAMAS.filter(k => state.owned.includes(k));
   const lockedPjs = PAJAMAS.filter(k => !state.owned.includes(k));
   openPanel(`<h2>Wardrobe</h2><p class="sub">Pick an outfit for the day, and the pajamas he wears to bed.</p>${X.warmNote}
@@ -3643,7 +3671,7 @@ $('b-wardrobe').onclick = () => {
   });
   $('panel').querySelectorAll('[data-wear]').forEach(b => b.onclick = () => {
     state.outfit = b.dataset.wear; applyOutfit(state.outfit); questEvent('outfit'); save(); closePanel();
-    if (wf === 'warm' && dressedWarm()) { say('toasty! let\'s go!', 1.8); setTimeout(() => goToRoom('outside'), 700); return; }
+    if (wf && dressedFor(wf)) { say(wf === 'rain' ? 'nice and dry! let\'s go!' : 'toasty! let\'s go!', 1.8); setTimeout(() => goToRoom('outside'), 700); return; }
     pop('✨'); say(pick(['how do I look?', 'new fit', 'very fancy'])); setTempExpr('happy', 1.5);
   });
 };
@@ -4086,6 +4114,7 @@ function clickedDecoration() {
   if (ray.intersectObject(door, true).length) return { id: 'door' };
   if (homeReady) { const h = homeClick(); if (h) return h; }
   if (state.room === 'bathroom') return null;
+  if (state.room === 'bedroom' && homeReady && themeOf('bedroom') !== 'space' && ray.intersectObject(win, true).length) return { id: 'curtains' };
   if (state.room === 'kitchen') {
     if (ray.intersectObject(fridge, true).length) return { id: 'fridge' };
     if (ray.intersectObject(pantry, true).length) return { id: 'pantry' };
@@ -4102,6 +4131,7 @@ function clickedDecoration() {
     if (ray.intersectObject(consoleBox, true).length || ray.intersectObject(pad, true).length) return { id: 'console' };
     if (ray.intersectObject(aquarium, true).length) return { id: 'aquarium' };
     if (ray.intersectObject(fireplace, true).length) return { id: 'fire' };
+    if (themeOf('living') !== 'space' && homeReady && (state.curtains.living || wxNow() === 'storm') && ray.intersectObject(rectWins, true).length) return { id: 'curtains' };
     if (ray.intersectObject(themeOf('living') === 'space' ? portholes : rectWins, true).length) return { id: 'window' };
     return null;
   }
@@ -4122,7 +4152,7 @@ let afterTravel = null;
 const FRONT_ARR = { x: -3.3, z: -5.0, yaw: 0, toX: -3.3, toZ: -3.9 }, HOME_ARR = { x: -5.85, z: 1.2, yaw: Math.PI / 2, toX: -4.4, toZ: 1.4 };
 const leftArr = z => ({ x: -4.9, z, yaw: Math.PI / 2, toX: -3.4, toZ: z + (z > 2 ? -0.4 : 0.4) });
 function travel(dest, after, arrive = DOOR_Z) {
-  if (dest === 'outside' && homeReady && winterBlock()) { if (mode === 'toDoor') { mode = 'free'; target = null; waitUntil = clock.elapsedTime + 3; } return; } // stop at the door, don't retry every frame
+  if (dest === 'outside' && homeReady && (winterBlock() || weatherBlock())) { if (mode === 'toDoor') { mode = 'free'; target = null; waitUntil = clock.elapsedTime + 3; } return; } // stop at the door, don't retry every frame
   const A = typeof arrive === 'number' ? leftArr(arrive) : arrive;
   if (mode === 'traveling') return;
   stopActivity(); if (held) dropHeld(true);
@@ -5311,7 +5341,7 @@ function loop() {
     bricks.children.forEach(b => { const a = b.userData.a + t * 2.5; b.position.set(claude.position.x + Math.cos(a) * 1.0, 0.3 + b.userData.h * 0.55 + Math.sin(t * 3 + a) * 0.05, claude.position.z + Math.sin(a) * 1.0); b.rotation.y = -a; b.scale.setScalar(t > bricksUntil ? Math.max(0.01, 1 - (t - bricksUntil) / 0.6) : 1); });
   }
   const night = (new Date().getHours() < 6 || new Date().getHours() >= 19) || state.sleeping;
-  updateFoodFx(t); lightsFx(t); if (homeReady) homeFrame(dt, t);
+  updateFoodFx(t); lightsFx(t); if (typeof weatherFrame === 'function') weatherFrame(dt, t); if (homeReady) homeFrame(dt, t);
   if (outside.visible) updateOutside(dt, t);
   if (room.visible) updateFurniture(t);
   if (living.visible) { updateAquarium(dt, t, act && act.id === 'fish' && act.phase === 'do'); updateFire(t); updateCozy(t, new Date().getHours() < 6 || new Date().getHours() >= 19); } else fireLight.intensity = 0;
@@ -5866,7 +5896,7 @@ function extraBlockers() {
   if (r === 'bathroom') out.push(...BATH_BLOCK);
   if (r === 'living' && DECOR.record.g.visible) out.push([-6, -5.1, 1.2, 2.8]);
   if (r === 'living' && DECOR.cbookshelf.g.visible) out.push([-6, -4.4, -4.0, -1.2]);
-  if (r === 'bedroom' && DECOR.pillowfort.g.visible) out.push([-0.9, 1.3, -4.4, -2.5]);
+  if (r === 'bedroom' && DECOR.pillowfort.g.visible) out.push([-1.35, 1.75, -4.65, -2.2]);
   return out;
 }
 function freeSpotIn(r) {
@@ -6382,17 +6412,34 @@ Object.assign(ACTIVITIES, {
     },
     end() { head.rotation.x = 0; state.fun = clamp(state.fun + 3, 0, statMax()); save(); },
   },
-  pillowfort: {
-    ok: () => DECOR.pillowfort.g.visible, say: ['fort time!', 'no grown-ups allowed'],
-    spot: () => DECOR.pillowfort.g.localToWorld(v3(0, 0, 1.6)).setY(0), dur: [12, 16], exit: () => DECOR.pillowfort.g.localToWorld(v3(0, 0, 1.6)).setY(0),
-    begin() { const F = DECOR.pillowfort.g, p = F.localToWorld(v3(0, 0, -0.75)); claude.position.set(p.x, 0.45, p.z); claude.rotation.set(Math.PI / 2, F.rotation.y, 0, 'YXZ'); sfx.plop(); act.nextFx = clock.elapsedTime + 2.5; say(pick(['this is my castle', 'cozy fort mode', 'you can visit, but you have to know the password']), 2.4); },
-    update(dt, t) {
-      const F = DECOR.pillowfort.g, p = F.localToWorld(v3(0, 0, -0.75)); claude.position.set(p.x, 0.45, p.z); claude.rotation.set(Math.PI / 2, F.rotation.y, 0, 'YXZ');
-      arms.forEach(a => { a.pivot.rotation.x = -2.8; a.pivot.rotation.z = 0.3 * a.s; }); legs.forEach(l => l.pivot.rotation.x = 0); head.rotation.x = -1.3;
-      head.rotation.z = Math.sin(t * 1.2) * 0.1;
-      if (t > act.nextFx) { act.nextFx = t + rand(2.5, 4); popAt(claude.position.clone().add(v3(0, 1.2, 1.6)), pick(['💤', '🏰', '💛'])); }
+  pillowfort: { // inside the blanket tent: cocooned in a blanket, hugging Crabby. When it storms, this is where he feels safe
+    ok: () => DECOR.pillowfort.g.visible, say: null,
+    spot: () => DECOR.pillowfort.g.localToWorld(v3(0, 0, 1.9)).setY(0), dur: [14, 18], exit: () => DECOR.pillowfort.g.localToWorld(v3(0, 0, 1.9)).setY(0),
+    begin() {
+      const storm = act.arg === 'storm' || (typeof wxNow === 'function' && wxNow() === 'storm');
+      act.storm = storm; if (storm) act.until = clock.elapsedTime + rand(24, 32);
+      cocoon.visible = hugCrab.visible = true; DECOR.pillowfort.g.userData.crab.visible = false; sfx.plop(); act.nextFx = clock.elapsedTime + 2.5;
+      say(storm ? pick(['safe in my fort…', 'me and Crabby are okay in here', 'the storm can\'t get us in here']) : pick(['fort time!', 'cozy blanket mode', 'just me and Crabby']), 2.4);
     },
-    end() { head.rotation.x = 0; claude.rotation.set(0, 0, 0); claude.rotation.order = 'XYZ'; state.energy = clamp(state.energy + 10, 0, statMax()); state.fun = clamp(state.fun + 5, 0, statMax()); },
+    update(dt, t) {
+      const F = DECOR.pillowfort.g, p = F.localToWorld(v3(0, 0.2, -0.15));
+      claude.position.set(p.x, p.y, p.z); claude.rotation.set(0, F.rotation.y, 0);
+      legs.forEach(l => l.pivot.rotation.x = -1.45); bodyPivot.position.y = -0.55;
+      arms.forEach(a => { a.pivot.rotation.x = -1.5; a.pivot.rotation.z = -0.35 * a.s; });
+      hugCrab.rotation.z = Math.sin(t * 1.4) * 0.06; bodyPivot.rotation.z = Math.sin(t * 1.1) * 0.03;
+      head.rotation.x = 0.18; head.rotation.z = Math.sin(t * 0.9) * 0.06;
+      const shiver = act.storm && t - (typeof wxFlashT !== 'undefined' ? wxFlashT : -9) < 1.2;
+      if (shiver) { claude.rotation.z = Math.sin(t * 40) * 0.015; setTempExpr('sad', 0.3); if (!act.calmed || t - act.calmed > 6) { act.calmed = t; setTimeout(() => say(pick(['it\'s okay… I have Crabby', 'eep… we\'re safe', '*hugs Crabby tighter*']), 2), 600); } }
+      else setTempExpr(t > act.t0 + 8 ? 'sleep' : 'happy', 0.3);
+      F.userData.lights.children.forEach((l, i) => l.scale.setScalar(1 + Math.sin(t * 3 + i) * 0.25));
+      if (t > act.nextFx) { act.nextFx = t + rand(2.5, 4); popAt(claude.position.clone().add(v3(0, 1.9, 0)), pick(act.storm ? ['💜', '🦀', '💤'] : ['💤', '⛺', '💛', '🦀'])); }
+    },
+    end() {
+      cocoon.visible = hugCrab.visible = false; DECOR.pillowfort.g.userData.crab.visible = true;
+      bodyPivot.position.y = 0; bodyPivot.rotation.z = 0; head.rotation.set(0, 0, 0); claude.rotation.set(0, 0, 0);
+      state.energy = clamp(state.energy + 10, 0, statMax()); state.fun = clamp(state.fun + 8, 0, statMax());
+      if (act.storm) say(pick(['I feel braver now', 'thanks, fort', 'Crabby kept me safe']), 2);
+    },
   },
   globe: {
     ok: () => DECOR.globe.g.visible, say: ['where should I go…', 'spin the globe!'],
@@ -7140,10 +7187,10 @@ function winterBlock() {
 }
 function wardrobeExtras(wf) {
   const owned = Object.keys(ACC).filter(k => state.owned.includes('a_' + k));
-  const hasWarm = Object.keys(OUTFITS).some(k => state.owned.includes(k) && outfitWarm(k)) || owned.some(k => ACC[k].warm);
-  const warmNote = wf === 'warm' ? `<div class="warmNote">❄️ It's cold outside! Pick a 🧣 warm outfit, or add a warm accessory.${hasWarm ? '' : ' <button id="wShop">🛍️ Find something warm in the Shop</button>'}</div>` : '';
+  const tg = wf || 'warm', hasWarm = Object.keys(OUTFITS).some(k => state.owned.includes(k) && outfitHas(k, tg)) || owned.some(k => ACC[k][tg]);
+  const warmNote = wf === 'warm' ? `<div class="warmNote">❄️ It's cold outside! Pick a 🧣 warm outfit, or add a warm accessory.${hasWarm ? '' : ' <button id="wShop">🛍️ Find something warm in the Shop</button>'}</div>` : wf === 'rain' ? `<div class="warmNote rainNote">🌧️ It's raining! Put on a ☔ raincoat, or take the umbrella.${hasWarm ? '' : ' <button id="wShop">🛍️ Find rain gear in the Shop</button>'}</div>` : '';
   const accs = owned.length ? `<div class="section">🧤 Accessories <span style="font-weight:500;font-size:12px;opacity:.7">one per spot: head, neck, hands</span></div><div class="grid">` + owned.map(k => { const a = ACC[k], on = state.acc[a.slot] === k;
-    return `<div class="card ${on ? 'on' : ''}"><img src="${accIcon(k)}" alt=""><div class="name">${a.name}</div>${tagPills(a.warm ? ['warm'] : [])}<button data-acc="${k}">${on ? 'Take off' : 'Put on'}</button></div>`; }).join('') + `</div>` : '';
+    return `<div class="card ${on ? 'on' : ''}"><img src="${accIcon(k)}" alt=""><div class="name">${a.name}</div>${tagPills(accTags(a))}<button data-acc="${k}">${on ? 'Take off' : 'Put on'}</button></div>`; }).join('') + `</div>` : '';
   return { warmNote, accs };
 }
 function bindWardrobeExtras(f) {
@@ -7151,14 +7198,14 @@ function bindWardrobeExtras(f) {
   $('panel').querySelectorAll('[data-acc]').forEach(b => b.onclick = () => {
     const k = b.dataset.acc, a = ACC[k]; state.acc[a.slot] = state.acc[a.slot] === k ? null : k; applyOutfit(state.outfit); save(); sfx.click();
     if (state.acc[a.slot] === k) { pop('✨'); say(pick(['cozy!', 'how do I look?', 'so warm']), 1.6); questEvent('outfit'); }
-    if (f === 'warm' && dressedWarm()) { closePanel(); say('toasty! let\'s go!', 1.8); setTimeout(() => goToRoom('outside'), 600); return; }
+    if (f && dressedFor(f)) { closePanel(); say(f === 'rain' ? 'nice and dry! let\'s go!' : 'toasty! let\'s go!', 1.8); setTimeout(() => goToRoom('outside'), 600); return; }
     wardrobeFilter = f; $('b-wardrobe').onclick();
   });
 }
 
 // ---------- shop: accessories, the Winter tab with its ribbon ----------
 function accShopHtml() {
-  return `<div class="section" style="grid-column:1/-1">🧤 Accessories</div>` + Object.entries(ACC).map(([k, a]) => `<div class="card"><img src="${accIcon(k)}" alt=""><div class="name">${a.name}</div><div class="desc">${a.desc}</div>${tagPills(a.warm ? ['warm'] : [])}<button data-accbuy="${k}" ${state.owned.includes('a_' + k) ? 'disabled' : state.coins < a.cost ? 'disabled' : ''}>${state.owned.includes('a_' + k) ? 'Owned ✓' : '🪙 ' + a.cost}</button></div>`).join('');
+  return `<div class="section" style="grid-column:1/-1">🧤 Accessories</div>` + Object.entries(ACC).filter(([k, a]) => !a.from).map(([k, a]) => `<div class="card"><img src="${accIcon(k)}" alt=""><div class="name">${a.name}</div><div class="desc">${a.desc}</div>${tagPills(accTags(a))}<button data-accbuy="${k}" ${state.owned.includes('a_' + k) ? 'disabled' : state.coins < a.cost ? 'disabled' : ''}>${state.owned.includes('a_' + k) ? 'Owned ✓' : '🪙 ' + a.cost}</button></div>`).join('');
 }
 function bindAccShop(again) {
   $('panel').querySelectorAll('[data-accbuy]').forEach(b => b.onclick = () => {
@@ -7219,6 +7266,347 @@ drawMagnets(state.magnetWord || 'HI'); drawRecipeBoard();
 var homeReady = true;
 applyDecor();
 
+
+// ---------- weather & seasons (part 1): a weather for each day, seen outside and through the windows ----------
+const WX = {
+  sunny:  { e: '☀️', name: 'Sunny' },
+  cloudy: { e: '☁️', name: 'Cloudy' },
+  rain:   { e: '🌧️', name: 'Rain' },
+  storm:  { e: '⛈️', name: 'Thunderstorm' },
+  snow:   { e: '🌨️', name: 'Snow' },
+  windy:  { e: '🌬️', name: 'Windy' },
+  fog:    { e: '🌫️', name: 'Foggy' },
+};
+const SEASON_W = {
+  spring: { sunny: 35, cloudy: 20, rain: 25, windy: 10, fog: 10 },
+  summer: { sunny: 55, cloudy: 10, rain: 10, storm: 15, windy: 10 },
+  autumn: { sunny: 20, cloudy: 25, rain: 25, windy: 20, fog: 10 },
+  winter: { sunny: 10, cloudy: 30, rain: 20, snow: 30, fog: 10 },
+};
+const SEASON_E = { spring: '🌸 Spring', summer: '☀️ Summer', autumn: '🍂 Autumn', winter: '❄️ Winter' };
+// which half of the world: guessed from the time zone, changeable in the pause menu
+if (!state.hemi) {
+  const tz = (Intl.DateTimeFormat().resolvedOptions().timeZone || '');
+  state.hemi = /Sao_Paulo|Buenos_Aires|Santiago|Montevideo|Asuncion|Lima|La_Paz|Bahia|Recife|Fortaleza|Belem|Manaus|Cuiaba|Campo_Grande|Porto_Velho|Maceio|Araguaina|Australia|Auckland|Johannesburg|Maputo|Harare|Windhoek|Antananarivo|Fiji|Noumea/.test(tz) ? 'S' : 'N';
+}
+function seasonOf(d = new Date()) {
+  let m = d.getMonth(); if (state.hemi === 'S') m = (m + 6) % 12;
+  return m < 2 || m === 11 ? 'winter' : m < 5 ? 'spring' : m < 8 ? 'summer' : 'autumn';
+}
+function weatherOf(d = new Date()) {
+  if (state.forceWeather) return state.forceWeather;
+  if (wxPeek && d.toDateString() === new Date().toDateString()) return wxPeek;
+  if (d.getMonth() === 11 || state.forceWinter) return 'snow'; // the December event: snow for everyone
+  // same weather for everyone on the same day: a tiny seeded random from the date
+  let h = 2166136261; for (const ch of `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}-${state.hemi}`) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); }
+  let r = ((h >>> 0) % 10000) / 10000, w = SEASON_W[seasonOf(d)];
+  const tot = Object.values(w).reduce((a, b) => a + b, 0);
+  for (const k in w) { r -= w[k] / tot; if (r <= 0) return k; }
+  return 'sunny';
+}
+const wxNow = () => weatherOf();
+const wxRainy = w => w === 'rain' || w === 'storm';
+const wxGray = () => ['cloudy', 'rain', 'storm', 'fog', 'snow'].includes(wxNow());
+
+// ---------- rain gear ----------
+ACC.rainhat = { slot: 'head', name: 'Rain hat', e: '🟡', cost: 25, rain: true, desc: 'a yellow rain hat with a floppy brim' };
+ACC.umbrella = { slot: 'hands', name: 'Umbrella', e: '☂️', cost: 30, rain: true, desc: 'pink and white; he opens it when he goes out' };
+{
+  const yel = M(0xf6cf4a), b = new THREE.Group(); b.position.y = 0.46; head.add(b); accMeshes.rainhat = b;
+  const dome = mesh(new THREE.SphereGeometry(0.72, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), yel, { line: 1.03 }); dome.scale.set(1.05, 0.62, 0.82); b.add(dome);
+  const brim = mesh(new THREE.CylinderGeometry(1.05, 1.18, 0.06, 28), yel, { y: 0.02, line: 1.03 }); brim.scale.z = 0.86; brim.rotation.x = -0.12; b.add(brim);
+  b.add(mesh(new THREE.TorusGeometry(0.74, 0.035, 6, 28), M(0xe0a92a), { y: 0.06 }).rotateX(Math.PI / 2));
+  b.visible = false;
+  const u = new THREE.Group(); bodyPivot.add(u); accMeshes.umbrella = u; u.visible = false;
+  u.add(mesh(new THREE.CylinderGeometry(0.03, 0.03, 2.3, 8), M(0xfff6ea), { x: 0.42, y: 1.75, z: 0.42, line: 1.2 }));
+  const hook = mesh(new THREE.TorusGeometry(0.1, 0.03, 6, 12, Math.PI), M(0xf48fb1), { x: 0.52, y: 0.6, z: 0.42 }); hook.rotation.z = Math.PI; u.add(hook);
+  const canTex = canvasTex(256, 64, (c, w, h) => { for (let i = 0; i < 8; i++) { c.fillStyle = i % 2 ? '#fff6ea' : '#f7a8c8'; c.fillRect(i * w / 8, 0, w / 8 + 1, h); } });
+  const can = mesh(new THREE.ConeGeometry(1.45, 0.6, 8, 1, true), new THREE.MeshToonMaterial({ map: canTex, gradientMap: gradMap, side: THREE.DoubleSide }), { x: 0.42, y: 3.0, z: 0.42, line: 1.03 }); u.add(can);
+  u.add(mesh(new THREE.SphereGeometry(0.06, 8, 6), M(0xf48fb1), { x: 0.42, y: 3.33, z: 0.42 }));
+}
+const RAINCOAT_TEX = canvasTex(64, 128, c => { c.fillStyle = '#f6cf4a'; c.fillRect(0, 0, 64, 128); c.fillStyle = '#e0a92a'; c.fillRect(30, 0, 4, 128); c.fillStyle = '#fff6ea'; [30, 62, 94].forEach(y => { c.beginPath(); c.arc(42, y, 4, 0, 7); c.fill(); }); });
+topMats.raincoat = M(0xffffff, { map: RAINCOAT_TEX }); topMats.raincoatArm = M(0xf6cf4a);
+OUTFITS.raincoat = { name: 'Raincoat & boots', top: 'raincoat', arm: 'raincoatArm', bottom: 'jeans', shoe: 0xf2b134, hand: C.orange, show: [] };
+OUTFIT_TAGS.raincoat = ['rain'];
+TAG_LABEL.rain = '☔ rain';
+SHOP.push({ id: 'raincoat', name: 'Raincoat & boots', cost: 60, desc: 'bright yellow, with matching rain boots' });
+let raincoatImg = null;
+Object.defineProperty(WARDROBE_IMG, 'raincoat', { get: () => raincoatImg ||= outfitShot('raincoat') });
+Object.defineProperty(SHOP[SHOP.length - 1], 'img', { get: () => WARDROBE_IMG.raincoat });
+const accTags = a => ['warm', 'rain'].filter(t => a[t]);
+const outfitHas = (k, tag) => !!(OUTFIT_TAGS[k] || []).includes(tag);
+function dressedFor(tag) { return tag === 'warm' ? dressedWarm() : outfitHas(state.outfit, tag) || Object.values(state.acc).some(a => a && ACC[a] && ACC[a][tag]); }
+// he won't go out in the rain without his umbrella or raincoat
+function weatherBlock() {
+  if (!wxRainy(wxNow()) || dressedFor('rain') || state.sleeping) return false;
+  setTempExpr('sad', 2); say(pick(['it\'s raining! I need my umbrella', 'I\'ll get soaked… raincoat first!']), 2.6);
+  setTimeout(() => { wardrobeFilter = 'rain'; $('b-wardrobe').onclick(); }, 900);
+  return true;
+}
+
+// ---------- what you see: rain outside, the windows, the light ----------
+const rainFall = (() => {
+  const n = 1100, geo = new THREE.BufferGeometry(), p = new Float32Array(n * 6);
+  for (let i = 0; i < n; i++) { const x = rand(-16, 18), y = rand(0, 12), z = rand(-10, 10); p.set([x, y, z, x, y + 0.45, z], i * 6); }
+  geo.setAttribute('position', new THREE.BufferAttribute(p, 3));
+  const l = new THREE.LineSegments(geo, new THREE.LineBasicMaterial({ color: 0xc8dcf0, transparent: true, opacity: 0.6 }));
+  l.visible = false; l.frustumCulled = false; town.add(l); return l;
+})();
+const leafFall = (() => {
+  const g = new THREE.Group(); g.visible = false; town.add(g);
+  for (let i = 0; i < 40; i++) { const m = mesh(new THREE.PlaneGeometry(0.18, 0.12), new THREE.MeshBasicMaterial({ color: pick([0x8fc46a, 0xe8a34a, 0xd96a3a, 0xf2c14e]), side: THREE.DoubleSide }), { x: rand(-16, 18), y: rand(0.3, 6), z: rand(-10, 10), shadow: false }); m.userData.sp = rand(2, 5); g.add(m); }
+  return g;
+})();
+// overlays for every window: rain streaks, snow, or mist, drawn on the glass
+const wxRainTex = canvasTex(128, 256, (c, w, h) => { c.clearRect(0, 0, w, h); c.strokeStyle = 'rgba(210,228,245,.75)'; c.lineWidth = 2; for (let i = 0; i < 40; i++) { const x = Math.random() * w, y = Math.random() * h; c.beginPath(); c.moveTo(x, y); c.lineTo(x - 3, y + rand(14, 26)); c.stroke(); } });
+const wxSnowTex = canvasTex(128, 256, (c, w, h) => { c.clearRect(0, 0, w, h); c.fillStyle = 'rgba(255,255,255,.95)'; for (let i = 0; i < 45; i++) { c.beginPath(); c.arc(Math.random() * w, Math.random() * h, rand(1.5, 3.5), 0, 7); c.fill(); } });
+[wxRainTex, wxSnowTex].forEach(t => { t.wrapS = t.wrapT = THREE.RepeatWrapping; });
+const wxRainMat = new THREE.MeshBasicMaterial({ map: wxRainTex, transparent: true, depthWrite: false });
+const wxSnowMat = new THREE.MeshBasicMaterial({ map: wxSnowTex, transparent: true, depthWrite: false });
+const wxMistMat = new THREE.MeshBasicMaterial({ color: 0xf0f2f6, transparent: true, opacity: 0.55, depthWrite: false });
+const wxFlashMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, depthWrite: false });
+const wxPanes = [];
+[[win, 2.2, 1.6, 0, () => themeOf('bedroom') !== 'space'], ...rectWins.children.map(w => [w, 1.6, 1.6, 0, () => themeOf('living') !== 'space']), [kRect, 1.6, 1.2, 0, () => themeOf('kitchen') !== 'space'], [bathRect, 1.06, 0.86, 0.25, () => themeOf('bathroom') !== 'space']].forEach(([g, w, h, y, ok]) => {
+  const set = { ok, rain: null, snow: null, mist: null, flash: null };
+  ['rain', 'snow', 'mist', 'flash'].forEach((k, i) => { const m = mesh(new THREE.PlaneGeometry(w, h), { rain: wxRainMat, snow: wxSnowMat, mist: wxMistMat, flash: wxFlashMat }[k], { y, z: 0.08 + i * 0.002, shadow: false }); m.visible = false; m.renderOrder = 2; g.add(m); set[k] = m; });
+  wxPanes.push(set);
+});
+// gray days: grayer sky through the windows and in town, softer light
+const plainUpdateSky = updateSky;
+updateSky = function () {
+  plainUpdateSky();
+  const w = wxNow(), h = new Date().getHours(), night = h < 6 || h >= 19;
+  if (wxGray() && !night) {
+    const gray = new THREE.Color(w === 'storm' ? 0x7d8796 : w === 'fog' ? 0xd6dbe2 : 0xaab6c4);
+    if (themeOf('bedroom') !== 'space') skyMat.color.copy(gray);
+    if (themeOf('living') !== 'space') livingSky.color.copy(gray);
+    cloud.visible = true;
+    if (!state.lightsOff || state.room === 'outside') { hemi.intensity *= w === 'storm' ? 0.72 : 0.84; sun.intensity *= w === 'storm' ? 0.45 : 0.6; }
+    if (state.room === 'outside') scene.background = gray;
+  }
+};
+const plainDrawTownSky = drawTownSky;
+drawTownSky = function (night, evening) {
+  plainDrawTownSky(night, evening);
+  if (!wxGray()) return;
+  const O = TOWN, c = O.skyTex.image.getContext('2d'), gr = c.createLinearGradient(0, 0, 0, 256), st = wxNow() === 'storm';
+  const [top, mid, hor] = night ? ['#0b0e1e', '#23283f', '#3b3f58'] : st ? ['#4f5868', '#6f7a8a', '#9aa3ae'] : ['#8796ab', '#aab5c3', '#d3d8de'];
+  gr.addColorStop(0, top); gr.addColorStop(0.38, mid); gr.addColorStop(0.5, hor); gr.addColorStop(1, hor);
+  c.fillStyle = gr; c.fillRect(0, 0, 8, 256); O.skyTex.needsUpdate = true;
+  O.sunBall.visible = false; O.clouds.forEach(cl => cl.children.forEach(m => m.material.color.set(night ? 0x2a2f48 : st ? 0x8a93a0 : 0xdfe3e8)));
+};
+
+// ---------- sounds: rain on the roof, thunder ----------
+let rainSrc = null, rainGain = null;
+function rainSound(vol) {
+  if (!ac || !noiseBuf) return;
+  if (!rainSrc) {
+    rainSrc = ac.createBufferSource(); rainSrc.buffer = noiseBuf; rainSrc.loop = true;
+    const bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1400; bp.Q.value = 0.6;
+    rainGain = ac.createGain(); rainGain.gain.value = 0; rainSrc.connect(bp); bp.connect(rainGain); rainGain.connect(sfxBus); rainSrc.start();
+  }
+  rainGain.gain.setTargetAtTime(state.sfx ? vol : 0, ac.currentTime, 0.4);
+}
+function thunderSound() { if (!ac) return; noise(1.8, 0.35, 0.15, 'lowpass', 220, 60, 0.7); noise(0.6, 0.2, 0, 'lowpass', 900, 200); }
+
+// ---------- he's a bit scared of thunder ----------
+Object.assign(ACTIVITIES, {
+  thunder: {
+    ok: () => !state.sleeping, say: null, noAuto: true, spot: () => claude.position.clone(), dur: [3.2, 3.2],
+    look: () => act.lookPt || (act.lookPt = v3(camera.position.x, 0, camera.position.z)),
+    begin() { say(pick(['eep!', 'w-what was that?!', 'eek!']), 1.6); hopT = 0.25; },
+    update(dt, t) {
+      bodyPivot.position.y = -0.18; arms.forEach(a => { a.pivot.rotation.x = -2.9; a.pivot.rotation.z = 0.55 * a.s; });
+      claude.rotation.z = Math.sin(t * 40) * 0.025; head.rotation.x = 0.25; setTempExpr('sad', 0.3);
+    },
+    end() {
+      bodyPivot.position.y = 0; claude.rotation.z = 0; head.rotation.x = 0;
+      if ((CURTAINS[state.room] && !state.curtains[state.room]) || DECOR.pillowfort.g.visible) { // close the curtains, then the fort
+        setTimeout(afterThunder, 700);
+      } else say(pick(['is it over…?', 'I wasn\'t scared!', 'phew…']), 2);
+    },
+  },
+});
+
+// ---------- every frame ----------
+let wxNextBolt = 0, wxFlashT = 0, wxShown = null;
+function weatherFrame(dt, t) {
+  if (!wxReady) return;
+  const w = wxNow(), out = state.room === 'outside', rainy = wxRainy(w), snowy = w === 'snow';
+  if (w !== wxShown) { wxShown = w; refreshWxChip(); updateSky(); }
+  // outside
+  rainFall.visible = out && rainy && !TOWN_HIDDEN();
+  if (rainFall.visible) {
+    const p = rainFall.geometry.attributes.position, a = p.array, sp = (w === 'storm' ? 22 : 16) * dt, drift = (w === 'storm' ? 4 : 1) * dt;
+    for (let i = 0; i < a.length; i += 6) { a[i + 1] -= sp; a[i + 4] -= sp; a[i] -= drift; a[i + 3] -= drift; if (a[i + 1] < 0) { const y = rand(10, 12); a[i + 1] = y; a[i + 4] = y + 0.45; a[i] += rand(-1, 1); a[i + 3] = a[i] + (w === 'storm' ? 0.12 : 0.03); } }
+    p.needsUpdate = true;
+  }
+  if (out && snowy && !isWinter()) { snowFall.visible = true; townSnow.visible = true; }
+  else if (!isWinter()) { snowFall.visible = false; townSnow.visible = false; }
+  npcs.forEach(n => { if (n.rgear) n.rgear.visible = out && rainy; });
+  if (typeof curtainsFrame === 'function') { curtainsFrame(dt); bedPlushFrame(t); }
+  if (w !== 'storm' && !state.sleeping && mode === 'free' && CURTAINS[state.room] && state.curtains[state.room] && t > (weatherFrame.reopenAt || 0)) { weatherFrame.reopenAt = t + 20; startActivity('curtains', true, 'open'); }
+  leafFall.visible = out && w === 'windy';
+  if (leafFall.visible) leafFall.children.forEach(m => { m.position.x += m.userData.sp * dt; m.position.y += Math.sin(t * 3 + m.userData.sp) * dt * 0.6; m.rotation.x += dt * 4; m.rotation.y += dt * 3; if (m.position.x > 18) { m.position.x = -16; m.position.y = rand(0.3, 6); } });
+  const fogOn = out && (w === 'fog' || rainy);
+  if (fogOn) { const fc = w === 'fog' ? 0xd6dbe2 : 0x9aa6b4; if (!scene.fog) scene.fog = new THREE.Fog(fc, 6, 34); scene.fog.color.set(fc); scene.fog.near = w === 'fog' ? 3 : 10; scene.fog.far = w === 'fog' ? 22 : 42; }
+  else if (scene.fog) scene.fog = null;
+  // umbrella only comes out in town
+  if (state.acc.hands === 'umbrella' && wearing !== 'swim') {
+    accMeshes.umbrella.visible = out && rainy && mode !== 'game'; // he only opens it when it rains
+    if (accMeshes.umbrella.visible && (mode === 'free' || mode === 'activity' && act && act.phase === 'walk')) { arms[1].pivot.rotation.x = -0.55; arms[1].pivot.rotation.z = -0.05; }
+  }
+  // windows
+  wxPanes.forEach((P, pi) => { const ok = P.ok() && !out && !(typeof state.curtains === 'object' && ((pi === 0 && state.curtains.bedroom) || (pi === 1 && state.curtains.living))); P.rain.visible = ok && rainy; P.snow.visible = ok && snowy; P.mist.visible = ok && w === 'fog'; P.flash.visible = ok && w === 'storm'; });
+  wxRainTex.offset.y = (wxRainTex.offset.y + dt * (w === 'storm' ? 2.2 : 1.5)) % 1; wxRainTex.offset.x = w === 'storm' ? (wxRainTex.offset.x + dt * 0.2) % 1 : 0;
+  wxSnowTex.offset.y = (wxSnowTex.offset.y + dt * 0.18) % 1; wxSnowTex.offset.x = Math.sin(t * 0.6) * 0.05;
+  // rain sound: louder outside
+  if (ac) rainSound(rainy ? (out ? 0.09 : 0.035) * (w === 'storm' ? 1.4 : 1) : 0);
+  // lightning and thunder
+  if (w === 'storm' && !state.gone) {
+    if (!wxNextBolt) wxNextBolt = t + rand(6, 12);
+    if (t > wxNextBolt) {
+      wxNextBolt = t + rand(12, 26); wxFlashT = t; setTimeout(thunderSound, rand(300, 900));
+      if (!out && !state.sleeping && mode === 'free' && !held && Math.random() < 0.6) setTimeout(() => { if (mode === 'free') startActivity('thunder', true); }, 700);
+      if (state.sleeping && Math.random() < 0.5) setTimeout(() => popAt(claude.position.clone().add(v3(0, 1.4, 0)), '⚡'), 700);
+    }
+    const f = t - wxFlashT, k = f < 0.08 ? 1 : f < 0.16 ? 0.2 : f < 0.24 ? 0.8 : f < 0.5 ? (0.5 - f) * 2 : 0;
+    wxFlashMat.opacity = k * 0.85;
+    if (out && k > 0) hemi.intensity = 1.4 + k * 2.2;
+  } else { wxNextBolt = 0; wxFlashMat.opacity = 0; }
+}
+const TOWN_HIDDEN = () => typeof themeOf === 'function' && themeOf('living') === 'space'; // the space station has no rain
+
+// ---------- the weather chip and forecast ----------
+document.head.insertAdjacentHTML('beforeend', `<style>
+#wxChip { padding: 8px 12px; font-weight: bold; font-size: 15px; cursor: pointer; pointer-events: auto; }
+#wxChip:hover { filter: brightness(1.04); }
+.tagPill.t-rain { background: #eef7ff; color: #2f6e9c; border-color: #c9e2f5; }
+.warmNote.rainNote { background: #eef7ff; border-color: #c9e2f5; color: #2f6e9c; }
+.pHemi { display: flex; gap: 6px; align-items: center; justify-content: center; margin-top: 10px; font-size: 13px; font-weight: bold; color: #9a4a76; }
+.pHemi button { padding: 4px 10px !important; font-size: 12px !important; }
+</style>`);
+$('coins').insertAdjacentHTML('beforebegin', `<div id="wxChip" class="box" title="Today's weather"></div>`);
+var wxPeek = null;
+function refreshWxChip() { const w = WX[wxNow()]; $('wxChip').textContent = `${w.e} ${w.name}`; }
+$('wxChip').onclick = () => {
+  const tm = new Date(); tm.setDate(tm.getDate() + 1);
+  const a = WX[wxNow()], b = WX[weatherOf(tm)];
+  toast(`${a.e} ${a.name} today<small>Tomorrow: ${b.e} ${b.name} · ${isWinter() ? '🎄 December snow event' : SEASON_E[seasonOf()]}${wxRainy(wxNow()) ? ' · he needs an umbrella or raincoat to go out' : ''}</small>`, 4200); sfx.click();
+};
+// hemisphere setting in the pause menu
+$('pauseOv').querySelector('.pTip').insertAdjacentHTML('beforebegin', `<div class="pHemi">🌎 Seasons: <button id="hemiN">Northern</button><button id="hemiS">Southern</button></div>`);
+function refreshHemi() { $('hemiN').classList.toggle('on', state.hemi === 'N'); $('hemiS').classList.toggle('on', state.hemi === 'S'); }
+['N', 'S'].forEach(k => $('hemi' + k).onclick = () => { state.hemi = k; save(); refreshHemi(); refreshWxChip(); updateSky(); sfx.click(); });
+refreshHemi(); refreshWxChip();
+var wxReady = true;
+
+// ---------- rain gear for the townspeople: umbrellas, rain hats, little raincoats for the dogs ----------
+const UMB_COLS = [['#f7a8c8', '#fff6ea'], ['#8fc6ef', '#fff6ea'], ['#f6cf4a', '#fff6ea'], ['#9fe08a', '#fff6ea'], ['#b9a3ec', '#fff6ea'], ['#c9362f', '#fff6ea']];
+const umbTex = UMB_COLS.map(([a, b]) => canvasTex(128, 32, (c, w, h) => { for (let i = 0; i < 8; i++) { c.fillStyle = i % 2 ? b : a; c.fillRect(i * w / 8, 0, w / 8 + 1, h); } }));
+npcs.filter(n => n.scene3 === town).forEach(n => {
+  const gear = new THREE.Group(); gear.visible = false; n.body.add(gear); n.rgear = gear;
+  if (n.dog) { // a yellow doggy raincoat
+    const coat = mesh(new THREE.CapsuleGeometry(0.2, 0.3, 4, 10), M(0xf6cf4a), { y: 0.45, z: -0.02, line: 1.05 }); coat.rotation.x = Math.PI / 2; gear.add(coat);
+    return;
+  }
+  const top = n.robot ? 1.69 : n.tvbot ? 1.81 : n.body.children.some(ch => Math.abs(ch.position.y - 1.66) < 0.01) ? 1.95 : 1.95;
+  if (Math.random() < 0.75) { // an umbrella
+    const tx = pick(umbTex), y = top + 0.5;
+    gear.add(mesh(new THREE.CylinderGeometry(0.022, 0.022, y - 0.75, 6), M(0xfff6ea), { x: 0.28, y: (y + 0.75) / 2, z: 0.18, line: 1.2 }));
+    gear.add(mesh(new THREE.ConeGeometry(0.85, 0.36, 8, 1, true), new THREE.MeshToonMaterial({ map: tx, gradientMap: gradMap, side: THREE.DoubleSide }), { x: 0.12, y, z: 0.08, line: 1.03 }));
+    gear.add(mesh(new THREE.SphereGeometry(0.04, 6, 4), M(0x3a2622), { x: 0.12, y: y + 0.2, z: 0.08 }));
+  } else { // a rain hat
+    const yel = M(pick([0xf6cf4a, 0x8fc6ef, 0xf7a8c8]));
+    const d = mesh(new THREE.SphereGeometry(0.3, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2), yel, { y: top - 0.22, line: 1.05 }); d.scale.y = 0.7; gear.add(d);
+    gear.add(mesh(new THREE.CylinderGeometry(0.44, 0.48, 0.04, 16), yel, { y: top - 0.21, line: 1.05 }));
+  }
+});
+
+// ---------- walking around things instead of through them ----------
+// a small grid per room: cells inside furniture (plus a little padding) are blocked, A* finds a way around
+const navCache = {};
+function navGrid() {
+  const out = state.room === 'outside', key = out ? 'outside' : state.room;
+  const bl = blockers().concat(state.room === 'bathroom' && typeof BATH_BLOCK !== 'undefined' ? BATH_BLOCK : []);
+  const sig = JSON.stringify(bl);
+  if (navCache[key] && navCache[key].sig === sig) return navCache[key];
+  const [x0, x1, z0, z1] = out ? [-9, 12, -5.2, 8] : [-5.7, 5.6, -5.7, 5.3], cs = out ? 0.35 : 0.25, pad = out ? 0.35 : 0.32;
+  const W = Math.ceil((x1 - x0) / cs), H = Math.ceil((z1 - z0) / cs), g = new Uint8Array(W * H);
+  for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
+    const x = x0 + (i + 0.5) * cs, z = z0 + (j + 0.5) * cs;
+    if (bl.some(([a, b, c, d]) => x > a - pad && x < b + pad && z > c - pad && z < d + pad)) g[j * W + i] = 1;
+  }
+  return navCache[key] = { sig, x0, z0, cs, W, H, g };
+}
+const navCell = (G, p) => [clamp(Math.floor((p.x - G.x0) / G.cs), 0, G.W - 1), clamp(Math.floor((p.z - G.z0) / G.cs), 0, G.H - 1)];
+const navFree = (G, i, j) => i >= 0 && j >= 0 && i < G.W && j < G.H && !G.g[j * G.W + i];
+const navPt = (G, i, j) => v3(G.x0 + (i + 0.5) * G.cs, 0, G.z0 + (j + 0.5) * G.cs);
+function navNearest(G, [i, j]) {
+  if (navFree(G, i, j)) return [i, j];
+  for (let r = 1; r < 14; r++) for (let dj = -r; dj <= r; dj++) for (let di = -r; di <= r; di++) if ((Math.abs(di) === r || Math.abs(dj) === r) && navFree(G, i + di, j + dj)) return [i + di, j + dj];
+  return [i, j];
+}
+function navClear(G, a, b) {
+  const d = b.clone().sub(a); d.y = 0; const n = Math.ceil(d.length() / (G.cs * 0.5));
+  for (let k = 1; k < n; k++) { const p = a.clone().addScaledVector(d, k / n), [i, j] = navCell(G, p); if (!navFree(G, i, j)) return false; }
+  return true;
+}
+function navPath(from, to) {
+  const G = navGrid(), s = navNearest(G, navCell(G, from)), e = navNearest(G, navCell(G, to));
+  const sp = navPt(G, ...s), ep = navPt(G, ...e);
+  if (navClear(G, from, to) || (s[0] === e[0] && s[1] === e[1])) return [to.clone()];
+  // A* over 8 neighbours
+  const N = G.W * G.H, gs = new Float32Array(N).fill(1e9), came = new Int32Array(N).fill(-1), closed = new Uint8Array(N);
+  const si = s[1] * G.W + s[0], ei = e[1] * G.W + e[0], open = [si]; gs[si] = 0;
+  const hh = k => Math.hypot(k % G.W - e[0], ((k / G.W) | 0) - e[1]);
+  const fs = new Float32Array(N).fill(1e9); fs[si] = hh(si);
+  let found = false, iter = 0;
+  while (open.length && iter++ < 6000) {
+    let bi = 0; for (let k = 1; k < open.length; k++) if (fs[open[k]] < fs[open[bi]]) bi = k;
+    const cur = open[bi]; open[bi] = open[open.length - 1]; open.pop();
+    if (cur === ei) { found = true; break; }
+    closed[cur] = 1; const ci = cur % G.W, cj = (cur / G.W) | 0;
+    for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) {
+      if (!di && !dj) continue; const ni = ci + di, nj = cj + dj; if (!navFree(G, ni, nj)) continue;
+      if (di && dj && (!navFree(G, ci + di, cj) || !navFree(G, ci, cj + dj))) continue; // no cutting corners
+      const nk = nj * G.W + ni; if (closed[nk]) continue;
+      const ng = gs[cur] + (di && dj ? 1.414 : 1);
+      if (ng < gs[nk]) { gs[nk] = ng; fs[nk] = ng + hh(nk); came[nk] = cur; if (!open.includes(nk)) open.push(nk); }
+    }
+  }
+  if (!found) return [to.clone()];
+  const cells = []; for (let k = ei; k !== -1; k = came[k]) cells.push(navPt(G, k % G.W, (k / G.W) | 0)); cells.reverse();
+  // smooth: skip any point we can see past
+  const pts = [], startP = navClear(G, from, sp) ? from : sp; let anchor = startP;
+  if (startP !== from) pts.push(sp);
+  for (let k = 1; k < cells.length; k++) if (!navClear(G, anchor, cells[k])) { pts.push(cells[k - 1]); anchor = cells[k - 1]; }
+  pts.push(ep); pts.push(to.clone());
+  return pts;
+}
+// Claude follows the path; everything that calls walkTo gets this for free
+const plainWalkTo = walkTo;
+let navGoal = null, navPts = null, navAt = 0, navRoom = null;
+walkTo = function (p, dt, speed, stopAt) {
+  if (!navReady || mode === 'dragged' || mode === 'falling') return plainWalkTo(p, dt, speed, stopAt);
+  const t = clock.elapsedTime, flat = v3(p.x, 0, p.z);
+  if (!navGoal || navGoal.distanceToSquared(flat) > 0.04 || navRoom !== state.room || t - navAt > 3) {
+    navGoal = flat; navRoom = state.room; navAt = t; navPts = navPath(v3(claude.position.x, 0, claude.position.z), flat);
+  }
+  while (navPts.length > 1 && Math.hypot(claude.position.x - navPts[0].x, claude.position.z - navPts[0].z) < 0.18) navPts.shift();
+  if (navPts.length > 1) { const w = navPts[0].clone(); w.y = p.y; plainWalkTo(w, dt, speed, 0); return true; }
+  return plainWalkTo(p, dt, speed, stopAt);
+};
+// townspeople who wander use it too
+function npcWaypoint(n) {
+  if (state.room !== 'outside') return n.target;
+  if (!n.route || n.routeFor !== n.target) { n.routeFor = n.target; n.route = navPath(v3(n.g.position.x, 0, n.g.position.z), v3(n.target.x, 0, n.target.z)); }
+  while (n.route.length > 1 && Math.hypot(n.g.position.x - n.route[0].x, n.g.position.z - n.route[0].z) < 0.2) n.route.shift();
+  if (n.route.length > 1) { const w = n.route[0].clone(); w.y = n.g.position.y; return w; }
+  return n.target;
+}
+var navReady = true;
+
 // if today's quests ask for plates to wash or dust bunnies to vacuum, make sure there are enough of them
 function questSupplies(D) {
   D.quests.forEach(q => {
@@ -7228,7 +7616,158 @@ function questSupplies(D) {
     if (q.id === 'dust') for (let k = 0; k < 12 && totalDust() < left; k++) { const r = pick(HOUSE_ROOMS.filter(x => x !== state.room && state.dust[x].length < 3)); if (!r) break; const p = freeSpotIn(r); state.dust[r].push([+p.x.toFixed(2), +p.z.toFixed(2)]); }
   });
 }
-window.MC = { Box3: THREE.Box3, leaveForSanta, openSantaNote, winterApply, winter: on => { state.forceWinter = on; applyDecor(); }, W: () => state.winter, collectOrnament, startBath, startChore, startVacuum, spawnDust, refreshChoreVisuals, addDirt, homeState: () => ({ bathS, chore, vac, scrub }), endBath, checkCollectionReward, DECOR, enterPhoto, exitPhoto, takePhoto, startPreview, endPreview, openNews, iconFor, arms, legs, bodyPivot, renderer, gainXP, sendToTimeout, startCooking, openCookbook, openStorage, RECIPES, getCook: () => cook, cookHit, goToRoom, scene, room, living, house, resetPose, head, thumbMode: () => { mode = 'traveling'; target = null; }, openShells, feedFish, travel, setRoom, setTV, goThroughDoor, startActivity, getAct: () => act, hurt, startCare, getMode: () => mode, startGame, endGame, getGame: () => game, claude, camera, controls, state, applyOutfit, applyDecor, goToSleep, wakeUp, startWork, startHolding, giveFood, FOOD, heldPoint, freeze: () => { mode = 'work'; workEnd = 1e9; }, openStore, npcs, greetNPC, refreshLeftovers, eatMeal, foodModel, questEvent, openDaily, dailyState, say, setTempExpr, CAFE, hold: s => { mode = 'free'; target = null; waitUntil = clock.elapsedTime + s; }, crash, leaveHome, trust, forgive, refreshGuide };
+// ---------- curtains he can close when the storm scares him ----------
+state.curtains ||= { bedroom: false, living: false };
+const CURTAINS = {
+  bedroom: { panels: win.children.filter(c => c.material === curtainMat), open: [-1.4, 1.4], shut: [-0.58, 0.58], wide: 2.75, spot: () => v3(-2.3, 0, -4.85), look: () => v3(-1.3, 1, -6) },
+  living: { panels: rectWins.children[0].children.filter(c => c.material === curtainMat), open: [-1.15, 1.15], shut: [-0.42, 0.42], wide: 2.3, spot: () => v3(0.5, 0, -4.2), look: () => v3(0.5, 1, -6) },
+};
+let curK = { bedroom: state.curtains.bedroom ? 1 : 0, living: state.curtains.living ? 1 : 0 };
+function curtainsFrame(dt) {
+  for (const r in CURTAINS) {
+    const C = CURTAINS[r], goal = state.curtains[r] ? 1 : 0;
+    curK[r] += (goal - curK[r]) * Math.min(1, dt * 4);
+    const k = curK[r];
+    C.panels.forEach((p, i) => { p.position.x = C.open[i] + (C.shut[i] - C.open[i]) * k; p.scale.x = 1 + (C.wide - 1) * k; });
+  }
+}
+function swish() { noise(0.5, 0.12, 0, 'bandpass', 2400, 900, 0.8); }
+Object.assign(ACTIVITIES, {
+  curtains: { // walks to the window and pulls the curtains closed (or open again)
+    ok: () => !!CURTAINS[state.room], say: null, noAuto: true,
+    spot: () => CURTAINS[state.room].spot(), look: () => CURTAINS[state.room].look(), dur: [1.6, 1.6],
+    begin() {
+      const shut = act.arg === 'open' ? false : act.arg === 'close' ? true : !state.curtains[state.room];
+      act.shut = shut; act.flipped = false;
+      say(shut ? pick(['curtains closed… no more lightning!', 'there, I can\'t see the storm now', 'go away, storm!']) : pick(['let\'s let the light in', 'good morning, window!', 'curtains open!']), 2);
+    },
+    update(dt, t) {
+      arms.forEach(a => { a.pivot.rotation.x = -2.6 + Math.sin(t * 6) * 0.1; a.pivot.rotation.z = 0.2 * a.s; });
+      if (!act.flipped && t > act.t0 + 0.4) { act.flipped = true; state.curtains[state.room] = act.shut; swish(); save(); }
+    },
+    end() {
+      if (act.arg === 'close' && act.next === 'fort' && DECOR.pillowfort.g.visible) setTimeout(goToFort, 500);
+    },
+  },
+});
+function goToFort() {
+  if (mode !== 'free' || state.sleeping) return;
+  say(pick(['I\'m going to my fort!', 'fort! fort!', 'Crabby, wait for me!']), 1.8);
+  setTimeout(() => { if (mode !== 'free') return; if (state.room === 'bedroom') startActivity('pillowfort', true, 'storm'); else goToRoom('bedroom', () => startActivity('pillowfort', true, 'storm')); }, 800);
+}
+// after a thunder scare: close the curtains first (if this room has them), then the fort
+function afterThunder() {
+  if (mode !== 'free' || state.sleeping) return;
+  if (CURTAINS[state.room] && !state.curtains[state.room]) { if (startActivity('curtains', true, 'close')) { act.next = 'fort'; return; } }
+  if (DECOR.pillowfort.g.visible) goToFort();
+}
+// clicking a window opens or closes its curtains
+function curtainClick(ray) {
+  if (!CURTAINS[state.room] || mode !== 'free' && mode !== 'activity') return false;
+  const W = state.room === 'bedroom' ? win : rectWins;
+  if (!ray.intersectObject(W, true).length) return false;
+  startActivity('curtains', true); return true;
+}
+
+// ---------- on stormy nights he takes Crabby to bed ----------
+const bedPlush = new THREE.Group(); bedPlush.position.set(0, 1.28, 0.78); bedPlush.visible = false; bodyPivot.add(bedPlush);
+{ const o = M(0xf08a4b); const b = mesh(new THREE.SphereGeometry(0.22, 14, 10), o, { line: 1.06 }); b.scale.set(1.3, 0.85, 1); bedPlush.add(b);
+  [-1, 1].forEach(s => { bedPlush.add(mesh(new THREE.SphereGeometry(0.1, 10, 8), o, { x: 0.32 * s, y: 0.08, z: 0.05, line: 1.08 })); bedPlush.add(mesh(new THREE.SphereGeometry(0.04, 8, 6), M(0x3a2622), { x: 0.09 * s, y: 0.1, z: 0.19 })); }); }
+bedPlush.rotation.x = -0.4;
+const plainGoToSleep = goToSleep;
+goToSleep = function () {
+  plainGoToSleep();
+  if (typeof wxNow === 'function' && wxNow() === 'storm') setTimeout(() => say(state.decor.bed === 'crib' ? 'Crabby sleeps with me tonight…' : pick(['can Crabby sleep with me tonight?', 'me and my buddy, safe and sound']), 2.6), 1800);
+};
+const plainWakeUpW = wakeUp;
+wakeUp = function () { bedPlush.visible = false; plainWakeUpW(); };
+function bedPlushFrame(t) {
+  if (!bedPlush.visible) return;
+  if (!state.sleeping) { bedPlush.visible = false; return; }
+  arms.forEach(a => { a.pivot.rotation.x = -1.25; a.pivot.rotation.z = -0.55 * a.s; });
+  bedPlush.rotation.z = Math.sin(t * 0.8) * 0.05;
+}
+
+// ---------- bedtime buddy: pick a plushie he sleeps with ----------
+const CRABBY = { name: 'Crabby', obj: DECOR.pillowfort.g.userData.crab, ok: () => DECOR.pillowfort.g.visible, hug: { s: 1 } };
+function buddyList() { const seen = new Set(); return [CRABBY, ...PLUSHES].filter(p => p.ok() && !seen.has(p.name) && seen.add(p.name)); }
+const buddyImg = {};
+function buddyIcon(p) { if (buddyImg[p.name]) return buddyImg[p.name]; const o = p.obj.clone(true); o.visible = true; o.position.set(0, 0, 0); o.rotation.set(0, 0, 0); o.scale.setScalar(1); return buddyImg[p.name] = iconFrom(o); }
+let buddyHidden = null;
+function tuckBuddy() { // put the chosen plushie (or Crabby on stormy nights) in his arms in bed
+  bedPlush.children.slice().forEach(c => bedPlush.remove(c));
+  const list = buddyList(), storm = typeof wxNow === 'function' && wxNow() === 'storm';
+  let p = state.bedBuddy && list.find(x => x.name === state.bedBuddy);
+  if (!p && storm) p = CRABBY.ok() ? CRABBY : null;
+  if (!p && storm) { bedPlush.add(CRAB_SPARE); bedPlush.visible = true; return 'Crabby'; } // he always has a little crab for storms
+  if (!p) { bedPlush.visible = false; return null; }
+  const o = p.obj.clone(true); o.visible = true; o.position.set(0, -0.15, 0); o.rotation.set(0, 0, 0); o.scale.setScalar(p.name === 'Crabby' ? 1.1 : 0.75); bedPlush.add(o);
+  p.obj.visible = false; buddyHidden = p.obj; bedPlush.visible = true; return p.name;
+}
+const CRAB_SPARE = bedPlush.children[0] ? (() => { const g = new THREE.Group(); bedPlush.children.slice().forEach(c => g.add(c)); return g; })() : new THREE.Group();
+goToSleep = (old => function () {
+  old(); const n = tuckBuddy();
+  if (n && !(typeof wxNow === 'function' && wxNow() === 'storm')) setTimeout(() => say(pick([`night night, ${n}`, `me and ${n}, all cozy`, `${n} is sleepy too`]), 2.4), 1800);
+})(plainGoToSleep);
+wakeUp = (old => function () { if (buddyHidden) { buddyHidden.visible = true; buddyHidden = null; } old(); })(wakeUp);
+bindWardrobeExtras = (old => function (wf) {
+  old(wf);
+  if (wf) return;
+  const list = buddyList();
+  const html = `<div class="section">🧸 Bedtime buddy <span style="font-weight:500;font-size:12px;opacity:.7">a plushie he sleeps hugging</span></div><div class="grid">` +
+    (list.length ? list.map(p => `<div class="card ${state.bedBuddy === p.name ? 'on' : ''}"><img src="${buddyIcon(p)}" alt=""><div class="name">${p.name}</div><button data-buddy="${p.name}">${state.bedBuddy === p.name ? '🌙 Sleeps with him' : 'Sleep with this'}</button></div>`).join('') +
+      `<div class="card ${!state.bedBuddy ? 'on' : ''}"><div class="big">🛏️</div><div class="name">No buddy</div><button data-buddy="">${!state.bedBuddy ? 'Chosen' : 'Sleep alone'}</button></div>`
+      : `<div class="card off" style="grid-column:1/-1"><div class="name">No plushies yet</div><div class="desc">Plushies come with some decorations, like the Plushies set, the Toy box and the Blanket fort (Crabby!).</div></div>`) + `</div>`;
+  $('panel').insertAdjacentHTML('beforeend', html);
+  $('panel').querySelectorAll('[data-buddy]').forEach(b => b.onclick = () => {
+    state.bedBuddy = b.dataset.buddy || null; save(); sfx.click();
+    if (state.bedBuddy) say(pick([`${state.bedBuddy} is my sleepy buddy!`, `I'll hug ${state.bedBuddy} tonight`]), 2);
+    if (state.sleeping) { if (buddyHidden) { buddyHidden.visible = true; buddyHidden = null; } tuckBuddy(); }
+    $('b-wardrobe').onclick();
+  });
+})(bindWardrobeExtras);
+
+// ---------- hats that came with outfits are accessories now, so they mix with anything ----------
+const OUTFIT_HATS = {
+  jammies:  { k: 'nightcap', part: 'hat', name: 'Nightcap', e: '🌙', desc: 'the sleepy cap from the Jammies' },
+  sundress: { k: 'sunhat', part: 'sunHat', name: 'Sun hat', e: '👒', desc: 'the wide hat from the Sundress' },
+  chef:     { k: 'chefhat', part: 'chefHat', name: 'Chef hat', e: '👨‍🍳', desc: 'tall and puffy, from the Chef uniform' },
+  sweater:  { k: 'santahat', part: 'santa', name: 'Santa hat', e: '🎅', desc: 'from the Christmas sweater', warm: true },
+};
+for (const [o, H] of Object.entries(OUTFIT_HATS)) {
+  ACC[H.k] = { slot: 'head', name: H.name, e: H.e, cost: 0, desc: H.desc, from: o, warm: !!H.warm };
+  accMeshes[H.k] = EXTRAS[H.part]; delete EXTRAS[H.part];
+  OUTFITS[o].show = OUTFITS[o].show.filter(s => s !== H.part);
+}
+// owning the outfit means owning its hat
+function grantOutfitHats() { let n = 0; for (const [o, H] of Object.entries(OUTFIT_HATS)) if (state.owned.includes(o) && !state.owned.includes('a_' + H.k)) { state.owned.push('a_' + H.k); n++; } return n; }
+// put the hat on when he changes into its outfit and his head is free (so outfits still look like they used to)
+function hatWithOutfit(o) { const H = OUTFIT_HATS[o]; if (H && state.owned.includes('a_' + H.k) && !state.acc.head) { state.acc.head = H.k; applyOutfit(state.outfit); save(); } }
+grantOutfitHats(); hatWithOutfit(state.outfit); applyOutfit(state.outfit);
+// fresh pictures of these outfits without their hats, for the shop and wardrobe
+for (const o of Object.keys(OUTFIT_HATS)) {
+  let img = null; Object.defineProperty(WARDROBE_IMG, o, { get: () => img ||= outfitShot(o), configurable: true });
+  const it = SHOP.find(x => x.id === o); if (it) Object.defineProperty(it, 'img', { get: () => WARDROBE_IMG[o], configurable: true });
+}
+OUTFITS.sundress.name = 'Sundress'; { const it = SHOP.find(x => x.id === 'sundress'); if (it) { it.name = 'Sundress'; it.desc = 'sunflowers for sunny days (comes with a sun hat)'; } }
+{ const it = SHOP.find(x => x.id === 'sweater'); if (it) it.desc = 'with a snowman (comes with a Santa hat)'; }
+{ const it = SHOP.find(x => x.id === 'chef'); if (it) it.desc = 'oui chef (comes with a chef hat)'; }
+bindWardrobeExtras = (old => function (wf) {
+  if (grantOutfitHats()) save();
+  old(wf);
+  $('panel').querySelectorAll('[data-wear]').forEach(b => b.addEventListener('click', () => hatWithOutfit(b.dataset.wear)));
+})(bindWardrobeExtras);
+
+CHANGELOG.unshift({ v: '1.6', title: 'Weather & Seasons ☔', items: [
+  ['🌦️', 'Weather every day', 'Sun, rain, thunderstorms, wind, fog and snow, picked by the season. Check the chip by your coins for tomorrow\'s forecast.'],
+  ['☔', 'Rain gear', 'A raincoat with boots, a rain hat and an umbrella. On rainy days he needs one to go out, and the townspeople bring theirs too.'],
+  ['⛺', 'A new blanket fort', 'A starry tent with fairy lights and plushies. When thunder scares him, he closes the curtains and hides in it with Crabby.'],
+  ['🧸', 'Bedtime buddy', 'Pick a plushie in the Wardrobe and he\'ll sleep hugging it.'],
+  ['👒', 'Hats on their own', 'The nightcap, sun hat, chef hat and Santa hat are accessories now. Mix them with any outfit!'],
+  ['🚶', 'Smarter walking', 'He walks around furniture now, and so do the townspeople.'],
+  ['🌎', 'Your seasons', 'Northern or southern hemisphere? Set it in the pause menu.'],
+] });
+window.MC = { DECOR, navPath, walkHere: (x, z) => { stopActivity(); mode = 'free'; target = v3(x, 0, z); waitUntil = 0; }, wxNow, weatherOf, seasonOf, Box3: THREE.Box3, leaveForSanta, openSantaNote, winterApply, winter: on => { state.forceWinter = on; applyDecor(); }, W: () => state.winter, collectOrnament, startBath, startChore, startVacuum, spawnDust, refreshChoreVisuals, addDirt, homeState: () => ({ bathS, chore, vac, scrub }), endBath, checkCollectionReward, DECOR, enterPhoto, exitPhoto, takePhoto, startPreview, endPreview, openNews, iconFor, arms, legs, bodyPivot, renderer, gainXP, sendToTimeout, startCooking, openCookbook, openStorage, RECIPES, getCook: () => cook, cookHit, goToRoom, scene, room, living, house, resetPose, head, thumbMode: () => { mode = 'traveling'; target = null; }, openShells, feedFish, travel, setRoom, setTV, goThroughDoor, startActivity, getAct: () => act, hurt, startCare, getMode: () => mode, startGame, endGame, getGame: () => game, claude, camera, controls, state, applyOutfit, applyDecor, goToSleep, wakeUp, startWork, startHolding, giveFood, FOOD, heldPoint, freeze: () => { mode = 'work'; workEnd = 1e9; }, openStore, npcs, greetNPC, refreshLeftovers, eatMeal, foodModel, questEvent, openDaily, dailyState, say, setTempExpr, CAFE, hold: s => { mode = 'free'; target = null; waitUntil = clock.elapsedTime + s; }, crash, leaveHome, trust, forgive, refreshGuide };
 </script>
 </body>
 </html>
