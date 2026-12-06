@@ -7744,6 +7744,14 @@ function grantOutfitHats() { let n = 0; for (const [o, H] of Object.entries(OUTF
 // put the hat on when he changes into its outfit and his head is free (so outfits still look like they used to)
 function hatWithOutfit(o) { const H = OUTFIT_HATS[o]; if (H && state.owned.includes('a_' + H.k) && !state.acc.head) { state.acc.head = H.k; applyOutfit(state.outfit); save(); } }
 grantOutfitHats(); hatWithOutfit(state.outfit); applyOutfit(state.outfit);
+// fresh pictures of these outfits without their hats, for the shop and wardrobe
+for (const o of Object.keys(OUTFIT_HATS)) {
+  let img = null; Object.defineProperty(WARDROBE_IMG, o, { get: () => img ||= outfitShot(o), configurable: true });
+  const it = SHOP.find(x => x.id === o); if (it) Object.defineProperty(it, 'img', { get: () => WARDROBE_IMG[o], configurable: true });
+}
+OUTFITS.sundress.name = 'Sundress'; { const it = SHOP.find(x => x.id === 'sundress'); if (it) { it.name = 'Sundress'; it.desc = 'sunflowers for sunny days (comes with a sun hat)'; } }
+{ const it = SHOP.find(x => x.id === 'sweater'); if (it) it.desc = 'with a snowman (comes with a Santa hat)'; }
+{ const it = SHOP.find(x => x.id === 'chef'); if (it) it.desc = 'oui chef (comes with a chef hat)'; }
 bindWardrobeExtras = (old => function (wf) {
   if (grantOutfitHats()) save();
   old(wf);
