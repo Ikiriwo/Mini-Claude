@@ -2943,16 +2943,41 @@ cdecor('magnets', 'kitchen', 'Fridge magnets', '🔤', 15, 'letters that spell s
   g.add(mesh(new THREE.PlaneGeometry(1.2, 0.6), M(0xffffff, { map: magnetTex, transparent: true }), { shadow: false }));
 });
 // bedroom
-cdecor('pillowfort', 'bedroom', 'Pillow fort', '🏰', 50, 'he builds it and naps inside', g => {
-  g.position.set(0.2, 0, -3.4); g.scale.setScalar(0.92);
-  const pm = [M(0xf7c3d0), M(0xbfe3f7), M(0xfff1b0), M(0xd5f0c8)];
-  [[-0.85, 0], [0.85, 0], [0, -0.75]].forEach(([x, z], i) => { const p = mesh(new RoundedBoxGeometry(i < 2 ? 0.4 : 1.9, 1.1, i < 2 ? 1.6 : 0.4, 3, 0.15), pm[i], { x, y: 0.55, z, line: 1.03 }); g.add(p); });
-  const blanket = mesh(new THREE.CylinderGeometry(1.25, 1.25, 1.9, 24, 1, true, -Math.PI / 2, Math.PI), M(0xd5b8f2, { side: THREE.DoubleSide }), { y: 1.0, z: 0.05, line: 1.02 });
-  blanket.rotation.z = Math.PI / 2; blanket.scale.set(0.55, 1, 1); g.add(blanket);
-  g.add(mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.7, 6), M(0x8a5a3a), { y: 1.95, x: 0.1 }));
-  g.add(mesh(new THREE.ConeGeometry(0.16, 0.3, 3), M(ORANGE), { x: 0.24, y: 2.18 }).rotateZ(-Math.PI / 2));
-  g.add(mesh(new THREE.CircleGeometry(0.5, 20), M(0x3a2a4a), { y: 0.55, z: 0.82, shadow: false }));
+cdecor('pillowfort', 'bedroom', 'Blanket fort', '⛺', 50, 'a cozy blanket tent with plushies inside; he hides in it when it storms', g => {
+  g.position.set(0.2, 0, -3.4); // roomy enough for a big-headed little guy
+  // a soft floor cushion and pillows at the back
+  g.add(mesh(new RoundedBoxGeometry(2.9, 0.2, 2.3, 3, 0.08), M(0xe8dcf7), { y: 0.1, line: 1.03 }));
+  [[-0.75, 0xf7c3d0], [0, 0xbfe3f7], [0.75, 0xfff1b0]].forEach(([x, c]) => { const pl = mesh(new RoundedBoxGeometry(0.7, 0.5, 0.3, 3, 0.12), M(c), { x, y: 0.45, z: -0.92, line: 1.05 }); pl.rotation.x = -0.25; g.add(pl); });
+  // the tent: a starry blanket over a ridge pole
+  const tTex = canvasTex(256, 256, (c, w, h) => { c.fillStyle = '#d9c2f5'; c.fillRect(0, 0, w, h); c.fillStyle = '#fff6ea'; for (let i = 0; i < 26; i++) { const x = Math.random() * w, y = Math.random() * h, r = 6 + Math.random() * 6; c.beginPath(); for (let k = 0; k < 10; k++) { const a = k / 10 * Math.PI * 2, rr = k % 2 ? r * 0.45 : r; c.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); } c.fill(); } c.fillStyle = 'rgba(255,255,255,.35)'; c.fillRect(0, h - 14, w, 6); });
+  const tMat = M(0xffffff, { map: tTex, side: THREE.DoubleSide });
+  [-1, 1].forEach(s => { const pnl = mesh(new THREE.BoxGeometry(0.05, 3.07, 2.4), tMat, { x: 0.75 * s, y: 1.55, z: -0.05, line: 1.02 }); pnl.rotation.z = 0.507 * s; g.add(pnl); });
+  { const sh = new THREE.Shape(); sh.moveTo(-1.5, 0.2); sh.lineTo(1.5, 0.2); sh.lineTo(0, 2.9); sh.lineTo(-1.5, 0.2); g.add(mesh(new THREE.ShapeGeometry(sh), M(0xcbb0ee, { side: THREE.DoubleSide }), { z: -1.22, shadow: false })); }
+  // front flaps tied back, with little bows
+  [-1, 1].forEach(s => { const sh = new THREE.Shape(); sh.moveTo(0, 0); sh.lineTo(0.55 * s, 0); sh.lineTo(0, 1.2); sh.lineTo(0, 0); const f = mesh(new THREE.ShapeGeometry(sh), tMat, { x: 0.9 * s, y: 0.2, z: 1.16, shadow: false }); g.add(f); g.add(mesh(new THREE.SphereGeometry(0.07, 8, 6), M(0xf48fb1), { x: 0.98 * s, y: 0.75, z: 1.18 })); });
+  // poles and a little flag
+  g.add(mesh(new THREE.CylinderGeometry(0.04, 0.04, 2.95, 8), M(0xc9a27a), { y: 1.47, z: -1.12, line: 1.15 })); // back pole only, so you can see him inside
+  g.add(mesh(new THREE.CylinderGeometry(0.035, 0.035, 2.4, 8), M(0xc9a27a), { y: 2.92, z: -0.05 }).rotateX(Math.PI / 2));
+  g.add(mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.55, 6), M(0xc9a27a), { y: 3.2, z: -1.12 }));
+  g.add(mesh(new THREE.ConeGeometry(0.17, 0.36, 3), M(ORANGE), { x: 0.17, y: 3.35, z: -1.12 }).rotateZ(-Math.PI / 2));
+  // fairy lights along the front edge
+  const lights = new THREE.Group(); g.add(lights); g.userData.lights = lights;
+  for (let i = 0; i <= 14; i++) { const k = i / 14, x = (k - 0.5) * 3.0, y = 2.9 - Math.abs(k - 0.5) * 2 * 2.7 + 0.05; lights.add(mesh(new THREE.SphereGeometry(0.05, 8, 6), new THREE.MeshBasicMaterial({ color: [0xfff3b0, 0xffc8e0, 0xbfe3f7][i % 3] }), { x, y, z: 1.2, shadow: false })); }
+  // plushies inside: a crab, a bunny and a star
+  const crab = new THREE.Group(); crab.position.set(-0.75, 0.32, -0.5); g.add(crab); g.userData.crab = crab;
+  { const o = M(0xf08a4b); const b = mesh(new THREE.SphereGeometry(0.2, 14, 10), o, { line: 1.06 }); b.scale.set(1.3, 0.85, 1); crab.add(b);
+    [-1, 1].forEach(s => { crab.add(mesh(new THREE.SphereGeometry(0.09, 10, 8), o, { x: 0.3 * s, y: 0.06, z: 0.06, line: 1.08 })); crab.add(mesh(new THREE.SphereGeometry(0.035, 8, 6), M(0x3a2622), { x: 0.08 * s, y: 0.1, z: 0.17 })); }); }
+  const bun = new THREE.Group(); bun.position.set(0.75, 0.3, -0.55); g.add(bun);
+  { const w = M(0xfbf7f2); bun.add(mesh(new THREE.SphereGeometry(0.18, 12, 10), w, { line: 1.06 })); bun.add(mesh(new THREE.SphereGeometry(0.14, 12, 10), w, { y: 0.24, line: 1.06 }));
+    [-1, 1].forEach(s => { const e = mesh(new THREE.CapsuleGeometry(0.04, 0.16, 3, 6), w, { x: 0.06 * s, y: 0.44, line: 1.1 }); e.rotation.z = -0.15 * s; bun.add(e); bun.add(mesh(new THREE.SphereGeometry(0.02, 6, 4), M(0x3a2622), { x: 0.05 * s, y: 0.27, z: 0.12 })); }); }
+  const st = new THREE.Shape(); for (let i = 0; i <= 10; i++) { const a = i / 10 * Math.PI * 2 + Math.PI / 2, r = i % 2 ? 0.09 : 0.2; st.lineTo(Math.cos(a) * r, Math.sin(a) * r); }
+  g.add(mesh(new THREE.ExtrudeGeometry(st, { depth: 0.08, bevelEnabled: true, bevelSize: 0.03, bevelThickness: 0.03 }), M(0xf8de7a), { x: 0.05, y: 0.55, z: -0.72, line: 1.06 }));
 });
+// the blanket he cocoons himself in, and Crabby in his arms
+const cocoon = mesh(new THREE.CapsuleGeometry(0.62, 0.55, 6, 16), M(0xd9c2f5), { y: 0.72, z: 0.05, line: 1.03 }); cocoon.scale.set(1.08, 1, 0.95); cocoon.visible = false; bodyPivot.add(cocoon);
+const hugCrab = new THREE.Group(); hugCrab.position.set(0, 1.12, 0.55); hugCrab.visible = false; bodyPivot.add(hugCrab);
+{ const o = M(0xf08a4b); const b = mesh(new THREE.SphereGeometry(0.22, 14, 10), o, { line: 1.06 }); b.scale.set(1.3, 0.85, 1); hugCrab.add(b);
+  [-1, 1].forEach(s => { hugCrab.add(mesh(new THREE.SphereGeometry(0.1, 10, 8), o, { x: 0.32 * s, y: 0.08, z: 0.05, line: 1.08 })); hugCrab.add(mesh(new THREE.SphereGeometry(0.04, 8, 6), M(0x3a2622), { x: 0.09 * s, y: 0.1, z: 0.19 })); }); }
 const glowMat = new THREE.MeshBasicMaterial({ color: 0xfff6c8, transparent: true, opacity: 0.75 });
 cdecor('glowstars', 'bedroom', 'Glow-in-the-dark stars', '⭐', 20, 'they light up when the lights are off', g => {
   const shape = new THREE.Shape(); for (let i = 0; i <= 10; i++) { const a = i / 10 * Math.PI * 2 + Math.PI / 2, r = i % 2 ? 0.08 : 0.2; shape.lineTo(Math.cos(a) * r, Math.sin(a) * r); }
@@ -5869,7 +5894,7 @@ function extraBlockers() {
   if (r === 'bathroom') out.push(...BATH_BLOCK);
   if (r === 'living' && DECOR.record.g.visible) out.push([-6, -5.1, 1.2, 2.8]);
   if (r === 'living' && DECOR.cbookshelf.g.visible) out.push([-6, -4.4, -4.0, -1.2]);
-  if (r === 'bedroom' && DECOR.pillowfort.g.visible) out.push([-0.9, 1.3, -4.4, -2.5]);
+  if (r === 'bedroom' && DECOR.pillowfort.g.visible) out.push([-1.35, 1.75, -4.65, -2.2]);
   return out;
 }
 function freeSpotIn(r) {
@@ -6385,17 +6410,34 @@ Object.assign(ACTIVITIES, {
     },
     end() { head.rotation.x = 0; state.fun = clamp(state.fun + 3, 0, statMax()); save(); },
   },
-  pillowfort: {
-    ok: () => DECOR.pillowfort.g.visible, say: ['fort time!', 'no grown-ups allowed'],
-    spot: () => DECOR.pillowfort.g.localToWorld(v3(0, 0, 1.6)).setY(0), dur: [12, 16], exit: () => DECOR.pillowfort.g.localToWorld(v3(0, 0, 1.6)).setY(0),
-    begin() { const F = DECOR.pillowfort.g, p = F.localToWorld(v3(0, 0, -0.75)); claude.position.set(p.x, 0.45, p.z); claude.rotation.set(Math.PI / 2, F.rotation.y, 0, 'YXZ'); sfx.plop(); act.nextFx = clock.elapsedTime + 2.5; say(pick(['this is my castle', 'cozy fort mode', 'you can visit, but you have to know the password']), 2.4); },
-    update(dt, t) {
-      const F = DECOR.pillowfort.g, p = F.localToWorld(v3(0, 0, -0.75)); claude.position.set(p.x, 0.45, p.z); claude.rotation.set(Math.PI / 2, F.rotation.y, 0, 'YXZ');
-      arms.forEach(a => { a.pivot.rotation.x = -2.8; a.pivot.rotation.z = 0.3 * a.s; }); legs.forEach(l => l.pivot.rotation.x = 0); head.rotation.x = -1.3;
-      head.rotation.z = Math.sin(t * 1.2) * 0.1;
-      if (t > act.nextFx) { act.nextFx = t + rand(2.5, 4); popAt(claude.position.clone().add(v3(0, 1.2, 1.6)), pick(['💤', '🏰', '💛'])); }
+  pillowfort: { // inside the blanket tent: cocooned in a blanket, hugging Crabby. When it storms, this is where he feels safe
+    ok: () => DECOR.pillowfort.g.visible, say: null,
+    spot: () => DECOR.pillowfort.g.localToWorld(v3(0, 0, 1.9)).setY(0), dur: [14, 18], exit: () => DECOR.pillowfort.g.localToWorld(v3(0, 0, 1.9)).setY(0),
+    begin() {
+      const storm = act.arg === 'storm' || (typeof wxNow === 'function' && wxNow() === 'storm');
+      act.storm = storm; if (storm) act.until = clock.elapsedTime + rand(24, 32);
+      cocoon.visible = hugCrab.visible = true; DECOR.pillowfort.g.userData.crab.visible = false; sfx.plop(); act.nextFx = clock.elapsedTime + 2.5;
+      say(storm ? pick(['safe in my fort…', 'me and Crabby are okay in here', 'the storm can\'t get us in here']) : pick(['fort time!', 'cozy blanket mode', 'just me and Crabby']), 2.4);
     },
-    end() { head.rotation.x = 0; claude.rotation.set(0, 0, 0); claude.rotation.order = 'XYZ'; state.energy = clamp(state.energy + 10, 0, statMax()); state.fun = clamp(state.fun + 5, 0, statMax()); },
+    update(dt, t) {
+      const F = DECOR.pillowfort.g, p = F.localToWorld(v3(0, 0.2, -0.15));
+      claude.position.set(p.x, p.y, p.z); claude.rotation.set(0, F.rotation.y, 0);
+      legs.forEach(l => l.pivot.rotation.x = -1.45); bodyPivot.position.y = -0.55;
+      arms.forEach(a => { a.pivot.rotation.x = -1.5; a.pivot.rotation.z = -0.35 * a.s; });
+      hugCrab.rotation.z = Math.sin(t * 1.4) * 0.06; bodyPivot.rotation.z = Math.sin(t * 1.1) * 0.03;
+      head.rotation.x = 0.18; head.rotation.z = Math.sin(t * 0.9) * 0.06;
+      const shiver = act.storm && t - (typeof wxFlashT !== 'undefined' ? wxFlashT : -9) < 1.2;
+      if (shiver) { claude.rotation.z = Math.sin(t * 40) * 0.015; setTempExpr('sad', 0.3); if (!act.calmed || t - act.calmed > 6) { act.calmed = t; setTimeout(() => say(pick(['it\'s okay… I have Crabby', 'eep… we\'re safe', '*hugs Crabby tighter*']), 2), 600); } }
+      else setTempExpr(t > act.t0 + 8 ? 'sleep' : 'happy', 0.3);
+      F.userData.lights.children.forEach((l, i) => l.scale.setScalar(1 + Math.sin(t * 3 + i) * 0.25));
+      if (t > act.nextFx) { act.nextFx = t + rand(2.5, 4); popAt(claude.position.clone().add(v3(0, 1.9, 0)), pick(act.storm ? ['💜', '🦀', '💤'] : ['💤', '⛺', '💛', '🦀'])); }
+    },
+    end() {
+      cocoon.visible = hugCrab.visible = false; DECOR.pillowfort.g.userData.crab.visible = true;
+      bodyPivot.position.y = 0; bodyPivot.rotation.z = 0; head.rotation.set(0, 0, 0); claude.rotation.set(0, 0, 0);
+      state.energy = clamp(state.energy + 10, 0, statMax()); state.fun = clamp(state.fun + 8, 0, statMax());
+      if (act.storm) say(pick(['I feel braver now', 'thanks, fort', 'Crabby kept me safe']), 2);
+    },
   },
   globe: {
     ok: () => DECOR.globe.g.visible, say: ['where should I go…', 'spin the globe!'],
@@ -7375,7 +7417,13 @@ Object.assign(ACTIVITIES, {
       bodyPivot.position.y = -0.18; arms.forEach(a => { a.pivot.rotation.x = -2.9; a.pivot.rotation.z = 0.55 * a.s; });
       claude.rotation.z = Math.sin(t * 40) * 0.025; head.rotation.x = 0.25; setTempExpr('sad', 0.3);
     },
-    end() { bodyPivot.position.y = 0; claude.rotation.z = 0; head.rotation.x = 0; say(pick(['is it over…?', 'I wasn\'t scared!', 'phew…']), 2); },
+    end() {
+      bodyPivot.position.y = 0; claude.rotation.z = 0; head.rotation.x = 0;
+      if (DECOR.pillowfort.g.visible && !state.sleeping) { // to the fort!
+        say(pick(['I\'m going to my fort!', 'fort! fort!', 'Crabby, wait for me!']), 1.8);
+        setTimeout(() => { if (mode !== 'free') return; if (state.room === 'bedroom') startActivity('pillowfort', true, 'storm'); else goToRoom('bedroom', () => startActivity('pillowfort', true, 'storm')); }, 900);
+      } else say(pick(['is it over…?', 'I wasn\'t scared!', 'phew…']), 2);
+    },
   },
 });
 
@@ -7567,7 +7615,7 @@ function questSupplies(D) {
     if (q.id === 'dust') for (let k = 0; k < 12 && totalDust() < left; k++) { const r = pick(HOUSE_ROOMS.filter(x => x !== state.room && state.dust[x].length < 3)); if (!r) break; const p = freeSpotIn(r); state.dust[r].push([+p.x.toFixed(2), +p.z.toFixed(2)]); }
   });
 }
-window.MC = { navPath, walkHere: (x, z) => { stopActivity(); mode = 'free'; target = v3(x, 0, z); waitUntil = 0; }, wxNow, weatherOf, seasonOf, Box3: THREE.Box3, leaveForSanta, openSantaNote, winterApply, winter: on => { state.forceWinter = on; applyDecor(); }, W: () => state.winter, collectOrnament, startBath, startChore, startVacuum, spawnDust, refreshChoreVisuals, addDirt, homeState: () => ({ bathS, chore, vac, scrub }), endBath, checkCollectionReward, DECOR, enterPhoto, exitPhoto, takePhoto, startPreview, endPreview, openNews, iconFor, arms, legs, bodyPivot, renderer, gainXP, sendToTimeout, startCooking, openCookbook, openStorage, RECIPES, getCook: () => cook, cookHit, goToRoom, scene, room, living, house, resetPose, head, thumbMode: () => { mode = 'traveling'; target = null; }, openShells, feedFish, travel, setRoom, setTV, goThroughDoor, startActivity, getAct: () => act, hurt, startCare, getMode: () => mode, startGame, endGame, getGame: () => game, claude, camera, controls, state, applyOutfit, applyDecor, goToSleep, wakeUp, startWork, startHolding, giveFood, FOOD, heldPoint, freeze: () => { mode = 'work'; workEnd = 1e9; }, openStore, npcs, greetNPC, refreshLeftovers, eatMeal, foodModel, questEvent, openDaily, dailyState, say, setTempExpr, CAFE, hold: s => { mode = 'free'; target = null; waitUntil = clock.elapsedTime + s; }, crash, leaveHome, trust, forgive, refreshGuide };
+window.MC = { DECOR, navPath, walkHere: (x, z) => { stopActivity(); mode = 'free'; target = v3(x, 0, z); waitUntil = 0; }, wxNow, weatherOf, seasonOf, Box3: THREE.Box3, leaveForSanta, openSantaNote, winterApply, winter: on => { state.forceWinter = on; applyDecor(); }, W: () => state.winter, collectOrnament, startBath, startChore, startVacuum, spawnDust, refreshChoreVisuals, addDirt, homeState: () => ({ bathS, chore, vac, scrub }), endBath, checkCollectionReward, DECOR, enterPhoto, exitPhoto, takePhoto, startPreview, endPreview, openNews, iconFor, arms, legs, bodyPivot, renderer, gainXP, sendToTimeout, startCooking, openCookbook, openStorage, RECIPES, getCook: () => cook, cookHit, goToRoom, scene, room, living, house, resetPose, head, thumbMode: () => { mode = 'traveling'; target = null; }, openShells, feedFish, travel, setRoom, setTV, goThroughDoor, startActivity, getAct: () => act, hurt, startCare, getMode: () => mode, startGame, endGame, getGame: () => game, claude, camera, controls, state, applyOutfit, applyDecor, goToSleep, wakeUp, startWork, startHolding, giveFood, FOOD, heldPoint, freeze: () => { mode = 'work'; workEnd = 1e9; }, openStore, npcs, greetNPC, refreshLeftovers, eatMeal, foodModel, questEvent, openDaily, dailyState, say, setTempExpr, CAFE, hold: s => { mode = 'free'; target = null; waitUntil = clock.elapsedTime + s; }, crash, leaveHome, trust, forgive, refreshGuide };
 </script>
 </body>
 </html>
