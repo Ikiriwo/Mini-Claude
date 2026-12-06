@@ -1302,7 +1302,7 @@ const tvTex = canvasTex(320, 180, () => {});
 const tvScreen = mesh(new THREE.PlaneGeometry(2.7, 1.52), new THREE.MeshBasicMaterial({ map: tvTex }), { z: 0.075, shadow: false }); tv.add(tvScreen);
 const tvLight = new THREE.PointLight(0x9fd0ff, 0, 7, 1.6); tvLight.position.set(0.5, 1.6, -4.4); living.add(tvLight);
 let tvOn = false, tvT0 = 0, tvGame = null; // tvGame: { t0, result } while he plays the console
-const CHANNELS = ['Crab Nature Doc', 'Weather', 'Cooking with Chef C', 'Space Facts'];
+const CHANNELS = ['Crab Nature Doc', 'Weather Channel', 'Cooking with Chef C', 'Space Facts'];
 function drawTV(t) {
   const c = tvTex.image.getContext('2d'), W = 320, H = 180;
   if (tvGame) { drawConsoleGame(c, W, H, t); tvTex.needsUpdate = true; return; }
@@ -1325,11 +1325,8 @@ function drawTV(t) {
     [-1, 1].forEach(sd => { c.beginPath(); c.arc(cx + sd * 34, cy - 14, 9, 0, 7); c.fill(); c.fillRect(cx + sd * 20 - 2, cy - 10, 4, 10); });
     c.fillStyle = '#fff'; c.beginPath(); c.arc(cx - 8, cy - 18, 5, 0, 7); c.arc(cx + 8, cy - 18, 5, 0, 7); c.fill();
     c.fillStyle = '#222'; c.beginPath(); c.arc(cx - 8, cy - 18, 2.5, 0, 7); c.arc(cx + 8, cy - 18, 2.5, 0, 7); c.fill();
-  } else if (ch === 1) { // weather report
-    c.fillStyle = '#4c8fe0'; c.fillRect(0, 0, W, H);
-    c.fillStyle = '#ffd86b'; c.beginPath(); c.arc(90, 85, 34 + Math.sin(t * 3) * 3, 0, 7); c.fill();
-    c.strokeStyle = '#ffd86b'; c.lineWidth = 5; for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2 + t; c.beginPath(); c.moveTo(90 + Math.cos(a) * 44, 85 + Math.sin(a) * 44); c.lineTo(90 + Math.cos(a) * 56, 85 + Math.sin(a) * 56); c.stroke(); }
-    c.fillStyle = '#fff'; c.font = 'bold 44px sans-serif'; c.fillText('28°', 170, 100); c.font = 'bold 18px sans-serif'; c.fillText('sunny & cozy', 170, 130);
+  } else if (ch === 1) { // weather report: the real forecast
+    if (typeof drawWeatherChannel === 'function' && typeof wxReady !== 'undefined' && wxReady) drawWeatherChannel(c, W, H, t); else { c.fillStyle = '#4c8fe0'; c.fillRect(0, 0, W, H); }
   } else if (ch === 2) { // cooking show
     c.fillStyle = '#fff1dc'; c.fillRect(0, 0, W, H); c.fillStyle = '#e8a27a'; c.fillRect(0, 130, W, 50);
     c.fillStyle = '#555'; c.fillRect(110, 95, 100, 45); c.fillRect(100, 92, 120, 8);
@@ -7882,10 +7879,50 @@ function coldFrame(dt, t) {
   if (mode === 'free' && t > nextSneeze) { if (nextSneeze) sneeze(); nextSneeze = t + rand(18, 40); }
   if (t > nextSniff) { if (nextSniff && mode === 'free' && Math.random() < 0.5) { say(pick(['*sniff*', 'my nose is all stuffy', 'I feel a bit sick…', 'can I have some soup?']), 2); noise(0.35, 0.06, 0, 'bandpass', 700, 500); } nextSniff = t + rand(25, 50); }
 }
+// ---------- the weather channel on the living room TV: today and the next two days ----------
+function wxTemp(d) { // a believable temperature for that day, in °C
+  const base = { summer: 29, spring: 22, autumn: 18, winter: 9 }[seasonOf(d)], w = weatherOf(d);
+  let h = 0; for (const ch of d.toDateString()) h = (h * 31 + ch.charCodeAt(0)) % 997;
+  let v = base + (h % 7) - 3 + { sunny: 3, cloudy: 0, rain: -3, storm: -2, snow: -9, windy: -2, fog: -1 }[w];
+  if (w === 'snow') v = Math.min(v, 2 - (h % 6)); // snow days hover around freezing
+  return Math.round(v);
+}
+function wxIcon(c, w, x, y, s, t) {
+  const cloud = (cx, cy, k, col) => { c.fillStyle = col; [[0, 0, 1], [-0.7, 0.25, 0.75], [0.75, 0.25, 0.7], [0.1, 0.4, 0.8]].forEach(([dx, dy, r]) => { c.beginPath(); c.arc(cx + dx * k, cy + dy * k, r * k, 0, 7); c.fill(); }); };
+  if (w === 'sunny' || w === 'windy') {
+    c.fillStyle = '#ffd86b'; c.beginPath(); c.arc(x, y, s * 0.42 + Math.sin(t * 3) * 1.5, 0, 7); c.fill();
+    c.strokeStyle = '#ffd86b'; c.lineWidth = 3; for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2 + t * 0.6; c.beginPath(); c.moveTo(x + Math.cos(a) * s * 0.55, y + Math.sin(a) * s * 0.55); c.lineTo(x + Math.cos(a) * s * 0.72, y + Math.sin(a) * s * 0.72); c.stroke(); }
+    if (w === 'windy') { c.strokeStyle = '#ffffff'; c.lineWidth = 3; [[-0.2, 0.55, 0.9], [0.1, 0.78, 0.6]].forEach(([dy, k2, len], i) => { const ox = (t * 30 + i * 20) % 20; c.beginPath(); c.moveTo(x - s * 0.8 + ox, y + s * (0.5 + i * 0.22)); c.lineTo(x - s * 0.8 + ox + s * len, y + s * (0.5 + i * 0.22)); c.stroke(); }); }
+    return;
+  }
+  if (w === 'fog') { c.strokeStyle = 'rgba(255,255,255,.9)'; c.lineWidth = 5; for (let i = 0; i < 4; i++) { c.beginPath(); c.moveTo(x - s * 0.6 + Math.sin(t + i) * 4, y - s * 0.3 + i * s * 0.22); c.lineTo(x + s * 0.6 + Math.sin(t + i) * 4, y - s * 0.3 + i * s * 0.22); c.stroke(); } return; }
+  cloud(x, y - s * 0.1, s * 0.32, w === 'storm' ? '#8a93a3' : w === 'cloudy' ? '#eef2f7' : '#d3dbe6');
+  if (w === 'rain' || w === 'storm') { c.strokeStyle = '#9fd6ff'; c.lineWidth = 3; for (let i = 0; i < 4; i++) { const yy = ((t * 40 + i * 9) % 14); c.beginPath(); c.moveTo(x - s * 0.3 + i * s * 0.2, y + s * 0.3 + yy); c.lineTo(x - s * 0.34 + i * s * 0.2, y + s * 0.42 + yy); c.stroke(); } }
+  if (w === 'storm') { c.fillStyle = '#ffe14a'; c.beginPath(); c.moveTo(x + 2, y + s * 0.15); c.lineTo(x - s * 0.12, y + s * 0.5); c.lineTo(x + 2, y + s * 0.45); c.lineTo(x - 4, y + s * 0.78); c.lineTo(x + s * 0.18, y + s * 0.38); c.lineTo(x + 4, y + s * 0.42); c.closePath(); c.fill(); }
+  if (w === 'snow') { c.fillStyle = '#ffffff'; for (let i = 0; i < 5; i++) { const yy = (t * 12 + i * 7) % 16; c.beginPath(); c.arc(x - s * 0.36 + i * s * 0.18, y + s * 0.34 + yy, 2.5, 0, 7); c.fill(); } }
+}
+function drawWeatherChannel(c, W, H, t) {
+  const days = [0, 1, 2].map(i => { const d = new Date(); d.setDate(d.getDate() + i); return d; });
+  const w0 = weatherOf(days[0]);
+  const bg = { sunny: ['#4c9be8', '#8fd0f5'], windy: ['#5aa6e0', '#a7dcf2'], cloudy: ['#7f95b2', '#b8c6d8'], rain: ['#55657e', '#8395ad'], storm: ['#3a4357', '#5f6a80'], snow: ['#8fa9c9', '#d4e3f2'], fog: ['#9aa5b4', '#cdd4dd'] }[w0];
+  const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, bg[0]); g.addColorStop(1, bg[1]); c.fillStyle = g; c.fillRect(0, 0, W, H);
+  c.fillStyle = 'rgba(255,255,255,.9)'; c.fillRect(0, 0, W, 26); c.fillStyle = '#2f5f9c'; c.font = 'bold 14px sans-serif'; c.font = 'bold 12px sans-serif'; c.fillText('☁ FORECAST · ' + (isWinter() ? 'DECEMBER SNOW' : SEASON_E[seasonOf()].split(' ')[1].toUpperCase()), 10, 18);
+  const names = ['TODAY', 'TOMORROW', days[2].toLocaleDateString('en', { weekday: 'short' }).toUpperCase()];
+  days.forEach((d, i) => {
+    const x = 18 + i * 100, w = weatherOf(d);
+    c.fillStyle = i === 0 ? 'rgba(255,255,255,.28)' : 'rgba(255,255,255,.15)'; c.beginPath(); c.roundRect(x, 34, 88, 138, 12); c.fill();
+    c.fillStyle = '#fff'; c.font = 'bold 12px sans-serif'; c.textAlign = 'center'; c.fillText(names[i], x + 44, 52);
+    wxIcon(c, w, x + 44, 88, 52, t);
+    c.font = 'bold 26px sans-serif'; c.fillText(wxTemp(d) + '°', x + 44, 146);
+    c.font = 'bold 11px sans-serif'; c.fillText(WX[w].name, x + 44, 163); c.textAlign = 'start';
+  });
+}
+
 CHANGELOG.unshift({ v: '1.7', title: 'Sniffles & soup 🍲', items: [
   ['🤧', 'Colds', 'Bundle up! In the cold he needs a warm outfit AND a warm accessory, and rain gear in the rain. Otherwise he gets chilly and can catch a mild cold: sniffles, sneezes and a red nose.'],
   ['🍲', 'Getting better', 'Soup, hot cocoa, naps and his blanket fort help him recover. Colds never count against you.'],
   ['🍅', 'New recipe', 'Cozy tomato soup! Cook it at home, get a bowl at the café, or order instant soup online.'],
+  ['📺', 'Weather Channel', 'Channel 2 on the living room TV shows the real forecast for today and the next two days.'],
   ['🫧', 'Bubbles, remade', 'The camera holds still while he runs and jumps around blowing bubbles. Pop them quickly for combos, and look out for golden ones!'],
   ['🚪', 'Go anyway', 'If he stops at the door for warm clothes or rain gear, click the door again to go out anyway… at your own risk!'],
 ] });
