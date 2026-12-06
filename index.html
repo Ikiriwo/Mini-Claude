@@ -2154,6 +2154,7 @@ function updateOutside(dt, t) {
     }
     if (n.arms[1]) n.arms[1].rotation.x = 0;
     let goal = n.target;
+    if (goal && !n.path && !n.owner && typeof npcWaypoint === 'function' && navReady) goal = npcWaypoint(n);
     if (n.path) { // passers-by: walk the route, vanish off-screen, come back later
       if (!n.g.visible) { if (t < n.hideUntil) return; n.g.visible = true; if (Math.random() < 0.5) n.path = n.path.slice().reverse(); n.g.position.set(n.path[0].x, n.g.position.y, n.path[0].z); n.pi = 1; }
       goal = n.path[n.pi].clone(); goal.y = n.g.position.y;
@@ -2168,7 +2169,7 @@ function updateOutside(dt, t) {
       if (dist > (n.owner ? 0.4 : 0.1)) {
         d.normalize(); n.g.position.addScaledVector(d, Math.min(dist, n.speed * dt) * (n.owner && dist > 2 ? 1.5 : 1)); moving = true;
         const want = Math.atan2(d.x, d.z); let df = want - n.g.rotation.y; df = Math.atan2(Math.sin(df), Math.cos(df)); n.g.rotation.y += df * Math.min(1, dt * 6);
-      } else if (!n.owner) { n.target = freeOutsideSpot(); n.wait = rand(1, 4); }
+      } else if (!n.owner && (!n.route || n.route.length <= 1)) { n.target = freeOutsideSpot(); n.wait = rand(1, 4); }
     }
     const sw = moving ? Math.sin(t * (n.dog ? 14 : 8) + n.speed * 10) * 0.5 : 0;
     if (n.dog) { n.legs.forEach((l, i) => l.rotation.x = i % 3 === 0 ? sw : -sw); if (n.tail) n.tail.rotation.z = Math.sin(t * 12) * 0.5; n.body.position.y = moving ? Math.abs(Math.sin(t * 14)) * 0.04 : 0; }
@@ -7392,6 +7393,7 @@ function weatherFrame(dt, t) {
   }
   if (out && snowy && !isWinter()) { snowFall.visible = true; townSnow.visible = true; }
   else if (!isWinter()) { snowFall.visible = false; townSnow.visible = false; }
+  npcs.forEach(n => { if (n.rgear) n.rgear.visible = out && rainy; });
   leafFall.visible = out && w === 'windy';
   if (leafFall.visible) leafFall.children.forEach(m => { m.position.x += m.userData.sp * dt; m.position.y += Math.sin(t * 3 + m.userData.sp) * dt * 0.6; m.rotation.x += dt * 4; m.rotation.y += dt * 3; if (m.position.x > 18) { m.position.x = -16; m.position.y = rand(0.3, 6); } });
   const fogOn = out && (w === 'fog' || rainy);
@@ -7449,7 +7451,113 @@ function refreshHemi() { $('hemiN').classList.toggle('on', state.hemi === 'N'); 
 refreshHemi(); refreshWxChip();
 var wxReady = true;
 
-window.MC = { wxNow, weatherOf, seasonOf, Box3: THREE.Box3, leaveForSanta, openSantaNote, winterApply, winter: on => { state.forceWinter = on; applyDecor(); }, W: () => state.winter, collectOrnament, startBath, startChore, startVacuum, spawnDust, refreshChoreVisuals, addDirt, homeState: () => ({ bathS, chore, vac, scrub }), endBath, checkCollectionReward, DECOR, enterPhoto, exitPhoto, takePhoto, startPreview, endPreview, openNews, iconFor, arms, legs, bodyPivot, renderer, gainXP, sendToTimeout, startCooking, openCookbook, openStorage, RECIPES, getCook: () => cook, cookHit, goToRoom, scene, room, living, house, resetPose, head, thumbMode: () => { mode = 'traveling'; target = null; }, openShells, feedFish, travel, setRoom, setTV, goThroughDoor, startActivity, getAct: () => act, hurt, startCare, getMode: () => mode, startGame, endGame, getGame: () => game, claude, camera, controls, state, applyOutfit, applyDecor, goToSleep, wakeUp, startWork, startHolding, giveFood, FOOD, heldPoint, freeze: () => { mode = 'work'; workEnd = 1e9; }, openStore, npcs, greetNPC, refreshLeftovers, eatMeal, foodModel, questEvent, openDaily, dailyState, say, setTempExpr, CAFE, hold: s => { mode = 'free'; target = null; waitUntil = clock.elapsedTime + s; }, crash, leaveHome, trust, forgive, refreshGuide };
+// ---------- rain gear for the townspeople: umbrellas, rain hats, little raincoats for the dogs ----------
+const UMB_COLS = [['#f7a8c8', '#fff6ea'], ['#8fc6ef', '#fff6ea'], ['#f6cf4a', '#fff6ea'], ['#9fe08a', '#fff6ea'], ['#b9a3ec', '#fff6ea'], ['#c9362f', '#fff6ea']];
+const umbTex = UMB_COLS.map(([a, b]) => canvasTex(128, 32, (c, w, h) => { for (let i = 0; i < 8; i++) { c.fillStyle = i % 2 ? b : a; c.fillRect(i * w / 8, 0, w / 8 + 1, h); } }));
+npcs.filter(n => n.scene3 === town).forEach(n => {
+  const gear = new THREE.Group(); gear.visible = false; n.body.add(gear); n.rgear = gear;
+  if (n.dog) { // a yellow doggy raincoat
+    const coat = mesh(new THREE.CapsuleGeometry(0.2, 0.3, 4, 10), M(0xf6cf4a), { y: 0.45, z: -0.02, line: 1.05 }); coat.rotation.x = Math.PI / 2; gear.add(coat);
+    return;
+  }
+  const top = n.robot ? 1.69 : n.tvbot ? 1.81 : n.body.children.some(ch => Math.abs(ch.position.y - 1.66) < 0.01) ? 1.95 : 1.95;
+  if (Math.random() < 0.75) { // an umbrella
+    const tx = pick(umbTex), y = top + 0.5;
+    gear.add(mesh(new THREE.CylinderGeometry(0.022, 0.022, y - 0.75, 6), M(0xfff6ea), { x: 0.28, y: (y + 0.75) / 2, z: 0.18, line: 1.2 }));
+    gear.add(mesh(new THREE.ConeGeometry(0.85, 0.36, 8, 1, true), new THREE.MeshToonMaterial({ map: tx, gradientMap: gradMap, side: THREE.DoubleSide }), { x: 0.12, y, z: 0.08, line: 1.03 }));
+    gear.add(mesh(new THREE.SphereGeometry(0.04, 6, 4), M(0x3a2622), { x: 0.12, y: y + 0.2, z: 0.08 }));
+  } else { // a rain hat
+    const yel = M(pick([0xf6cf4a, 0x8fc6ef, 0xf7a8c8]));
+    const d = mesh(new THREE.SphereGeometry(0.3, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2), yel, { y: top - 0.22, line: 1.05 }); d.scale.y = 0.7; gear.add(d);
+    gear.add(mesh(new THREE.CylinderGeometry(0.44, 0.48, 0.04, 16), yel, { y: top - 0.21, line: 1.05 }));
+  }
+});
+
+// ---------- walking around things instead of through them ----------
+// a small grid per room: cells inside furniture (plus a little padding) are blocked, A* finds a way around
+const navCache = {};
+function navGrid() {
+  const out = state.room === 'outside', key = out ? 'outside' : state.room;
+  const bl = blockers().concat(state.room === 'bathroom' && typeof BATH_BLOCK !== 'undefined' ? BATH_BLOCK : []);
+  const sig = JSON.stringify(bl);
+  if (navCache[key] && navCache[key].sig === sig) return navCache[key];
+  const [x0, x1, z0, z1] = out ? [-9, 12, -5.2, 8] : [-5.7, 5.6, -5.7, 5.3], cs = out ? 0.35 : 0.25, pad = out ? 0.35 : 0.32;
+  const W = Math.ceil((x1 - x0) / cs), H = Math.ceil((z1 - z0) / cs), g = new Uint8Array(W * H);
+  for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
+    const x = x0 + (i + 0.5) * cs, z = z0 + (j + 0.5) * cs;
+    if (bl.some(([a, b, c, d]) => x > a - pad && x < b + pad && z > c - pad && z < d + pad)) g[j * W + i] = 1;
+  }
+  return navCache[key] = { sig, x0, z0, cs, W, H, g };
+}
+const navCell = (G, p) => [clamp(Math.floor((p.x - G.x0) / G.cs), 0, G.W - 1), clamp(Math.floor((p.z - G.z0) / G.cs), 0, G.H - 1)];
+const navFree = (G, i, j) => i >= 0 && j >= 0 && i < G.W && j < G.H && !G.g[j * G.W + i];
+const navPt = (G, i, j) => v3(G.x0 + (i + 0.5) * G.cs, 0, G.z0 + (j + 0.5) * G.cs);
+function navNearest(G, [i, j]) {
+  if (navFree(G, i, j)) return [i, j];
+  for (let r = 1; r < 14; r++) for (let dj = -r; dj <= r; dj++) for (let di = -r; di <= r; di++) if ((Math.abs(di) === r || Math.abs(dj) === r) && navFree(G, i + di, j + dj)) return [i + di, j + dj];
+  return [i, j];
+}
+function navClear(G, a, b) {
+  const d = b.clone().sub(a); d.y = 0; const n = Math.ceil(d.length() / (G.cs * 0.5));
+  for (let k = 1; k < n; k++) { const p = a.clone().addScaledVector(d, k / n), [i, j] = navCell(G, p); if (!navFree(G, i, j)) return false; }
+  return true;
+}
+function navPath(from, to) {
+  const G = navGrid(), s = navNearest(G, navCell(G, from)), e = navNearest(G, navCell(G, to));
+  const sp = navPt(G, ...s), ep = navPt(G, ...e);
+  if (navClear(G, from, to) || (s[0] === e[0] && s[1] === e[1])) return [to.clone()];
+  // A* over 8 neighbours
+  const N = G.W * G.H, gs = new Float32Array(N).fill(1e9), came = new Int32Array(N).fill(-1), closed = new Uint8Array(N);
+  const si = s[1] * G.W + s[0], ei = e[1] * G.W + e[0], open = [si]; gs[si] = 0;
+  const hh = k => Math.hypot(k % G.W - e[0], ((k / G.W) | 0) - e[1]);
+  const fs = new Float32Array(N).fill(1e9); fs[si] = hh(si);
+  let found = false, iter = 0;
+  while (open.length && iter++ < 6000) {
+    let bi = 0; for (let k = 1; k < open.length; k++) if (fs[open[k]] < fs[open[bi]]) bi = k;
+    const cur = open[bi]; open[bi] = open[open.length - 1]; open.pop();
+    if (cur === ei) { found = true; break; }
+    closed[cur] = 1; const ci = cur % G.W, cj = (cur / G.W) | 0;
+    for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) {
+      if (!di && !dj) continue; const ni = ci + di, nj = cj + dj; if (!navFree(G, ni, nj)) continue;
+      if (di && dj && (!navFree(G, ci + di, cj) || !navFree(G, ci, cj + dj))) continue; // no cutting corners
+      const nk = nj * G.W + ni; if (closed[nk]) continue;
+      const ng = gs[cur] + (di && dj ? 1.414 : 1);
+      if (ng < gs[nk]) { gs[nk] = ng; fs[nk] = ng + hh(nk); came[nk] = cur; if (!open.includes(nk)) open.push(nk); }
+    }
+  }
+  if (!found) return [to.clone()];
+  const cells = []; for (let k = ei; k !== -1; k = came[k]) cells.push(navPt(G, k % G.W, (k / G.W) | 0)); cells.reverse();
+  // smooth: skip any point we can see past
+  const pts = [], startP = navClear(G, from, sp) ? from : sp; let anchor = startP;
+  if (startP !== from) pts.push(sp);
+  for (let k = 1; k < cells.length; k++) if (!navClear(G, anchor, cells[k])) { pts.push(cells[k - 1]); anchor = cells[k - 1]; }
+  pts.push(ep); pts.push(to.clone());
+  return pts;
+}
+// Claude follows the path; everything that calls walkTo gets this for free
+const plainWalkTo = walkTo;
+let navGoal = null, navPts = null, navAt = 0, navRoom = null;
+walkTo = function (p, dt, speed, stopAt) {
+  if (!navReady || mode === 'dragged' || mode === 'falling') return plainWalkTo(p, dt, speed, stopAt);
+  const t = clock.elapsedTime, flat = v3(p.x, 0, p.z);
+  if (!navGoal || navGoal.distanceToSquared(flat) > 0.04 || navRoom !== state.room || t - navAt > 3) {
+    navGoal = flat; navRoom = state.room; navAt = t; navPts = navPath(v3(claude.position.x, 0, claude.position.z), flat);
+  }
+  while (navPts.length > 1 && Math.hypot(claude.position.x - navPts[0].x, claude.position.z - navPts[0].z) < 0.18) navPts.shift();
+  if (navPts.length > 1) { const w = navPts[0].clone(); w.y = p.y; plainWalkTo(w, dt, speed, 0); return true; }
+  return plainWalkTo(p, dt, speed, stopAt);
+};
+// townspeople who wander use it too
+function npcWaypoint(n) {
+  if (state.room !== 'outside') return n.target;
+  if (!n.route || n.routeFor !== n.target) { n.routeFor = n.target; n.route = navPath(v3(n.g.position.x, 0, n.g.position.z), v3(n.target.x, 0, n.target.z)); }
+  while (n.route.length > 1 && Math.hypot(n.g.position.x - n.route[0].x, n.g.position.z - n.route[0].z) < 0.2) n.route.shift();
+  if (n.route.length > 1) { const w = n.route[0].clone(); w.y = n.g.position.y; return w; }
+  return n.target;
+}
+var navReady = true;
+
+window.MC = { navPath, walkHere: (x, z) => { stopActivity(); mode = 'free'; target = v3(x, 0, z); waitUntil = 0; }, wxNow, weatherOf, seasonOf, Box3: THREE.Box3, leaveForSanta, openSantaNote, winterApply, winter: on => { state.forceWinter = on; applyDecor(); }, W: () => state.winter, collectOrnament, startBath, startChore, startVacuum, spawnDust, refreshChoreVisuals, addDirt, homeState: () => ({ bathS, chore, vac, scrub }), endBath, checkCollectionReward, DECOR, enterPhoto, exitPhoto, takePhoto, startPreview, endPreview, openNews, iconFor, arms, legs, bodyPivot, renderer, gainXP, sendToTimeout, startCooking, openCookbook, openStorage, RECIPES, getCook: () => cook, cookHit, goToRoom, scene, room, living, house, resetPose, head, thumbMode: () => { mode = 'traveling'; target = null; }, openShells, feedFish, travel, setRoom, setTV, goThroughDoor, startActivity, getAct: () => act, hurt, startCare, getMode: () => mode, startGame, endGame, getGame: () => game, claude, camera, controls, state, applyOutfit, applyDecor, goToSleep, wakeUp, startWork, startHolding, giveFood, FOOD, heldPoint, freeze: () => { mode = 'work'; workEnd = 1e9; }, openStore, npcs, greetNPC, refreshLeftovers, eatMeal, foodModel, questEvent, openDaily, dailyState, say, setTempExpr, CAFE, hold: s => { mode = 'free'; target = null; waitUntil = clock.elapsedTime + s; }, crash, leaveHome, trust, forgive, refreshGuide };
 </script>
 </body>
 </html>
