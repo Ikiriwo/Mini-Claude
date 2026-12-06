@@ -2236,6 +2236,11 @@ function foodModel(id, slices) {
     case 'cookie': { f.add(mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.04, 18), M(0xd9a46a), { y: 0.02, line: 1.06 })); for (let i = 0; i < 5; i++) f.add(mesh(new THREE.SphereGeometry(0.022, 6, 4), M(0x4a2a1c), { x: rand(-0.09, 0.09), y: 0.045, z: rand(-0.09, 0.09) })); break; }
     case 'coffee': mug(f, 0xffffff, 0x5a3a24); break;
     case 'latte': mug(f, 0xf2a7c3, 0xd9b48a, true); break;
+    case 'r:soup': case 'soup': { // a bowl of tomato soup with a little steam
+      f.add(mesh(new THREE.SphereGeometry(0.2, 18, 8, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), M(0xfff6ea, { side: THREE.DoubleSide }), { y: 0.2, line: 1.05 }));
+      f.add(mesh(new THREE.CircleGeometry(0.18, 20), M(0xe0603f), { y: 0.17, shadow: false }).rotateX(-Math.PI / 2));
+      [-0.05, 0.05].forEach(x => f.add(mesh(new THREE.SphereGeometry(0.02, 6, 4), M(0xfff6ea), { x, y: 0.18 })));
+      break; }
     case 'r:cookies': case 'cookies': { [[-0.08, 0, 0], [0.08, 0.02, 0.04], [0, 0.04, -0.08]].forEach(([x, y, z]) => { const c = mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.035, 16), M(0xd9a46a), { x, y: 0.02 + y, z, line: 1.06 }); f.add(c); for (let k = 0; k < 3; k++) f.add(mesh(new THREE.SphereGeometry(0.018, 5, 4), M(0x5a3a24), { x: x + rand(-0.06, 0.06), y: 0.04 + y, z: z + rand(-0.06, 0.06) })); }); break; }
     case 'gingercookie': { const b = mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.04, 14), M(0xb9703f), { y: 0.02, line: 1.06 }); b.scale.set(0.8, 1, 1.2); f.add(b); const hd = mesh(new THREE.SphereGeometry(0.075, 10, 8), M(0xb9703f), { y: 0.02, z: 0.14, line: 1.06 }); hd.scale.set(1, 0.3, 1); f.add(hd); [-1, 1].forEach(k => f.add(mesh(new THREE.SphereGeometry(0.012, 5, 4), M(0xffffff), { x: 0.025 * k, y: 0.045, z: 0.15 }))); break; }
     case 'peppermint': { mug(f, 0xffffff, 0x6b4430); f.add(mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.25, 6), M(0xe03b3b), { x: 0.05, y: 0.25 }).rotateZ(0.3)); break; }
@@ -2967,7 +2972,7 @@ cdecor('pillowfort', 'bedroom', 'Blanket fort', '⛺', 50, 'a cozy blanket tent 
   const crab = new THREE.Group(); crab.position.set(-0.75, 0.32, -0.5); g.add(crab); g.userData.crab = crab;
   { const o = M(0xf08a4b); const b = mesh(new THREE.SphereGeometry(0.2, 14, 10), o, { line: 1.06 }); b.scale.set(1.3, 0.85, 1); crab.add(b);
     [-1, 1].forEach(s => { crab.add(mesh(new THREE.SphereGeometry(0.09, 10, 8), o, { x: 0.3 * s, y: 0.06, z: 0.06, line: 1.08 })); crab.add(mesh(new THREE.SphereGeometry(0.035, 8, 6), M(0x3a2622), { x: 0.08 * s, y: 0.1, z: 0.17 })); }); }
-  const bun = new THREE.Group(); bun.position.set(0.75, 0.3, -0.55); g.add(bun);
+  const bun = new THREE.Group(); bun.position.set(0.75, 0.3, -0.55); g.add(bun); g.userData.bun = bun;
   { const w = M(0xfbf7f2); bun.add(mesh(new THREE.SphereGeometry(0.18, 12, 10), w, { line: 1.06 })); bun.add(mesh(new THREE.SphereGeometry(0.14, 12, 10), w, { y: 0.24, line: 1.06 }));
     [-1, 1].forEach(s => { const e = mesh(new THREE.CapsuleGeometry(0.04, 0.16, 3, 6), w, { x: 0.06 * s, y: 0.44, line: 1.1 }); e.rotation.z = -0.15 * s; bun.add(e); bun.add(mesh(new THREE.SphereGeometry(0.02, 6, 4), M(0x3a2622), { x: 0.05 * s, y: 0.27, z: 0.12 })); }); }
   const st = new THREE.Shape(); for (let i = 0; i <= 10; i++) { const a = i / 10 * Math.PI * 2 + Math.PI / 2, r = i % 2 ? 0.09 : 0.2; st.lineTo(Math.cos(a) * r, Math.sin(a) * r); }
@@ -7181,6 +7186,7 @@ drawGbTex();
 var wardrobeFilter = null;
 function winterBlock() {
   if (!isWinter() || dressedWarm() || state.sleeping) return false;
+  if (typeof doorInsist === 'function' && doorInsist()) return false;
   setTempExpr('sad', 2); say('brr, I need something warm first!', 2.6); bodyPivot.rotation.z = 0.06; setTimeout(() => bodyPivot.rotation.z = 0, 600);
   setTimeout(() => { wardrobeFilter = 'warm'; $('b-wardrobe').onclick(); }, 900);
   return true;
@@ -7188,7 +7194,7 @@ function winterBlock() {
 function wardrobeExtras(wf) {
   const owned = Object.keys(ACC).filter(k => state.owned.includes('a_' + k));
   const tg = wf || 'warm', hasWarm = Object.keys(OUTFITS).some(k => state.owned.includes(k) && outfitHas(k, tg)) || owned.some(k => ACC[k][tg]);
-  const warmNote = wf === 'warm' ? `<div class="warmNote">❄️ It's cold outside! Pick a 🧣 warm outfit, or add a warm accessory.${hasWarm ? '' : ' <button id="wShop">🛍️ Find something warm in the Shop</button>'}</div>` : wf === 'rain' ? `<div class="warmNote rainNote">🌧️ It's raining! Put on a ☔ raincoat, or take the umbrella.${hasWarm ? '' : ' <button id="wShop">🛍️ Find rain gear in the Shop</button>'}</div>` : '';
+  const warmNote = wf === 'warm' ? `<div class="warmNote">❄️ It's cold outside! Pick a 🧣 warm outfit, or add a warm accessory. <small style="opacity:.75">(or click the door again to go anyway… he might catch a cold)</small>${hasWarm ? '' : ' <button id="wShop">🛍️ Find something warm in the Shop</button>'}</div>` : wf === 'rain' ? `<div class="warmNote rainNote">🌧️ It's raining! Put on a ☔ raincoat, or take the umbrella. <small style="opacity:.75">(or click the door again to go anyway… he might catch a cold)</small>${hasWarm ? '' : ' <button id="wShop">🛍️ Find rain gear in the Shop</button>'}</div>` : '';
   const accs = owned.length ? `<div class="section">🧤 Accessories <span style="font-weight:500;font-size:12px;opacity:.7">one per spot: head, neck, hands</span></div><div class="grid">` + owned.map(k => { const a = ACC[k], on = state.acc[a.slot] === k;
     return `<div class="card ${on ? 'on' : ''}"><img src="${accIcon(k)}" alt=""><div class="name">${a.name}</div>${tagPills(accTags(a))}<button data-acc="${k}">${on ? 'Take off' : 'Put on'}</button></div>`; }).join('') + `</div>` : '';
   return { warmNote, accs };
@@ -7339,6 +7345,7 @@ function dressedFor(tag) { return tag === 'warm' ? dressedWarm() : outfitHas(sta
 // he won't go out in the rain without his umbrella or raincoat
 function weatherBlock() {
   if (!wxRainy(wxNow()) || dressedFor('rain') || state.sleeping) return false;
+  if (typeof doorInsist === 'function' && doorInsist()) return false;
   setTempExpr('sad', 2); say(pick(['it\'s raining! I need my umbrella', 'I\'ll get soaked… raincoat first!']), 2.6);
   setTimeout(() => { wardrobeFilter = 'rain'; $('b-wardrobe').onclick(); }, 900);
   return true;
@@ -7432,6 +7439,7 @@ Object.assign(ACTIVITIES, {
 let wxNextBolt = 0, wxFlashT = 0, wxShown = null;
 function weatherFrame(dt, t) {
   if (!wxReady) return;
+  if (typeof coldFrame === 'function') coldFrame(dt, t);
   const w = wxNow(), out = state.room === 'outside', rainy = wxRainy(w), snowy = w === 'snow';
   if (w !== wxShown) { wxShown = w; refreshWxChip(); updateSky(); }
   // outside
@@ -7690,9 +7698,13 @@ function bedPlushFrame(t) {
 
 // ---------- bedtime buddy: pick a plushie he sleeps with ----------
 const CRABBY = { name: 'Crabby', obj: DECOR.pillowfort.g.userData.crab, ok: () => DECOR.pillowfort.g.visible, hug: { s: 1 } };
-function buddyList() { const seen = new Set(); return [CRABBY, ...PLUSHES].filter(p => p.ok() && !seen.has(p.name) && seen.add(p.name)); }
+const BUDDY_EXTRA = [
+  { name: 'Penguin', obj: DECOR.penguin.g, ok: () => DECOR.penguin.g.visible, s: 0.55 },
+  { name: 'Bunny', obj: DECOR.pillowfort.g.userData.bun, ok: () => DECOR.pillowfort.g.visible, s: 1.1 },
+];
+function buddyList() { const seen = new Set(); return [CRABBY, ...BUDDY_EXTRA, ...PLUSHES].filter(p => p.ok() && !seen.has(p.name) && seen.add(p.name)); }
 const buddyImg = {};
-function buddyIcon(p) { if (buddyImg[p.name]) return buddyImg[p.name]; const o = p.obj.clone(true); o.visible = true; o.position.set(0, 0, 0); o.rotation.set(0, 0, 0); o.scale.setScalar(1); return buddyImg[p.name] = iconFrom(o); }
+function buddyIcon(p) { if (buddyImg[p.name]) return buddyImg[p.name]; const o = p.obj.clone(true); o.visible = true; o.position.set(0, 0, 0); o.rotation.set(0, 0, 0); o.scale.setScalar(1); o.traverse(c => c.visible = true); return buddyImg[p.name] = iconFrom(o); }
 let buddyHidden = null;
 function tuckBuddy() { // put the chosen plushie (or Crabby on stormy nights) in his arms in bed
   bedPlush.children.slice().forEach(c => bedPlush.remove(c));
@@ -7701,7 +7713,7 @@ function tuckBuddy() { // put the chosen plushie (or Crabby on stormy nights) in
   if (!p && storm) p = CRABBY.ok() ? CRABBY : null;
   if (!p && storm) { bedPlush.add(CRAB_SPARE); bedPlush.visible = true; return 'Crabby'; } // he always has a little crab for storms
   if (!p) { bedPlush.visible = false; return null; }
-  const o = p.obj.clone(true); o.visible = true; o.position.set(0, -0.15, 0); o.rotation.set(0, 0, 0); o.scale.setScalar(p.name === 'Crabby' ? 1.1 : 0.75); bedPlush.add(o);
+  const o = p.obj.clone(true); o.visible = true; o.position.set(0, -0.15, 0); o.rotation.set(0, 0, 0); o.scale.setScalar(p.s || (p.name === 'Crabby' ? 1.1 : 0.75)); bedPlush.add(o);
   p.obj.visible = false; buddyHidden = p.obj; bedPlush.visible = true; return p.name;
 }
 const CRAB_SPARE = bedPlush.children[0] ? (() => { const g = new THREE.Group(); bedPlush.children.slice().forEach(c => g.add(c)); return g; })() : new THREE.Group();
@@ -7717,7 +7729,7 @@ bindWardrobeExtras = (old => function (wf) {
   const html = `<div class="section">🧸 Bedtime buddy <span style="font-weight:500;font-size:12px;opacity:.7">a plushie he sleeps hugging</span></div><div class="grid">` +
     (list.length ? list.map(p => `<div class="card ${state.bedBuddy === p.name ? 'on' : ''}"><img src="${buddyIcon(p)}" alt=""><div class="name">${p.name}</div><button data-buddy="${p.name}">${state.bedBuddy === p.name ? '🌙 Sleeps with him' : 'Sleep with this'}</button></div>`).join('') +
       `<div class="card ${!state.bedBuddy ? 'on' : ''}"><div class="big">🛏️</div><div class="name">No buddy</div><button data-buddy="">${!state.bedBuddy ? 'Chosen' : 'Sleep alone'}</button></div>`
-      : `<div class="card off" style="grid-column:1/-1"><div class="name">No plushies yet</div><div class="desc">Plushies come with some decorations, like the Plushies set, the Toy box and the Blanket fort (Crabby!).</div></div>`) + `</div>`;
+      : `<div class="card off" style="grid-column:1/-1"><div class="name">No plushies yet</div><div class="desc">Plushies come with some decorations, like the Plushies set, the Toy box, the Penguin plushie and the Blanket fort (Crabby and Bunny!).</div></div>`) + `</div>`;
   $('panel').insertAdjacentHTML('beforeend', html);
   $('panel').querySelectorAll('[data-buddy]').forEach(b => b.onclick = () => {
     state.bedBuddy = b.dataset.buddy || null; save(); sfx.click();
@@ -7767,7 +7779,95 @@ CHANGELOG.unshift({ v: '1.6', title: 'Weather & Seasons ☔', items: [
   ['🚶', 'Smarter walking', 'He walks around furniture now, and so do the townspeople.'],
   ['🌎', 'Your seasons', 'Northern or southern hemisphere? Set it in the pause menu.'],
 ] });
-window.MC = { DECOR, navPath, walkHere: (x, z) => { stopActivity(); mode = 'free'; target = v3(x, 0, z); waitUntil = 0; }, wxNow, weatherOf, seasonOf, Box3: THREE.Box3, leaveForSanta, openSantaNote, winterApply, winter: on => { state.forceWinter = on; applyDecor(); }, W: () => state.winter, collectOrnament, startBath, startChore, startVacuum, spawnDust, refreshChoreVisuals, addDirt, homeState: () => ({ bathS, chore, vac, scrub }), endBath, checkCollectionReward, DECOR, enterPhoto, exitPhoto, takePhoto, startPreview, endPreview, openNews, iconFor, arms, legs, bodyPivot, renderer, gainXP, sendToTimeout, startCooking, openCookbook, openStorage, RECIPES, getCook: () => cook, cookHit, goToRoom, scene, room, living, house, resetPose, head, thumbMode: () => { mode = 'traveling'; target = null; }, openShells, feedFish, travel, setRoom, setTV, goThroughDoor, startActivity, getAct: () => act, hurt, startCare, getMode: () => mode, startGame, endGame, getGame: () => game, claude, camera, controls, state, applyOutfit, applyDecor, goToSleep, wakeUp, startWork, startHolding, giveFood, FOOD, heldPoint, freeze: () => { mode = 'work'; workEnd = 1e9; }, openStore, npcs, greetNPC, refreshLeftovers, eatMeal, foodModel, questEvent, openDaily, dailyState, say, setTempExpr, CAFE, hold: s => { mode = 'free'; target = null; waitUntil = clock.elapsedTime + s; }, crash, leaveHome, trust, forgive, refreshGuide };
+// ---------- weather & seasons (part 2): catching a cold, and getting better ----------
+// he gets chilly when he's out in the cold or the rain without the right clothes. Too chilly and he catches a cold.
+// colds are mild: sniffles, sneezes, a bit less energy. They never count as a strike.
+state.chill ??= 0;
+// soup: a new recipe, a café bowl and an instant cup in the shop
+RECIPES.push({ id: 'soup', e: '🍲', name: 'Cozy tomato soup', need: { tomato: 3, butter: 1, milk: 1 }, step: 'blend', fx: { hunger: 40, health: 8 } });
+CAFE.push({ id: 'soup', emoji: '🍲', name: 'Warm soup', cost: 8, desc: '+30 hunger. great when he has a cold', fx: { hunger: 30, health: 5 } });
+FOOD.push({ id: 'soup', emoji: '🍲', name: 'Instant soup', cost: 8, desc: '+25 hunger. helps with colds', fx: { hunger: 25, health: 4 } });
+const CURE = { soup: 50, cocoa: 30, cocoabottle: 30, latte: 10 };
+function coldCure(n, what) {
+  if (!state.cold) return;
+  state.cold.rec = Math.min(100, (state.cold.rec || 0) + n);
+  if (what) popAt(claude.position.clone().add(v3(0, 2.4, 0)), what);
+  if (state.cold.rec >= 100) getBetter(); else { refreshColdChip(); save(); }
+}
+function catchCold() {
+  if (state.cold) return;
+  state.cold = { at: Date.now(), rec: 0 }; state.chill = 0;
+  toast('🤧 Claude caught a cold!<small>Soup, hot cocoa, naps and blankets help him get better. It happens to everyone!</small>', 5200);
+  setTimeout(sneeze, 600); refreshColdChip(); save();
+}
+function getBetter() {
+  state.cold = null; refreshColdChip(); save();
+  toast('💛 All better!<small>His cold is gone. Thanks for taking care of him!</small>', 3800);
+  say(pick(['I feel so much better!', 'my nose works again!', 'thank you for taking care of me']), 2.4); setTempExpr('happy', 2.5); hopT = 0.3;
+}
+// a red nose on his screen, and a tissue box by the bed
+const coldNose = mesh(new THREE.CircleGeometry(0.075, 16), new THREE.MeshBasicMaterial({ color: 0xff6b6b }), { y: -0.07, z: 0.512, shadow: false }); coldNose.visible = false; head.add(coldNose);
+const tissueBox = new THREE.Group(); tissueBox.position.set(2.35, 0, -3.3); tissueBox.rotation.y = 0.4; tissueBox.visible = false; room.add(tissueBox);
+tissueBox.add(mesh(new RoundedBoxGeometry(0.42, 0.26, 0.28, 2, 0.04), M(0x9fd3f5), { y: 0.13, line: 1.06 }));
+{ const t = mesh(new THREE.ConeGeometry(0.1, 0.18, 4), M(0xffffff), { y: 0.33, line: 1.1 }); t.rotation.y = Math.PI / 4; tissueBox.add(t); }
+[-0.12, 0.08].forEach((x, i) => { const t = mesh(new THREE.SphereGeometry(0.06, 8, 6), M(0xffffff), { x: x + 0.28, y: 0.05, z: 0.18 * (i ? -1 : 1), line: 1.1 }); t.scale.y = 0.6; tissueBox.add(t); });
+function sneeze() {
+  if (!state.cold && state.chill < 70) return;
+  say(pick(['achoo!', 'ah… ah… ACHOO!', 'hah-CHOO!']), 1.4);
+  noise(0.25, 0.25, 0.05, 'highpass', 900, 600); tone('triangle', 520, 300, 0.2, 0.08);
+  popAt(claude.position.clone().add(v3(0, 2.2, 0.6)), '🤧'); hopT = 0.2;
+  if (mode === 'free') { head.rotation.x = -0.35; setTimeout(() => head.rotation.x = 0.25, 160); setTimeout(() => head.rotation.x = 0, 420); }
+}
+// the chip that shows he's sick, next to the weather
+document.head.insertAdjacentHTML('beforeend', `<style>#coldChip { padding: 8px 12px; font-weight: bold; font-size: 15px; cursor: pointer; pointer-events: auto; display: none; } #coldChip.show { display: block; }</style>`);
+$('wxChip').insertAdjacentHTML('beforebegin', `<div id="coldChip" class="box" title="He has a cold"></div>`);
+function refreshColdChip() { const c = state.cold; $('coldChip').classList.toggle('show', !!c); if (c) $('coldChip').textContent = `🤒 ${Math.round(c.rec || 0)}%`; }
+$('coldChip').onclick = () => { toast(`🤒 He has a cold · ${Math.round((state.cold && state.cold.rec) || 0)}% better<small>🍲 soup (cook it, or buy it at the café or online) · 🍫 hot cocoa · 😴 a nap · ⛺ his blanket fort. It also goes away on its own in a day.</small>`, 5200); sfx.click(); };
+refreshColdChip();
+// insisting: if he stops at the door, clicking the door again soon after lets him go anyway
+let insistAt = 0, insistPass = 0;
+function doorInsist() {
+  const now = Date.now();
+  if (now - insistPass < 800) return true; // the same click already said "go anyway"
+  if (now - insistAt < 12000) { insistAt = 0; insistPass = now; say(pick(['okay… but I might catch a cold!', 'fine, but I\'ll be chilly…']), 2.2); setTempExpr('sad', 1.5); return true; }
+  insistAt = now; return false;
+}
+// food and comfort that help
+giveFood = (old => function () { const id = held && held.id; old(); if (CURE[id]) coldCure(CURE[id], id === 'soup' ? '🍲' : '🍫'); })(giveFood);
+feedFx = (old => function (f) { old(f); if (f && CURE[f.id]) coldCure(CURE[f.id], f.id === 'soup' ? '🍲' : '☕'); })(feedFx);
+ACTIVITIES.dine.end = (old => function () { const r = act && act.r; old.call(this); if (r && r.id === 'soup') coldCure(60, '🍲'); })(ACTIVITIES.dine.end);
+ACTIVITIES.cocoadrink.end = (old => function () { old.call(this); coldCure(30, '🍫'); })(ACTIVITIES.cocoadrink.end);
+ACTIVITIES.pillowfort.end = (old => function () { old.call(this); coldCure(20, '⛺'); })(ACTIVITIES.pillowfort.end);
+// every frame
+let chillSaid = 0, nextSneeze = 0, nextSniff = 0;
+function coldFrame(dt, t) {
+  if (!coldReady) return;
+  if (state.gone || mode === 'game' || paused) return;
+  const w = wxNow(), out = state.room === 'outside' && themeOf('living') !== 'space';
+  const cold = isWinter() || w === 'snow' || seasonOf() === 'winter', wet = wxRainy(w);
+  const under = out && !state.sleeping && ((cold && !dressedWarm()) || (wet && !dressedFor('rain')));
+  if (under) state.chill = Math.min(100, state.chill + dt * (wet ? (w === 'storm' ? 2.2 : 1.6) : 1.2));
+  else state.chill = Math.max(0, state.chill - dt * (out ? 0.4 : 1.2));
+  if (under && state.chill > 40 && t > chillSaid) { chillSaid = t + 25; say(pick(['brr… I\'m getting chilly', 'my hands are freezing…', 'can we go home soon? it\'s cold']), 2.4); claude.rotation.z = 0.05; setTimeout(() => claude.rotation.z = 0, 500); }
+  if (state.chill >= 100 && !state.cold) catchCold();
+  const c = state.cold;
+  coldNose.visible = !!c; tissueBox.visible = !!c;
+  if (!c) return;
+  if (Date.now() - c.at > 24 * 3600e3) { getBetter(); return; } // colds go away on their own within a day
+  if (state.sleeping) { c.rec = Math.min(100, (c.rec || 0) + dt * 0.8); if (c.rec >= 100) getBetter(); else if (t > (coldFrame.ui || 0)) { coldFrame.ui = t + 1; refreshColdChip(); } return; }
+  state.energy = clamp(state.energy - dt * 0.009, 0, statMax()); // a cold makes him tire faster
+  if (mode === 'free' && t > nextSneeze) { if (nextSneeze) sneeze(); nextSneeze = t + rand(18, 40); }
+  if (t > nextSniff) { if (nextSniff && mode === 'free' && Math.random() < 0.5) { say(pick(['*sniff*', 'my nose is all stuffy', 'I feel a bit sick…', 'can I have some soup?']), 2); noise(0.35, 0.06, 0, 'bandpass', 700, 500); } nextSniff = t + rand(25, 50); }
+}
+CHANGELOG.unshift({ v: '1.7', title: 'Sniffles & soup 🍲', items: [
+  ['🤧', 'Colds', 'If he stays out in the cold or rain without the right clothes for too long, he catches a mild cold: sniffles, sneezes and a red nose.'],
+  ['🍲', 'Getting better', 'Soup, hot cocoa, naps and his blanket fort help him recover. Colds never count against you.'],
+  ['🍅', 'New recipe', 'Cozy tomato soup! Cook it at home, get a bowl at the café, or order instant soup online.'],
+  ['🚪', 'Go anyway', 'If he stops at the door for warm clothes or rain gear, click the door again to go out anyway… at your own risk!'],
+] });
+var coldReady = true;
+
+window.MC = { catchCold, coldCure, DECOR, navPath, walkHere: (x, z) => { stopActivity(); mode = 'free'; target = v3(x, 0, z); waitUntil = 0; }, wxNow, weatherOf, seasonOf, Box3: THREE.Box3, leaveForSanta, openSantaNote, winterApply, winter: on => { state.forceWinter = on; applyDecor(); }, W: () => state.winter, collectOrnament, startBath, startChore, startVacuum, spawnDust, refreshChoreVisuals, addDirt, homeState: () => ({ bathS, chore, vac, scrub }), endBath, checkCollectionReward, DECOR, enterPhoto, exitPhoto, takePhoto, startPreview, endPreview, openNews, iconFor, arms, legs, bodyPivot, renderer, gainXP, sendToTimeout, startCooking, openCookbook, openStorage, RECIPES, getCook: () => cook, cookHit, goToRoom, scene, room, living, house, resetPose, head, thumbMode: () => { mode = 'traveling'; target = null; }, openShells, feedFish, travel, setRoom, setTV, goThroughDoor, startActivity, getAct: () => act, hurt, startCare, getMode: () => mode, startGame, endGame, getGame: () => game, claude, camera, controls, state, applyOutfit, applyDecor, goToSleep, wakeUp, startWork, startHolding, giveFood, FOOD, heldPoint, freeze: () => { mode = 'work'; workEnd = 1e9; }, openStore, npcs, greetNPC, refreshLeftovers, eatMeal, foodModel, questEvent, openDaily, dailyState, say, setTempExpr, CAFE, hold: s => { mode = 'free'; target = null; waitUntil = clock.elapsedTime + s; }, crash, leaveHome, trust, forgive, refreshGuide };
 </script>
 </body>
 </html>
