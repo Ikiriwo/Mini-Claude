@@ -1302,7 +1302,7 @@ const tvTex = canvasTex(320, 180, () => {});
 const tvScreen = mesh(new THREE.PlaneGeometry(2.7, 1.52), new THREE.MeshBasicMaterial({ map: tvTex }), { z: 0.075, shadow: false }); tv.add(tvScreen);
 const tvLight = new THREE.PointLight(0x9fd0ff, 0, 7, 1.6); tvLight.position.set(0.5, 1.6, -4.4); living.add(tvLight);
 let tvOn = false, tvT0 = 0, tvGame = null; // tvGame: { t0, result } while he plays the console
-const CHANNELS = ['Crab Nature Doc', 'Weather', 'Cooking with Chef C', 'Space Facts'];
+const CHANNELS = ['Crab Nature Doc', 'Weather Channel', 'Cooking with Chef C', 'Space Facts'];
 function drawTV(t) {
   const c = tvTex.image.getContext('2d'), W = 320, H = 180;
   if (tvGame) { drawConsoleGame(c, W, H, t); tvTex.needsUpdate = true; return; }
@@ -1325,11 +1325,8 @@ function drawTV(t) {
     [-1, 1].forEach(sd => { c.beginPath(); c.arc(cx + sd * 34, cy - 14, 9, 0, 7); c.fill(); c.fillRect(cx + sd * 20 - 2, cy - 10, 4, 10); });
     c.fillStyle = '#fff'; c.beginPath(); c.arc(cx - 8, cy - 18, 5, 0, 7); c.arc(cx + 8, cy - 18, 5, 0, 7); c.fill();
     c.fillStyle = '#222'; c.beginPath(); c.arc(cx - 8, cy - 18, 2.5, 0, 7); c.arc(cx + 8, cy - 18, 2.5, 0, 7); c.fill();
-  } else if (ch === 1) { // weather report
-    c.fillStyle = '#4c8fe0'; c.fillRect(0, 0, W, H);
-    c.fillStyle = '#ffd86b'; c.beginPath(); c.arc(90, 85, 34 + Math.sin(t * 3) * 3, 0, 7); c.fill();
-    c.strokeStyle = '#ffd86b'; c.lineWidth = 5; for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2 + t; c.beginPath(); c.moveTo(90 + Math.cos(a) * 44, 85 + Math.sin(a) * 44); c.lineTo(90 + Math.cos(a) * 56, 85 + Math.sin(a) * 56); c.stroke(); }
-    c.fillStyle = '#fff'; c.font = 'bold 44px sans-serif'; c.fillText('28°', 170, 100); c.font = 'bold 18px sans-serif'; c.fillText('sunny & cozy', 170, 130);
+  } else if (ch === 1) { // weather report: the real forecast
+    if (typeof drawWeatherChannel === 'function' && typeof wxReady !== 'undefined' && wxReady) drawWeatherChannel(c, W, H, t); else { c.fillStyle = '#4c8fe0'; c.fillRect(0, 0, W, H); }
   } else if (ch === 2) { // cooking show
     c.fillStyle = '#fff1dc'; c.fillRect(0, 0, W, H); c.fillStyle = '#e8a27a'; c.fillRect(0, 130, W, 50);
     c.fillStyle = '#555'; c.fillRect(110, 95, 100, 45); c.fillRect(100, 92, 120, 8);
@@ -2236,6 +2233,11 @@ function foodModel(id, slices) {
     case 'cookie': { f.add(mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.04, 18), M(0xd9a46a), { y: 0.02, line: 1.06 })); for (let i = 0; i < 5; i++) f.add(mesh(new THREE.SphereGeometry(0.022, 6, 4), M(0x4a2a1c), { x: rand(-0.09, 0.09), y: 0.045, z: rand(-0.09, 0.09) })); break; }
     case 'coffee': mug(f, 0xffffff, 0x5a3a24); break;
     case 'latte': mug(f, 0xf2a7c3, 0xd9b48a, true); break;
+    case 'r:soup': case 'soup': { // a bowl of tomato soup with a little steam
+      f.add(mesh(new THREE.SphereGeometry(0.2, 18, 8, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), M(0xfff6ea, { side: THREE.DoubleSide }), { y: 0.2, line: 1.05 }));
+      f.add(mesh(new THREE.CircleGeometry(0.18, 20), M(0xe0603f), { y: 0.17, shadow: false }).rotateX(-Math.PI / 2));
+      [-0.05, 0.05].forEach(x => f.add(mesh(new THREE.SphereGeometry(0.02, 6, 4), M(0xfff6ea), { x, y: 0.18 })));
+      break; }
     case 'r:cookies': case 'cookies': { [[-0.08, 0, 0], [0.08, 0.02, 0.04], [0, 0.04, -0.08]].forEach(([x, y, z]) => { const c = mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.035, 16), M(0xd9a46a), { x, y: 0.02 + y, z, line: 1.06 }); f.add(c); for (let k = 0; k < 3; k++) f.add(mesh(new THREE.SphereGeometry(0.018, 5, 4), M(0x5a3a24), { x: x + rand(-0.06, 0.06), y: 0.04 + y, z: z + rand(-0.06, 0.06) })); }); break; }
     case 'gingercookie': { const b = mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.04, 14), M(0xb9703f), { y: 0.02, line: 1.06 }); b.scale.set(0.8, 1, 1.2); f.add(b); const hd = mesh(new THREE.SphereGeometry(0.075, 10, 8), M(0xb9703f), { y: 0.02, z: 0.14, line: 1.06 }); hd.scale.set(1, 0.3, 1); f.add(hd); [-1, 1].forEach(k => f.add(mesh(new THREE.SphereGeometry(0.012, 5, 4), M(0xffffff), { x: 0.025 * k, y: 0.045, z: 0.15 }))); break; }
     case 'peppermint': { mug(f, 0xffffff, 0x6b4430); f.add(mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.25, 6), M(0xe03b3b), { x: 0.05, y: 0.25 }).rotateZ(0.3)); break; }
@@ -2967,7 +2969,7 @@ cdecor('pillowfort', 'bedroom', 'Blanket fort', '⛺', 50, 'a cozy blanket tent 
   const crab = new THREE.Group(); crab.position.set(-0.75, 0.32, -0.5); g.add(crab); g.userData.crab = crab;
   { const o = M(0xf08a4b); const b = mesh(new THREE.SphereGeometry(0.2, 14, 10), o, { line: 1.06 }); b.scale.set(1.3, 0.85, 1); crab.add(b);
     [-1, 1].forEach(s => { crab.add(mesh(new THREE.SphereGeometry(0.09, 10, 8), o, { x: 0.3 * s, y: 0.06, z: 0.06, line: 1.08 })); crab.add(mesh(new THREE.SphereGeometry(0.035, 8, 6), M(0x3a2622), { x: 0.08 * s, y: 0.1, z: 0.17 })); }); }
-  const bun = new THREE.Group(); bun.position.set(0.75, 0.3, -0.55); g.add(bun);
+  const bun = new THREE.Group(); bun.position.set(0.75, 0.3, -0.55); g.add(bun); g.userData.bun = bun;
   { const w = M(0xfbf7f2); bun.add(mesh(new THREE.SphereGeometry(0.18, 12, 10), w, { line: 1.06 })); bun.add(mesh(new THREE.SphereGeometry(0.14, 12, 10), w, { y: 0.24, line: 1.06 }));
     [-1, 1].forEach(s => { const e = mesh(new THREE.CapsuleGeometry(0.04, 0.16, 3, 6), w, { x: 0.06 * s, y: 0.44, line: 1.1 }); e.rotation.z = -0.15 * s; bun.add(e); bun.add(mesh(new THREE.SphereGeometry(0.02, 6, 4), M(0x3a2622), { x: 0.05 * s, y: 0.27, z: 0.12 })); }); }
   const st = new THREE.Shape(); for (let i = 0; i <= 10; i++) { const a = i / 10 * Math.PI * 2 + Math.PI / 2, r = i % 2 ? 0.09 : 0.2; st.lineTo(Math.cos(a) * r, Math.sin(a) * r); }
@@ -4902,7 +4904,7 @@ const PASTEL = [0xf7a8b8, 0xf6d97a, 0x9fd3f5, 0xbfe3b0, 0xd5b8f2, 0xffc49a];
 const GAME_INFO = {
   ball:    { name: 'Ball', emoji: '⚽', desc: 'Click the floor to roll the ball. Claude kicks it back!', unit: 'passes' },
   blocks:  { name: 'Building blocks', emoji: '🧱', desc: 'Click (or Space) to drop each block. Build the tallest tower!', unit: 'blocks' },
-  bubbles: { name: 'Bubbles', emoji: '🫧', desc: 'Claude blows bubbles. Pop as many as you can in 30 seconds!', unit: 'pops' },
+  bubbles: { name: 'Bubbles', emoji: '🫧', desc: 'Claude runs and jumps around blowing bubbles. Pop as many as you can in 30 seconds! Golden ones are worth 3.', unit: 'pops' },
 };
 function hud(score) {
   const g = game, info = GAME_INFO[g.type];
@@ -5052,48 +5054,68 @@ function startBlocks() {
   };
 }
 
-// --- bubbles: he blows, you pop ---
+// --- bubbles: the camera holds still while he runs and jumps around the room blowing bubbles; you pop them ---
+const bubbleWand = new THREE.Group(); bubbleWand.visible = false; arms[1].hand.add(bubbleWand);
+bubbleWand.add(mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.55, 6), M(0xff8fb0), { y: -0.3, line: 1.15 }));
+bubbleWand.add(mesh(new THREE.TorusGeometry(0.12, 0.025, 6, 16), M(0x9fd6ff), { y: -0.62, line: 1.1 }));
 function startBubbles() {
   const bubbles = [], bubbleMat = new THREE.MeshBasicMaterial({ color: 0x9fd6ff, transparent: true, opacity: 0.5, depthWrite: false });
+  const goldMat = new THREE.MeshBasicMaterial({ color: 0xffd54a, transparent: true, opacity: 0.7, depthWrite: false });
   const shine = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.8 });
-  let nextBlow = 0;
-  claude.position.set(0.2, 0, 1.4); target = null;
+  let nextBlow = 0, goal = null, nextGoal = 0, jumpT = 0, nextJump = 0, combo = 0, lastPop = 0;
+  // a fixed camera that sees the whole floor
+  controls.enabled = false;
+  const room = state.room === 'outside' ? null : true;
+  camera.position.set(0.3, room ? 7.2 : 8, room ? 11.5 : 13); controls.target.set(0.3, 1.2, 0.2); camera.lookAt(controls.target);
+  claude.position.set(0.2, 0, 1.4); target = null; bubbleWand.visible = true;
+  const blow = (big) => {
+    const fwd = new THREE.Vector3(Math.sin(claude.rotation.y), 0, Math.cos(claude.rotation.y));
+    const gold = Math.random() < 0.08, r = gold ? 0.3 : big ? rand(0.38, 0.5) : rand(0.16, 0.34);
+    const m = new THREE.Mesh(new THREE.SphereGeometry(r, 16, 12), gold ? goldMat : bubbleMat);
+    m.position.copy(claude.position).addScaledVector(fwd, 0.6); m.position.y = claude.position.y + 1.6;
+    const hl = new THREE.Mesh(new THREE.SphereGeometry(r * 0.18, 8, 6), shine); hl.position.set(-r * 0.4, r * 0.45, r * 0.6); m.add(hl);
+    scene.add(m);
+    bubbles.push({ m, gold, v: new THREE.Vector3(rand(-0.6, 0.6) + fwd.x * 0.5, rand(0.45, 0.9) * (big ? 0.7 : 1), rand(-0.4, 0.4) + fwd.z * 0.5 + 0.25), life: rand(5, 8), seed: Math.random() * 9, popping: 0 });
+    setTempExpr('eat', 0.3); sfx.blow();
+  };
   return {
     dur: 30,
     click(e) {
       const r = canvas.getBoundingClientRect();
       mouse.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
       ray.setFromCamera(mouse, camera);
-      const hits = ray.intersectObjects(bubbles.map(b => b.m), false);
-      if (!hits.length) return;
-      const b = bubbles.find(x => x.m === hits[0].object);
-      b.popping = 0.15; sfx.pop(); game.score++; hud(game.score); popAt(b.m.position, pick(['✨', '💦', '⭐']));
-      if (game.score % 8 === 0) { say(pick(['pop pop pop!', 'you\'re so fast', 'bubble master!']), 1.4); setTempExpr('happy', 1); }
+      const hits = ray.intersectObjects(bubbles.filter(b => !b.popping).map(b => b.m), false);
+      if (!hits.length) { combo = 0; return; }
+      const b = bubbles.find(x => x.m === hits[0].object), t = clock.elapsedTime;
+      combo = t - lastPop < 1.2 ? combo + 1 : 1; lastPop = t;
+      const pts = (b.gold ? 3 : 1) + (combo >= 5 ? 1 : 0);
+      b.popping = 0.15; sfx.pop(); game.score += pts; hud(game.score); popAt(b.m.position, b.gold ? '🌟' : combo >= 5 ? `x${combo}` : pick(['✨', '💦', '⭐']));
+      if (b.gold) { say(pick(['a golden one!', 'shiny!!', 'ooh, +3!']), 1.2); setTempExpr('happy', 1); }
+      else if (game.score % 10 === 0) { say(pick(['pop pop pop!', 'you\'re so fast', 'bubble master!']), 1.4); setTempExpr('happy', 1); }
     },
     update(dt, t) {
-      turnToward(camera.position.x, camera.position.z, dt, 3);
-      if (t > nextBlow) {
-        nextBlow = t + rand(0.35, 0.8);
-        const fwd = new THREE.Vector3(Math.sin(claude.rotation.y), 0, Math.cos(claude.rotation.y));
-        const r = rand(0.18, 0.38);
-        const m = new THREE.Mesh(new THREE.SphereGeometry(r, 16, 12), bubbleMat);
-        m.position.copy(claude.position).addScaledVector(fwd, 0.7); m.position.y = 1.8;
-        const hl = new THREE.Mesh(new THREE.SphereGeometry(r * 0.18, 8, 6), shine); hl.position.set(-r * 0.4, r * 0.45, r * 0.6); m.add(hl);
-        scene.add(m);
-        bubbles.push({ m, v: new THREE.Vector3(rand(-0.9, 0.9) + fwd.x * 0.6, rand(0.35, 0.8), rand(-0.6, 0.6) + fwd.z * 0.6), life: rand(6, 9), seed: Math.random() * 9, popping: 0 });
-        setTempExpr('eat', 0.3); sfx.blow();
-      }
+      // run to a new spot every couple of seconds, blowing bubbles on the way
+      if (!goal || t > nextGoal) { goal = freeSpot(); goal.x = clamp(goal.x, -3.6, 4); goal.z = clamp(goal.z, -2.5, 3.6); nextGoal = t + rand(1.6, 3); }
+      const moving = walkTo(goal, dt, 2.6, 0.2);
+      if (!moving) turnToward(camera.position.x, camera.position.z, dt, 4);
+      if (t > nextJump && jumpT <= 0) { jumpT = 0.55; nextJump = t + rand(1.4, 3); blow(true); }
+      if (jumpT > 0) jumpT -= dt;
+      if (t > nextBlow) { nextBlow = t + (moving ? rand(0.22, 0.45) : rand(0.35, 0.7)); blow(false); }
       for (let i = bubbles.length - 1; i >= 0; i--) {
         const b = bubbles[i];
         if (b.popping > 0) { b.popping -= dt; b.m.scale.multiplyScalar(1 + dt * 8); if (b.popping <= 0) { scene.remove(b.m); bubbles.splice(i, 1); } continue; }
-        b.life -= dt; b.v.multiplyScalar(1 - 0.3 * dt);
-        b.m.position.addScaledVector(b.v, dt); b.m.position.x += Math.sin(t * 2 + b.seed) * 0.004;
-        if (b.life < 0 || b.m.position.y > 5.8) { scene.remove(b.m); bubbles.splice(i, 1); }
+        b.life -= dt; b.v.multiplyScalar(1 - 0.25 * dt);
+        b.m.position.addScaledVector(b.v, dt); b.m.position.x += Math.sin(t * 2 + b.seed) * 0.005;
+        if (b.gold) b.m.rotation.y += dt * 3;
+        if (b.life < 0 || b.m.position.y > 6.2) { scene.remove(b.m); bubbles.splice(i, 1); }
       }
-      return { moving: false };
+      return { moving: moving && jumpT <= 0 };
     },
-    post(t) { arms[1].pivot.rotation.x = -1.6; arms[1].pivot.rotation.z = 0.2; head.rotation.x = Math.sin(t * 3) * 0.05; }, // holding the bubble wand
-    cleanup() { bubbles.forEach(b => scene.remove(b.m)); },
+    post(t) {
+      if (jumpT > 0) { const k = 1 - jumpT / 0.55; claude.position.y = Math.sin(k * Math.PI) * 0.9; arms[0].pivot.rotation.x = -2.6; legs.forEach(l => l.pivot.rotation.x = -0.4); }
+      arms[1].pivot.rotation.x = -1.7 + Math.sin(t * 8) * 0.08; arms[1].pivot.rotation.z = 0.15; // holding the bubble wand up
+    },
+    cleanup() { bubbles.forEach(b => scene.remove(b.m)); bubbleWand.visible = false; controls.enabled = true; claude.position.y = 0; },
   };
 }
 const GAME_START = { ball: startBall, blocks: startBlocks, bubbles: startBubbles };
@@ -5579,7 +5601,7 @@ function showGoodbye(atBoot) {
 }
 
 // ---------- version + "what's new" ----------
-const GAME_VERSION = '1.5';
+const GAME_VERSION = '1.6.2';
 const CHANGELOG = [
   { v: '1.3', title: 'Quality of life update', items: [
     ['📸', 'Photo mode', 'Pose Mini Claude, add stickers, pick a frame, then save the picture or hang it in the living room.'],
@@ -7180,7 +7202,9 @@ drawGbTex();
 // ---------- he won't go out in the cold without something warm ----------
 var wardrobeFilter = null;
 function winterBlock() {
+  if (isWinter() && dressedWarm() && !state.sleeping && homeReady && typeof outfitWarm === 'function' && !(outfitWarm(state.outfit) && Object.values(state.acc).some(a => a && ACC[a] && ACC[a].warm))) setTimeout(() => say(pick(['a little chilly out… I hope I\'m warm enough', 'one more warm thing would be nice…']), 2.2), 1200);
   if (!isWinter() || dressedWarm() || state.sleeping) return false;
+  if (typeof doorInsist === 'function' && doorInsist()) return false;
   setTempExpr('sad', 2); say('brr, I need something warm first!', 2.6); bodyPivot.rotation.z = 0.06; setTimeout(() => bodyPivot.rotation.z = 0, 600);
   setTimeout(() => { wardrobeFilter = 'warm'; $('b-wardrobe').onclick(); }, 900);
   return true;
@@ -7188,7 +7212,7 @@ function winterBlock() {
 function wardrobeExtras(wf) {
   const owned = Object.keys(ACC).filter(k => state.owned.includes('a_' + k));
   const tg = wf || 'warm', hasWarm = Object.keys(OUTFITS).some(k => state.owned.includes(k) && outfitHas(k, tg)) || owned.some(k => ACC[k][tg]);
-  const warmNote = wf === 'warm' ? `<div class="warmNote">❄️ It's cold outside! Pick a 🧣 warm outfit, or add a warm accessory.${hasWarm ? '' : ' <button id="wShop">🛍️ Find something warm in the Shop</button>'}</div>` : wf === 'rain' ? `<div class="warmNote rainNote">🌧️ It's raining! Put on a ☔ raincoat, or take the umbrella.${hasWarm ? '' : ' <button id="wShop">🛍️ Find rain gear in the Shop</button>'}</div>` : '';
+  const warmNote = wf === 'warm' ? `<div class="warmNote">❄️ It's cold outside! Pick a 🧣 warm outfit <b>and</b> a warm accessory to keep him cozy. Just one and he'll get chilly. <small style="opacity:.75">(or click the door again to go anyway… he might catch a cold)</small>${hasWarm ? '' : ' <button id="wShop">🛍️ Find something warm in the Shop</button>'}</div>` : wf === 'rain' ? `<div class="warmNote rainNote">🌧️ It's raining! Put on a ☔ raincoat, or take the umbrella. <small style="opacity:.75">(or click the door again to go anyway… he might catch a cold)</small>${hasWarm ? '' : ' <button id="wShop">🛍️ Find rain gear in the Shop</button>'}</div>` : '';
   const accs = owned.length ? `<div class="section">🧤 Accessories <span style="font-weight:500;font-size:12px;opacity:.7">one per spot: head, neck, hands</span></div><div class="grid">` + owned.map(k => { const a = ACC[k], on = state.acc[a.slot] === k;
     return `<div class="card ${on ? 'on' : ''}"><img src="${accIcon(k)}" alt=""><div class="name">${a.name}</div>${tagPills(accTags(a))}<button data-acc="${k}">${on ? 'Take off' : 'Put on'}</button></div>`; }).join('') + `</div>` : '';
   return { warmNote, accs };
@@ -7339,6 +7363,7 @@ function dressedFor(tag) { return tag === 'warm' ? dressedWarm() : outfitHas(sta
 // he won't go out in the rain without his umbrella or raincoat
 function weatherBlock() {
   if (!wxRainy(wxNow()) || dressedFor('rain') || state.sleeping) return false;
+  if (typeof doorInsist === 'function' && doorInsist()) return false;
   setTempExpr('sad', 2); say(pick(['it\'s raining! I need my umbrella', 'I\'ll get soaked… raincoat first!']), 2.6);
   setTimeout(() => { wardrobeFilter = 'rain'; $('b-wardrobe').onclick(); }, 900);
   return true;
@@ -7432,6 +7457,7 @@ Object.assign(ACTIVITIES, {
 let wxNextBolt = 0, wxFlashT = 0, wxShown = null;
 function weatherFrame(dt, t) {
   if (!wxReady) return;
+  if (typeof coldFrame === 'function') coldFrame(dt, t);
   const w = wxNow(), out = state.room === 'outside', rainy = wxRainy(w), snowy = w === 'snow';
   if (w !== wxShown) { wxShown = w; refreshWxChip(); updateSky(); }
   // outside
@@ -7690,9 +7716,13 @@ function bedPlushFrame(t) {
 
 // ---------- bedtime buddy: pick a plushie he sleeps with ----------
 const CRABBY = { name: 'Crabby', obj: DECOR.pillowfort.g.userData.crab, ok: () => DECOR.pillowfort.g.visible, hug: { s: 1 } };
-function buddyList() { const seen = new Set(); return [CRABBY, ...PLUSHES].filter(p => p.ok() && !seen.has(p.name) && seen.add(p.name)); }
+const BUDDY_EXTRA = [
+  { name: 'Penguin', obj: DECOR.penguin.g, ok: () => DECOR.penguin.g.visible, s: 0.55 },
+  { name: 'Bunny', obj: DECOR.pillowfort.g.userData.bun, ok: () => DECOR.pillowfort.g.visible, s: 1.1 },
+];
+function buddyList() { const seen = new Set(); return [CRABBY, ...BUDDY_EXTRA, ...PLUSHES].filter(p => p.ok() && !seen.has(p.name) && seen.add(p.name)); }
 const buddyImg = {};
-function buddyIcon(p) { if (buddyImg[p.name]) return buddyImg[p.name]; const o = p.obj.clone(true); o.visible = true; o.position.set(0, 0, 0); o.rotation.set(0, 0, 0); o.scale.setScalar(1); return buddyImg[p.name] = iconFrom(o); }
+function buddyIcon(p) { if (buddyImg[p.name]) return buddyImg[p.name]; const o = p.obj.clone(true); o.visible = true; o.position.set(0, 0, 0); o.rotation.set(0, 0, 0); o.scale.setScalar(1); o.traverse(c => c.visible = true); return buddyImg[p.name] = iconFrom(o); }
 let buddyHidden = null;
 function tuckBuddy() { // put the chosen plushie (or Crabby on stormy nights) in his arms in bed
   bedPlush.children.slice().forEach(c => bedPlush.remove(c));
@@ -7701,7 +7731,7 @@ function tuckBuddy() { // put the chosen plushie (or Crabby on stormy nights) in
   if (!p && storm) p = CRABBY.ok() ? CRABBY : null;
   if (!p && storm) { bedPlush.add(CRAB_SPARE); bedPlush.visible = true; return 'Crabby'; } // he always has a little crab for storms
   if (!p) { bedPlush.visible = false; return null; }
-  const o = p.obj.clone(true); o.visible = true; o.position.set(0, -0.15, 0); o.rotation.set(0, 0, 0); o.scale.setScalar(p.name === 'Crabby' ? 1.1 : 0.75); bedPlush.add(o);
+  const o = p.obj.clone(true); o.visible = true; o.position.set(0, -0.15, 0); o.rotation.set(0, 0, 0); o.scale.setScalar(p.s || (p.name === 'Crabby' ? 1.1 : 0.75)); bedPlush.add(o);
   p.obj.visible = false; buddyHidden = p.obj; bedPlush.visible = true; return p.name;
 }
 const CRAB_SPARE = bedPlush.children[0] ? (() => { const g = new THREE.Group(); bedPlush.children.slice().forEach(c => g.add(c)); return g; })() : new THREE.Group();
@@ -7717,7 +7747,7 @@ bindWardrobeExtras = (old => function (wf) {
   const html = `<div class="section">🧸 Bedtime buddy <span style="font-weight:500;font-size:12px;opacity:.7">a plushie he sleeps hugging</span></div><div class="grid">` +
     (list.length ? list.map(p => `<div class="card ${state.bedBuddy === p.name ? 'on' : ''}"><img src="${buddyIcon(p)}" alt=""><div class="name">${p.name}</div><button data-buddy="${p.name}">${state.bedBuddy === p.name ? '🌙 Sleeps with him' : 'Sleep with this'}</button></div>`).join('') +
       `<div class="card ${!state.bedBuddy ? 'on' : ''}"><div class="big">🛏️</div><div class="name">No buddy</div><button data-buddy="">${!state.bedBuddy ? 'Chosen' : 'Sleep alone'}</button></div>`
-      : `<div class="card off" style="grid-column:1/-1"><div class="name">No plushies yet</div><div class="desc">Plushies come with some decorations, like the Plushies set, the Toy box and the Blanket fort (Crabby!).</div></div>`) + `</div>`;
+      : `<div class="card off" style="grid-column:1/-1"><div class="name">No plushies yet</div><div class="desc">Plushies come with some decorations, like the Plushies set, the Toy box, the Penguin plushie and the Blanket fort (Crabby and Bunny!).</div></div>`) + `</div>`;
   $('panel').insertAdjacentHTML('beforeend', html);
   $('panel').querySelectorAll('[data-buddy]').forEach(b => b.onclick = () => {
     state.bedBuddy = b.dataset.buddy || null; save(); sfx.click();
@@ -7767,7 +7797,138 @@ CHANGELOG.unshift({ v: '1.6', title: 'Weather & Seasons ☔', items: [
   ['🚶', 'Smarter walking', 'He walks around furniture now, and so do the townspeople.'],
   ['🌎', 'Your seasons', 'Northern or southern hemisphere? Set it in the pause menu.'],
 ] });
-window.MC = { DECOR, navPath, walkHere: (x, z) => { stopActivity(); mode = 'free'; target = v3(x, 0, z); waitUntil = 0; }, wxNow, weatherOf, seasonOf, Box3: THREE.Box3, leaveForSanta, openSantaNote, winterApply, winter: on => { state.forceWinter = on; applyDecor(); }, W: () => state.winter, collectOrnament, startBath, startChore, startVacuum, spawnDust, refreshChoreVisuals, addDirt, homeState: () => ({ bathS, chore, vac, scrub }), endBath, checkCollectionReward, DECOR, enterPhoto, exitPhoto, takePhoto, startPreview, endPreview, openNews, iconFor, arms, legs, bodyPivot, renderer, gainXP, sendToTimeout, startCooking, openCookbook, openStorage, RECIPES, getCook: () => cook, cookHit, goToRoom, scene, room, living, house, resetPose, head, thumbMode: () => { mode = 'traveling'; target = null; }, openShells, feedFish, travel, setRoom, setTV, goThroughDoor, startActivity, getAct: () => act, hurt, startCare, getMode: () => mode, startGame, endGame, getGame: () => game, claude, camera, controls, state, applyOutfit, applyDecor, goToSleep, wakeUp, startWork, startHolding, giveFood, FOOD, heldPoint, freeze: () => { mode = 'work'; workEnd = 1e9; }, openStore, npcs, greetNPC, refreshLeftovers, eatMeal, foodModel, questEvent, openDaily, dailyState, say, setTempExpr, CAFE, hold: s => { mode = 'free'; target = null; waitUntil = clock.elapsedTime + s; }, crash, leaveHome, trust, forgive, refreshGuide };
+// ---------- weather & seasons (part 2): catching a cold, and getting better ----------
+// he gets chilly when he's out in the cold or the rain without the right clothes. Too chilly and he catches a cold.
+// colds are mild: sniffles, sneezes, a bit less energy. They never count as a strike.
+state.chill ??= 0;
+// soup: a new recipe, a café bowl and an instant cup in the shop
+RECIPES.push({ id: 'soup', e: '🍲', name: 'Cozy tomato soup', need: { tomato: 3, butter: 1, milk: 1 }, step: 'blend', fx: { hunger: 40, health: 8 } });
+CAFE.push({ id: 'soup', emoji: '🍲', name: 'Warm soup', cost: 8, desc: '+30 hunger. great when he has a cold', fx: { hunger: 30, health: 5 } });
+FOOD.push({ id: 'soup', emoji: '🍲', name: 'Instant soup', cost: 8, desc: '+25 hunger. helps with colds', fx: { hunger: 25, health: 4 } });
+const CURE = { soup: 50, cocoa: 30, cocoabottle: 30, latte: 10 };
+function coldCure(n, what) {
+  if (!state.cold) return;
+  state.cold.rec = Math.min(100, (state.cold.rec || 0) + n);
+  if (what) popAt(claude.position.clone().add(v3(0, 2.4, 0)), what);
+  if (state.cold.rec >= 100) getBetter(); else { refreshColdChip(); save(); }
+}
+function catchCold() {
+  if (state.cold) return;
+  state.cold = { at: Date.now(), rec: 0 }; state.chill = 0;
+  toast('🤧 Claude caught a cold!<small>Soup, hot cocoa, naps and blankets help him get better. It happens to everyone!</small>', 5200);
+  setTimeout(sneeze, 600); refreshColdChip(); save();
+}
+function getBetter() {
+  state.cold = null; refreshColdChip(); save();
+  toast('💛 All better!<small>His cold is gone. Thanks for taking care of him!</small>', 3800);
+  say(pick(['I feel so much better!', 'my nose works again!', 'thank you for taking care of me']), 2.4); setTempExpr('happy', 2.5); hopT = 0.3;
+}
+// a red nose on his screen, and a tissue box by the bed
+const coldNose = mesh(new THREE.CircleGeometry(0.075, 16), new THREE.MeshBasicMaterial({ color: 0xff6b6b }), { y: -0.07, z: 0.512, shadow: false }); coldNose.visible = false; head.add(coldNose);
+const tissueBox = new THREE.Group(); tissueBox.position.set(2.35, 0, -3.3); tissueBox.rotation.y = 0.4; tissueBox.visible = false; room.add(tissueBox);
+tissueBox.add(mesh(new RoundedBoxGeometry(0.42, 0.26, 0.28, 2, 0.04), M(0x9fd3f5), { y: 0.13, line: 1.06 }));
+{ const t = mesh(new THREE.ConeGeometry(0.1, 0.18, 4), M(0xffffff), { y: 0.33, line: 1.1 }); t.rotation.y = Math.PI / 4; tissueBox.add(t); }
+[-0.12, 0.08].forEach((x, i) => { const t = mesh(new THREE.SphereGeometry(0.06, 8, 6), M(0xffffff), { x: x + 0.28, y: 0.05, z: 0.18 * (i ? -1 : 1), line: 1.1 }); t.scale.y = 0.6; tissueBox.add(t); });
+function sneeze() {
+  if (!state.cold && state.chill < 70) return;
+  say(pick(['achoo!', 'ah… ah… ACHOO!', 'hah-CHOO!']), 1.4);
+  noise(0.25, 0.25, 0.05, 'highpass', 900, 600); tone('triangle', 520, 300, 0.2, 0.08);
+  popAt(claude.position.clone().add(v3(0, 2.2, 0.6)), '🤧'); hopT = 0.2;
+  if (mode === 'free') { head.rotation.x = -0.35; setTimeout(() => head.rotation.x = 0.25, 160); setTimeout(() => head.rotation.x = 0, 420); }
+}
+// the chip that shows he's sick, next to the weather
+document.head.insertAdjacentHTML('beforeend', `<style>#coldChip { padding: 8px 12px; font-weight: bold; font-size: 15px; cursor: pointer; pointer-events: auto; display: none; } #coldChip.show { display: block; }</style>`);
+$('wxChip').insertAdjacentHTML('beforebegin', `<div id="coldChip" class="box" title="He has a cold"></div>`);
+function refreshColdChip() { const c = state.cold; $('coldChip').classList.toggle('show', !!c); if (c) $('coldChip').textContent = `🤒 ${Math.round(c.rec || 0)}%`; }
+$('coldChip').onclick = () => { toast(`🤒 He has a cold · ${Math.round((state.cold && state.cold.rec) || 0)}% better<small>🍲 soup (cook it, or buy it at the café or online) · 🍫 hot cocoa · 😴 a nap · ⛺ his blanket fort. It also goes away on its own in a day.</small>`, 5200); sfx.click(); };
+refreshColdChip();
+// insisting: if he stops at the door, clicking the door again soon after lets him go anyway
+let insistAt = 0, insistPass = 0;
+function doorInsist() {
+  const now = Date.now();
+  if (now - insistPass < 800) return true; // the same click already said "go anyway"
+  if (now - insistAt < 12000) { insistAt = 0; insistPass = now; say(pick(['okay… but I might catch a cold!', 'fine, but I\'ll be chilly…']), 2.2); setTempExpr('sad', 1.5); return true; }
+  insistAt = now; return false;
+}
+// food and comfort that help
+giveFood = (old => function () { const id = held && held.id; old(); if (CURE[id]) coldCure(CURE[id], id === 'soup' ? '🍲' : '🍫'); })(giveFood);
+feedFx = (old => function (f) { old(f); if (f && CURE[f.id]) coldCure(CURE[f.id], f.id === 'soup' ? '🍲' : '☕'); })(feedFx);
+ACTIVITIES.dine.end = (old => function () { const r = act && act.r; old.call(this); if (r && r.id === 'soup') coldCure(60, '🍲'); })(ACTIVITIES.dine.end);
+ACTIVITIES.cocoadrink.end = (old => function () { old.call(this); coldCure(30, '🍫'); })(ACTIVITIES.cocoadrink.end);
+ACTIVITIES.pillowfort.end = (old => function () { old.call(this); coldCure(20, '⛺'); })(ACTIVITIES.pillowfort.end);
+// every frame
+let chillSaid = 0, nextSneeze = 0, nextSniff = 0;
+function coldFrame(dt, t) {
+  if (!coldReady) return;
+  if (state.gone || mode === 'game' || paused) return;
+  const w = wxNow(), out = state.room === 'outside' && themeOf('living') !== 'space';
+  const cold = isWinter() || w === 'snow' || seasonOf() === 'winter', wet = wxRainy(w);
+  const warmFit = outfitWarm(state.outfit), warmAcc = Object.values(state.acc).some(a => a && ACC[a] && ACC[a].warm), bundled = warmFit && warmAcc;
+  const coldUnder = cold && !bundled, wetUnder = wet && !dressedFor('rain');
+  const under = out && !state.sleeping && (coldUnder || wetUnder);
+  if (under) state.chill = Math.min(100, state.chill + dt * (wetUnder ? (w === 'storm' ? 2.2 : 1.6) : (warmFit || warmAcc) ? 0.6 : 1.2));
+  else state.chill = Math.max(0, state.chill - dt * (out ? 0.4 : 1.2));
+  if (under && state.chill > 40 && t > chillSaid) { chillSaid = t + 25; say(coldUnder && warmFit && !warmAcc ? pick(['brr… I wish I had a scarf', 'my ears are cold… a beanie would help', 'my hands are freezing… mittens?']) : coldUnder && warmAcc && !warmFit ? pick(['brr… this scarf isn\'t enough', 'I need a warmer coat…', 'my tummy is cold!']) : pick(['brr… I\'m getting chilly', 'my hands are freezing…', 'can we go home soon? it\'s cold']), 2.4); claude.rotation.z = 0.05; setTimeout(() => claude.rotation.z = 0, 500); }
+  if (state.chill >= 100 && !state.cold) catchCold();
+  const c = state.cold;
+  coldNose.visible = !!c; tissueBox.visible = !!c;
+  if (!c) return;
+  if (Date.now() - c.at > 24 * 3600e3) { getBetter(); return; } // colds go away on their own within a day
+  if (state.sleeping) { c.rec = Math.min(100, (c.rec || 0) + dt * 0.8); if (c.rec >= 100) getBetter(); else if (t > (coldFrame.ui || 0)) { coldFrame.ui = t + 1; refreshColdChip(); } return; }
+  state.energy = clamp(state.energy - dt * 0.009, 0, statMax()); // a cold makes him tire faster
+  if (mode === 'free' && t > nextSneeze) { if (nextSneeze) sneeze(); nextSneeze = t + rand(18, 40); }
+  if (t > nextSniff) { if (nextSniff && mode === 'free' && Math.random() < 0.5) { say(pick(['*sniff*', 'my nose is all stuffy', 'I feel a bit sick…', 'can I have some soup?']), 2); noise(0.35, 0.06, 0, 'bandpass', 700, 500); } nextSniff = t + rand(25, 50); }
+}
+// ---------- the weather channel on the living room TV: today and the next two days ----------
+function wxTemp(d) { // a believable temperature for that day, in °C
+  const base = { summer: 29, spring: 22, autumn: 18, winter: 9 }[seasonOf(d)], w = weatherOf(d);
+  let h = 0; for (const ch of d.toDateString()) h = (h * 31 + ch.charCodeAt(0)) % 997;
+  let v = base + (h % 7) - 3 + { sunny: 3, cloudy: 0, rain: -3, storm: -2, snow: -9, windy: -2, fog: -1 }[w];
+  if (w === 'snow') v = Math.min(v, 2 - (h % 6)); // snow days hover around freezing
+  return Math.round(v);
+}
+function wxIcon(c, w, x, y, s, t) {
+  const cloud = (cx, cy, k, col) => { c.fillStyle = col; [[0, 0, 1], [-0.7, 0.25, 0.75], [0.75, 0.25, 0.7], [0.1, 0.4, 0.8]].forEach(([dx, dy, r]) => { c.beginPath(); c.arc(cx + dx * k, cy + dy * k, r * k, 0, 7); c.fill(); }); };
+  if (w === 'sunny' || w === 'windy') {
+    c.fillStyle = '#ffd86b'; c.beginPath(); c.arc(x, y, s * 0.42 + Math.sin(t * 3) * 1.5, 0, 7); c.fill();
+    c.strokeStyle = '#ffd86b'; c.lineWidth = 3; for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2 + t * 0.6; c.beginPath(); c.moveTo(x + Math.cos(a) * s * 0.55, y + Math.sin(a) * s * 0.55); c.lineTo(x + Math.cos(a) * s * 0.72, y + Math.sin(a) * s * 0.72); c.stroke(); }
+    if (w === 'windy') { c.strokeStyle = '#ffffff'; c.lineWidth = 3; [[-0.2, 0.55, 0.9], [0.1, 0.78, 0.6]].forEach(([dy, k2, len], i) => { const ox = (t * 30 + i * 20) % 20; c.beginPath(); c.moveTo(x - s * 0.8 + ox, y + s * (0.5 + i * 0.22)); c.lineTo(x - s * 0.8 + ox + s * len, y + s * (0.5 + i * 0.22)); c.stroke(); }); }
+    return;
+  }
+  if (w === 'fog') { c.strokeStyle = 'rgba(255,255,255,.9)'; c.lineWidth = 5; for (let i = 0; i < 4; i++) { c.beginPath(); c.moveTo(x - s * 0.6 + Math.sin(t + i) * 4, y - s * 0.3 + i * s * 0.22); c.lineTo(x + s * 0.6 + Math.sin(t + i) * 4, y - s * 0.3 + i * s * 0.22); c.stroke(); } return; }
+  cloud(x, y - s * 0.1, s * 0.32, w === 'storm' ? '#8a93a3' : w === 'cloudy' ? '#eef2f7' : '#d3dbe6');
+  if (w === 'rain' || w === 'storm') { c.strokeStyle = '#9fd6ff'; c.lineWidth = 3; for (let i = 0; i < 4; i++) { const yy = ((t * 40 + i * 9) % 14); c.beginPath(); c.moveTo(x - s * 0.3 + i * s * 0.2, y + s * 0.3 + yy); c.lineTo(x - s * 0.34 + i * s * 0.2, y + s * 0.42 + yy); c.stroke(); } }
+  if (w === 'storm') { c.fillStyle = '#ffe14a'; c.beginPath(); c.moveTo(x + 2, y + s * 0.15); c.lineTo(x - s * 0.12, y + s * 0.5); c.lineTo(x + 2, y + s * 0.45); c.lineTo(x - 4, y + s * 0.78); c.lineTo(x + s * 0.18, y + s * 0.38); c.lineTo(x + 4, y + s * 0.42); c.closePath(); c.fill(); }
+  if (w === 'snow') { c.fillStyle = '#ffffff'; for (let i = 0; i < 5; i++) { const yy = (t * 12 + i * 7) % 16; c.beginPath(); c.arc(x - s * 0.36 + i * s * 0.18, y + s * 0.34 + yy, 2.5, 0, 7); c.fill(); } }
+}
+function drawWeatherChannel(c, W, H, t) {
+  const days = [0, 1, 2].map(i => { const d = new Date(); d.setDate(d.getDate() + i); return d; });
+  const w0 = weatherOf(days[0]);
+  const bg = { sunny: ['#4c9be8', '#8fd0f5'], windy: ['#5aa6e0', '#a7dcf2'], cloudy: ['#7f95b2', '#b8c6d8'], rain: ['#55657e', '#8395ad'], storm: ['#3a4357', '#5f6a80'], snow: ['#8fa9c9', '#d4e3f2'], fog: ['#9aa5b4', '#cdd4dd'] }[w0];
+  const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, bg[0]); g.addColorStop(1, bg[1]); c.fillStyle = g; c.fillRect(0, 0, W, H);
+  c.fillStyle = 'rgba(255,255,255,.9)'; c.fillRect(0, 0, W, 26); c.fillStyle = '#2f5f9c'; c.font = 'bold 14px sans-serif'; c.font = 'bold 12px sans-serif'; c.fillText('☁ FORECAST · ' + (isWinter() ? 'DECEMBER SNOW' : SEASON_E[seasonOf()].split(' ')[1].toUpperCase()), 10, 18);
+  const names = ['TODAY', 'TOMORROW', days[2].toLocaleDateString('en', { weekday: 'short' }).toUpperCase()];
+  days.forEach((d, i) => {
+    const x = 18 + i * 100, w = weatherOf(d);
+    c.fillStyle = i === 0 ? 'rgba(255,255,255,.28)' : 'rgba(255,255,255,.15)'; c.beginPath(); c.roundRect(x, 34, 88, 138, 12); c.fill();
+    c.fillStyle = '#fff'; c.font = 'bold 12px sans-serif'; c.textAlign = 'center'; c.fillText(names[i], x + 44, 52);
+    wxIcon(c, w, x + 44, 88, 52, t);
+    c.font = 'bold 26px sans-serif'; c.fillText(wxTemp(d) + '°', x + 44, 146);
+    c.font = 'bold 11px sans-serif'; c.fillText(WX[w].name, x + 44, 163); c.textAlign = 'start';
+  });
+}
+
+CHANGELOG.unshift({ v: '1.6.2', title: 'Sniffles & soup 🍲', items: [
+  ['🤧', 'Colds', 'Bundle up! In the cold he needs a warm outfit AND a warm accessory, and rain gear in the rain. Otherwise he gets chilly and can catch a mild cold: sniffles, sneezes and a red nose.'],
+  ['🍲', 'Getting better', 'Soup, hot cocoa, naps and his blanket fort help him recover. Colds never count against you.'],
+  ['🍅', 'New recipe', 'Cozy tomato soup! Cook it at home, get a bowl at the café, or order instant soup online.'],
+  ['📺', 'Weather Channel', 'Channel 2 on the living room TV shows the real forecast for today and the next two days.'],
+  ['🫧', 'Bubbles, remade', 'The camera holds still while he runs and jumps around blowing bubbles. Pop them quickly for combos, and look out for golden ones!'],
+  ['🚪', 'Go anyway', 'If he stops at the door for warm clothes or rain gear, click the door again to go out anyway… at your own risk!'],
+] });
+var coldReady = true;
+
+window.MC = { catchCold, coldCure, DECOR, navPath, walkHere: (x, z) => { stopActivity(); mode = 'free'; target = v3(x, 0, z); waitUntil = 0; }, wxNow, weatherOf, seasonOf, Box3: THREE.Box3, leaveForSanta, openSantaNote, winterApply, winter: on => { state.forceWinter = on; applyDecor(); }, W: () => state.winter, collectOrnament, startBath, startChore, startVacuum, spawnDust, refreshChoreVisuals, addDirt, homeState: () => ({ bathS, chore, vac, scrub }), endBath, checkCollectionReward, DECOR, enterPhoto, exitPhoto, takePhoto, startPreview, endPreview, openNews, iconFor, arms, legs, bodyPivot, renderer, gainXP, sendToTimeout, startCooking, openCookbook, openStorage, RECIPES, getCook: () => cook, cookHit, goToRoom, scene, room, living, house, resetPose, head, thumbMode: () => { mode = 'traveling'; target = null; }, openShells, feedFish, travel, setRoom, setTV, goThroughDoor, startActivity, getAct: () => act, hurt, startCare, getMode: () => mode, startGame, endGame, getGame: () => game, claude, camera, controls, state, applyOutfit, applyDecor, goToSleep, wakeUp, startWork, startHolding, giveFood, FOOD, heldPoint, freeze: () => { mode = 'work'; workEnd = 1e9; }, openStore, npcs, greetNPC, refreshLeftovers, eatMeal, foodModel, questEvent, openDaily, dailyState, say, setTempExpr, CAFE, hold: s => { mode = 'free'; target = null; waitUntil = clock.elapsedTime + s; }, crash, leaveHome, trust, forgive, refreshGuide };
 </script>
 </body>
 </html>
