@@ -7185,6 +7185,7 @@ drawGbTex();
 // ---------- he won't go out in the cold without something warm ----------
 var wardrobeFilter = null;
 function winterBlock() {
+  if (isWinter() && dressedWarm() && !state.sleeping && homeReady && typeof outfitWarm === 'function' && !(outfitWarm(state.outfit) && Object.values(state.acc).some(a => a && ACC[a] && ACC[a].warm))) setTimeout(() => say(pick(['a little chilly out… I hope I\'m warm enough', 'one more warm thing would be nice…']), 2.2), 1200);
   if (!isWinter() || dressedWarm() || state.sleeping) return false;
   if (typeof doorInsist === 'function' && doorInsist()) return false;
   setTempExpr('sad', 2); say('brr, I need something warm first!', 2.6); bodyPivot.rotation.z = 0.06; setTimeout(() => bodyPivot.rotation.z = 0, 600);
@@ -7194,7 +7195,7 @@ function winterBlock() {
 function wardrobeExtras(wf) {
   const owned = Object.keys(ACC).filter(k => state.owned.includes('a_' + k));
   const tg = wf || 'warm', hasWarm = Object.keys(OUTFITS).some(k => state.owned.includes(k) && outfitHas(k, tg)) || owned.some(k => ACC[k][tg]);
-  const warmNote = wf === 'warm' ? `<div class="warmNote">❄️ It's cold outside! Pick a 🧣 warm outfit, or add a warm accessory. <small style="opacity:.75">(or click the door again to go anyway… he might catch a cold)</small>${hasWarm ? '' : ' <button id="wShop">🛍️ Find something warm in the Shop</button>'}</div>` : wf === 'rain' ? `<div class="warmNote rainNote">🌧️ It's raining! Put on a ☔ raincoat, or take the umbrella. <small style="opacity:.75">(or click the door again to go anyway… he might catch a cold)</small>${hasWarm ? '' : ' <button id="wShop">🛍️ Find rain gear in the Shop</button>'}</div>` : '';
+  const warmNote = wf === 'warm' ? `<div class="warmNote">❄️ It's cold outside! Pick a 🧣 warm outfit <b>and</b> a warm accessory to keep him cozy. Just one and he'll get chilly. <small style="opacity:.75">(or click the door again to go anyway… he might catch a cold)</small>${hasWarm ? '' : ' <button id="wShop">🛍️ Find something warm in the Shop</button>'}</div>` : wf === 'rain' ? `<div class="warmNote rainNote">🌧️ It's raining! Put on a ☔ raincoat, or take the umbrella. <small style="opacity:.75">(or click the door again to go anyway… he might catch a cold)</small>${hasWarm ? '' : ' <button id="wShop">🛍️ Find rain gear in the Shop</button>'}</div>` : '';
   const accs = owned.length ? `<div class="section">🧤 Accessories <span style="font-weight:500;font-size:12px;opacity:.7">one per spot: head, neck, hands</span></div><div class="grid">` + owned.map(k => { const a = ACC[k], on = state.acc[a.slot] === k;
     return `<div class="card ${on ? 'on' : ''}"><img src="${accIcon(k)}" alt=""><div class="name">${a.name}</div>${tagPills(accTags(a))}<button data-acc="${k}">${on ? 'Take off' : 'Put on'}</button></div>`; }).join('') + `</div>` : '';
   return { warmNote, accs };
@@ -7845,10 +7846,12 @@ function coldFrame(dt, t) {
   if (state.gone || mode === 'game' || paused) return;
   const w = wxNow(), out = state.room === 'outside' && themeOf('living') !== 'space';
   const cold = isWinter() || w === 'snow' || seasonOf() === 'winter', wet = wxRainy(w);
-  const under = out && !state.sleeping && ((cold && !dressedWarm()) || (wet && !dressedFor('rain')));
-  if (under) state.chill = Math.min(100, state.chill + dt * (wet ? (w === 'storm' ? 2.2 : 1.6) : 1.2));
+  const warmFit = outfitWarm(state.outfit), warmAcc = Object.values(state.acc).some(a => a && ACC[a] && ACC[a].warm), bundled = warmFit && warmAcc;
+  const coldUnder = cold && !bundled, wetUnder = wet && !dressedFor('rain');
+  const under = out && !state.sleeping && (coldUnder || wetUnder);
+  if (under) state.chill = Math.min(100, state.chill + dt * (wetUnder ? (w === 'storm' ? 2.2 : 1.6) : (warmFit || warmAcc) ? 0.6 : 1.2));
   else state.chill = Math.max(0, state.chill - dt * (out ? 0.4 : 1.2));
-  if (under && state.chill > 40 && t > chillSaid) { chillSaid = t + 25; say(pick(['brr… I\'m getting chilly', 'my hands are freezing…', 'can we go home soon? it\'s cold']), 2.4); claude.rotation.z = 0.05; setTimeout(() => claude.rotation.z = 0, 500); }
+  if (under && state.chill > 40 && t > chillSaid) { chillSaid = t + 25; say(coldUnder && warmFit && !warmAcc ? pick(['brr… I wish I had a scarf', 'my ears are cold… a beanie would help', 'my hands are freezing… mittens?']) : coldUnder && warmAcc && !warmFit ? pick(['brr… this scarf isn\'t enough', 'I need a warmer coat…', 'my tummy is cold!']) : pick(['brr… I\'m getting chilly', 'my hands are freezing…', 'can we go home soon? it\'s cold']), 2.4); claude.rotation.z = 0.05; setTimeout(() => claude.rotation.z = 0, 500); }
   if (state.chill >= 100 && !state.cold) catchCold();
   const c = state.cold;
   coldNose.visible = !!c; tissueBox.visible = !!c;
@@ -7860,7 +7863,7 @@ function coldFrame(dt, t) {
   if (t > nextSniff) { if (nextSniff && mode === 'free' && Math.random() < 0.5) { say(pick(['*sniff*', 'my nose is all stuffy', 'I feel a bit sick…', 'can I have some soup?']), 2); noise(0.35, 0.06, 0, 'bandpass', 700, 500); } nextSniff = t + rand(25, 50); }
 }
 CHANGELOG.unshift({ v: '1.7', title: 'Sniffles & soup 🍲', items: [
-  ['🤧', 'Colds', 'If he stays out in the cold or rain without the right clothes for too long, he catches a mild cold: sniffles, sneezes and a red nose.'],
+  ['🤧', 'Colds', 'Bundle up! In the cold he needs a warm outfit AND a warm accessory, and rain gear in the rain. Otherwise he gets chilly and can catch a mild cold: sniffles, sneezes and a red nose.'],
   ['🍲', 'Getting better', 'Soup, hot cocoa, naps and his blanket fort help him recover. Colds never count against you.'],
   ['🍅', 'New recipe', 'Cozy tomato soup! Cook it at home, get a bowl at the café, or order instant soup online.'],
   ['🚪', 'Go anyway', 'If he stops at the door for warm clothes or rain gear, click the door again to go out anyway… at your own risk!'],
