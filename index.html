@@ -4114,6 +4114,7 @@ function clickedDecoration() {
   if (ray.intersectObject(door, true).length) return { id: 'door' };
   if (homeReady) { const h = homeClick(); if (h) return h; }
   if (state.room === 'bathroom') return null;
+  if (state.room === 'bedroom' && homeReady && themeOf('bedroom') !== 'space' && ray.intersectObject(win, true).length) return { id: 'curtains' };
   if (state.room === 'kitchen') {
     if (ray.intersectObject(fridge, true).length) return { id: 'fridge' };
     if (ray.intersectObject(pantry, true).length) return { id: 'pantry' };
@@ -4130,6 +4131,7 @@ function clickedDecoration() {
     if (ray.intersectObject(consoleBox, true).length || ray.intersectObject(pad, true).length) return { id: 'console' };
     if (ray.intersectObject(aquarium, true).length) return { id: 'aquarium' };
     if (ray.intersectObject(fireplace, true).length) return { id: 'fire' };
+    if (themeOf('living') !== 'space' && homeReady && (state.curtains.living || wxNow() === 'storm') && ray.intersectObject(rectWins, true).length) return { id: 'curtains' };
     if (ray.intersectObject(themeOf('living') === 'space' ? portholes : rectWins, true).length) return { id: 'window' };
     return null;
   }
@@ -7419,9 +7421,8 @@ Object.assign(ACTIVITIES, {
     },
     end() {
       bodyPivot.position.y = 0; claude.rotation.z = 0; head.rotation.x = 0;
-      if (DECOR.pillowfort.g.visible && !state.sleeping) { // to the fort!
-        say(pick(['I\'m going to my fort!', 'fort! fort!', 'Crabby, wait for me!']), 1.8);
-        setTimeout(() => { if (mode !== 'free') return; if (state.room === 'bedroom') startActivity('pillowfort', true, 'storm'); else goToRoom('bedroom', () => startActivity('pillowfort', true, 'storm')); }, 900);
+      if ((CURTAINS[state.room] && !state.curtains[state.room]) || DECOR.pillowfort.g.visible) { // close the curtains, then the fort
+        setTimeout(afterThunder, 700);
       } else say(pick(['is it over…?', 'I wasn\'t scared!', 'phew…']), 2);
     },
   },
@@ -7443,6 +7444,8 @@ function weatherFrame(dt, t) {
   if (out && snowy && !isWinter()) { snowFall.visible = true; townSnow.visible = true; }
   else if (!isWinter()) { snowFall.visible = false; townSnow.visible = false; }
   npcs.forEach(n => { if (n.rgear) n.rgear.visible = out && rainy; });
+  if (typeof curtainsFrame === 'function') { curtainsFrame(dt); bedPlushFrame(t); }
+  if (w !== 'storm' && !state.sleeping && mode === 'free' && CURTAINS[state.room] && state.curtains[state.room] && t > (weatherFrame.reopenAt || 0)) { weatherFrame.reopenAt = t + 20; startActivity('curtains', true, 'open'); }
   leafFall.visible = out && w === 'windy';
   if (leafFall.visible) leafFall.children.forEach(m => { m.position.x += m.userData.sp * dt; m.position.y += Math.sin(t * 3 + m.userData.sp) * dt * 0.6; m.rotation.x += dt * 4; m.rotation.y += dt * 3; if (m.position.x > 18) { m.position.x = -16; m.position.y = rand(0.3, 6); } });
   const fogOn = out && (w === 'fog' || rainy);
@@ -7454,7 +7457,7 @@ function weatherFrame(dt, t) {
     if (accMeshes.umbrella.visible && (mode === 'free' || mode === 'activity' && act && act.phase === 'walk')) { arms[1].pivot.rotation.x = -0.55; arms[1].pivot.rotation.z = -0.05; }
   }
   // windows
-  wxPanes.forEach(P => { const ok = P.ok() && !out; P.rain.visible = ok && rainy; P.snow.visible = ok && snowy; P.mist.visible = ok && w === 'fog'; P.flash.visible = ok && w === 'storm'; });
+  wxPanes.forEach((P, pi) => { const ok = P.ok() && !out && !(typeof state.curtains === 'object' && ((pi === 0 && state.curtains.bedroom) || (pi === 1 && state.curtains.living))); P.rain.visible = ok && rainy; P.snow.visible = ok && snowy; P.mist.visible = ok && w === 'fog'; P.flash.visible = ok && w === 'storm'; });
   wxRainTex.offset.y = (wxRainTex.offset.y + dt * (w === 'storm' ? 2.2 : 1.5)) % 1; wxRainTex.offset.x = w === 'storm' ? (wxRainTex.offset.x + dt * 0.2) % 1 : 0;
   wxSnowTex.offset.y = (wxSnowTex.offset.y + dt * 0.18) % 1; wxSnowTex.offset.x = Math.sin(t * 0.6) * 0.05;
   // rain sound: louder outside
@@ -7615,6 +7618,80 @@ function questSupplies(D) {
     if (q.id === 'dust') for (let k = 0; k < 12 && totalDust() < left; k++) { const r = pick(HOUSE_ROOMS.filter(x => x !== state.room && state.dust[x].length < 3)); if (!r) break; const p = freeSpotIn(r); state.dust[r].push([+p.x.toFixed(2), +p.z.toFixed(2)]); }
   });
 }
+// ---------- curtains he can close when the storm scares him ----------
+state.curtains ||= { bedroom: false, living: false };
+const CURTAINS = {
+  bedroom: { panels: win.children.filter(c => c.material === curtainMat), open: [-1.4, 1.4], shut: [-0.58, 0.58], wide: 2.75, spot: () => v3(-2.3, 0, -4.85), look: () => v3(-1.3, 1, -6) },
+  living: { panels: rectWins.children[0].children.filter(c => c.material === curtainMat), open: [-1.15, 1.15], shut: [-0.42, 0.42], wide: 2.3, spot: () => v3(0.5, 0, -4.2), look: () => v3(0.5, 1, -6) },
+};
+let curK = { bedroom: state.curtains.bedroom ? 1 : 0, living: state.curtains.living ? 1 : 0 };
+function curtainsFrame(dt) {
+  for (const r in CURTAINS) {
+    const C = CURTAINS[r], goal = state.curtains[r] ? 1 : 0;
+    curK[r] += (goal - curK[r]) * Math.min(1, dt * 4);
+    const k = curK[r];
+    C.panels.forEach((p, i) => { p.position.x = C.open[i] + (C.shut[i] - C.open[i]) * k; p.scale.x = 1 + (C.wide - 1) * k; });
+  }
+}
+function swish() { noise(0.5, 0.12, 0, 'bandpass', 2400, 900, 0.8); }
+Object.assign(ACTIVITIES, {
+  curtains: { // walks to the window and pulls the curtains closed (or open again)
+    ok: () => !!CURTAINS[state.room], say: null, noAuto: true,
+    spot: () => CURTAINS[state.room].spot(), look: () => CURTAINS[state.room].look(), dur: [1.6, 1.6],
+    begin() {
+      const shut = act.arg === 'open' ? false : act.arg === 'close' ? true : !state.curtains[state.room];
+      act.shut = shut; act.flipped = false;
+      say(shut ? pick(['curtains closed… no more lightning!', 'there, I can\'t see the storm now', 'go away, storm!']) : pick(['let\'s let the light in', 'good morning, window!', 'curtains open!']), 2);
+    },
+    update(dt, t) {
+      arms.forEach(a => { a.pivot.rotation.x = -2.6 + Math.sin(t * 6) * 0.1; a.pivot.rotation.z = 0.2 * a.s; });
+      if (!act.flipped && t > act.t0 + 0.4) { act.flipped = true; state.curtains[state.room] = act.shut; swish(); save(); }
+    },
+    end() {
+      if (act.arg === 'close' && act.next === 'fort' && DECOR.pillowfort.g.visible) setTimeout(goToFort, 500);
+    },
+  },
+});
+function goToFort() {
+  if (mode !== 'free' || state.sleeping) return;
+  say(pick(['I\'m going to my fort!', 'fort! fort!', 'Crabby, wait for me!']), 1.8);
+  setTimeout(() => { if (mode !== 'free') return; if (state.room === 'bedroom') startActivity('pillowfort', true, 'storm'); else goToRoom('bedroom', () => startActivity('pillowfort', true, 'storm')); }, 800);
+}
+// after a thunder scare: close the curtains first (if this room has them), then the fort
+function afterThunder() {
+  if (mode !== 'free' || state.sleeping) return;
+  if (CURTAINS[state.room] && !state.curtains[state.room]) { if (startActivity('curtains', true, 'close')) { act.next = 'fort'; return; } }
+  if (DECOR.pillowfort.g.visible) goToFort();
+}
+// clicking a window opens or closes its curtains
+function curtainClick(ray) {
+  if (!CURTAINS[state.room] || mode !== 'free' && mode !== 'activity') return false;
+  const W = state.room === 'bedroom' ? win : rectWins;
+  if (!ray.intersectObject(W, true).length) return false;
+  startActivity('curtains', true); return true;
+}
+
+// ---------- on stormy nights he takes Crabby to bed ----------
+const bedPlush = new THREE.Group(); bedPlush.position.set(0, 1.28, 0.78); bedPlush.visible = false; bodyPivot.add(bedPlush);
+{ const o = M(0xf08a4b); const b = mesh(new THREE.SphereGeometry(0.22, 14, 10), o, { line: 1.06 }); b.scale.set(1.3, 0.85, 1); bedPlush.add(b);
+  [-1, 1].forEach(s => { bedPlush.add(mesh(new THREE.SphereGeometry(0.1, 10, 8), o, { x: 0.32 * s, y: 0.08, z: 0.05, line: 1.08 })); bedPlush.add(mesh(new THREE.SphereGeometry(0.04, 8, 6), M(0x3a2622), { x: 0.09 * s, y: 0.1, z: 0.19 })); }); }
+bedPlush.rotation.x = -0.4;
+const plainGoToSleep = goToSleep;
+goToSleep = function () {
+  plainGoToSleep();
+  const storm = typeof wxNow === 'function' && wxNow() === 'storm';
+  bedPlush.visible = storm;
+  if (storm) setTimeout(() => say(state.decor.bed === 'crib' ? 'Crabby sleeps with me tonight…' : pick(['can Crabby sleep with me tonight?', 'me and Crabby, safe and sound']), 2.6), 1800);
+};
+const plainWakeUpW = wakeUp;
+wakeUp = function () { bedPlush.visible = false; plainWakeUpW(); };
+function bedPlushFrame(t) {
+  if (!bedPlush.visible) return;
+  if (!state.sleeping) { bedPlush.visible = false; return; }
+  arms.forEach(a => { a.pivot.rotation.x = -1.25; a.pivot.rotation.z = -0.55 * a.s; });
+  bedPlush.rotation.z = Math.sin(t * 0.8) * 0.05;
+}
+
 window.MC = { DECOR, navPath, walkHere: (x, z) => { stopActivity(); mode = 'free'; target = v3(x, 0, z); waitUntil = 0; }, wxNow, weatherOf, seasonOf, Box3: THREE.Box3, leaveForSanta, openSantaNote, winterApply, winter: on => { state.forceWinter = on; applyDecor(); }, W: () => state.winter, collectOrnament, startBath, startChore, startVacuum, spawnDust, refreshChoreVisuals, addDirt, homeState: () => ({ bathS, chore, vac, scrub }), endBath, checkCollectionReward, DECOR, enterPhoto, exitPhoto, takePhoto, startPreview, endPreview, openNews, iconFor, arms, legs, bodyPivot, renderer, gainXP, sendToTimeout, startCooking, openCookbook, openStorage, RECIPES, getCook: () => cook, cookHit, goToRoom, scene, room, living, house, resetPose, head, thumbMode: () => { mode = 'traveling'; target = null; }, openShells, feedFish, travel, setRoom, setTV, goThroughDoor, startActivity, getAct: () => act, hurt, startCare, getMode: () => mode, startGame, endGame, getGame: () => game, claude, camera, controls, state, applyOutfit, applyDecor, goToSleep, wakeUp, startWork, startHolding, giveFood, FOOD, heldPoint, freeze: () => { mode = 'work'; workEnd = 1e9; }, openStore, npcs, greetNPC, refreshLeftovers, eatMeal, foodModel, questEvent, openDaily, dailyState, say, setTempExpr, CAFE, hold: s => { mode = 'free'; target = null; waitUntil = clock.elapsedTime + s; }, crash, leaveHome, trust, forgive, refreshGuide };
 </script>
 </body>
