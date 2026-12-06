@@ -5383,6 +5383,7 @@ function dailyState() {
     const have = D.quests.map(q => q.id), more = Object.keys(QUESTS).filter(k => !have.includes(k) && (!QUESTS[k].can || QUESTS[k].can())).sort(() => Math.random() - 0.5).slice(0, 5 - D.quests.length);
     more.forEach(id => D.quests.push({ id, need: pick(QUESTS[id].n), have: 0, claimed: false })); D.bonus = false;
   }
+  if (homeReady && typeof questSupplies === 'function') questSupplies(D);
   return D;
 }
 function canClaimLogin() { return dailyState().last !== dayKey(); }
@@ -6183,9 +6184,9 @@ function scrubAt(e) {
     tone('sine', rand(500, 800), rand(900, 1300), 0.05, 0.04);
     const left = grimeLeft(S.grime) / S.n0; $('scFill').style.width = Math.round((1 - left) * 100) + '%';
     if (left < 0.06) {
-      S.i++; sfx.perfect(); popAt(claude.position.clone().add(v3(0, 2.6, 0)), '✨');
+      if (S.swap) return; S.i++; sfx.perfect(); popAt(claude.position.clone().add(v3(0, 2.6, 0)), '✨');
       if (S.i >= S.total) { closeScrub(S.i); return; }
-      setTimeout(nextScrubItem, 250);
+      S.swap = true; setTimeout(() => { if (scrub === S) { S.swap = false; nextScrubItem(); } }, 250);
     }
   }
 }
@@ -7557,6 +7558,15 @@ function npcWaypoint(n) {
 }
 var navReady = true;
 
+// if today's quests ask for plates to wash or dust bunnies to vacuum, make sure there are enough of them
+function questSupplies(D) {
+  D.quests.forEach(q => {
+    if (q.claimed || q.have >= q.need) return;
+    const left = q.need - q.have;
+    if (q.id === 'dishes' && state.dishes < left) { state.dishes = Math.min(6, left); refreshChoreVisuals(); }
+    if (q.id === 'dust') for (let k = 0; k < 12 && totalDust() < left; k++) { const r = pick(HOUSE_ROOMS.filter(x => x !== state.room && state.dust[x].length < 3)); if (!r) break; const p = freeSpotIn(r); state.dust[r].push([+p.x.toFixed(2), +p.z.toFixed(2)]); }
+  });
+}
 window.MC = { navPath, walkHere: (x, z) => { stopActivity(); mode = 'free'; target = v3(x, 0, z); waitUntil = 0; }, wxNow, weatherOf, seasonOf, Box3: THREE.Box3, leaveForSanta, openSantaNote, winterApply, winter: on => { state.forceWinter = on; applyDecor(); }, W: () => state.winter, collectOrnament, startBath, startChore, startVacuum, spawnDust, refreshChoreVisuals, addDirt, homeState: () => ({ bathS, chore, vac, scrub }), endBath, checkCollectionReward, DECOR, enterPhoto, exitPhoto, takePhoto, startPreview, endPreview, openNews, iconFor, arms, legs, bodyPivot, renderer, gainXP, sendToTimeout, startCooking, openCookbook, openStorage, RECIPES, getCook: () => cook, cookHit, goToRoom, scene, room, living, house, resetPose, head, thumbMode: () => { mode = 'traveling'; target = null; }, openShells, feedFish, travel, setRoom, setTV, goThroughDoor, startActivity, getAct: () => act, hurt, startCare, getMode: () => mode, startGame, endGame, getGame: () => game, claude, camera, controls, state, applyOutfit, applyDecor, goToSleep, wakeUp, startWork, startHolding, giveFood, FOOD, heldPoint, freeze: () => { mode = 'work'; workEnd = 1e9; }, openStore, npcs, greetNPC, refreshLeftovers, eatMeal, foodModel, questEvent, openDaily, dailyState, say, setTempExpr, CAFE, hold: s => { mode = 'free'; target = null; waitUntil = clock.elapsedTime + s; }, crash, leaveHome, trust, forgive, refreshGuide };
 </script>
 </body>
