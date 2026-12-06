@@ -7487,9 +7487,7 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 .pHemi button { padding: 4px 10px !important; font-size: 12px !important; }
 </style>`);
 $('coins').insertAdjacentHTML('beforebegin', `<div id="wxChip" class="box" title="Today's weather"></div>`);
-// double-click the chip to preview other weather (just for this session, it isn't saved)
 var wxPeek = null;
-$('wxChip').ondblclick = () => { const ks = Object.keys(WX), i = ks.indexOf(wxNow()); wxPeek = ks[(i + 1) % ks.length]; toast(`${WX[wxPeek].e} Previewing: ${WX[wxPeek].name}<small>reload to go back to today's real weather</small>`, 2200); };
 function refreshWxChip() { const w = WX[wxNow()]; $('wxChip').textContent = `${w.e} ${w.name}`; }
 $('wxChip').onclick = () => {
   const tm = new Date(); tm.setDate(tm.getDate() + 1);
@@ -7679,9 +7677,7 @@ bedPlush.rotation.x = -0.4;
 const plainGoToSleep = goToSleep;
 goToSleep = function () {
   plainGoToSleep();
-  const storm = typeof wxNow === 'function' && wxNow() === 'storm';
-  bedPlush.visible = storm;
-  if (storm) setTimeout(() => say(state.decor.bed === 'crib' ? 'Crabby sleeps with me tonight…' : pick(['can Crabby sleep with me tonight?', 'me and Crabby, safe and sound']), 2.6), 1800);
+  if (typeof wxNow === 'function' && wxNow() === 'storm') setTimeout(() => say(state.decor.bed === 'crib' ? 'Crabby sleeps with me tonight…' : pick(['can Crabby sleep with me tonight?', 'me and my buddy, safe and sound']), 2.6), 1800);
 };
 const plainWakeUpW = wakeUp;
 wakeUp = function () { bedPlush.visible = false; plainWakeUpW(); };
@@ -7692,6 +7688,53 @@ function bedPlushFrame(t) {
   bedPlush.rotation.z = Math.sin(t * 0.8) * 0.05;
 }
 
+// ---------- bedtime buddy: pick a plushie he sleeps with ----------
+const CRABBY = { name: 'Crabby', obj: DECOR.pillowfort.g.userData.crab, ok: () => DECOR.pillowfort.g.visible, hug: { s: 1 } };
+function buddyList() { const seen = new Set(); return [CRABBY, ...PLUSHES].filter(p => p.ok() && !seen.has(p.name) && seen.add(p.name)); }
+const buddyImg = {};
+function buddyIcon(p) { if (buddyImg[p.name]) return buddyImg[p.name]; const o = p.obj.clone(true); o.visible = true; o.position.set(0, 0, 0); o.rotation.set(0, 0, 0); o.scale.setScalar(1); return buddyImg[p.name] = iconFrom(o); }
+let buddyHidden = null;
+function tuckBuddy() { // put the chosen plushie (or Crabby on stormy nights) in his arms in bed
+  bedPlush.children.slice().forEach(c => bedPlush.remove(c));
+  const list = buddyList(), storm = typeof wxNow === 'function' && wxNow() === 'storm';
+  let p = state.bedBuddy && list.find(x => x.name === state.bedBuddy);
+  if (!p && storm) p = CRABBY.ok() ? CRABBY : null;
+  if (!p && storm) { bedPlush.add(CRAB_SPARE); bedPlush.visible = true; return 'Crabby'; } // he always has a little crab for storms
+  if (!p) { bedPlush.visible = false; return null; }
+  const o = p.obj.clone(true); o.visible = true; o.position.set(0, -0.15, 0); o.rotation.set(0, 0, 0); o.scale.setScalar(p.name === 'Crabby' ? 1.1 : 0.75); bedPlush.add(o);
+  p.obj.visible = false; buddyHidden = p.obj; bedPlush.visible = true; return p.name;
+}
+const CRAB_SPARE = bedPlush.children[0] ? (() => { const g = new THREE.Group(); bedPlush.children.slice().forEach(c => g.add(c)); return g; })() : new THREE.Group();
+goToSleep = (old => function () {
+  old(); const n = tuckBuddy();
+  if (n && !(typeof wxNow === 'function' && wxNow() === 'storm')) setTimeout(() => say(pick([`night night, ${n}`, `me and ${n}, all cozy`, `${n} is sleepy too`]), 2.4), 1800);
+})(plainGoToSleep);
+wakeUp = (old => function () { if (buddyHidden) { buddyHidden.visible = true; buddyHidden = null; } old(); })(wakeUp);
+bindWardrobeExtras = (old => function (wf) {
+  old(wf);
+  if (wf) return;
+  const list = buddyList();
+  const html = `<div class="section">🧸 Bedtime buddy <span style="font-weight:500;font-size:12px;opacity:.7">a plushie he sleeps hugging</span></div><div class="grid">` +
+    (list.length ? list.map(p => `<div class="card ${state.bedBuddy === p.name ? 'on' : ''}"><img src="${buddyIcon(p)}" alt=""><div class="name">${p.name}</div><button data-buddy="${p.name}">${state.bedBuddy === p.name ? '🌙 Sleeps with him' : 'Sleep with this'}</button></div>`).join('') +
+      `<div class="card ${!state.bedBuddy ? 'on' : ''}"><div class="big">🛏️</div><div class="name">No buddy</div><button data-buddy="">${!state.bedBuddy ? 'Chosen' : 'Sleep alone'}</button></div>`
+      : `<div class="card off" style="grid-column:1/-1"><div class="name">No plushies yet</div><div class="desc">Plushies come with some decorations, like the Plushies set, the Toy box and the Blanket fort (Crabby!).</div></div>`) + `</div>`;
+  $('panel').insertAdjacentHTML('beforeend', html);
+  $('panel').querySelectorAll('[data-buddy]').forEach(b => b.onclick = () => {
+    state.bedBuddy = b.dataset.buddy || null; save(); sfx.click();
+    if (state.bedBuddy) say(pick([`${state.bedBuddy} is my sleepy buddy!`, `I'll hug ${state.bedBuddy} tonight`]), 2);
+    if (state.sleeping) { if (buddyHidden) { buddyHidden.visible = true; buddyHidden = null; } tuckBuddy(); }
+    $('b-wardrobe').onclick();
+  });
+})(bindWardrobeExtras);
+
+CHANGELOG.unshift({ v: '1.6', title: 'Weather & Seasons ☔', items: [
+  ['🌦️', 'Weather every day', 'Sun, rain, thunderstorms, wind, fog and snow, picked by the season. Check the chip by your coins for tomorrow\'s forecast.'],
+  ['☔', 'Rain gear', 'A raincoat with boots, a rain hat and an umbrella. On rainy days he needs one to go out, and the townspeople bring theirs too.'],
+  ['⛺', 'A new blanket fort', 'A starry tent with fairy lights and plushies. When thunder scares him, he closes the curtains and hides in it with Crabby.'],
+  ['🧸', 'Bedtime buddy', 'Pick a plushie in the Wardrobe and he\'ll sleep hugging it.'],
+  ['🚶', 'Smarter walking', 'He walks around furniture now, and so do the townspeople.'],
+  ['🌎', 'Your seasons', 'Northern or southern hemisphere? Set it in the pause menu.'],
+] });
 window.MC = { DECOR, navPath, walkHere: (x, z) => { stopActivity(); mode = 'free'; target = v3(x, 0, z); waitUntil = 0; }, wxNow, weatherOf, seasonOf, Box3: THREE.Box3, leaveForSanta, openSantaNote, winterApply, winter: on => { state.forceWinter = on; applyDecor(); }, W: () => state.winter, collectOrnament, startBath, startChore, startVacuum, spawnDust, refreshChoreVisuals, addDirt, homeState: () => ({ bathS, chore, vac, scrub }), endBath, checkCollectionReward, DECOR, enterPhoto, exitPhoto, takePhoto, startPreview, endPreview, openNews, iconFor, arms, legs, bodyPivot, renderer, gainXP, sendToTimeout, startCooking, openCookbook, openStorage, RECIPES, getCook: () => cook, cookHit, goToRoom, scene, room, living, house, resetPose, head, thumbMode: () => { mode = 'traveling'; target = null; }, openShells, feedFish, travel, setRoom, setTV, goThroughDoor, startActivity, getAct: () => act, hurt, startCare, getMode: () => mode, startGame, endGame, getGame: () => game, claude, camera, controls, state, applyOutfit, applyDecor, goToSleep, wakeUp, startWork, startHolding, giveFood, FOOD, heldPoint, freeze: () => { mode = 'work'; workEnd = 1e9; }, openStore, npcs, greetNPC, refreshLeftovers, eatMeal, foodModel, questEvent, openDaily, dailyState, say, setTempExpr, CAFE, hold: s => { mode = 'free'; target = null; waitUntil = clock.elapsedTime + s; }, crash, leaveHome, trust, forgive, refreshGuide };
 </script>
 </body>
