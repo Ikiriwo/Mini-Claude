@@ -4124,7 +4124,7 @@ let afterTravel = null;
 const FRONT_ARR = { x: -3.3, z: -5.0, yaw: 0, toX: -3.3, toZ: -3.9 }, HOME_ARR = { x: -5.85, z: 1.2, yaw: Math.PI / 2, toX: -4.4, toZ: 1.4 };
 const leftArr = z => ({ x: -4.9, z, yaw: Math.PI / 2, toX: -3.4, toZ: z + (z > 2 ? -0.4 : 0.4) });
 function travel(dest, after, arrive = DOOR_Z) {
-  if (dest === 'outside' && homeReady && (winterBlock() || weatherBlock())) return;
+  if (dest === 'outside' && homeReady && (winterBlock() || weatherBlock())) { if (mode === 'toDoor') { mode = 'free'; target = null; waitUntil = clock.elapsedTime + 3; } return; } // stop at the door, don't retry every frame
   const A = typeof arrive === 'number' ? leftArr(arrive) : arrive;
   if (mode === 'traveling') return;
   stopActivity(); if (held) dropHeld(true);
