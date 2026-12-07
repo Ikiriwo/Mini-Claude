@@ -7935,6 +7935,352 @@ CHANGELOG.unshift({ v: '1.6.2', title: 'Sniffles & soup 🍲', items: [
 ] });
 var coldReady = true;
 
+// ---------- weather & seasons (part 3): the town changes with the seasons ----------
+// puddles on rainy days, leaf piles in autumn, flowers and butterflies in spring, an ice cream cart and a sprinkler in summer.
+// state.forceSeason is only for testing, there's no button for it.
+seasonOf = (old => function (d) { return state.forceSeason || old(d); })(seasonOf);
+state.wxFx ??= true; // weather effects (rain, falling snow, window streaks, lightning), can be turned off in the pause menu
+const SZ_SPOTS = [[-3.6, 1.6], [5.3, -0.5], [0.2, 5.7]]; // open bits of the plaza, away from benches and lamps
+const szTown = () => state.room === 'outside' && themeOf('living') !== 'space';
+const szSeason = () => isWinter() ? 'winter' : seasonOf();
+
+// puddles: a flat pool with rain rings
+const puddles = SZ_SPOTS.map(([x, z], i) => {
+  const g = new THREE.Group(); g.position.set(x, 0.015, z); g.rotation.y = i * 1.3; g.visible = false; town.add(g);
+  const pool = mesh(new THREE.CircleGeometry(0.85, 28), new THREE.MeshBasicMaterial({ color: 0x8eaecb, transparent: true, opacity: 0.78 }), { shadow: false });
+  pool.rotation.x = -Math.PI / 2; pool.scale.set(1.25, 0.8, 1); g.add(pool);
+  const shine = mesh(new THREE.CircleGeometry(0.3, 16), new THREE.MeshBasicMaterial({ color: 0xdcebf7, transparent: true, opacity: 0.6 }), { x: -0.35, y: 0.003, z: -0.15, shadow: false });
+  shine.rotation.x = -Math.PI / 2; shine.scale.set(1.6, 0.5, 1); g.add(shine);
+  g.userData.rings = [0, 1, 2].map(k => {
+    const r = mesh(new THREE.RingGeometry(0.1, 0.13, 20), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0 }), { y: 0.006, shadow: false });
+    r.rotation.x = -Math.PI / 2; r.userData.t = k * 0.45; g.add(r); return r;
+  });
+  return g;
+});
+
+// leaf piles for autumn
+const LEAF_COLS = [0xe8a34a, 0xd96a3a, 0xf2c14e, 0xc4552f, 0xb5763a];
+const leafPiles = SZ_SPOTS.slice(0, 2).map(([x, z]) => {
+  const g = new THREE.Group(); g.position.set(x, 0, z); g.visible = false; town.add(g);
+  const mound = mesh(new THREE.SphereGeometry(0.75, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2), M(0xd98a3e), { line: 1.03 }); mound.scale.set(1.2, 0.55, 1); g.add(mound);
+  for (let i = 0; i < 26; i++) {
+    const a = rand(0, Math.PI * 2), r = rand(0, 0.85), l = mesh(new THREE.PlaneGeometry(0.2, 0.13), new THREE.MeshBasicMaterial({ color: pick(LEAF_COLS), side: THREE.DoubleSide }), { x: Math.cos(a) * r * 1.15, y: 0.42 * (1 - r / 0.95) + rand(0, 0.06), z: Math.sin(a) * r, shadow: false });
+    l.rotation.set(rand(-1.4, -0.8), rand(0, 3), rand(0, 3)); g.add(l);
+  }
+  g.userData.mound = mound; return g;
+});
+const leafBurst = new THREE.Group(); town.add(leafBurst);
+function burstLeaves(p) {
+  for (let i = 0; i < 18; i++) {
+    const l = mesh(new THREE.PlaneGeometry(0.18, 0.12), new THREE.MeshBasicMaterial({ color: pick(LEAF_COLS), side: THREE.DoubleSide }), { x: p.x, y: 0.4, z: p.z, shadow: false });
+    l.userData.v = v3(rand(-2, 2), rand(2.5, 4.5), rand(-2, 2)); l.userData.life = rand(1.4, 2.2); leafBurst.add(l);
+  }
+}
+
+// spring: flower beds and butterflies
+const FLOWER_COLS = [0xf7a8c8, 0xfff3a6, 0xb9a3ec, 0xff8a8a, 0xffffff];
+const flowerBeds = SZ_SPOTS.map(([x, z], i) => {
+  const g = new THREE.Group(); g.position.set(x, 0, z); g.visible = false; town.add(g);
+  const soil = mesh(new THREE.CylinderGeometry(0.75, 0.8, 0.12, 20), M(0x7a5a3a), { y: 0.06, line: 1.03 }); soil.scale.z = 0.7; g.add(soil);
+  for (let k = 0; k < 9; k++) {
+    const a = k / 9 * Math.PI * 2 + i, r = k % 3 === 0 ? 0.12 : 0.48, fx = Math.cos(a) * r, fz = Math.sin(a) * r * 0.7, h = rand(0.25, 0.42);
+    g.add(mesh(new THREE.CylinderGeometry(0.015, 0.015, h, 5), M(0x6fae5a), { x: fx, y: 0.12 + h / 2, z: fz }));
+    const head = new THREE.Group(); head.position.set(fx, 0.14 + h, fz); g.add(head); const col = M(pick(FLOWER_COLS));
+    for (let p = 0; p < 5; p++) { const a2 = p / 5 * Math.PI * 2; head.add(mesh(new THREE.SphereGeometry(0.055, 8, 6), col, { x: Math.cos(a2) * 0.06, z: Math.sin(a2) * 0.06, line: 1.12 })); }
+    head.add(mesh(new THREE.SphereGeometry(0.04, 8, 6), M(0xf2c14e), { y: 0.02 }));
+  }
+  return g;
+});
+const butterflies = [0, 1, 2].map(i => {
+  const g = new THREE.Group(); g.visible = false; town.add(g); const col = new THREE.MeshBasicMaterial({ color: [0xf7a8c8, 0xfff3a6, 0x9fd3f5][i], side: THREE.DoubleSide });
+  const wings = [-1, 1].map(s => { const w = new THREE.Group(); g.add(w); const m = mesh(new THREE.CircleGeometry(0.12, 10), col, { x: 0.11 * s, shadow: false }); m.scale.set(1, 1.3, 1); w.add(m); return w; });
+  g.add(mesh(new THREE.CapsuleGeometry(0.02, 0.12, 3, 6), M(0x3a2320), { shadow: false }).rotateX(Math.PI / 2));
+  g.userData = { wings, c: SZ_SPOTS[i], ph: i * 2.1 }; return g;
+});
+// trees: pink blossoms in spring, orange leaves in autumn
+const szFoliage = [], szBlossoms = new THREE.Group(); town.add(szBlossoms); szBlossoms.visible = false;
+town.traverse(o => { if (o.isMesh && o.material && o.material.color && o.material.color.getHex() === 0x6fae5a && o.geometry.type === 'SphereGeometry') szFoliage.push(o); });
+szFoliage.forEach(f => { const p = f.getWorldPosition(new THREE.Vector3()); town.worldToLocal(p); const r = f.geometry.parameters.radius; for (let i = 0; i < 6; i++) { const a = rand(0, 6.3), b = rand(-0.4, 1.2); szBlossoms.add(mesh(new THREE.SphereGeometry(0.09, 8, 6), M(pick([0xf7b6d2, 0xffd6e8, 0xffffff])), { x: p.x + Math.cos(a) * Math.cos(b) * r, y: p.y + Math.sin(b) * r, z: p.z + Math.sin(a) * Math.cos(b) * r, shadow: false })); } });
+let szTreeSeason = null;
+function szTrees(s) {
+  if (s === szTreeSeason) return; szTreeSeason = s;
+  szFoliage.forEach((f, i) => f.material.color.set(s === 'autumn' ? [0xe8a34a, 0xd96a3a, 0xf2c14e][i % 3] : 0x6fae5a));
+  szBlossoms.visible = s === 'spring';
+}
+
+// summer: an ice cream cart and a sprinkler
+const iceCart = new THREE.Group(); iceCart.position.set(-4.9, 0, -1.4); iceCart.rotation.y = 0.9; iceCart.visible = false; town.add(iceCart);
+{
+  iceCart.add(mesh(new RoundedBoxGeometry(1.5, 0.8, 0.8, 2, 0.08), M(0xfff6ea), { y: 0.75, line: 1.03 }));
+  iceCart.add(mesh(new THREE.BoxGeometry(1.52, 0.16, 0.82), M(0xf7a8c8), { y: 0.95 }));
+  [-0.55, 0.55].forEach(x => { const w = mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.1, 16), M(0x3a3f4c), { x, y: 0.22, z: 0.42, line: 1.05 }); w.rotation.x = Math.PI / 2; iceCart.add(w); });
+  iceCart.add(mesh(new THREE.CylinderGeometry(0.03, 0.03, 1.5, 6), M(0x8a5a3a), { x: 0.5, y: 1.9 }));
+  const umbTex2 = canvasTex(256, 64, (c, w, h) => { for (let i = 0; i < 8; i++) { c.fillStyle = i % 2 ? '#fff6ea' : '#9fd3f5'; c.fillRect(i * w / 8, 0, w / 8 + 1, h); } });
+  iceCart.add(mesh(new THREE.ConeGeometry(1.1, 0.45, 8, 1, true), new THREE.MeshToonMaterial({ map: umbTex2, gradientMap: gradMap, side: THREE.DoubleSide }), { x: 0.5, y: 2.75, line: 1.03 }));
+  [[-0.4, 0xf7a8c8], [-0.1, 0xfff3a6], [0.2, 0x8b5a3c]].forEach(([x, c]) => iceCart.add(mesh(new THREE.SphereGeometry(0.13, 12, 8), M(c), { x, y: 1.17, z: 0.1, line: 1.08 })));
+  const sign = canvasTex(256, 64, (c, w, h) => { c.fillStyle = '#f7a8c8'; c.fillRect(0, 0, w, h); c.fillStyle = '#fff'; c.font = 'bold 34px Fredoka, sans-serif'; c.textAlign = 'center'; c.fillText('ICE CREAM', w / 2, 44); });
+  iceCart.add(mesh(new THREE.PlaneGeometry(1.2, 0.3), new THREE.MeshBasicMaterial({ map: sign }), { y: 0.72, z: 0.41, shadow: false }));
+}
+const sprinkler = new THREE.Group(); sprinkler.position.set(3.4, 0, 6.2); sprinkler.visible = false; town.add(sprinkler);
+{
+  sprinkler.add(mesh(new THREE.CylinderGeometry(0.12, 0.16, 0.2, 12), M(0x9fe08a), { y: 0.1, line: 1.06 }));
+  const head2 = new THREE.Group(); head2.position.y = 0.24; sprinkler.add(head2); sprinkler.userData.head = head2;
+  head2.add(mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.5, 6), M(0xf2c14e)).rotateZ(Math.PI / 2));
+  const drops = []; for (let i = 0; i < 64; i++) { const d = mesh(new THREE.SphereGeometry(0.055, 6, 4), new THREE.MeshBasicMaterial({ color: 0xbfe6ff }), { shadow: false }); d.userData.t = i / 64; sprinkler.add(d); drops.push(d); }
+  sprinkler.userData.drops = drops;
+}
+// he walks to the cart and buys one himself (6 coins)
+const coneProp = new THREE.Group(); coneProp.visible = false; claude.add(coneProp); coneProp.position.set(0.35, 1.25, 0.75);
+{ const c = mesh(new THREE.ConeGeometry(0.11, 0.32, 10), M(0xe0b070), { y: -0.16, line: 1.08 }); c.rotation.x = Math.PI; coneProp.add(c); coneProp.userData.scoop = mesh(new THREE.SphereGeometry(0.13, 12, 8), M(0xf7a8c8), { y: 0.04, line: 1.08 }); coneProp.add(coneProp.userData.scoop); }
+
+// what he does with them
+const szHop = (t, k = 7) => { claude.position.y = Math.abs(Math.sin(t * k)) * 0.32; };
+Object.assign(ACTIVITIES, {
+  splash: {
+    ok: () => szTown() && wxRainy(wxNow()), say: null,
+    spot: () => { const p = puddles[act.arg ?? puddles.reduce((b, pd, i) => pd.position.distanceTo(claude.position) < puddles[b].position.distanceTo(claude.position) ? i : b, 0)].position; act.pd = p; return v3(p.x, 0, p.z); },
+    look: () => v3(camera.position.x, 0, camera.position.z), dur: [3, 3.4],
+    begin() { say(pick(['puddle!!', 'splish splash!', 'jump jump jump!']), 1.8); setTempExpr('happy', 3); act.n = 0; act.nextFx = clock.elapsedTime; },
+    update(dt, t) {
+      szHop(t); arms.forEach(a => { a.pivot.rotation.x = -2.4; a.pivot.rotation.z = 0.4 * a.s; });
+      if (t > act.nextFx) { act.nextFx = t + Math.PI / 7; act.n++; popAt(claude.position.clone().add(v3(rand(-0.5, 0.5), 0.3, 0.4)), '💦'); noise(0.22, 0.18, 0, 'bandpass', 1800, 700, 0.8); }
+    },
+    end() {
+      claude.position.y = 0; state.fun = clamp(state.fun + 7, 0, statMax()); questEvent('splash', 1);
+      if (dressedFor('rain')) say(pick(['my boots kept me dry!', 'raincoat power!']), 2); else { addDirt(6); say(pick(['oops, I\'m all muddy', 'worth it!']), 2); }
+    },
+  },
+  leafpile: {
+    ok: () => szTown() && szSeason() === 'autumn' && !wxRainy(wxNow()), say: null,
+    spot: () => { const p = leafPiles[act.arg ?? (Math.random() < 0.5 ? 0 : 1)].position; act.pile = p; return v3(p.x + 0.9, 0, p.z + 0.5); },
+    look: () => act.pile.clone(), dur: [3.2, 3.6],
+    begin() { say(pick(['leaf pile!!', 'here I gooo!', 'crunchy leaves!']), 1.8); setTempExpr('happy', 3); act.jumped = false; },
+    update(dt, t) {
+      const k = (t - act.t0) / 1.2, P = act.pile;
+      if (k < 1) { claude.position.x += (P.x - claude.position.x) * dt * 3; claude.position.z += (P.z - claude.position.z) * dt * 3; claude.position.y = Math.sin(k * Math.PI) * 1.1; arms.forEach(a => { a.pivot.rotation.x = -2.9; a.pivot.rotation.z = 0.5 * a.s; }); }
+      else { if (!act.jumped) { act.jumped = true; burstLeaves(P); noise(0.4, 0.25, 0, 'highpass', 2500, 1200); popAt(P.clone().add(v3(0, 1.2, 0)), '🍂'); } claude.position.y = 0; bodyPivot.position.y = -0.35; setTempExpr('happy', 0.3); }
+    },
+    end() { claude.position.y = 0; bodyPivot.position.y = 0; state.fun = clamp(state.fun + 8, 0, statMax()); addDirt(3); questEvent('leafpile', 1); say(pick(['again! again!', 'I have leaves everywhere', 'best day ever']), 2); },
+  },
+  flowers: {
+    ok: () => szTown() && szSeason() === 'spring', say: null,
+    spot: () => { const p = flowerBeds[act.arg ?? Math.floor(rand(0, 3))].position; act.bed = p; return v3(p.x, 0, p.z + 1.05); },
+    look: () => act.bed.clone(), dur: [3, 3.4],
+    begin() { say(pick(['they smell so nice', 'hi flowers!', 'spring is here!']), 2); act.nextFx = clock.elapsedTime + 0.5; },
+    update(dt, t) { head.rotation.x = 0.35; bodyPivot.rotation.x = 0.15; setTempExpr('happy', 0.3); if (t > act.nextFx) { act.nextFx = t + 0.8; popAt(act.bed.clone().add(v3(rand(-0.4, 0.4), 0.8, 0)), pick(['🌸', '💗', '🌼'])); } },
+    end() { head.rotation.x = 0; bodyPivot.rotation.x = 0; state.fun = clamp(state.fun + 4, 0, statMax()); questEvent('flowers', 1); },
+  },
+  sprinkler: {
+    ok: () => szTown() && szSeason() === 'summer' && !wxRainy(wxNow()) && wxNow() !== 'snow', say: null,
+    spot: () => sprinkler.position.clone().add(v3(0, 0, 1.2)), look: () => v3(camera.position.x, 0, camera.position.z), dur: [4, 4.5],
+    begin() { say(pick(['wheee!', 'so cold!!', 'sprinkler time!']), 1.8); act.x0 = claude.position.x; act.nextFx = clock.elapsedTime; },
+    update(dt, t) {
+      const s = Math.sin((t - act.t0) * 2.6); claude.position.x = act.x0 + s * 1.3; claude.rotation.y = Math.cos((t - act.t0) * 2.6) > 0 ? Math.PI / 2 : -Math.PI / 2;
+      szHop(t, 9); arms.forEach(a => { a.pivot.rotation.x = -2.6; a.pivot.rotation.z = 0.3 * a.s; }); setTempExpr('happy', 0.3);
+      if (t > act.nextFx) { act.nextFx = t + 0.5; popAt(claude.position.clone().add(v3(0, 2.3, 0)), pick(['💦', '✨'])); }
+    },
+    end() { claude.position.y = 0; state.fun = clamp(state.fun + 8, 0, statMax()); state.dirt = Math.max(0, (state.dirt || 0) - 15); questEvent('sprinkler', 1); say(pick(['I\'m all clean now!', 'that was so fun', 'again tomorrow!']), 2); },
+  },
+  icecream: {
+    ok: () => szTown() && szSeason() === 'summer' && wxNow() !== 'snow', say: null, noAuto: true,
+    spot: () => iceCart.localToWorld(v3(0, 0, 1.3)).sub(town.position), look: () => iceCart.position.clone(), dur: [4.2, 4.6],
+    begin() {
+      if (state.coins < 6) { say('I don\'t have enough coins…', 2); act.none = true; return; }
+      state.coins -= 6; refreshUI(); sfx.chirp(1.2); questEvent('buy'); act.ate = false;
+      say(pick(['one scoop please!', 'strawberry, please!']), 1.8); setTempExpr('happy', 3);
+    },
+    update(dt, t) {
+      if (act.none) return;
+      const k = t - act.t0;
+      if (k > 1 && !act.ate) { act.ate = true; coneProp.visible = true; coneProp.userData.scoop.scale.setScalar(1); claude.rotation.y = Math.atan2(camera.position.x - claude.position.x, camera.position.z - claude.position.z); }
+      if (act.ate) { arms[1].pivot.rotation.x = -1.6; arms[1].pivot.rotation.z = -0.4; setTempExpr('eat', 0.3); coneProp.userData.scoop.scale.setScalar(Math.max(0.05, 1 - (k - 1) / 3.2)); if (Math.floor(k * 1.6) !== act.lb) { act.lb = Math.floor(k * 1.6); sfx.munch(); } }
+    },
+    end() { coneProp.visible = false; if (act && act.none) return; state.hunger = clamp(state.hunger + 12, 0, statMax()); state.fun = clamp(state.fun + 10, 0, statMax()); questEvent('icecream', 1); say(pick(['brain freeze!', 'yummy!!', 'best treat in summer']), 2); },
+  },
+});
+Object.assign(ACTIVITY_ROOM, { splash: 'outside', leafpile: 'outside', flowers: 'outside', sprinkler: 'outside', icecream: 'outside' });
+
+// clicks
+winterClick = (old => function () {
+  if (szTown()) {
+    const hit = o => o && o.visible && ray.intersectObject(o, true).length > 0;
+    for (let i = 0; i < puddles.length; i++) if (hit(puddles[i])) return { id: 'splash', arg: i };
+    for (let i = 0; i < leafPiles.length; i++) if (hit(leafPiles[i])) return { id: 'leafpile', arg: i };
+    for (let i = 0; i < flowerBeds.length; i++) if (hit(flowerBeds[i])) return { id: 'flowers', arg: i };
+    if (hit(iceCart)) return { id: 'icecream' };
+    if (hit(sprinkler)) return { id: 'sprinkler' };
+  }
+  return old();
+})(winterClick);
+
+// every frame
+function seasonFrame(dt, t) {
+  if (!seasonsReady) return;
+  const out = szTown(), w = wxNow(), s = szSeason(), rainy = wxRainy(w), snowy = w === 'snow' || isWinter();
+  szTrees(isWinter() ? 'winter' : s);
+  puddles.forEach(p => {
+    p.visible = out && rainy; if (!p.visible) return;
+    p.userData.rings.forEach(r => { const k = ((t * 0.9 + r.userData.t * 2 + p.position.x) % 1.3) / 1.3; r.scale.setScalar(0.5 + k * 4); r.material.opacity = (1 - k) * 0.55; r.position.x = Math.sin(r.userData.t * 9 + Math.floor(t * 0.7)) * 0.35; r.position.z = Math.cos(r.userData.t * 7 + Math.floor(t * 0.7)) * 0.2; });
+  });
+  leafPiles.forEach(p => p.visible = out && s === 'autumn' && !snowy && !rainy);
+  leafPiles.forEach(p => { const m = p.userData.mound, squash = act && act.id === 'leafpile' && act.jumped && act.pile === p.position; m.scale.y += ((squash ? 0.3 : 0.55) - m.scale.y) * Math.min(1, dt * 4); });
+  leafBurst.children.slice().forEach(l => { const u = l.userData; u.life -= dt; u.v.y -= 6 * dt; l.position.addScaledVector(u.v, dt); u.v.multiplyScalar(0.98); if (l.position.y < 0.03) { l.position.y = 0.03; u.v.set(0, 0, 0); } l.rotation.x += dt * 5; l.rotation.z += dt * 3; if (u.life < 0) leafBurst.remove(l); });
+  // autumn days get a few leaves drifting down even without wind
+  if (out && s === 'autumn' && !snowy && w !== 'windy' && state.wxFx) { leafFall.visible = true; leafFall.children.forEach((m, i) => { if (i % 3) { m.visible = false; return; } m.visible = true; m.position.x += m.userData.sp * dt * 0.25; m.position.y -= dt * 0.6; m.rotation.x += dt * 2; if (m.position.y < 0.1) m.position.y = rand(6, 9); if (m.position.x > 18) m.position.x = -16; }); }
+  else leafFall.children.forEach(m => m.visible = true);
+  flowerBeds.forEach(f => f.visible = out && s === 'spring' && !snowy);
+  butterflies.forEach(b => {
+    b.visible = out && s === 'spring' && !snowy && !rainy; if (!b.visible) return;
+    const u = b.userData, k = t * 0.6 + u.ph; b.position.set(u.c[0] + Math.sin(k) * 1.6, 1.2 + Math.sin(k * 2.3) * 0.4, u.c[1] + Math.cos(k * 0.8) * 1.2);
+    b.rotation.y = -k; u.wings.forEach((wg, i) => wg.rotation.y = (i ? -1 : 1) * Math.sin(t * 18 + u.ph) * 0.9);
+  });
+  const summer = out && s === 'summer' && !snowy;
+  iceCart.visible = summer;
+  sprinkler.visible = summer && !rainy;
+  if (sprinkler.visible) {
+    const h = sprinkler.userData.head, sw = Math.sin(t * 1.4) * 0.9; h.rotation.y = sw;
+    sprinkler.userData.drops.forEach(d => { const k = (d.userData.t + t * 0.8) % 1, side = d.userData.t < 0.5 ? 1 : -1, ang = sw + side * 0.25; const r = k * 2.4; d.position.set(Math.sin(ang) * r * side, 0.3 + Math.sin(k * Math.PI) * 1.3, Math.cos(ang) * r * 0.5); });
+  }
+  // weather effects off: keep the weather, hide the falling stuff and the flashes
+  if (!state.wxFx) {
+    rainFall.visible = false; leafFall.visible = false; if (typeof snowFall !== 'undefined') snowFall.visible = false;
+    wxPanes.forEach(P => ['rain', 'snow', 'mist', 'flash'].forEach(k => { if (P[k]) P[k].visible = false; }));
+    wxFlashMat.opacity = 0; if (ac) rainSound(0);
+    puddles.forEach(p => p.userData.rings.forEach(r => r.material.opacity = 0));
+  }
+  if (rainy && out && mode === 'free' && !held && t > (seasonFrame.nextSplash || 0)) { seasonFrame.nextSplash = t + rand(35, 60); if (seasonFrame.nextSplash && Math.random() < 0.4) startActivity('splash'); }
+}
+weatherFrame = (old => function (dt, t) { old(dt, t); seasonFrame(dt, t); })(weatherFrame);
+
+// quests that fit the day
+Object.assign(QUESTS, {
+  splash:    { t: n => `Splash in ${n} puddles`, n: [2, 3], e: '💦', coins: 20, can: () => wxRainy(wxNow()) && themeOf('living') !== 'space' },
+  staydry:   { t: () => 'Go to town dressed for the rain', n: [1], e: '☔', coins: 15, can: () => wxRainy(wxNow()) && themeOf('living') !== 'space' },
+  leafpile:  { t: () => 'Jump in a leaf pile', n: [1], e: '🍂', coins: 15, can: () => szSeason() === 'autumn' && !wxRainy(wxNow()) && themeOf('living') !== 'space' },
+  flowers:   { t: () => 'Smell the flowers in town', n: [1], e: '🌸', coins: 15, can: () => szSeason() === 'spring' && themeOf('living') !== 'space' },
+  icecream:  { t: () => 'Get an ice cream in town', n: [1], e: '🍦', coins: 15, can: () => szSeason() === 'summer' && themeOf('living') !== 'space' },
+  sprinkler: { t: () => 'Run through the sprinkler', n: [1], e: '💦', coins: 15, can: () => szSeason() === 'summer' && !wxRainy(wxNow()) && themeOf('living') !== 'space' },
+});
+questEvent = (old => function (id, n) { old(id, n); if (id === 'town' && wxRainy(wxNow()) && dressedFor('rain')) old('staydry', 1); })(questEvent);
+// one quest a day fits the weather or the season, when there is one
+const WX_QUESTS = ['splash', 'staydry', 'leafpile', 'flowers', 'icecream', 'sprinkler'];
+dailyState = (old => function () {
+  const D = old();
+  if (D.wxQ !== dayKey()) {
+    D.wxQ = dayKey();
+    const can = WX_QUESTS.filter(k => QUESTS[k].can());
+    if (can.length && !D.quests.some(q => WX_QUESTS.includes(q.id)) && D.quests.length && !D.quests.some(q => q.have > 0 || q.claimed)) {
+      const id = pick(can); D.quests[D.quests.length - 1] = { id, need: pick(QUESTS[id].n), have: 0, claimed: false };
+    }
+  }
+  return D;
+})(dailyState);
+
+// ---------- the seasonal corner: a few things for the window sill, sold only in their season ----------
+const SILLS = { bedroom: { x: -1.3, y: 2.42, w: 2.2 }, living: { x: 0.5, y: 3.12, w: 1.5 }, kitchen: { x: -2.2, y: 2.38, w: 1.5 } };
+const SEASON_SLOT = { spring: -0.75, summer: -0.25, autumn: 0.25, winter: 0.75 };
+const SEASON_ITEMS = [];
+function sdecor(id, season, rm, name, emoji, cost, desc, build) {
+  const S = SILLS[rm];
+  cdecor(id, rm, name, emoji, cost, desc, g => {
+    g.position.set(S.x + SEASON_SLOT[season] * S.w, S.y, -5.78);
+    g.add(mesh(new THREE.BoxGeometry(S.w / 4 + 0.02, 0.06, 0.32), M(0xfff6ea), { y: -0.03, line: 1.03 })); // a bit of sill
+    const inner = new THREE.Group(); inner.scale.setScalar(1.3); g.add(inner); build(inner); g.userData = inner.userData;
+  });
+  DECOR[id].coll = 'season'; DECOR[id].season = season; SEASON_ITEMS.push(id);
+}
+const szPot = (g, col, r = 0.1, h = 0.16) => g.add(mesh(new THREE.CylinderGeometry(r, r * 0.8, h, 12), M(col), { y: h / 2, line: 1.06 }));
+// spring
+sdecor('sp_tulips', 'spring', 'bedroom', 'Tulip pot', '🌷', 25, 'three little tulips for the window', g => {
+  szPot(g, 0xd98a5a); [[-0.05, 0xff8a8a], [0.03, 0xf7a8c8], [0.09, 0xfff3a6]].forEach(([x, c], i) => { g.add(mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.28, 5), M(0x6fae5a), { x, y: 0.3 })); const t = mesh(new THREE.SphereGeometry(0.05, 10, 8), M(c), { x, y: 0.46 + i * 0.02, line: 1.12 }); t.scale.y = 1.4; g.add(t); });
+});
+sdecor('sp_blossom', 'spring', 'living', 'Blossom branch', '🌸', 25, 'a cherry blossom branch in a jar', g => {
+  g.add(mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.2, 12), new THREE.MeshToonMaterial({ color: 0xbfe6ff, gradientMap: gradMap, transparent: true, opacity: 0.7 }), { y: 0.1, line: 1.06 }));
+  const br = mesh(new THREE.CylinderGeometry(0.012, 0.018, 0.5, 5), M(0x6b4430), { y: 0.42 }); br.rotation.z = 0.25; g.add(br);
+  for (let i = 0; i < 9; i++) g.add(mesh(new THREE.SphereGeometry(0.035, 8, 6), M(pick([0xf7b6d2, 0xffd6e8, 0xffffff])), { x: -0.06 + rand(-0.08, 0.06) - i * 0.008, y: 0.3 + i * 0.045, z: rand(-0.05, 0.05), line: 1.15 }));
+});
+sdecor('sp_herbs', 'spring', 'kitchen', 'Herb pots', '🌿', 20, 'basil and mint, for cooking', g => {
+  [-0.08, 0.08].forEach((x, i) => { const p2 = new THREE.Group(); p2.position.x = x; g.add(p2); szPot(p2, i ? 0xe0603f : 0xfff6ea, 0.065, 0.12); for (let k = 0; k < 5; k++) p2.add(mesh(new THREE.SphereGeometry(0.035, 8, 6), M(i ? 0x8fc46a : 0x6fae5a), { x: rand(-0.04, 0.04), y: 0.15 + rand(0, 0.06), z: rand(-0.04, 0.04) })); });
+});
+// summer
+sdecor('su_shells', 'summer', 'bedroom', 'Seashell jar', '🐚', 25, 'shells from the beach (someday)', g => {
+  g.add(mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.22, 12), new THREE.MeshToonMaterial({ color: 0xbfe6ff, gradientMap: gradMap, transparent: true, opacity: 0.55 }), { y: 0.11, line: 1.06 }));
+  for (let i = 0; i < 6; i++) g.add(mesh(new THREE.SphereGeometry(0.035, 8, 6), M(pick([0xffd6e8, 0xfff3a6, 0xffffff, 0xf7b6a0])), { x: rand(-0.05, 0.05), y: 0.04 + i * 0.025, z: rand(-0.05, 0.05) }));
+  g.add(mesh(new THREE.ConeGeometry(0.05, 0.1, 8), M(0xf7b6a0), { x: 0.16, y: 0.05, line: 1.1 }));
+});
+sdecor('su_fan', 'summer', 'living', 'Little fan', '🌀', 30, 'it spins and keeps the room cool', g => {
+  g.add(mesh(new THREE.CylinderGeometry(0.09, 0.11, 0.04, 14), M(0x9fd3f5), { y: 0.02, line: 1.08 }));
+  g.add(mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.2, 6), M(0x9fd3f5), { y: 0.12 }));
+  const cage = mesh(new THREE.TorusGeometry(0.14, 0.012, 6, 20), M(0xfff6ea), { y: 0.3, z: 0.02 }); g.add(cage);
+  const blades = new THREE.Group(); blades.position.set(0, 0.3, 0.03); g.add(blades); g.userData.blades = blades;
+  for (let i = 0; i < 3; i++) { const b = mesh(new THREE.CircleGeometry(0.06, 8), new THREE.MeshBasicMaterial({ color: 0xfff6ea, side: THREE.DoubleSide }), { shadow: false }); b.position.set(Math.cos(i * 2.09) * 0.065, Math.sin(i * 2.09) * 0.065, 0); b.scale.set(1, 0.55, 1); b.rotation.z = i * 2.09; blades.add(b); }
+});
+sdecor('su_lemonade', 'summer', 'kitchen', 'Lemonade pitcher', '🍋', 25, 'cold lemonade with lemon slices', g => {
+  g.add(mesh(new THREE.CylinderGeometry(0.09, 0.1, 0.26, 14), new THREE.MeshToonMaterial({ color: 0xfff3a6, gradientMap: gradMap, transparent: true, opacity: 0.8 }), { y: 0.13, line: 1.06 }));
+  const h = mesh(new THREE.TorusGeometry(0.06, 0.015, 6, 10, Math.PI), M(0xfff6ea), { x: 0.1, y: 0.14 }); h.rotation.z = -Math.PI / 2; g.add(h);
+  [[-0.17, 0], [0.17, 0.05]].forEach(([x, z]) => { const l = mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.02, 12), M(0xf2c14e), { x, y: 0.02, z, line: 1.1 }); g.add(l); });
+});
+// autumn
+sdecor('au_pumpkin', 'autumn', 'bedroom', 'Little pumpkin', '🎃', 25, 'a round orange pumpkin', g => {
+  const p2 = mesh(new THREE.SphereGeometry(0.13, 14, 10), M(0xe8803a), { y: 0.11, line: 1.06 }); p2.scale.y = 0.8; g.add(p2);
+  g.add(mesh(new THREE.CylinderGeometry(0.015, 0.02, 0.07, 6), M(0x6b4430), { y: 0.24 }));
+  const lf = mesh(new THREE.CircleGeometry(0.04, 6), new THREE.MeshBasicMaterial({ color: 0x6fae5a, side: THREE.DoubleSide }), { x: 0.04, y: 0.24, shadow: false }); lf.rotation.x = -1; g.add(lf);
+});
+sdecor('au_leaves', 'autumn', 'living', 'Autumn leaves vase', '🍁', 25, 'orange and red leaves in a vase', g => {
+  szPot(g, 0x8a5a3a, 0.07, 0.2);
+  for (let i = 0; i < 8; i++) { const l = mesh(new THREE.CircleGeometry(0.05, 5), new THREE.MeshBasicMaterial({ color: pick(LEAF_COLS), side: THREE.DoubleSide }), { x: rand(-0.12, 0.12), y: 0.28 + rand(0, 0.2), z: rand(-0.04, 0.06), shadow: false }); l.rotation.set(rand(-0.4, 0.4), rand(-0.5, 0.5), rand(0, 3)); g.add(l); }
+});
+sdecor('au_apples', 'autumn', 'kitchen', 'Apple basket', '🍎', 20, 'fresh apples from the market', g => {
+  g.add(mesh(new THREE.CylinderGeometry(0.14, 0.1, 0.1, 14), M(0xc9955a), { y: 0.05, line: 1.06 }));
+  [[-0.06, 0], [0.06, 0.02], [0, -0.06], [0.01, 0.06]].forEach(([x, z], i) => g.add(mesh(new THREE.SphereGeometry(0.055, 10, 8), M(i % 2 ? 0xd94a3a : 0xe0603f), { x, y: 0.13, z, line: 1.1 })));
+});
+// winter (outside December)
+sdecor('wi_candle', 'winter', 'bedroom', 'Candle jar', '🕯️', 25, 'a warm little light for cold nights', g => {
+  g.add(mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.16, 12), new THREE.MeshToonMaterial({ color: 0xfff1d6, gradientMap: gradMap, transparent: true, opacity: 0.75 }), { y: 0.08, line: 1.06 }));
+  const fl = mesh(new THREE.SphereGeometry(0.025, 8, 6), new THREE.MeshBasicMaterial({ color: 0xffc04a }), { y: 0.2, shadow: false }); fl.scale.y = 1.6; g.add(fl); g.userData.flame = fl;
+});
+sdecor('wi_pinecones', 'winter', 'living', 'Pinecone bowl', '🌲', 20, 'pinecones and a sprig of pine', g => {
+  g.add(mesh(new THREE.CylinderGeometry(0.15, 0.1, 0.07, 14), M(0xfff6ea), { y: 0.035, line: 1.06 }));
+  [[-0.06, 0], [0.06, 0.02], [0, -0.05]].forEach(([x, z]) => g.add(mesh(new THREE.ConeGeometry(0.045, 0.11, 7), M(0x8a5a3a), { x, y: 0.12, z, line: 1.1 })));
+  g.add(mesh(new THREE.CylinderGeometry(0.01, 0.01, 0.2, 4), M(0x3f7d4f), { x: 0.08, y: 0.12 }).rotateZ(1.1));
+});
+sdecor('wi_teapot', 'winter', 'kitchen', 'Teapot', '🫖', 25, 'for warm tea on chilly days', g => {
+  const b = mesh(new THREE.SphereGeometry(0.11, 14, 10), M(0x9fd3f5), { y: 0.1, line: 1.06 }); b.scale.y = 0.85; g.add(b);
+  const sp = mesh(new THREE.CylinderGeometry(0.015, 0.025, 0.12, 6), M(0x9fd3f5), { x: 0.12, y: 0.12 }); sp.rotation.z = -0.9; g.add(sp);
+  g.add(mesh(new THREE.SphereGeometry(0.03, 8, 6), M(0xfff6ea), { y: 0.2 }));
+});
+// spin the fan, flicker the candle
+weatherFrame = (old => function (dt, t) { old(dt, t); if (DECOR.su_fan.g.visible) DECOR.su_fan.g.userData.blades.rotation.z -= dt * 14; if (DECOR.wi_candle.g.visible) DECOR.wi_candle.g.userData.flame.scale.set(1 + Math.sin(t * 13) * 0.12, 1.6 + Math.sin(t * 17) * 0.2, 1); })(weatherFrame);
+// in the shop: at the top of Furniture, only what's in season right now
+const SEASON_HEAD = { spring: '🌸 Spring corner', summer: '☀️ Summer corner', autumn: '🍂 Autumn corner', winter: '❄️ Winter corner' };
+HOME_GOODS = (old => function () {
+  const out = old(), s = seasonOf(), d = state.decor;
+  const items = SEASON_ITEMS.filter(id => DECOR[id].season === s).map((id, i) => {
+    const o = DECOR[id];
+    return { key: 'f_' + id, icon: ['decor', id], name: o.name, emoji: o.emoji, desc: o.desc + ' · this season only', cost: o.cost, head: i === 0 ? SEASON_HEAD[s] + ' <small>(back next year)</small>' : null,
+      use: () => { if (pv || decorCount(o.room) < DECOR_LIMIT) { decorSwap(id); d.items[id] = true; } }, msg: `It's on the ${ROOM_NAMES[o.room].toLowerCase()} window sill.` };
+  });
+  return items.concat(out);
+})(HOME_GOODS);
+
+// ---------- settings: weather effects on/off ----------
+$('pauseOv').querySelector('.pHemi').insertAdjacentHTML('afterend', `<div class="pHemi">🌦️ Weather effects: <button id="wxFxOn">On</button><button id="wxFxOff">Off</button></div>`);
+function refreshWxFx() { $('wxFxOn').classList.toggle('on', !!state.wxFx); $('wxFxOff').classList.toggle('on', !state.wxFx); }
+$('wxFxOn').onclick = () => { state.wxFx = true; save(); refreshWxFx(); sfx.click(); };
+$('wxFxOff').onclick = () => { state.wxFx = false; save(); refreshWxFx(); sfx.click(); };
+refreshWxFx();
+
+CHANGELOG.unshift({ v: '1.7', title: 'Seasons in town 🍂', items: [
+  ['💦', 'Puddles', 'Rainy days leave puddles in the plaza. Tap one and he jumps in! A raincoat keeps him clean.'],
+  ['🍂', 'Autumn', 'Orange trees and leaf piles to jump into.'],
+  ['🌸', 'Spring', 'Blossoms on the trees, flower beds to smell and butterflies.'],
+  ['🍦', 'Summer', 'An ice cream cart and a sprinkler he runs through (it washes him too).'],
+  ['🪟', 'Seasonal corner', 'Little things for the window sills, sold only in their season. Find them at the top of Furniture.'],
+  ['📋', 'Weather quests', 'Daily quests that fit the day, like splashing in puddles or getting an ice cream.'],
+  ['🌦️', 'Weather effects', 'Turn rain, snow and lightning effects off in the pause menu if your computer needs a break.'],
+] });
+var seasonsReady = true;
+
 // ---------- phones: smaller HUD, two-row action bar, wider camera in portrait ----------
 (function () {
   let css = `
