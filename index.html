@@ -7395,7 +7395,7 @@ const wxSnowTex = canvasTex(128, 256, (c, w, h) => { c.clearRect(0, 0, w, h); c.
 [wxRainTex, wxSnowTex].forEach(t => { t.wrapS = t.wrapT = THREE.RepeatWrapping; });
 const wxRainMat = new THREE.MeshBasicMaterial({ map: wxRainTex, transparent: true, depthWrite: false });
 const wxSnowMat = new THREE.MeshBasicMaterial({ map: wxSnowTex, transparent: true, depthWrite: false });
-const wxMistMat = new THREE.MeshBasicMaterial({ color: 0xf0f2f6, transparent: true, opacity: 0.55, depthWrite: false });
+const wxMistMat = new THREE.MeshBasicMaterial({ color: 0xf0f2f6, transparent: true, opacity: 0.32, depthWrite: false });
 const wxFlashMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, depthWrite: false });
 const wxPanes = [];
 [[win, 2.2, 1.6, 0, () => themeOf('bedroom') !== 'space'], ...rectWins.children.map(w => [w, 1.6, 1.6, 0, () => themeOf('living') !== 'space']), [kRect, 1.6, 1.2, 0, () => themeOf('kitchen') !== 'space'], [bathRect, 1.06, 0.86, 0.25, () => themeOf('bathroom') !== 'space']].forEach(([g, w, h, y, ok]) => {
@@ -7482,7 +7482,7 @@ function weatherFrame(dt, t) {
   leafFall.visible = out && w === 'windy';
   if (leafFall.visible) leafFall.children.forEach(m => { m.position.x += m.userData.sp * dt; m.position.y += Math.sin(t * 3 + m.userData.sp) * dt * 0.6; m.rotation.x += dt * 4; m.rotation.y += dt * 3; if (m.position.x > 18) { m.position.x = -16; m.position.y = rand(0.3, 6); } });
   const fogOn = out && (w === 'fog' || rainy);
-  if (fogOn) { const fc = w === 'fog' ? 0xd6dbe2 : 0x9aa6b4; if (!scene.fog) scene.fog = new THREE.Fog(fc, 6, 34); scene.fog.color.set(fc); scene.fog.near = w === 'fog' ? 3 : 10; scene.fog.far = w === 'fog' ? 22 : 42; }
+  if (fogOn) { const fc = w === 'fog' ? 0xd6dbe2 : 0x9aa6b4; if (!scene.fog) scene.fog = new THREE.Fog(fc, 6, 34); scene.fog.color.set(fc); scene.fog.near = w === 'fog' ? 9 : 10; scene.fog.far = w === 'fog' ? 46 : 42; }
   else if (scene.fog) scene.fog = null;
   // umbrella only comes out in town
   if (state.acc.hands === 'umbrella' && wearing !== 'swim') {
