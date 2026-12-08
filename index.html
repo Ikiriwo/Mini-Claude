@@ -8519,13 +8519,23 @@ xdecor('sweet', 'sk_beanbag', 'bedroom', 'Cotton candy beanbag', '☁️', 40, '
 xdecor('sweet', 'sk_horse', 'bedroom', 'Candy cane rocking horse', '🎠', 50, 'red and white stripes, it really rocks', 'rockkitty', g => {
   g.position.set(3.7, 0, 4.3); g.rotation.y = -0.6;
   const stripe = canvasTex(64, 64, c => { for (let i = -64; i < 128; i += 16) { c.fillStyle = '#e0303f'; c.beginPath(); c.moveTo(i, 0); c.lineTo(i + 8, 0); c.lineTo(i - 56, 64); c.lineTo(i - 64, 64); c.fill(); } }), sm = M(0xffffff, { map: stripe });
-  [-0.3, 0.3].forEach(z => { const r = mesh(new THREE.TorusGeometry(0.9, 0.05, 8, 24, Math.PI * 0.5), sm, { y: 0.92, z }); r.rotation.z = Math.PI * 1.25; g.add(r); });
+  [-0.22, 0.22].forEach(z => { const r = mesh(new THREE.TorusGeometry(0.9, 0.05, 8, 24, Math.PI * 0.5), sm, { y: 0.92, z }); r.rotation.z = Math.PI * 1.25; g.add(r); });
   const body = mesh(new THREE.CapsuleGeometry(0.25, 0.6, 6, 12), M(0xffffff), { y: 0.75, line: 1.04 }); body.rotation.z = Math.PI / 2; g.add(body);
-  g.add(mesh(new THREE.CapsuleGeometry(0.15, 0.3, 6, 10), M(0xffffff), { x: 0.42, y: 1.08, line: 1.05 }).rotateZ(-0.5));
-  g.add(mesh(new THREE.BoxGeometry(0.1, 0.3, 0.06), M(0xff8fc6), { x: 0.32, y: 1.15 }));
-  [[-0.25, -0.15], [-0.25, 0.15], [0.25, -0.15], [0.25, 0.15]].forEach(([x, z]) => g.add(mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.4, 6), sm, { x, y: 0.4, z })));
-  g.add(mesh(new THREE.SphereGeometry(0.04, 8, 6), M(0x3a2320), { x: 0.55, y: 1.16, z: 0.1 }));
-  g.add(mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.4, 6), M(0xff8fc6), { x: 0.33, y: 1.05 }).rotateX(Math.PI / 2)); // handle
+  [[-0.25, -0.2], [-0.25, 0.2], [0.25, -0.2], [0.25, 0.2]].forEach(([x, z]) => g.add(mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.52, 6), sm, { x, y: 0.32, z })));
+  // neck and head, a pink mane, a tail
+  const wht = M(0xffffff), pnk = M(0xff8fc6), dk = M(0x3a2320);
+  g.add(mesh(new THREE.CapsuleGeometry(0.14, 0.3, 6, 10), wht, { x: 0.36, y: 1.02, line: 1.05 }).rotateZ(-0.55));
+  const hd = new THREE.Group(); hd.position.set(0.56, 1.26, 0); hd.rotation.z = -0.4; g.add(hd);
+  hd.add(mesh(new RoundedBoxGeometry(0.46, 0.27, 0.26, 3, 0.1), wht, { x: 0.05, line: 1.05 }));
+  hd.add(mesh(new RoundedBoxGeometry(0.1, 0.2, 0.2, 2, 0.06), pnk, { x: 0.25, y: -0.02, line: 1.06 }));
+  [-1, 1].forEach(sd => {
+    hd.add(mesh(new THREE.SphereGeometry(0.035, 8, 6), dk, { x: 0.02, y: 0.05, z: 0.13 * sd, shadow: false }));
+    hd.add(mesh(new THREE.ConeGeometry(0.05, 0.14, 8), wht, { x: -0.1, y: 0.18, z: 0.07 * sd, line: 1.08 }));
+  });
+  [[0.24, 1.18, 0.08], [0.32, 1.27, 0.085], [0.41, 1.35, 0.09], [0.5, 1.42, 0.085], [0.6, 1.43, 0.07]].forEach(([x, y, r]) => g.add(mesh(new THREE.SphereGeometry(r, 10, 8), pnk, { x, y, line: 1.08 })));
+  g.add(mesh(new THREE.CapsuleGeometry(0.07, 0.3, 6, 8), pnk, { x: -0.62, y: 0.7, line: 1.08 }).rotateZ(0.5));
+  g.add(mesh(new THREE.SphereGeometry(0.04, 8, 6), pnk, { x: -0.55, y: 0.83, line: 1.1 }));
+  g.add(mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.42, 6), pnk, { x: 0.38, y: 1.1 }).rotateX(Math.PI / 2)); // handle
   g.scale.setScalar(1.5); // big enough for him to ride
 });
 xdecor('sweet', 'sk_balloons', 'bedroom', 'Balloons', '🎈', 20, 'three balloons tied to the shelf', 'clawd', g => {
