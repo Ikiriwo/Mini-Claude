@@ -465,8 +465,8 @@ $('i-shop').src = SPRITES.btn_shop; $('i-play').src = SPRITES.btn_play; $('i-car
 
 // ---------- sound: background music + synthesized sound effects ----------
 let ac = null, musicBus = null, sfxBus = null, noiseBuf = null;
-const tracks = { base: 'music/base.mp3', bedtime: 'music/bedtime.mp3', space: 'music/space.mp3', minigames: 'music/minigames.mp3', winter: 'music/winter.mp3', rain: 'music/rain.mp3', synth: 'music/synth.mp3', sweet: 'music/sweet.mp3' };
-const XFADE = { base: 2.5, bedtime: 3, space: 1.2, minigames: 0.8, winter: 2, rain: 2.5, synth: 2, sweet: 1.5 }; // overlap when a song loops back to its start
+const tracks = { base: 'music/base.mp3', bedtime: 'music/bedtime.mp3', space: 'music/space.mp3', minigames: 'music/minigames.mp3', winter: 'music/winter.mp3', rain: 'music/rain.mp3', synth: 'music/synth.mp3', sweet: 'music/sweet.mp3', dance: 'music/dance.mp3' };
+const XFADE = { base: 2.5, bedtime: 3, space: 1.2, minigames: 0.8, winter: 2, rain: 2.5, synth: 2, sweet: 1.5, dance: 0.6 }; // overlap when a song loops back to its start
 const buffers = {};
 let curTrack = null;
 if (state.musicVol === undefined) state.musicVol = state.music === false ? 0 : 60;
@@ -487,7 +487,7 @@ addEventListener('keydown', initAudio, true);
 function wantedTrack() {
   if (state.sleeping || state.gone) return 'bedtime';
   if (mode === 'game') return 'minigames';
-  if (typeof partyMusicUntil !== 'undefined' && clock.elapsedTime < partyMusicUntil && state.room === 'living') return 'sweet'; // the party globe brings its own song
+  if (typeof partyMusicUntil !== 'undefined' && clock.elapsedTime < partyMusicUntil && state.room === 'living' && buffers[partySong]) return partySong; // the party globe brings its own song
   if (homeReady) { const rt = recordTrack(); if (rt) return rt; }
   if (homeReady && typeof isWinter === 'function' && isWinter() && buffers.winter) return 'winter'; // December
   if (curTheme() === 'space') return 'space';
@@ -6356,7 +6356,7 @@ function homeArrive(dest) {
 }
 
 // ---------- Claude Collection: things he does with them ----------
-const RECORDS = [['base', 'Cozy tunes', 0xd9643f], ['space', 'Space waves', 0x4c8fe0], ['bedtime', 'Lullabies', 0xc77de0], ['minigames', 'Arcade beats', 0x6cc070], ['synth', 'Neon tape', 0xff5fa8], ['sweet', 'Sugar rush', 0xffb3cf], ['rain', 'Rainy day', 0x7f9fc8], ['winter', 'Snowy days', 0xbfe3ff]];
+const RECORDS = [['base', 'Cozy tunes', 0xd9643f], ['space', 'Space waves', 0x4c8fe0], ['bedtime', 'Lullabies', 0xc77de0], ['minigames', 'Arcade beats', 0x6cc070], ['synth', 'Neon tape', 0xff5fa8], ['sweet', 'Sugar rush', 0xffb3cf], ['rain', 'Rainy day', 0x7f9fc8], ['winter', 'Snowy days', 0xbfe3ff], ['dance', 'Dance tune', 0xffd86b]];
 function recordTrack() {
   if (!state.record || state.room === 'outside' || !DECOR.record.g.visible && !(state.owned.includes('f_record') && state.decor.items.record) && !(DECOR.sw_tapes && DECOR.sw_tapes.g.visible)) return null; // the record player or the tape rack
   return state.record;
@@ -8977,7 +8977,7 @@ Object.assign(ACTIVITIES, {
   party: {
     ok: () => DECOR.sk_partyglobe.g.visible, say: ['party time!!', 'dance party!'], noAuto: true,
     spot: () => v3(0.5, 0, 1.6), look: () => v3(camera.position.x, 0, camera.position.z), dur: [6, 7],
-    begin() { act.nextFx = clock.elapsedTime; partyUntil = clock.elapsedTime + 7; partyMusicUntil = clock.elapsedTime + 45; updateMusic(); },
+    begin() { act.nextFx = clock.elapsedTime; partyUntil = clock.elapsedTime + 7; if (clock.elapsedTime > partyMusicUntil) partySong = pick(['sweet', 'dance']); partyMusicUntil = clock.elapsedTime + 45; updateMusic(); },
     update(dt, t) { const b = t * 7; claude.position.y = Math.abs(Math.sin(b)) * 0.25; arms.forEach((a, i) => { a.pivot.rotation.x = -2.6 + Math.sin(b + i * Math.PI) * 0.5; a.pivot.rotation.z = 0.5 * a.s; }); setTempExpr('happy', 0.3); if (t > act.nextFx) { act.nextFx = t + 0.45; tone('square', pick([523, 659, 784, 988]), 0, 0.12, 0.05); popAt(claude.position.clone().add(v3(0, 2.8, 0)), pick(['🎉', '✨', '🪩', '♪'])); } },
     end() { claude.position.y = 0; state.fun = clamp(state.fun + 10, 0, statMax()); },
   },
@@ -9015,7 +9015,7 @@ Object.assign(ACTIVITIES, {
 });
 Object.assign(ACTIVITY_ROOM, { ccbean: 'bedroom', sunhug: 'bedroom', balloon: 'bedroom', cupcake: 'kitchen', cakeread: 'living', party: 'living', cactuslamp: 'bedroom', squeak: 'bathroom', clockL: 'living', clockB: 'bedroom', candy: 'kitchen' });
 Object.assign(XCLICK, { sk_beanbag: 'beanbag', sw_sun: 'sunhug', sk_balloons: 'balloon', sk_cupcakes: 'cupcake', sk_cakeshelf: 'cakeread', sk_partyglobe: 'party', sw_cactus: 'cactuslamp', sw_duck: 'squeak', sk_gummies: 'squeak', sw_clock: 'clockB', sk_donutclock: 'clockL', sk_jarshelf: 'candy' });
-let partyUntil = 0; var partyMusicUntil = 0;
+let partyUntil = 0; var partyMusicUntil = 0, partySong = 'sweet';
 setInterval(() => { try { updateMusic(); } catch (e) {} }, 3000); // picks up the end of a party, a new day's weather and so on
 // the party globe's lights also come on during a dance party
 weatherFrame = (old => function (dt, t) {
@@ -9422,7 +9422,7 @@ CHANGELOG.unshift({ v: '1.7.1', title: 'New songs 🎵', items: [
   ['❄️', 'A December song', 'Snowy, cozy music plays all through the winter event.'],
   ['🌧️', 'A rainy day song', 'Rainy and stormy days get their own calm tune.'],
   ['📼', 'Neon tape & Sugar rush', 'Two new songs for the record player and the cassette rack. The rack changes the music even without the record player now.'],
-  ['🪩', 'Party music', 'Starting a dance party under the party globe puts on a bubbly song for a while.'],
+  ['🪩', 'Party music', 'Starting a dance party under the party globe puts on one of two dance songs for a while.'],
 ] });
 
 // ---------- phones: smaller HUD, two-row action bar, wider camera in portrait ----------
