@@ -9399,14 +9399,19 @@ renderDecor = (old => function (roomTab) {
 })(renderDecor);
 document.head.insertAdjacentHTML('beforeend', '<style>.dsub{margin:2px 0 8px}.dsub button{font-size:13px;padding:6px 10px}.dcoll{font-size:12px;font-weight:800;opacity:.65;margin:8px 2px 3px}.dgrp .section:first-child{margin-top:4px}</style>');
 
-CHANGELOG.unshift({ v: '1.8', title: 'Two new collections 🌴🍰', items: [
-  ['🛋️', 'Furniture styles', 'Restyle the couch, TV, counters, fridge, table, desk, bathtub and sink. Mix and match in Decorate → Furniture.'],
+CHANGELOG.shift(); // the seasons notes join this release (one update: 1.7)
+CHANGELOG.unshift({ v: '1.7', title: 'Seasons & two new collections 🍂🌴🍰', items: [
   ['🌴', 'The Synthwave Collection', 'Neon signs, an arcade machine he plays, a cassette rack that changes the music, a chrome toaster and a modern neon bed.'],
-  ['🍰', 'The Sweet Collection', 'A cake bookshelf, a gumball machine, a cereal bowl bed, a candy cane rocking horse and a party globe for the lights off.'],
-  ['🎨', 'Walls & floors', 'New wallpapers and floors for all three collections, so every room can match: neon tiles, a sunset wall, drippy icing, a terminal floor and more.'],
-  ['🚪', 'Wardrobes & rugs', 'A wardrobe for each collection, plus a cottage one. Every room\'s main rug is now yours to pick in Decorate → Rug.'],
-  ['👆', 'More to do', 'Tap the new pieces: flop in the beanbag, hug the sun plushie, bop the balloons, start a dance party under the party globe and more.'],
-  ['🎁', 'Rewards', 'Finish Synthwave for a jacket and neon sunglasses, or Sweet for a cupcake hat and a sprinkle scarf.'],
+  ['🍰', 'The Sweet Collection', 'A cake bookshelf, a gumball machine, a cereal bowl bed, a rocking horse he rides and a party globe for the lights off.'],
+  ['🛋️', 'Furniture styles', 'Restyle the couch, TV, counters, fridge, table, desk, bathtub and sink. Mix and match in Decorate → Furniture.'],
+  ['🎨', 'Walls, floors, rugs & wardrobes', 'New looks for every collection, a crib for each one too, and every room\'s main rug is yours to pick.'],
+  ['🏠', 'A tidier Decorate menu', 'Look, Furniture and Decorations tabs, and one home (cozy or spaceship) for the whole house.'],
+  ['👆', 'More to do', 'Flop in the cotton candy beanbag, hug the sun plushie, bop the balloons, start a dance party and more.'],
+  ['🎁', 'Rewards', 'Finish Synthwave for a neon windbreaker (light, for hot days) and sunglasses, or Sweet for a cupcake hat and a sprinkle scarf.'],
+  ['🍂', 'Seasons in town', 'Puddles to splash in, leaf piles to jump into, blossoms and butterflies, an ice cream cart and a sprinkler.'],
+  ['🪟', 'Seasonal corner', 'Little things for the window sills, sold only in their season, plus daily quests that fit the weather.'],
+  ['🎄', 'Space station festival', 'In December the station lights up: a hologram tree to admire and a gift to open every day.'],
+  ['🌦️', 'Weather effects', 'Turn rain, snow and lightning effects off in the pause menu if your computer needs a break.'],
 ] });
 var collsReady = true;
 
