@@ -9230,6 +9230,15 @@ renderDecor = (old => function (roomTab) {
     let n = s; while (n && (n === s || !(n.classList.contains('section') || (n.tagName === 'P' && n.classList.contains('sub'))))) { const nx = n.nextElementSibling; box.appendChild(n); n = nx; }
   });
   { const fg = [...P.querySelectorAll('.dgrp[data-sub="furn"]')], st = fg.find(g => g.firstChild.textContent.trim().startsWith('Furniture')); if (st && fg.length > 1) fg[fg.length - 1].after(st); } // bed and wardrobe first, then the restyles
+  // rug decorations live in Look, next to the main rug (they still count as decorations)
+  { const rugBtns = [...P.querySelectorAll('.dgrp[data-sub="items"] [data-item]')].filter(b => DECOR[b.dataset.item] && /\b(rug|mat|carpet)\b/i.test(DECOR[b.dataset.item].name));
+    if (rugBtns.length) {
+      let rg = [...P.querySelectorAll('.dgrp[data-sub="look"]')].find(g => g.firstChild.textContent.trim().startsWith('Rug'));
+      if (!rg) { rg = document.createElement('div'); rg.className = 'dgrp'; rg.dataset.sub = 'look'; rg.innerHTML = '<div class="section">Rug</div>'; const lg = [...P.querySelectorAll('.dgrp[data-sub="look"]')].pop(); lg.after(rg); }
+      const h = document.createElement('div'); h.className = 'dcoll'; h.textContent = '🧶 More rugs · count as decorations'; rg.appendChild(h);
+      const box = document.createElement('div'); box.className = 'chips'; rugBtns.forEach(b => { b.innerHTML = b.innerHTML.replace(' ✨', ''); box.appendChild(b); }); rg.appendChild(box);
+      P.querySelectorAll('.dgrp[data-sub="items"] .chips').forEach(c => { if (!c.children.length) c.remove(); });
+    } }
   // decorations: one small heading per collection
   P.querySelectorAll('.dgrp[data-sub="items"] .chips').forEach(ch => {
     const btns = [...ch.querySelectorAll('[data-item]')]; if (!btns.length) return;
