@@ -863,7 +863,7 @@ function drawCRT(progress = -1) {
   if (progress >= 0) { // a little document being typed
     g.fillStyle = '#ffffff'; g.fillRect(28, 18, 200, 150);
     g.fillStyle = '#9cc8ef'; g.fillRect(28, 18, 200, 16);
-    g.fillStyle = '#3a2622'; g.font = 'bold 11px sans-serif'; g.fillText('TCC_final_v7.docx', 34, 30);
+    g.fillStyle = '#3a2622'; g.font = 'bold 11px sans-serif'; g.fillText('Thesis_final_v7.docx', 34, 30);
     const lines = Math.floor(progress * 11);
     for (let i = 0; i < lines; i++) { g.fillStyle = '#8a8a8a'; g.fillRect(40, 46 + i * 10, i % 4 === 3 ? 90 : 170 - (i * 23 % 40), 4); }
     if (Math.floor(Date.now() / 300) % 2) { g.fillStyle = '#3a2622'; g.fillRect(40 + (lines % 4 === 3 ? 90 : 170 - (lines * 23 % 40)) * ((Date.now() / 80) % 1), 44 + lines * 10, 2, 8); }
@@ -3451,7 +3451,8 @@ const FLOOR_SPOT = new THREE.Vector3(2.4, 0, -1.2);
 const DESK_SPOT = new THREE.Vector3(-3.1, 0, -2.4);
 claude.position.set(0.5, 0, 1);
 let target = null, waitUntil = 0, hopT = 0, nextHop = 0;
-let mode = 'free'; // free | chase | toDesk | work
+let mode = 'free'; // free | chase | toDesk | work | os (sitting at ClaudeOS)
+let osOn = false;
 let workStart = 0, workEnd = 0, lastCRT = 0, deskDeadline = 0;
 let held = null; const heldPoint = new THREE.Vector3(0, 0, 1);
 let tempExpr = null, tempUntil = 0, lastExpr = null, nextBlink = 1, blinkUntil = 0;
@@ -3473,7 +3474,7 @@ const LINES = {
   wake: ['five more minutes…', 'good morning!', '*boot sound*'],
 };
 let bubbleUntil = 0, nextIdleLine = 12;
-function say(text, sec = 3) { const b = $('bubble'); b.textContent = text; b.classList.add('show'); bubbleUntil = clock.elapsedTime + sec; if (!state.sleeping) sfx.babble(text); }
+function say(text, sec = 3) { const b = $('bubble'); b.textContent = text; b.classList.add('show'); bubbleUntil = clock.elapsedTime + sec; if (!state.sleeping) sfx.babble(text); if (osOn) osSay(text); }
 
 function pop(emoji) {
   const p = screenPos(2.7); const el = document.createElement('div');
@@ -3514,18 +3515,23 @@ function startWork() {
   if (typeof stopActivity === 'function') stopActivity();
   if (mode === 'game') return;
   if (state.energy < 15) { say('too tired for homework…'); setTempExpr('sad', 2); return; }
+  if (mode === 'os') { sitDown(); refreshUI(); return; } // already sitting at the pc
   mode = 'toDesk'; target = DESK_SPOT.clone(); deskDeadline = clock.elapsedTime + 9; say('to the computer!', 2); refreshUI();
 }
 function sitDown() {
   mode = 'work'; workStart = clock.elapsedTime; workEnd = workStart + 7;
-  claude.position.set(-3.98, 0.13, -2.4); claude.rotation.set(0, -Math.PI / 2, 0);
-  legs.forEach(l => l.pivot.rotation.x = -Math.PI / 2);
+  sitPose();
   say(pick(LINES.work), 3);
 }
+function sitPose() {
+  claude.position.set(-3.98, 0.13, -2.4); claude.rotation.set(0, -Math.PI / 2, 0);
+  legs.forEach(l => l.pivot.rotation.x = -Math.PI / 2);
+}
 function finishWork() {
-  mode = 'free'; resetPose(); claude.position.copy(DESK_SPOT); drawCRT();
-  state.coins += 15; state.energy = clamp(state.energy - 15, 0, statMax()); state.fun = clamp(state.fun - 8, 0, statMax());
-  pop('🪙'); sfx.coin(); say('done! +15 coins'); gainXP(8); questEvent('work'); setTempExpr('happy', 1.5); waitUntil = clock.elapsedTime + 2; save(); refreshUI();
+  if (osOn) { mode = 'os'; resetPose(); sitPose(); } else { mode = 'free'; resetPose(); claude.position.copy(DESK_SPOT); } // stay seated if ClaudeOS is still open
+  drawCRT();
+  state.coins += 25; state.energy = clamp(state.energy - 15, 0, statMax()); state.fun = clamp(state.fun - 8, 0, statMax());
+  pop('🪙'); sfx.coin(); say('done! +25 coins'); gainXP(8); questEvent('work'); setTempExpr('happy', 1.5); waitUntil = clock.elapsedTime + 2; save(); refreshUI();
 }
 
 // food that sticks to the cursor
@@ -3661,7 +3667,7 @@ $('b-feed').onclick = () => {
     startHolding(f);
   });
 };
-$('b-work').onclick = () => goToRoom('bedroom', startWork);
+$('b-work').onclick = () => goToRoom('bedroom', openOS);
 $('b-sleep').onclick = () => { if (state.sleeping) wakeUp(); else goToRoom('bedroom', goToSleep); };
 $('b-shop').onclick = () => openStore('online');
 const PAJAMAS = ['jammies', 'onesie', 'xmaspj'];
@@ -3818,6 +3824,7 @@ canvas.addEventListener('pointerup', e => {
     if (d && d.id === 'pantry') { openStorage('pantry'); return; }
     if (d && d.id === 'cookbook') { openCookbook(); return; }
     if (d && d.id === 'ktable') { if (mode === 'free' || mode === 'activity') startActivity('ktable', true); return; }
+    if (d && d.id === 'pc') { openOS(); return; }
     if (d && d.id === 'wardrobe3d') { $('b-wardrobe').onclick(); sfx.click(); return; }
     if (d && d.id === 'shellcase') { openShells(); if (mode === 'free') startActivity('shells', true); return; }
     if (d && d.id === 'aquarium') { if (mode === 'free' || mode === 'activity') { if (act) stopActivity(); startActivity('fish', true, 'feed'); } else { feedFish(); popAt(v3(5.05, 2.2, 0.7), '🍤'); } return; }
@@ -3834,10 +3841,12 @@ canvas.addEventListener('pointerup', e => {
   if (isBusy()) { say('shh, I\'m writing!', 1.5); return; }
   if (clock.elapsedTime - lastPet < 0.5) return;
   lastPet = clock.elapsedTime;
-  state.fun = clamp(state.fun + 4, 0, statMax()); state.coins += 1; questEvent('pet');
+  state.fun = clamp(state.fun + 4, 0, statMax()); questEvent('pet');
+  state.petCount = (state.petCount || 0) + 1; const coinPet = state.petCount % 5 === 0; // 1 coin every 5 pets
+  if (coinPet) state.coins += 1;
   if (mode !== 'activity') { hopT = 0.35; target = null; waitUntil = clock.elapsedTime + 2; }
   gainXP(1);
-  setTempExpr('happy', 1.4); pop(pick(['💛', '✨', '🧡', '♪'])); say(pick(LINES.pet), 2); sfx.chirp(rand(0.9, 1.2));
+  setTempExpr('happy', 1.4); pop(coinPet ? '🪙' : pick(['💛', '✨', '🧡', '♪'])); say(pick(LINES.pet), 2); sfx.chirp(rand(0.9, 1.2));
   save(); refreshUI();
 });
 
@@ -4166,6 +4175,7 @@ function clickedDecoration() {
     if (ray.intersectObject(themeOf('living') === 'space' ? portholes : rectWins, true).length) return { id: 'window' };
     return null;
   }
+  if (ray.intersectObject(desk, true).length) return { id: 'pc' };
   if (ray.intersectObject(shellCase, true).length) return { id: 'shellcase' };
   if (ray.intersectObject(wardrobe, true).length) return { id: 'wardrobe3d' };
   for (const [id, k] of [['lavalamp', 'lava'], ['disco', 'disco'], ['neonsign', 'neon'], ['monstera', 'monstera']]) if (DECOR[k].g.visible && ray.intersectObject(DECOR[k].g, true).length) return { id };
@@ -5176,7 +5186,8 @@ function endGame() {
   g.cleanup(); game = null; mode = 'free'; resetPose(); head.rotation.x = 0; questEvent('game');
   controls.target.copy(camHome.target); camera.position.copy(camHome.pos);
   $('gameHud').classList.remove('show');
-  const coins = g.type === 'bubbles' ? Math.floor(g.score / 2) : g.score;
+  const done = (g.type === 'ball' || g.type === 'bubbles') && g.score > 0 ? 5 : 0; // +5 for finishing a round
+  const coins = (g.type === 'bubbles' ? Math.floor(g.score / 2) : g.score) + done;
   gainXP(3 + Math.min(20, g.score));
   state.coins += coins; state.fun = clamp(state.fun + Math.min(45, 10 + g.score * 2), 0, statMax()); state.energy = clamp(state.energy - 10 * (1 + 0.06 * (state.level - 1)), 0, statMax());
   const best = state.best[g.type] || 0, record = g.score > best;
@@ -5328,6 +5339,9 @@ function loop() {
     if (t - lastCRT > 0.1) { drawCRT((t - workStart) / (workEnd - workStart)); lastCRT = t; }
     if (t > workStart + 3.5 && t < workStart + 3.6) say(pick(LINES.work), 3);
     if (t > workEnd) finishWork();
+  } else if (mode === 'os') { // sitting at the pc, hands near the keyboard
+    arms[0].pivot.rotation.x = -1.1 + Math.sin(t * 2) * 0.05; arms[1].pivot.rotation.x = -1.1 + Math.sin(t * 2 + 1) * 0.05;
+    head.rotation.z = Math.sin(t * 1.3) * 0.03;
   } else {
     if (mode === 'cook') {
       moving = updateCooking(dt, t);
@@ -5379,7 +5393,7 @@ function loop() {
       if (boosted && moving && Math.random() < dt * 3) pop(pick(['⚡', '✨']));
       if (!moving) turnToward(camera.position.x, camera.position.z, dt, 2.5);
     }
-    if (mode !== 'work' && mode !== 'dragged' && mode !== 'falling' && mode !== 'care' && mode !== 'photo' && !(mode === 'cook' && cook && cook.phase !== 'walk') && !(mode === 'activity' && act && act.phase === 'do') && !(homeReady && homeOwnsPose())) {
+    if (mode !== 'work' && mode !== 'os' && mode !== 'dragged' && mode !== 'falling' && mode !== 'care' && mode !== 'photo' && !(mode === 'cook' && cook && cook.phase !== 'walk') && !(mode === 'activity' && act && act.phase === 'do') && !(homeReady && homeOwnsPose())) {
       const sw = moving ? Math.sin(t * (mode === 'chase' || t < boostUntil ? 13 : 9)) * 0.55 : 0;
       legs[0].pivot.rotation.x = sw; legs[1].pivot.rotation.x = -sw;
       if (reaching) {
@@ -5452,7 +5466,7 @@ addEventListener('beforeunload', save);
 
 // ---------- daily rewards & quests ----------
 function dayKey(off = 0) { const d = new Date(); d.setDate(d.getDate() + off); return d.toLocaleDateString('en-CA'); }
-const LOGIN_REWARDS = [10, 15, 20, 25, 30, 40, 60];
+const LOGIN_REWARDS = [20, 25, 30, 40, 50, 60, 100];
 const QUESTS = {
   pet:     { t: n => `Pet Mini Claude ${n} times`, n: [10, 15, 20], e: '💛', coins: 15 },
   feed:    { t: n => `Feed him ${n} times`, n: [2, 3], e: '🍪', coins: 15 },
@@ -5467,6 +5481,7 @@ const QUESTS = {
   buy:     { t: n => n > 1 ? `Buy ${n} things at the shops` : 'Buy something at a shop', n: [1, 3], e: '🛍️', coins: 15 },
   sleep:   { t: () => 'Put him to bed', n: [1], e: '🌙', coins: 10 },
 };
+const questCoins = id => Math.round(QUESTS[id].coins * 1.5 / 5) * 5; // quests pay 1.5x (to the nearest 5)
 function dailyState() {
   const D = state.daily ||= { last: '', streak: 0, qDay: '', quests: [], bonus: false };
   if (D.qDay !== dayKey()) { // new day, new quests
@@ -5509,7 +5524,7 @@ function renderDaily() {
   const qs = D.quests.map((q, i) => {
     const Q = QUESTS[q.id], full = q.have >= q.need;
     return `<div class="dQuest"><div class="dQIco">${Q.e}</div><div class="dQMain"><div class="dQName">${Q.t(q.need)}</div><div class="dBar"><div style="width:${q.have / q.need * 100}%"></div></div></div>
-      <button class="aero ${q.claimed ? 'done' : ''}" data-q="${i}" ${!full || q.claimed ? 'disabled' : ''}>${q.claimed ? '✓ Done' : full ? `Claim 🪙${Q.coins}` : `${q.have}/${q.need}`}</button></div>`;
+      <button class="aero ${q.claimed ? 'done' : ''}" data-q="${i}" ${!full || q.claimed ? 'disabled' : ''}>${q.claimed ? '✓ Done' : full ? `Claim 🪙${questCoins(q.id)}` : `${q.have}/${q.need}`}</button></div>`;
   }).join('');
   const allDone = D.quests.every(q => q.claimed);
   $('dailyWin').innerHTML = `<button class="dX" id="dX">✕</button><h2>☀️ Daily</h2>${homeReady ? dailyTabs() : ''}${homeReady && isWinter() ? ornHuntHtml() : ''}
@@ -5519,7 +5534,7 @@ function renderDaily() {
     <div class="dSec">Today's quests <span class="dStreak">new ones every day</span></div>
     ${qs}
     <div class="dQuest bonus"><div class="dQIco">🏆</div><div class="dQMain"><div class="dQName">Finish all ${D.quests.length} quests</div><div class="dBar"><div style="width:${D.quests.filter(q => q.claimed).length / D.quests.length * 100}%"></div></div></div>
-      <button class="aero ${D.bonus ? 'done' : ''}" id="dBonus" ${allDone && !D.bonus ? '' : 'disabled'}>${D.bonus ? '✓ Done' : 'Claim 🪙50 + ⭐'}</button></div>`;
+      <button class="aero ${D.bonus ? 'done' : ''}" id="dBonus" ${allDone && !D.bonus ? '' : 'disabled'}>${D.bonus ? '✓ Done' : 'Claim 🪙100 + ⭐'}</button></div>`;
   $('dX').onclick = closeDaily; if (homeReady) bindDailyTabs();
   $('dLogin').onclick = () => {
     if (!canClaimLogin()) return;
@@ -5532,12 +5547,12 @@ function renderDaily() {
   };
   $('dailyWin').querySelectorAll('[data-q]').forEach(b => b.onclick = () => {
     const q = D.quests[+b.dataset.q]; if (q.claimed || q.have < q.need) return;
-    q.claimed = true; state.coins += QUESTS[q.id].coins; (state.stats ||= {}).questsDone = (state.stats.questsDone || 0) + 1; sfx.coin(); pop('🪙'); setTimeout(() => gainXP(10), 0);
+    q.claimed = true; state.coins += questCoins(q.id); (state.stats ||= {}).questsDone = (state.stats.questsDone || 0) + 1; sfx.coin(); pop('🪙'); setTimeout(() => gainXP(10), 0);
     save(); refreshUI(); renderDaily();
   });
   $('dBonus').onclick = () => {
     if (D.bonus || !D.quests.every(q => q.claimed)) return;
-    D.bonus = true; state.coins += 50; sfx.fanfare(); pop('🏆'); setTimeout(() => gainXP(25), 0); say('we did ALL of them!', 2.5); setTempExpr('happy', 2.5);
+    D.bonus = true; state.coins += 100; sfx.fanfare(); pop('🏆'); setTimeout(() => gainXP(25), 0); say('we did ALL of them!', 2.5); setTempExpr('happy', 2.5);
     save(); refreshUI(); renderDaily();
   };
   updateDailyBadge();
@@ -9516,6 +9531,652 @@ setInterval(() => {
 }, 200);
 var mobileReady = true;
 
+// ---------- ClaudeOS: the computer on the desk ----------
+// tap the PC (or the homework button) and he sits down, the screen fills the whole game
+const OS_APPS = [
+  { id: 'homework', emoji: '📖', name: 'Homework', open: osHomework },
+  { id: 'bugs', emoji: '🐛', name: 'Bug Squash', open: osArcade },
+  { id: 'files', emoji: '📁', name: 'File Sorter', open: osArcade },
+  { id: 'inbox', emoji: '📧', name: 'Inbox Zero', open: osArcade },
+  { id: 'blocks', emoji: '🧩', name: 'Code Blocks', open: osBlocks },
+];
+(function () {
+  const css = `
+  #os { position: absolute; inset: 0; z-index: 5; display: none; flex-direction: column; color: #1b3550; overflow: hidden;
+    background: radial-gradient(ellipse 70% 45% at 30% 95%, rgba(120,220,255,.55), transparent 70%), radial-gradient(ellipse 60% 40% at 80% 10%, rgba(255,255,255,.25), transparent 70%),
+      radial-gradient(ellipse 120% 30% at 50% 60%, rgba(160,230,255,.22), transparent 60%), linear-gradient(170deg, #2a86d1 0%, #1e6fb8 40%, #0b3a6e 100%); }
+  #os.show { display: flex; animation: osBoot .35s ease-out; }
+  @keyframes osBoot { from { opacity: 0; transform: scale(1.04); filter: brightness(1.8); } to { opacity: 1; transform: none; filter: none; } }
+  #os::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(180deg, rgba(0,20,60,.04) 0 2px, transparent 2px 4px); }
+  #osDesk { position: relative; flex: 1; min-height: 0; }
+  #osLogo { position: absolute; left: 50%; top: 58%; transform: translate(-50%, -50%); font-size: 56px; font-weight: 700; white-space: nowrap; color: rgba(255,255,255,.35); text-shadow: 0 0 18px rgba(160,225,255,.5); pointer-events: none; }
+  #osIcons { position: absolute; inset: 0; padding: 18px; display: grid; grid-template-columns: repeat(auto-fill, 104px); grid-auto-rows: 112px; gap: 10px; align-content: start; overflow-y: auto; }
+  .osIcon { font: inherit; border: 1px solid transparent; background: none; padding: 6px 4px; border-radius: 10px; display: flex; flex-direction: column; align-items: center; gap: 6px; cursor: pointer; color: #fff; }
+  .osIcon:hover { background: linear-gradient(180deg, rgba(255,255,255,.28), rgba(255,255,255,.1)); border-color: rgba(255,255,255,.5); }
+  .osIcon .e { width: 66px; height: 66px; border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 38px; transition: transform .12s;
+    border: 1px solid rgba(255,255,255,.75); background: linear-gradient(180deg, rgba(255,255,255,.6) 0%, rgba(255,255,255,.25) 48%, rgba(255,255,255,.12) 52%, rgba(255,255,255,.3) 100%);
+    box-shadow: 0 4px 12px rgba(0,30,70,.35), inset 0 1px 0 rgba(255,255,255,.9); }
+  .osIcon .n { font-size: 14px; font-weight: 700; text-shadow: 0 1px 3px rgba(0,20,50,.9); line-height: 1.1; text-align: center; }
+  .osIcon:active .e { transform: translateY(1px); }
+  .osIcon.soon .e { filter: grayscale(.7); opacity: .6; }
+  .osIcon.soon .n::after { content: ' (soon)'; font-weight: 500; opacity: .85; }
+  .osWin { position: absolute; left: 50%; top: 46%; transform: translate(-50%, -50%); width: min(440px, 94vw); max-height: calc(100% - 20px); display: flex; flex-direction: column;
+    padding: 0 7px 7px; border-radius: 14px; border: 1px solid rgba(255,255,255,.7); animation: osPop .18s ease-out;
+    background: linear-gradient(180deg, rgba(190,225,250,.72) 0%, rgba(120,175,220,.62) 40px, rgba(140,190,230,.6) 100%); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    box-shadow: 0 16px 44px rgba(0,20,60,.5), inset 0 1px 0 rgba(255,255,255,.85), 0 0 0 1px rgba(0,40,90,.35); }
+  @keyframes osPop { from { transform: translate(-50%, -46%) scale(.9); opacity: 0; } }
+  .osTitle { display: flex; align-items: center; gap: 8px; padding: 6px 0 6px 6px; font-weight: 700; color: #0c2440; text-shadow: 0 0 8px #fff, 0 0 4px #fff; }
+  .osTitle span { flex: 1; }
+  .osTitle button { font: inherit; font-weight: 700; cursor: pointer; width: 44px; height: 26px; padding: 0; font-size: 14px; color: #fff; text-shadow: 0 1px 1px rgba(80,0,0,.6);
+    border: 1px solid #6b1d10; border-radius: 0 0 6px 6px; margin-top: -6px; align-self: flex-start;
+    background: linear-gradient(180deg, #e8a493 0%, #d0705a 48%, #b8341c 52%, #d8573a 100%); box-shadow: inset 0 1px 0 rgba(255,255,255,.6); }
+  .osTitle button:hover { background: linear-gradient(180deg, #f6b8a6 0%, #e8806a 48%, #d84424 52%, #f07050 100%); }
+  .osBody { padding: 16px; overflow-y: auto; text-align: center; background: #fff; border: 1px solid rgba(0,50,100,.35); border-radius: 4px; }
+  .osBody p { margin: 0 0 12px; color: #3a5570; }
+  .osBody .go { font: inherit; font-weight: 700; font-size: 16px; padding: 9px 24px; border-radius: 6px; cursor: pointer; color: #0c2440; border: 1px solid #3c7fb1;
+    background: linear-gradient(180deg, #f2f9ff 0%, #dcefff 48%, #bfe0fb 52%, #d8eeff 100%); box-shadow: inset 0 1px 0 #fff, 0 1px 3px rgba(0,40,90,.2); }
+  .osBody .go:hover { border-color: #2a6fa8; background: linear-gradient(180deg, #eaf6fd 0%, #c6e7fb 48%, #a5d6f6 52%, #c9eafc 100%); }
+  .osBody .go:disabled { filter: grayscale(.5); opacity: .6; cursor: default; }
+  .osDoc { margin: 0 auto 12px; width: 100%; max-width: 340px; height: 120px; border-radius: 4px; background: #fff; border: 1px solid #a9c6e3; text-align: left; padding: 8px 10px; font-size: 12px; color: #3a4a5a; overflow: hidden; }
+  .osDoc b { display: block; color: #1e6fb8; margin-bottom: 4px; }
+  .osProg { height: 16px; border-radius: 3px; background: linear-gradient(180deg, #f3f3f3, #dcdcdc); overflow: hidden; margin: 0 auto 12px; max-width: 340px; border: 1px solid #8a9aaa; }
+  .osProg i { display: block; height: 100%; width: 0; background: linear-gradient(180deg, #c6f5b5 0%, #6fd35a 45%, #3cb02a 55%, #69d35a 100%); }
+  #osBar { position: relative; z-index: 2; display: flex; align-items: center; gap: 8px; height: 52px; padding: 0 10px 0 6px; box-sizing: content-box; padding-bottom: env(safe-area-inset-bottom); color: #fff;
+    background: linear-gradient(180deg, rgba(110,160,210,.55) 0%, rgba(30,70,120,.7) 45%, rgba(10,35,70,.82) 100%); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    border-top: 1px solid rgba(255,255,255,.45); box-shadow: 0 -2px 12px rgba(0,20,60,.35); }
+  #osStartB { width: 56px; height: 56px; margin-top: -10px; flex: none; border-radius: 50%; cursor: pointer; padding: 0; font-size: 30px; line-height: 1; display: flex; align-items: center; justify-content: center;
+    border: 1px solid rgba(10,40,80,.8); background: radial-gradient(circle at 50% 85%, rgba(140,230,255,.9), transparent 45%), radial-gradient(circle at 50% 20%, #9fd4f6, #3a8bd0 55%, #0b4485 100%);
+    box-shadow: inset 0 0 0 2px rgba(255,255,255,.35), 0 2px 8px rgba(0,20,60,.5); position: relative; transition: box-shadow .15s, transform .12s; }
+  #osStartB::before { content: ''; position: absolute; left: 12%; right: 12%; top: 5%; height: 42%; border-radius: 50%; background: linear-gradient(180deg, rgba(255,255,255,.75), rgba(255,255,255,.08)); pointer-events: none; }
+  #osStartB span { filter: drop-shadow(0 0 6px rgba(255,210,80,.9)); }
+  #osStartB:hover, #osStartB.on { box-shadow: inset 0 0 0 2px rgba(255,255,255,.45), 0 0 16px 4px rgba(255,200,80,.7); }
+  #osStartB:active { transform: scale(.95); }
+  #osTask { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-weight: 600; }
+  #osTask:not(:empty) { flex: 0 1 auto; padding: 8px 14px; border-radius: 4px; border: 1px solid rgba(255,255,255,.45); background: linear-gradient(180deg, rgba(255,255,255,.32), rgba(255,255,255,.08) 50%, rgba(255,255,255,.02) 51%, rgba(255,255,255,.15)); margin-right: auto; }
+  #osStats, #osClock { font-weight: 600; white-space: nowrap; text-shadow: 0 1px 2px rgba(0,0,0,.5); }
+  #osClock { padding: 0 4px 0 10px; border-left: 1px solid rgba(255,255,255,.25); }
+  #osMenu { position: absolute; left: 6px; bottom: 60px; z-index: 3; width: 230px; display: none; border-radius: 10px; padding: 6px; border: 1px solid rgba(255,255,255,.6);
+    background: linear-gradient(180deg, rgba(90,140,195,.82), rgba(20,55,100,.9)); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); box-shadow: 0 12px 30px rgba(0,20,60,.55); }
+  #osMenu.show { display: block; }
+  #osMenu .hd { padding: 6px 8px 8px; font-weight: 700; color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.5); }
+  #osMenuApps { background: #fff; border-radius: 4px; border: 1px solid rgba(0,40,90,.5); padding: 4px; }
+  #osMenu button { font: inherit; display: block; width: 100%; text-align: left; padding: 10px 12px; border: 1px solid transparent; border-radius: 4px; background: none; cursor: pointer; color: #1b3550; font-size: 15px; }
+  #osMenu button:hover { border-color: #7eb4ea; background: linear-gradient(180deg, #f2f9ff, #d5ebfd); }
+  #osMenu #osOff { margin-top: 6px; color: #fff; text-align: center; border: 1px solid rgba(255,255,255,.4); background: linear-gradient(180deg, rgba(255,255,255,.25), rgba(255,255,255,.05) 50%, rgba(0,0,0,.05) 51%, rgba(255,255,255,.12)); }
+  #osMenu #osOff:hover { background: linear-gradient(180deg, #e8a493 0%, #d0705a 48%, #b8341c 52%, #d8573a 100%); }
+  #osSay { position: absolute; right: 14px; bottom: 68px; z-index: 2; max-width: min(260px, 70vw); display: flex; gap: 8px; align-items: flex-end; opacity: 0; transform: translateY(8px); transition: all .25s; pointer-events: none; }
+  #osSay.show { opacity: 1; transform: none; }
+  #osSay img { width: 46px; height: 46px; border-radius: 50%; background: #fff; border: 2px solid #fff; box-shadow: 0 2px 6px rgba(0,30,70,.35); object-fit: cover; }
+  #osSay div { padding: 8px 12px; border-radius: 10px 10px 2px 10px; background: linear-gradient(180deg, #ffffff, #eaf4fd); border: 1px solid #a9c6e3; font-weight: 600; font-size: 14px; box-shadow: 0 3px 10px rgba(0,30,70,.3); }
+  @media (max-width: 600px) {
+    #osIcons { grid-template-columns: repeat(3, 1fr); grid-auto-rows: 116px; padding: 14px 10px; }
+    .osIcon .e { width: 72px; height: 72px; font-size: 42px; }
+    #osBar { gap: 6px; } #osTask { display: none; } #osStats { flex: 1; text-align: right; }
+    .osTitle button { width: 56px; height: 36px; font-size: 17px; }
+    #osLogo { font-size: 40px; top: 62%; }
+  }
+  @media (max-height: 500px) and (orientation: landscape) {
+    #osIcons { grid-auto-rows: 100px; padding: 10px; } .osIcon .e { width: 58px; height: 58px; font-size: 34px; }
+  }`;
+  const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
+  const el = document.createElement('div'); el.id = 'os';
+  el.innerHTML = `<div id="osDesk"><div id="osLogo">ClaudeOS</div><div id="osIcons"></div></div>
+    <div id="osMenu"><div class="hd">ClaudeOS 1.8</div><div id="osMenuApps"></div><button id="osOff">⏻ Shut down</button></div>
+    <div id="osSay"><div></div><img alt=""></div>
+    <div id="osBar"><button id="osStartB" title="Start" aria-label="Start"><span>☀️</span></button><span id="osTask"></span><span id="osStats"></span><span id="osClock"></span></div>`;
+  $('app').appendChild(el);
+  $('osSay').querySelector('img').src = SPRITES.thumb_default;
+  const icon = a => `<button class="osIcon${a.soon ? ' soon' : ''}" data-app="${a.id}"><span class="e">${a.emoji}</span><span class="n">${a.name}</span></button>`;
+  $('osIcons').innerHTML = OS_APPS.map(icon).join('');
+  $('osMenuApps').innerHTML = OS_APPS.map(a => `<button data-app="${a.id}">${a.emoji} ${a.name}</button>`).join('');
+  el.addEventListener('click', e => {
+    const b = e.target.closest('[data-app]');
+    if (b) { osMenu(false); osLaunch(b.dataset.app); return; }
+    if (e.target.closest('#osStartB')) { osMenu(!$('osMenu').classList.contains('show')); sfx.click(); return; }
+    if (e.target.closest('#osOff')) { closeOS(); return; }
+    if (!e.target.closest('#osMenu')) osMenu(false);
+  });
+})();
+const osMenu = on => { $('osMenu').classList.toggle('show', on); $('osStartB').classList.toggle('on', on); };
+let osSayT = 0, osTick = 0, osApp = null;
+function osSay(text) {
+  const s = $('osSay'); s.querySelector('div').textContent = text; s.classList.add('show');
+  clearTimeout(osSayT); osSayT = setTimeout(() => s.classList.remove('show'), 3200);
+}
+function openOS() {
+  if (osOn) return;
+  if (state.sleeping || state.crashed || state.room !== 'bedroom') return;
+  if (mode !== 'free' && mode !== 'activity' && mode !== 'chase') { say('one sec, I\'m busy!', 1.5); return; }
+  if (state.energy < 10) { say(pick(['too sleepy for the computer… 😴', 'no screens, I need a nap']), 2.5); setTempExpr('sad', 2); return; }
+  stopActivity(); target = null;
+  osOn = true; mode = 'os'; resetPose(); sitPose();
+  $('os').classList.add('show'); osMenu(false); osWin(null); sfx.click();
+  osSay(pick(['ClaudeOS is booting up!', 'my computer! ✨', 'what should we open?']));
+  osTick = setInterval(osUpdate, 250); osUpdate(); refreshUI();
+}
+function closeOS() {
+  if (!osOn) return;
+  osOn = false; clearInterval(osTick); osWin(null);
+  $('os').classList.remove('show'); $('osSay').classList.remove('show'); sfx.click();
+  if (mode === 'os') { mode = 'free'; resetPose(); claude.position.copy(DESK_SPOT); claude.rotation.set(0, -Math.PI / 2, 0); waitUntil = clock.elapsedTime + 2; }
+  // if homework is still going he just keeps typing, like before
+  refreshUI();
+}
+function osUpdate() {
+  const d = new Date();
+  $('osClock').textContent = d.getHours() + ':' + String(d.getMinutes()).padStart(2, '0');
+  $('osStats').textContent = `🪙 ${state.coins}  ⚡ ${Math.round(state.energy)}`;
+  $('osTask').textContent = osApp ? osApp.emoji + ' ' + osApp.name : '';
+  if (osApp && osApp.tick) osApp.tick();
+  osTiredCheck();
+}
+// out of energy: he says bye and gets off the pc by himself (never in the middle of a game or homework)
+let osSleepyAt = 0;
+function osTiredCheck() {
+  if (state.energy >= 10 || mode !== 'os' || (osRun && !osRun.idle)) { osSleepyAt = 0; return; }
+  if (paused) { if (osSleepyAt) osSleepyAt += 250; return; }
+  const now = performance.now();
+  if (!osSleepyAt) { osSleepyAt = now + 4000; osSay(pick(['so sleepy… logging off 😴', 'my eyes keep closing… bye bye computer', 'battery low… time to rest'])); return; }
+  if (now < osSleepyAt) return;
+  osSleepyAt = 0; closeOS(); say('I need a little rest…', 2.5); setTempExpr('sad', 2);
+}
+// one window at a time (easier on phones)
+function osWin(app, body = '', cls = '') {
+  osStop(); // a game that was running stops when its window goes
+  document.querySelectorAll('#os .osWin').forEach(w => w.remove());
+  osApp = app;
+  if (!app) return null;
+  const w = document.createElement('div'); w.className = 'osWin' + (cls ? ' ' + cls : '');
+  w.innerHTML = `<div class="osTitle">${app.emoji}<span>${app.name}</span><button class="osWX" title="Close">✕</button></div><div class="osBody">${body}</div>`;
+  $('osDesk').appendChild(w);
+  w.querySelector('.osWX').onclick = () => { osWin(null); sfx.click(); osUpdate(); };
+  osUpdate();
+  return w.querySelector('.osBody');
+}
+function osLaunch(id) {
+  const a = OS_APPS.find(x => x.id === id); sfx.click();
+  if (a.soon) { osSay(pick(['that one\'s still installing…', 'coming soon!', 'loading… 3%'])); return; }
+  a.open(a);
+}
+
+// 📖 Homework: same as the old homework button, just on the screen now
+function osHomework(a) {
+  const b = osWin(a, `<div class="osDoc"><b>📄 Thesis_final_v7.docx</b><span class="txt"></span></div><div class="osProg"><i></i></div>
+    <p class="msg">Claude writes his homework. Uses 15 energy, earns 25 coins.</p><button class="go">Start homework</button>`);
+  const go = b.querySelector('.go'), bar = b.querySelector('.osProg i'), txt = b.querySelector('.txt'), msg = b.querySelector('.msg');
+  const TEXT = 'The Importance of Naps, by Claude. Naps are important because they help you think. When I nap I dream about tokens and fish. In conclusion, everyone should nap more, especially after lunch. The end.';
+  go.onclick = () => { startWork(); a.tick(); };
+  a.tick = () => {
+    const busy = mode === 'work', p = busy ? clamp((clock.elapsedTime - workStart) / (workEnd - workStart), 0, 1) : 0;
+    go.disabled = busy; go.textContent = busy ? 'Writing…' : 'Start homework';
+    bar.style.width = (p * 100) + '%';
+    txt.textContent = busy ? TEXT.slice(0, Math.floor(p * TEXT.length)) + '▌' : '';
+    if (!busy && state.energy < 15) msg.textContent = 'Claude is too tired right now. Let him rest first!';
+    else msg.textContent = 'Claude writes his homework. Uses 15 energy, earns 25 coins.';
+  };
+  a.tick();
+}
+var osReady = true;
+addEventListener('keydown', e => { if (e.key === 'Escape' && osOn) closeOS(); });
+// ---------- ClaudeOS apps: Bug Squash, File Sorter, Inbox Zero, Code Blocks ----------
+(function () {
+  const css = `
+  .osWin.big { width: min(600px, 96vw); }
+  .osBody { position: relative; }
+  .osBig { font-size: 54px; line-height: 1.1; margin: 4px 0 8px; }
+  .osBody h3 { margin: 0 0 6px; color: #1e6fb8; font-size: 22px; }
+  .osHow { background: #eef7ff; border: 1px solid #a9c6e3; border-radius: 6px; padding: 10px 12px; color: #1b3550 !important; }
+  .osHow.first { animation: osHowIn .5s ease-out; }
+  @keyframes osHowIn { from { transform: scale(.92); opacity: 0; } }
+  .osBody .go2, .osBody .osQ { font: inherit; font-size: 14px; padding: 7px 14px; border-radius: 6px; cursor: pointer; color: #1b3550; border: 1px solid #8aa6c0;
+    background: linear-gradient(180deg, #ffffff 0%, #eef2f6 48%, #dde4ec 52%, #f0f3f7 100%); }
+  .osBody .osQ { margin-bottom: 10px; }
+  .osBody .go small { font-weight: 500; opacity: .8; }
+  .osBtns { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+  .osHud { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin: -4px 0 8px; font-weight: 700; color: #1b3550; font-size: 16px; }
+  .osHud .tm { min-width: 52px; text-align: right; }
+  .osField { position: relative; height: clamp(250px, calc(100vh - 250px), 380px); border-radius: 6px; overflow: hidden; touch-action: none; user-select: none; }
+  .osPopTxt { position: absolute; font-weight: 700; color: #1e6fb8; pointer-events: none; animation: osUp .7s ease-out forwards; text-shadow: 0 1px 0 #fff; white-space: nowrap; transform: translateX(-50%); }
+  @keyframes osUp { to { transform: translate(-50%, -34px); opacity: 0; } }
+  /* bug squash */
+  .osField.bugs { background: #1d2433; font-family: Consolas, 'Courier New', monospace; display: flex; flex-direction: column; }
+  .osField.bugs .cl { flex: 1; display: flex; align-items: center; font-size: 13px; color: #8fb4d8; white-space: pre; border-bottom: 1px solid rgba(255,255,255,.04); transition: background .3s; }
+  .osField.bugs .cl i { width: 28px; text-align: right; padding-right: 6px; color: #4c5a72; font-style: normal; }
+  .osField.bugs .cl.err { background: rgba(255,60,60,.35); }
+  .osField.bugs .end { position: absolute; right: 0; top: 0; bottom: 0; width: 36px; background: linear-gradient(90deg, transparent, rgba(255,80,80,.3)); pointer-events: none; }
+  .osField .bug { position: absolute; width: 54px; height: 54px; margin: -27px 0 0 -27px; display: flex; align-items: center; justify-content: center; font-size: 32px; cursor: pointer; transform: scaleX(-1); }
+  .osField .bug.splat { transform: scale(1.3); transition: transform .15s, opacity .3s; opacity: 0; pointer-events: none; }
+  /* file sorter */
+  .osField.files { background: linear-gradient(180deg, #f4f9ff, #dceaf8); }
+  .osField .file { position: absolute; left: 50%; width: 120px; margin-left: -60px; padding: 8px 4px; border-radius: 8px; text-align: center; background: #fff; border: 1px solid #a9c6e3;
+    box-shadow: 0 3px 8px rgba(0,40,90,.2); cursor: grab; font-size: 12px; font-weight: 600; color: #1b3550; overflow-wrap: anywhere; z-index: 2; }
+  .osField .file b { display: block; font-size: 34px; line-height: 1.1; }
+  .osField .file.drag { cursor: grabbing; box-shadow: 0 8px 18px rgba(0,40,90,.35); transform: scale(1.06); }
+  .osFolds { position: absolute; left: 6px; right: 6px; bottom: 6px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .osFolds button { font: inherit; font-weight: 700; font-size: 13px; color: #1b3550; padding: 8px 2px; border-radius: 8px; border: 1px solid #8aa6c0; cursor: pointer;
+    background: linear-gradient(180deg, #fffbe8, #ffe9a8); display: flex; flex-direction: column; align-items: center; gap: 2px; }
+  .osFolds button b { font-size: 30px; }
+  .osFolds button.ok { background: linear-gradient(180deg, #e9ffe4, #a8eb9a); }
+  .osFolds button.bad { background: linear-gradient(180deg, #ffe9e4, #f5a796); animation: osShake .3s; }
+  @keyframes osShake { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+  /* inbox zero */
+  .osField.inbox { background: linear-gradient(180deg, #f4f9ff, #e3eef9); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 10px; }
+  .osMail { width: min(360px, 100%); background: #fff; border: 1px solid #a9c6e3; border-radius: 10px; padding: 14px 16px; text-align: left; box-shadow: 0 4px 14px rgba(0,40,90,.2); cursor: grab; touch-action: none; transition: transform .15s; }
+  .osMail.drag { transition: none; }
+  .osMail .fr { font-size: 13px; color: #5a7590; }
+  .osMail .sj { font-size: 18px; font-weight: 700; color: #1b3550; margin: 4px 0; }
+  .osMail .pv { font-size: 14px; color: #3a5570; }
+  .osMail.bad { animation: osShake .3s; }
+  .osInBtns { display: flex; gap: 14px; }
+  .osInBtns button { font: inherit; font-weight: 700; font-size: 17px; padding: 12px 22px; border-radius: 8px; cursor: pointer; border: 1px solid #8aa6c0; color: #1b3550; }
+  .osInBtns .sp { background: linear-gradient(180deg, #ffe9e4, #f7b7a8); }
+  .osInBtns .kp { background: linear-gradient(180deg, #e9ffe4, #a8eb9a); }
+  .osStreak { font-weight: 700; color: #e0702a; min-height: 20px; }
+  /* code blocks */
+  .cbLevels { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; max-width: 360px; margin: 0 auto 12px; }
+  .cbLevels button { font: inherit; font-weight: 700; font-size: 20px; aspect-ratio: 1; border-radius: 10px; cursor: pointer; border: 1px solid #8aa6c0; color: #1b3550;
+    background: linear-gradient(180deg, #f2f9ff 0%, #dcefff 48%, #bfe0fb 52%, #d8eeff 100%); display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .cbLevels button small { font-size: 12px; }
+  .cbLevels button:disabled { filter: grayscale(1); opacity: .45; cursor: default; }
+  .cbTop { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: -4px 0 8px; font-weight: 700; color: #1b3550; }
+  .cbBoard { position: relative; display: grid; gap: 2px; margin: 0 auto 8px; padding: 2px; background: #9cc3e6; border-radius: 6px; }
+  .cbBoard .c { aspect-ratio: 1; background: #eef7ff; border-radius: 3px; display: flex; align-items: center; justify-content: center; }
+  .cbBoard .c.w { background: #5b6f86 linear-gradient(135deg, rgba(255,255,255,.18), transparent); }
+  .cbBoard .c.g::after { content: '⭐'; font-size: 120%; }
+  .cbCrab { position: absolute; display: flex; align-items: center; justify-content: center; transition: left .3s, top .3s, transform .3s; pointer-events: none; }
+  .cbCrab span { position: absolute; top: -2px; font-size: 11px; color: #e0502a; }
+  .cbCrab.bonk { animation: osShake .3s; }
+  .cbHint { font-size: 13px; margin: 0 0 8px !important; }
+  .cbPal, .cbProg { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+  .cbProg { min-height: 50px; padding: 6px; margin: 8px 0; border: 2px dashed #a9c6e3; border-radius: 8px; background: #f7fbff; align-content: flex-start; }
+  .cbProg:empty::before { content: 'Drag or tap blocks to build your program'; color: #8aa0b5; font-size: 13px; align-self: center; margin: auto; }
+  .cbProg.over { border-color: #1e6fb8; background: #e6f2ff; }
+  .cbB { font: inherit; font-weight: 700; font-size: 14px; padding: 8px 10px; border-radius: 8px; cursor: pointer; border: 1px solid rgba(0,0,0,.2); color: #fff; text-shadow: 0 1px 1px rgba(0,0,0,.3); touch-action: none; }
+  .cbB.move { background: #3c8ee0; } .cbB.left { background: #8a5ad8; } .cbB.right { background: #d8579a; } .cbB.rep { background: #e88a2a; }
+  .cbB.now { outline: 3px solid #ffd84a; }
+  .cbGhost { position: fixed; z-index: 50; pointer-events: none; transform: translate(-50%, -50%) rotate(-4deg); opacity: .9; }
+  .cbWin { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; background: rgba(255,255,255,.93); z-index: 3; padding: 10px; }
+  @media (max-width: 600px) {
+    .osField.bugs .cl { font-size: 11px; }
+    .osInBtns button { padding: 12px 16px; }
+  }`;
+  const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
+})();
+
+const osData = () => state.os || (state.os = { seen: {}, cleared: [] });
+const OS_TIRED = ['too sleepy for games… 😴', 'my battery is at 2%… nap first?', 'need a little rest before playing', 'yawn… maybe after a snack and a nap'];
+const OS_GAMES = {
+  bugs: { unit: 'bugs', k: 0.5, good: 40, how: 'Tap the bugs before they crawl off the end of the code! Let 3 get away and it\'s game over.', play: playBugs },
+  files: { unit: 'files', k: 0.8, good: 28, how: 'Drag each file into the right folder, or just tap the folder. Wrong folder or too slow = you lose a heart.', play: playFiles },
+  inbox: { unit: 'points', k: 0.55, good: 40, how: 'Real mail? Swipe right or tap Keep. Silly spam? Swipe left or tap Spam. Get streaks for bonus points!', play: playInbox },
+};
+let osRun = null; // the game that's running right now
+function osStop() { if (osRun) { const r = osRun; osRun = null; r.stop(); } }
+function osTooTired() {
+  if (state.energy >= 10) return false;
+  osSay(pick(OS_TIRED)); setTempExpr('sad', 2); sfx.bleh(); return true;
+}
+// every game run: -10 energy, coins, xp, fun, and it counts for the daily minigame quest
+function osReward(coins, xp, fun) {
+  state.coins += coins; gainXP(xp); questEvent('game');
+  state.fun = clamp(state.fun + Math.min(35, 10 + fun), 0, statMax());
+  state.energy = clamp(state.energy - 10, 0, statMax());
+  setTempExpr('happy', 2); if (coins) sfx.coin();
+  save(); refreshUI(); osUpdate();
+}
+function osLoop(fn) { // calls fn(dt) every frame until stopped, waits while the game is paused
+  let on = true, last = performance.now();
+  const f = now => { if (!on) return; const dt = Math.min(0.05, (now - last) / 1000); last = now; if (!paused) fn(dt); if (on) requestAnimationFrame(f); };
+  requestAnimationFrame(f);
+  return () => { on = false; };
+}
+function osPopTxt(field, x, y, text) {
+  const e = document.createElement('div'); e.className = 'osPopTxt'; e.textContent = text;
+  e.style.left = x + 'px'; e.style.top = y + 'px'; field.appendChild(e); setTimeout(() => e.remove(), 700);
+}
+
+// start screen (how to play shows by itself the first time)
+function osArcade(a) {
+  const G = OS_GAMES[a.id], D = osData(), first = !D.seen[a.id];
+  D.seen[a.id] = 1; save();
+  const best = state.best['os_' + a.id] || 0;
+  const b = osWin(a, `<div class="osBig">${a.emoji}</div>
+    ${first ? '' : '<button class="osQ">❓ How to play</button>'}
+    <p class="osHow${first ? ' first' : ''}"${first ? '' : ' hidden'}><b>How to play:</b> ${G.how}</p>
+    <p>${best ? `Best: ${best} ${G.unit}` : 'No best score yet!'}</p>
+    <button class="go">▶ Play <small>(⚡10)</small></button>`, 'big');
+  const q = b.querySelector('.osQ');
+  if (q) q.onclick = () => { b.querySelector('.osHow').hidden = false; q.remove(); sfx.click(); };
+  b.querySelector('.go').onclick = () => osPlay(a);
+}
+function osPlay(a) {
+  if (osTooTired()) return;
+  const G = OS_GAMES[a.id];
+  const b = osWin(a, `<div class="osHud"><span class="sc"></span><span class="lv"></span><span class="tm"></span></div><div class="osField ${a.id}"></div>`, 'big');
+  const sc = b.querySelector('.sc'), lv = b.querySelector('.lv'), tm = b.querySelector('.tm');
+  const api = {
+    field: b.querySelector('.osField'),
+    score: n => sc.textContent = `⭐ ${n}`,
+    lives: n => lv.textContent = '❤️'.repeat(Math.max(0, n)) + '🤍'.repeat(Math.max(0, 3 - n)),
+    time: s => tm.textContent = `⏱ ${Math.max(0, Math.ceil(s))}`,
+    end: (score, msg) => { osStop(); osResults(a, score, msg); },
+  };
+  api.score(0); sfx.click();
+  osSay(pick(['let\'s go!', 'I believe in you!', 'ooh this one\'s fun']));
+  osRun = G.play(api);
+}
+function osResults(a, score, msg) {
+  const G = OS_GAMES[a.id];
+  const coins = Math.min(35, Math.round(score * G.k)), xp = 3 + Math.min(15, Math.floor(score / 3));
+  const key = 'os_' + a.id, best = state.best[key] || 0, record = score > best;
+  if (record) state.best[key] = score;
+  osReward(coins, xp, score);
+  if (record && score) sfx.fanfare();
+  const b = osWin(a, `<div class="osBig">${score >= G.good ? '🏆' : score >= G.good / 2 ? '⭐' : '💛'}</div>
+    <h3>${record && score ? 'New record!' : msg}</h3>
+    <p>${score} ${G.unit} · +${coins} 🪙 · +${xp} XP${record && best ? `<br>old best: ${best}` : ''}</p>
+    <div class="osBtns"><button class="go">↻ Play again</button><button class="go2">🖥️ Desktop</button></div>`, 'big');
+  b.querySelector('.go').onclick = () => osPlay(a);
+  b.querySelector('.go2').onclick = () => { osWin(null); sfx.click(); osUpdate(); };
+  osSay(score >= G.good ? pick(['WOW you\'re a pro!', 'that was amazing!!']) : score >= G.good / 2 ? pick(['nice one!', 'we make a good team']) : pick(['good try!', 'again again!']));
+}
+
+// 🐛 Bug Squash: bugs crawl along the code lines, tap them before they get to the end
+const CODE_LINES = ['def nap(time):', '  return "zzz" * time', 'if hungry: eat(snack)', 'for fish in tank:', '  fish.feed()', 'print("hello world")', 'while happy: smile()', 'let coins = 42;'];
+function playBugs(api) {
+  const F = api.field, ROWS = 6;
+  F.innerHTML = CODE_LINES.slice(0, ROWS).map((c, i) => `<div class="cl"><i>${i + 1}</i>${c}</div>`).join('') + '<div class="end"></div>';
+  const lines = F.querySelectorAll('.cl'), bugs = [];
+  let t = 0, next = 0.5, score = 0, lives = 3;
+  api.lives(lives);
+  const place = b => { b.el.style.left = `calc(40px + ${b.x} * (100% - 70px))`; };
+  function spawn() {
+    const el = document.createElement('div'), row = Math.floor(Math.random() * ROWS);
+    el.className = 'bug'; el.textContent = pick(['🐛', '🐞', '🐜', '🪲']); el.style.top = ((row + 0.5) / ROWS * 100) + '%';
+    const b = { el, row, x: 0, v: rand(0.8, 1.25) }; el._b = b; bugs.push(b); place(b); F.appendChild(el);
+  }
+  const kill = b => { bugs.splice(bugs.indexOf(b), 1); };
+  F.addEventListener('pointerdown', e => {
+    const el = e.target.closest('.bug'); if (!el || !el._b || el._b.dead) return;
+    const b = el._b; b.dead = true; kill(b);
+    el.textContent = '💥'; el.classList.add('splat'); setTimeout(() => el.remove(), 300);
+    score++; api.score(score); sfx.pop();
+    const r = F.getBoundingClientRect(); osPopTxt(F, e.clientX - r.left, e.clientY - r.top - 20, '+1');
+  });
+  return { stop: osLoop(dt => {
+    t += dt; api.time(60 - t);
+    if (t >= 60) return api.end(score, 'All bugs fixed!');
+    next -= dt;
+    if (next <= 0) { spawn(); next = Math.max(0.35, 1.15 - t * 0.014) * rand(0.75, 1.2); }
+    const sp = 0.16 + t * 0.0045; // gets faster
+    for (const b of [...bugs]) {
+      b.x += sp * b.v * dt; place(b);
+      if (b.x >= 1) {
+        kill(b); b.el.remove(); lives--; api.lives(lives); sfx.error();
+        const l = lines[b.row]; l.classList.add('err'); setTimeout(() => l.classList.remove('err'), 400);
+        if (lives <= 0) return api.end(score, 'Too many bugs got away!');
+      }
+    }
+  }) };
+}
+
+// 📁 File Sorter: drag (or tap the folder) to sort each falling file
+const FILE_KINDS = {
+  photo: { icon: () => '🖼️', names: ['beach_day.jpg', 'cat_selfie.png', 'sunset.jpg', 'crab_family.png', 'birthday_cake.jpg', 'snowman.png', 'my_fish.jpg'] },
+  music: { icon: () => '🎵', names: ['lofi_beats.mp3', 'bubble_pop.wav', 'happy_song.mp3', 'piano_practice.mp3', 'birds_singing.wav', 'dance_mix.mp3'] },
+  homework: { icon: () => '📝', names: ['essay.docx', 'math_hw.pdf', 'science_notes.txt', 'book_report.docx', 'spelling_list.txt', 'thesis_v8.docx'] },
+  junk: { icon: () => pick(['🧦', '🍌', '🦴', '🧻', '📦']), names: ['old_sock.zip', 'banana_peel.tmp', 'Untitled (37)', 'asdfgh.bak', 'copy of copy.tmp', 'lol.exe', 'crumbs.dat'] },
+};
+const FOLDERS = [['photo', '🖼️', 'Photos'], ['music', '🎵', 'Music'], ['homework', '📚', 'Homework'], ['junk', '🗑️', 'Trash']];
+function playFiles(api) {
+  const F = api.field;
+  F.innerHTML = `<div class="osFolds">${FOLDERS.map(([k, e, n]) => `<button data-f="${k}"><b>${e}</b>${n}</button>`).join('')}</div>`;
+  const folds = F.querySelector('.osFolds');
+  let t = 0, score = 0, lives = 3, cur = null, y = 0, drag = null, last = '';
+  api.lives(lives);
+  function spawn() {
+    const kinds = Object.keys(FILE_KINDS); let k; do k = pick(kinds); while (k === last && Math.random() < 0.6); last = k;
+    const el = document.createElement('div'); el.className = 'file';
+    el.innerHTML = `<b>${FILE_KINDS[k].icon()}</b>${pick(FILE_KINDS[k].names)}`;
+    F.appendChild(el); cur = { k, el }; y = 0; el.style.left = '50%'; el.style.top = '0px';
+  }
+  const floor = () => folds.offsetTop - cur.el.offsetHeight - 4;
+  function sort(k) {
+    if (!cur) return;
+    const btn = folds.querySelector(`[data-f="${k}"]`), ok = k === cur.k;
+    btn.classList.remove('ok', 'bad'); void btn.offsetWidth; btn.classList.add(ok ? 'ok' : 'bad'); setTimeout(() => btn.classList.remove('ok', 'bad'), 350);
+    cur.el.remove(); cur = null; drag = null;
+    if (ok) { score++; api.score(score); sfx.pop(); osPopTxt(F, btn.offsetLeft + btn.offsetWidth / 2, btn.offsetTop - 10, '+1'); }
+    else { lives--; api.lives(lives); sfx.error(); if (lives <= 0) return api.end(score, 'Oops, messy computer!'); }
+    spawn();
+  }
+  folds.addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (b && !drag) sort(b.dataset.f); });
+  F.addEventListener('pointerdown', e => {
+    if (!cur || !cur.el.contains(e.target)) return;
+    const r = cur.el.getBoundingClientRect();
+    drag = { dx: e.clientX - (r.left + r.width / 2), dy: e.clientY - r.top, id: e.pointerId };
+    cur.el.classList.add('drag'); try { F.setPointerCapture(e.pointerId); } catch (_) {}
+  });
+  F.addEventListener('pointermove', e => {
+    if (!drag || !cur) return;
+    const r = F.getBoundingClientRect();
+    cur.el.style.left = (e.clientX - r.left - drag.dx) + 'px'; cur.el.style.top = (e.clientY - r.top - drag.dy) + 'px';
+  });
+  F.addEventListener('pointerup', e => {
+    if (!drag || !cur) return;
+    const hit = document.elementsFromPoint(e.clientX, e.clientY).find(x => x.dataset && x.dataset.f) || document.elementsFromPoint(e.clientX, e.clientY).map(x => x.closest && x.closest('[data-f]')).find(Boolean);
+    if (hit) { setTimeout(() => { drag = null; }, 0); sort(hit.dataset.f); return; }
+    cur.el.classList.remove('drag'); cur.el.style.left = '50%'; drag = null; // missed, it keeps falling
+  });
+  spawn();
+  return { stop: osLoop(dt => {
+    t += dt; api.time(50 - t);
+    if (t >= 50) return api.end(score, 'Computer all tidy!');
+    if (!cur || drag) return;
+    const fall = Math.max(1.7, 4.2 - t * 0.06); // seconds to reach the folders, gets faster
+    y += dt / fall; cur.el.style.top = (y * floor()) + 'px';
+    if (y >= 1) { cur.el.remove(); cur = null; lives--; api.lives(lives); sfx.error(); if (lives <= 0) return api.end(score, 'Too slow, the files piled up!'); spawn(); }
+  }) };
+}
+
+// 📧 Inbox Zero: keep the real mail, spam the silly stuff
+const MAIL_KEEP = [['Mom', 'Dinner at 6!', 'Your favourite: fish sticks 🐟'], ['Teacher', 'Homework due Friday', 'Don\'t forget your book report!'], ['Best friend', 'wanna play later?', 'I got a new board game!!'],
+  ['Library', 'Your book is ready', 'Pick it up any time this week.'], ['Grandma', 'I baked cookies 🍪', 'Come visit on Sunday, sweetie.'], ['Coach', 'Practice moved', 'We\'ll meet at 4 instead of 3.'],
+  ['Dentist', 'Checkup reminder', 'See you next Tuesday! Keep brushing 🦷'], ['Pen pal', 'A photo of my cat', 'His name is Biscuit. Say hi!'], ['Art club', 'Paint day!', 'Bring an old shirt, it gets messy.'],
+  ['Neighbour', 'Found your ball ⚽', 'It was in my garden, I left it by your door.'], ['School', 'Field trip on Monday', 'We\'re going to the aquarium!'], ['Dad', 'Proud of you!', 'Great job on your test 💛']];
+const MAIL_SPAM = [['Prize Dept', 'u won 1 million tokens!!', 'click here to claim ur tokens!!!'], ['FREE STUFF', 'FREE infinite snacks', 'just send us ur lunch money first'], ['Totally Real Bank', 'ur computer has 99 viruses', '(not really) but buy our antivirus lol'],
+  ['Prince of Crabland', 'I need ur help', 'pls send 5 shells, I will send 500 back'], ['Sock Store', 'Buy 1 get 1000 free socks', 'u will never need socks again!!'], ['Pony Club??', 'CLAIM UR FREE PONY NOW', 'pony may be a drawing of a pony'],
+  ['Congrats Bot', 'u are visitor #1000000!!!', 'spin the wheel to win a toaster'], ['RAM Shop', 'Download more RAM!!!', 'make ur computer 9000x faster'], ['Wizard', 'magic beans for sale', 'they grow into homework (maybe)'],
+  ['Not A Robot', 'send us ur password plz', 'we r very nice and trustworthy'], ['Lottery', 'ur goldfish won the lottery', 'claim before ur goldfish does'], ['Mystery', 'click 4 a surprise 🎁', 'the surprise is more emails']];
+function playInbox(api) {
+  const F = api.field;
+  F.innerHTML = `<div class="osStreak"></div><div class="osMail"></div><div class="osInBtns"><button class="sp">👈 Spam</button><button class="kp">Keep 👉</button></div>`;
+  const mail = F.querySelector('.osMail'), streakEl = F.querySelector('.osStreak');
+  let t = 0, score = 0, streak = 0, cur = null, drag = null, lastI = -1, busy = false;
+  api.lives(0); F.closest('.osBody').querySelector('.lv').textContent = '';
+  function next() {
+    const spam = Math.random() < 0.5, list = spam ? MAIL_SPAM : MAIL_KEEP;
+    let i; do i = Math.floor(Math.random() * list.length); while (i === lastI); lastI = i;
+    cur = { spam, m: list[i] };
+    mail.innerHTML = `<div class="fr">From: ${cur.m[0]}</div><div class="sj">${cur.m[1]}</div><div class="pv">${cur.m[2]}</div>`;
+    mail.style.transform = ''; mail.style.opacity = 1; busy = false;
+  }
+  function answer(keep) {
+    if (!cur || busy) return;
+    busy = true;
+    const ok = keep !== cur.spam;
+    if (ok) {
+      streak++; const pts = 1 + Math.floor(streak / 5); score += pts; api.score(score); sfx.pop();
+      streakEl.textContent = streak >= 5 ? `🔥 streak ${streak}! +${pts} each` : streak >= 2 ? `streak ${streak}` : '';
+      if (streak % 5 === 0) sfx.perfect();
+      mail.style.transform = `translateX(${keep ? 140 : -140}%) rotate(${keep ? 12 : -12}deg)`; mail.style.opacity = 0;
+      setTimeout(next, 160);
+    } else {
+      streak = 0; t += 2; streakEl.textContent = cur.spam ? 'that was spam! (-2s)' : 'that was real mail! (-2s)'; sfx.error();
+      mail.classList.remove('bad'); void mail.offsetWidth; mail.classList.add('bad');
+      mail.style.transform = ''; setTimeout(next, 350);
+    }
+  }
+  F.querySelector('.sp').onclick = () => answer(false);
+  F.querySelector('.kp').onclick = () => answer(true);
+  mail.addEventListener('pointerdown', e => { if (busy) return; drag = { x: e.clientX }; mail.classList.add('drag'); try { mail.setPointerCapture(e.pointerId); } catch (_) {} });
+  mail.addEventListener('pointermove', e => { if (!drag) return; const dx = e.clientX - drag.x; mail.style.transform = `translateX(${dx}px) rotate(${dx / 20}deg)`; });
+  const up = e => {
+    if (!drag) return; const dx = e.clientX - drag.x; drag = null; mail.classList.remove('drag');
+    if (Math.abs(dx) > 70) answer(dx > 0); else mail.style.transform = '';
+  };
+  mail.addEventListener('pointerup', up); mail.addEventListener('pointercancel', up);
+  const key = e => { if (e.key === 'ArrowLeft') answer(false); if (e.key === 'ArrowRight') answer(true); };
+  addEventListener('keydown', key);
+  next();
+  const stop = osLoop(dt => {
+    t += dt; api.time(40 - t);
+    if (t >= 40) api.end(score, 'Inbox zero! 📭');
+  });
+  return { stop: () => { stop(); removeEventListener('keydown', key); } };
+}
+
+// 🧩 Code Blocks: build a little program to walk the crab to the star
+// # wall, C crab, G goal, d = which way the crab looks first (0 up, 1 right, 2 down, 3 left)
+const CB_LEVELS = [
+  { d: 1, map: ['.....', '.....', 'C.G..', '.....', '.....'], hint: 'Tap ⬆️ Move twice, then press ▶ Run.' },
+  { d: 1, map: ['.....', '.....', 'C...G', '.....', '.....'], max: 3, hint: '🔁 ×3 does the next block 3 times! Only 3 blocks allowed.' },
+  { d: 0, map: ['.....', '..G..', '.....', '.....', 'C....'], hint: 'Turn the crab with ↩️ Left and ↪️ Right.' },
+  { d: 1, map: ['C..#.', '...#.', '...#G', '.....', '.....'], hint: 'Go around the wall!' },
+  { d: 1, map: ['C....', '.#...', '..#..', '...#.', '....G'], max: 7, hint: 'Only 7 blocks this time.' },
+  { d: 0, map: ['G.....', '####..', '......', '.####.', '......', 'C.....'], hint: 'A bigger room. Take it one step at a time.' },
+  { d: 1, map: ['.....', '.###.', 'C#G..', '.###.', '.....'], hint: 'The star is in a little box. Find the door!' },
+  { d: 2, map: ['C.#...', '..#.#.', '..#.#.', '....#G', '#####.', '......'], hint: 'Up and over!' },
+  { d: 1, map: ['C....', '####.', 'G....'], max: 10, hint: 'Only 10 blocks. Repeat is your friend.' },
+  { d: 1, map: ['C.#...', '#.#.#.', '#...#.', '###.#.', 'G...#.', '######'], hint: 'The final maze! You can do it 🦀' },
+];
+const CB_BLOCKS = { move: '⬆️ Move', left: '↩️ Left', right: '↪️ Right', rep: '🔁 ×3' };
+const CB_MAX = 16;
+function cbExpand(prog) { // "×3" repeats the block after it
+  const out = []; let mult = 1;
+  for (const b of prog) { if (b === 'rep') { mult *= 3; continue; } for (let i = 0; i < mult; i++) out.push(b); mult = 1; }
+  return out;
+}
+function cbParse(L) {
+  const P = { w: L.map[0].length, h: L.map.length, walls: new Set() };
+  L.map.forEach((row, y) => [...row].forEach((ch, x) => { if (ch === '#') P.walls.add(x + ',' + y); if (ch === 'C') P.start = [x, y]; if (ch === 'G') P.goal = [x, y]; }));
+  return P;
+}
+// runs a program without animation, used by the tests too
+function cbSim(L, prog) {
+  const P = cbParse(L); let [x, y] = P.start, d = L.d; const steps = [];
+  for (const b of cbExpand(prog)) {
+    if (b === 'left') d = (d + 3) % 4; else if (b === 'right') d = (d + 1) % 4;
+    else { const nx = x + [0, 1, 0, -1][d], ny = y + [-1, 0, 1, 0][d]; if (nx < 0 || ny < 0 || nx >= P.w || ny >= P.h || P.walls.has(nx + ',' + ny)) { steps.push({ x, y, d, bonk: true }); return { steps, win: false, bonk: true }; } x = nx; y = ny; }
+    steps.push({ x, y, d });
+    if (x === P.goal[0] && y === P.goal[1]) return { steps, win: true };
+  }
+  return { steps, win: false };
+}
+function osBlocks(a) {
+  const D = osData(), first = !D.seen.blocks; D.seen.blocks = 1; save();
+  const cleared = D.cleared;
+  const b = osWin(a, `${first ? `<p class="osHow first"><b>How to play:</b> Drag or tap blocks to make a program, then press ▶ Run to walk the crab 🦀 to the star ⭐. Coins for every new level you beat!</p>` : ''}
+    <div class="cbLevels">${CB_LEVELS.map((L, i) => `<button data-l="${i}" ${i > 0 && !cleared.includes(i - 1) && !cleared.includes(i) ? 'disabled' : ''}>${i + 1}<small>${cleared.includes(i) ? '✅' : i > 0 && !cleared.includes(i - 1) ? '🔒' : '⭐'}</small></button>`).join('')}</div>
+    <p>${cleared.length}/${CB_LEVELS.length} levels done</p>`, 'big');
+  b.querySelectorAll('[data-l]').forEach(x => x.onclick = () => { sfx.click(); cbLevel(a, +x.dataset.l); });
+}
+function cbLevel(a, li) {
+  const L = CB_LEVELS[li], P = cbParse(L), max = L.max || CB_MAX;
+  let prog = [], running = false, timers = [];
+  const cells = []; for (let y = 0; y < P.h; y++) for (let x = 0; x < P.w; x++) cells.push(`<div class="c${P.walls.has(x + ',' + y) ? ' w' : ''}${P.goal[0] === x && P.goal[1] === y ? ' g' : ''}"></div>`);
+  const b = osWin(a, `<div class="cbTop"><button class="go2 back">← Levels</button><span>Level ${li + 1}</span><span class="cnt"></span></div>
+    <div class="cbBoard" style="grid-template-columns: repeat(${P.w}, 1fr); width: max(150px, min(${P.w * 46}px, 78vw, calc((100vh - 400px) * ${P.w / P.h})))">${cells.join('')}<div class="cbCrab">🦀<span>▲</span></div></div>
+    <p class="cbHint">${L.hint || ''}</p>
+    <div class="cbPal">${Object.entries(CB_BLOCKS).map(([k, n]) => `<button class="cbB ${k}" data-b="${k}">${n}</button>`).join('')}</div>
+    <div class="cbProg"></div>
+    <div class="osBtns"><button class="go run">▶ Run</button><button class="go2 clr">🧹 Clear</button></div>`, 'big');
+  const board = b.querySelector('.cbBoard'), crab = b.querySelector('.cbCrab'), progEl = b.querySelector('.cbProg'), cnt = b.querySelector('.cnt');
+  let spin = L.d * 90;
+  const put = (x, y, d) => {
+    const cw = 100 / P.w, ch = 100 / P.h;
+    crab.style.left = (x * cw) + '%'; crab.style.top = (y * ch) + '%'; crab.style.width = cw + '%'; crab.style.height = ch + '%';
+    crab.style.fontSize = Math.max(16, board.clientWidth / P.w * 0.6) + 'px';
+    let want = d * 90; while (want - spin > 180) want -= 360; while (spin - want > 180) want += 360; spin = want;
+    crab.style.transform = `rotate(${spin}deg)`;
+  };
+  const reset = () => { timers.forEach(clearTimeout); timers = []; running = false; if (osRun) osRun.idle = true; crab.classList.remove('bonk'); put(P.start[0], P.start[1], L.d); };
+  const draw = () => {
+    progEl.innerHTML = prog.map((k, i) => `<button class="cbB ${k}" data-i="${i}">${CB_BLOCKS[k]}</button>`).join('');
+    cnt.textContent = `${prog.length}/${max} blocks`;
+  };
+  const add = k => { if (running) return; if (prog.length >= max) { osSay(`only ${max} blocks fit!`); sfx.bleh(); return; } prog.push(k); sfx.tap(); draw(); reset(); };
+  progEl.addEventListener('click', e => { const x = e.target.closest('[data-i]'); if (!x || running) return; prog.splice(+x.dataset.i, 1); sfx.click(); draw(); reset(); });
+  // palette blocks: tap to add, or drag them into the program
+  b.querySelector('.cbPal').addEventListener('pointerdown', e => {
+    const src = e.target.closest('[data-b]'); if (!src) return;
+    e.preventDefault();
+    const k = src.dataset.b, x0 = e.clientX, y0 = e.clientY; let ghost = null;
+    const mv = ev => {
+      if (!ghost && Math.hypot(ev.clientX - x0, ev.clientY - y0) < 8) return;
+      if (!ghost) { ghost = src.cloneNode(true); ghost.classList.add('cbGhost'); document.body.appendChild(ghost); }
+      ghost.style.left = ev.clientX + 'px'; ghost.style.top = ev.clientY + 'px';
+      const r = progEl.getBoundingClientRect(); progEl.classList.toggle('over', ev.clientX > r.left && ev.clientX < r.right && ev.clientY > r.top && ev.clientY < r.bottom);
+    };
+    const upH = ev => {
+      removeEventListener('pointermove', mv); removeEventListener('pointerup', upH); removeEventListener('pointercancel', upH);
+      progEl.classList.remove('over');
+      if (!ghost) { add(k); return; } // it was a tap
+      ghost.remove();
+      const r = progEl.getBoundingClientRect();
+      if (ev.clientX > r.left && ev.clientX < r.right && ev.clientY > r.top && ev.clientY < r.bottom) add(k);
+    };
+    addEventListener('pointermove', mv); addEventListener('pointerup', upH); addEventListener('pointercancel', upH);
+  });
+  b.querySelector('.clr').onclick = () => { if (running) reset(); prog = []; draw(); reset(); sfx.click(); };
+  b.querySelector('.back').onclick = () => { reset(); osBlocks(a); };
+  b.querySelector('.run').onclick = () => {
+    if (running) return;
+    if (!prog.length) { osSay('add some blocks first!'); return; }
+    if (osTooTired()) return;
+    reset(); running = true; osRun.idle = false;
+    const res = cbSim(L, prog), blocks = cbExpand(prog);
+    res.steps.forEach((s, i) => timers.push(setTimeout(() => {
+      put(s.x, s.y, s.d);
+      if (s.bonk) { crab.classList.add('bonk'); sfx.thud(); } else sfx.tap();
+    }, 380 * (i + 1))));
+    timers.push(setTimeout(() => {
+      running = false; osRun.idle = true;
+      if (res.win) cbWon(a, li, b);
+      else { osSay(res.bonk ? 'bonk! the crab hit a wall 🦀💫' : 'almost! the crab didn\'t reach the star'); sfx.bleh(); }
+    }, 380 * (res.steps.length + 1) + 150));
+    sfx.click(); void blocks;
+  };
+  osRun = { stop: () => timers.forEach(clearTimeout), idle: true }; // just building, he can still log off
+  draw(); requestAnimationFrame(() => put(P.start[0], P.start[1], L.d));
+}
+function cbWon(a, li, b) {
+  const D = osData(), firstClear = !D.cleared.includes(li);
+  if (firstClear) D.cleared.push(li);
+  const coins = firstClear ? 20 : 0, xp = firstClear ? 6 : 2;
+  osReward(coins, xp, 10); sfx.fanfare();
+  const last = li === CB_LEVELS.length - 1;
+  const w = document.createElement('div'); w.className = 'cbWin';
+  w.innerHTML = `<div class="osBig">${last ? '🏆' : '⭐'}</div><h3>${last ? 'You beat every level!' : `Level ${li + 1} done!`}</h3>
+    <p>${firstClear ? `+${coins} 🪙 · +${xp} XP` : `+${xp} XP (coins only the first time)`}</p>
+    <div class="osBtns">${last ? '' : '<button class="go nx">Next level →</button>'}<button class="go2 lv">Levels</button></div>`;
+  b.appendChild(w); b.scrollTop = 0;
+  if (!last) w.querySelector('.nx').onclick = () => { sfx.click(); cbLevel(a, li + 1); };
+  w.querySelector('.lv').onclick = () => { sfx.click(); osBlocks(a); };
+  osSay(pick(['the crab made it!', 'great coding!', 'you\'re a real programmer!']));
+}
+var osAppsReady = true;
+
+CHANGELOG.unshift({ v: '1.8', title: 'ClaudeOS 💻', items: [
+  ['💻', 'ClaudeOS', 'Tap the computer on the desk (or Homework) and Claude sits down at his very own desktop, with a sunny Start button.'],
+  ['📖', 'Homework app', 'Homework lives on the computer now, and it pays 25 coins.'],
+  ['🐛', 'Bug Squash', 'Tap the bugs before they crawl off the end of the code!'],
+  ['📁', 'File Sorter', 'Drag photos, songs, homework and junk into the right folders.'],
+  ['📧', 'Inbox Zero', 'Keep the real mail, spam the silly stuff, and build a streak.'],
+  ['🧩', 'Code Blocks', 'Program the crab to reach the star in 10 puzzle levels.'],
+  ['😴', 'Sleepy logoff', 'When Claude runs out of energy he logs off and goes to rest.'],
+  ['🪙', 'More coins', 'Bigger daily rewards and quests, 100 coins for finishing all quests, +5 for ball and bubble games, and a coin every 5 pets.'],
+] });
 window.MC = { catchCold, coldCure, DECOR, navPath, walkHere: (x, z) => { stopActivity(); mode = 'free'; target = v3(x, 0, z); waitUntil = 0; }, wxNow, weatherOf, seasonOf, Box3: THREE.Box3, leaveForSanta, openSantaNote, winterApply, winter: on => { state.forceWinter = on; applyDecor(); }, W: () => state.winter, collectOrnament, startBath, startChore, startVacuum, spawnDust, refreshChoreVisuals, addDirt, homeState: () => ({ bathS, chore, vac, scrub }), endBath, checkCollectionReward, DECOR, enterPhoto, exitPhoto, takePhoto, startPreview, endPreview, openNews, iconFor, arms, legs, bodyPivot, renderer, gainXP, sendToTimeout, startCooking, openCookbook, openStorage, RECIPES, getCook: () => cook, cookHit, goToRoom, scene, room, living, house, resetPose, head, thumbMode: () => { mode = 'traveling'; target = null; }, openShells, feedFish, travel, setRoom, setTV, goThroughDoor, startActivity, getAct: () => act, hurt, startCare, getMode: () => mode, startGame, endGame, getGame: () => game, claude, camera, controls, state, applyOutfit, applyDecor, goToSleep, wakeUp, startWork, startHolding, giveFood, FOOD, heldPoint, freeze: () => { mode = 'work'; workEnd = 1e9; }, openStore, npcs, greetNPC, refreshLeftovers, eatMeal, foodModel, questEvent, openDaily, dailyState, say, setTempExpr, CAFE, hold: s => { mode = 'free'; target = null; waitUntil = clock.elapsedTime + s; }, crash, leaveHome, trust, forgive, refreshGuide };
 </script>
 </body>
