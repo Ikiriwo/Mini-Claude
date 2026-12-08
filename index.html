@@ -3730,7 +3730,7 @@ function renderDecor(roomTab) {
   const more = Object.values(DECOR).some(o => o.cost && !state.owned.includes('f_' + o.id)) || Object.keys(WALLS).some(k => !ownedWall(k)) || Object.keys(BED_STYLES).some(k => !ownedStyle('bed_', BED_STYLES, k));
   const tname = t => t.name;
   openPanel(`<h2>Decorate</h2><div class="tabs">${Object.entries(ROOM_TABS).map(([k, l]) => `<button data-room="${k}" class="${k === decorRoom ? 'on' : ''}">${l}</button>`).join('')}</div>
-    <p class="sub">Each room has its own look.${decorRoom === 'living' ? ' The living room theme also decides where the front door goes.' : ''}</p>
+    <p class="sub">Pick a home for the whole house. Walls, floors and rugs are set per room.</p>
     <div class="section">Theme</div><div class="chips">${Object.entries(THEMES).map(([k, t]) => chip('theme', k, `${t.emoji} ${tname(t)}`, R.theme === k)).join('')}</div>
     <div class="section">Wallpaper</div><div class="chips">${Object.entries(WALLS).filter(([k]) => ownedWall(k)).map(([k, w]) => chip('wall', k, w.name, R.wall === k, w.base)).join('')}</div>
     <div class="section">Floor</div><div class="chips">${Object.entries(FLOORS).filter(([k]) => ownedFloor(k)).map(([k, f]) => chip('floor', k, f.name, R.floor === k, f.sw)).join('')}</div>
@@ -8898,10 +8898,10 @@ function applyRugs() {
     const R = state.decor.rooms[r] || {}, k = RUGS[R.rug] ? R.rug : 'default', m = rugMeshes[r];
     // the bedroom's decor rugs (kitty, crab) sit in the same place and win
     const covered = r === 'bedroom' && (DECOR.catrug.g.visible || DECOR.crabrug.g.visible);
-    const on = k !== 'default' && !covered && !(r === 'bedroom' && themeOf('bedroom') === 'space');
+    const on = k !== 'default' && !covered;
     m.visible = on;
     if (on) { const key = r + k; m.material.map = rugTexCache[key] ||= rugTexFor(k, !!S.round, S.round ? 1 : S.w / S.h); m.material.needsUpdate = true; }
-    if (k !== 'default') S.base().forEach(b => b.visible = false);
+    if (k !== 'default') { S.base().forEach(b => b.visible = false); if (r === 'bedroom') themeGroups.space.children[0].visible = false; } // the spaceship's own rug makes way too
   }
 }
 applyDecor = (old => function () { old(); if (typeof rugsReady !== 'undefined') applyRugs(); })(applyDecor);
@@ -9244,8 +9244,9 @@ applyDecor();
   const baubles = new THREE.Group(); holo.add(baubles);
   for (let i = 0; i < 14; i++) { const y = 0.7 + (i % 7) * 0.38, r = 1.25 - (y - 0.6) * 0.38, a = i * 2.4; baubles.add(mesh(new THREE.SphereGeometry(0.09, 10, 8), glow(LIGHTS[i % 5]), { x: Math.cos(a) * r, y, z: Math.sin(a) * r, shadow: false })); }
   // gifts around it
+  const sGifts = [];
   [[-1.4, 0.6, 0xff5fa8, 0xffd86b, 0.5], [-1.0, 1.3, 0x7fe9ff, 0xff5fa8, 0.4], [1.3, 0.9, 0xffd86b, 0x7fe9ff, 0.45], [0.6, 1.5, 0xb18cff, 0xfff6ea, 0.35], [1.5, -0.3, 0x8dff9a, 0xff5fa8, 0.4], [-1.5, -0.4, 0xfff6ea, 0xff5fa8, 0.35]].forEach(([x, z, c, rb, s]) => {
-    const gft = new THREE.Group(); gft.position.set(x, 0, z); gft.rotation.y = x * 0.7; holo.add(gft);
+    const gft = new THREE.Group(); gft.position.set(x, 0, z); gft.rotation.y = x * 0.7; holo.add(gft); sGifts.push(gft);
     gft.add(mesh(new RoundedBoxGeometry(s, s * 0.85, s, 2, 0.03), M(c), { y: s * 0.42, line: 1.05 }));
     gft.add(mesh(new THREE.BoxGeometry(s + 0.02, s * 0.86, 0.07), M(rb), { y: s * 0.42 })); gft.add(mesh(new THREE.BoxGeometry(0.07, s * 0.86, s + 0.02), M(rb), { y: s * 0.42 }));
     [-1, 1].forEach(sd => gft.add(mesh(new THREE.TorusGeometry(0.07, 0.025, 6, 12), M(rb), { x: sd * 0.07, y: s * 0.86 + 0.05 }).rotateY(Math.PI / 2)));
@@ -9258,15 +9259,53 @@ applyDecor();
   // Santa hats for the station robots
   const hats = [];
   npcs.filter(n => n.robot && n.scene3 === station).forEach(n => { const h = new THREE.Group(); h.position.set(0.05, 1.5, 0); h.rotation.z = 0.35; n.body.add(h); h.add(mesh(new THREE.ConeGeometry(0.24, 0.5, 16), M(0xe0303f), { y: 0.25, line: 1.06 })); h.add(mesh(new THREE.TorusGeometry(0.25, 0.06, 8, 18), M(0xffffff), { line: 1.08 }).rotateX(Math.PI / 2)); h.add(mesh(new THREE.SphereGeometry(0.07, 8, 6), M(0xffffff), { y: 0.52, line: 1.1 })); hats.push(h); });
+  // he can admire the hologram tree and shake (or open) a present
+  let boost = 0;
+  const treeAt = () => holo.getWorldPosition(v3(0, 0, 0));
+  ACTIVITIES.holotree = {
+    ok: () => F.visible && themeOf('living') === 'space', say: null,
+    spot: () => treeAt().add(v3(-1.9, 0, 1.3)), look: () => treeAt(), dur: [4.5, 5.5],
+    begin() { say(pick(['a hologram tree!!', 'it\'s made of light!', 'so sparkly… and no needles to vacuum']), 2.6); setTempExpr('wow', 3); boost = 5; act.nextFx = clock.elapsedTime + 0.6; },
+    update(dt, t) { head.rotation.x = -0.4; arms.forEach(a => { a.pivot.rotation.x = -0.5; a.pivot.rotation.z = 0.6 * a.s; }); if (t > act.nextFx) { act.nextFx = t + 0.9; popAt(treeAt().add(v3(rand(-0.8, 0.8), rand(1.5, 3.6), rand(-0.8, 0.8))), pick(['✨', '⭐', '💫', '🎄'])); } },
+    end() { head.rotation.x = 0; state.fun = clamp(state.fun + 5, 0, statMax()); },
+  };
+  ACTIVITIES.stationgift = {
+    ok: () => F.visible && themeOf('living') === 'space', say: null,
+    spot: () => { const g = sGifts[act.arg] || sGifts[0], p = g.getWorldPosition(v3(0, 0, 0)), d = p.clone().sub(treeAt()).setY(0).normalize(); return p.add(d.multiplyScalar(1.3)); }, look: () => (sGifts[act.arg] || sGifts[0]).getWorldPosition(v3(0, 0, 0)), dur: [3, 3.5],
+    begin() { act.t0 = clock.elapsedTime; const D = dailyState(); act.open = D.stGift !== dayKey(); if (act.open) { D.stGift = dayKey(); save(); } say(act.open ? pick(['one has my name on it!', 'for me?!']) : pick(['*shake shake*… I wonder what\'s inside', 'no peeking until Christmas…']), 2.4); },
+    update(dt, t) { const g = sGifts[act.arg] || sGifts[0], k = t - act.t0; bodyPivot.rotation.x = -0.25; arms.forEach(a => { a.pivot.rotation.x = -1.0; a.pivot.rotation.z = 0.3 * a.s; }); g.rotation.z = k < 2 ? Math.sin(k * 25) * 0.12 : 0; if (act.open && k > 2 && !act.popped) { act.popped = true; const c = 10 + Math.floor(Math.random() * 11); state.coins += c; refreshUI(); popAt(g.getWorldPosition(v3(0, 0.6, 0)), '🎁'); toast(`🎁 A station gift!<small>+${c} coins. Come back tomorrow for another.</small>`, 3000); setTempExpr('happy', 2); sfx.coin && sfx.coin(); } },
+    end() { bodyPivot.rotation.x = 0; sGifts.forEach(g => g.rotation.z = 0); state.fun = clamp(state.fun + 3, 0, statMax()); },
+  };
+  Object.assign(ACTIVITY_ROOM, { holotree: 'outside', stationgift: 'outside' });
+  winterClick = (old => function () {
+    if (state.room === 'outside' && F.visible && themeOf('living') === 'space') {
+      for (let i = 0; i < sGifts.length; i++) if (ray.intersectObject(sGifts[i], true).length) return { id: 'stationgift', arg: i };
+      if (ray.intersectObject(holo, true).length) return { id: 'holotree' };
+    }
+    return old();
+  })(winterClick);
+  const holoBox = [cx + 2.9, cx + 5.5, cz - 2.8, cz - 0.1];
   let wasOn = null;
   weatherFrame = (old => function (dt, t) {
     old(dt, t);
     const on = F.visible;
+    const blk = on && themeOf('living') === 'space', bi = OUT_BLOCKERS.indexOf(holoBox); if (blk && bi < 0) OUT_BLOCKERS.push(holoBox); else if (!blk && bi >= 0) OUT_BLOCKERS.splice(bi, 1);
     if (on !== wasOn) { wasOn = on; hats.forEach(h => h.visible = on); for (const [k, b] of Object.entries(STATION.shops)) { const m = on ? paintMats[k] : shopKeep[k]; b.children[0].material = m[0]; b.children[1].material = m[1]; } }
     if (!on || state.room !== 'outside' || themeOf('living') !== 'space') return;
-    cones.rotation.y += dt * 0.4; baubles.rotation.y -= dt * 0.25; star.rotation.y += dt * 1.5; star.scale.setScalar(1 + Math.sin(t * 3) * 0.12);
+    boost = Math.max(0, boost - dt); cones.rotation.y += dt * (0.4 + boost * 0.8); baubles.rotation.y -= dt * 0.25; star.rotation.y += dt * 1.5; star.scale.setScalar(1 + Math.sin(t * 3) * 0.12);
     flakes.forEach((f, i) => { f.rotation.z += dt * 0.5; f.position.y += Math.sin(t * 0.8 + i) * dt * 0.15; });
   })(weatherFrame);
+}
+// ---------- one home theme for the whole house (cozy home or spaceship), picked once ----------
+{
+  const setAll = k => { const t = THEMES[k]; for (const [r, R] of Object.entries(state.decor.rooms)) { if (R.theme === k) continue; const tiles = r === 'bathroom' && k === 'cozy'; R.theme = k; R.wall = tiles ? 'tile' : t.wall; R.floor = tiles ? 'tiles' : t.floor; } };
+  const lv = state.decor.rooms.living.theme; if (Object.values(state.decor.rooms).some(R => R.theme !== lv)) { for (const R of Object.values(state.decor.rooms)) R.theme = lv; applyDecor(); save(); } // old saves: everyone follows the living room
+  renderDecor = (old => function (roomTab) {
+    old(roomTab);
+    const P = $('panel'), sec = [...P.querySelectorAll('.section')].find(s => s.textContent.trim() === 'Theme'); if (!sec) return;
+    sec.innerHTML = 'Home <span style="font-weight:600;opacity:.6;font-size:12px">· every room</span>';
+    P.querySelectorAll('[data-theme]').forEach(b => b.onclick = () => { const k = b.dataset.theme; setAll(k); if (!state.sleeping) { say(k === 'space' ? 'one small step for Claude!' : 'home sweet home', 2.5); setTempExpr('happy', 1.5); } applyDecor(); save(); renderDecor(); });
+  })(renderDecor);
 }
 // ---------- a crib for every collection: cake (Sweet), neon (Synthwave), Claude orange ----------
 Object.assign(CRIB_STYLES, {
@@ -9317,7 +9356,7 @@ applyDecor();
 if (state.decor.items.sk_beanbag && state.decor.items.beanbag) { state.decor.items.beanbag = false; applyDecor(); } // the cotton candy beanbag now takes the beanbag's spot
 // ---------- a tidier Decorate menu: Look / Furniture / Decorations, decorations grouped by collection ----------
 let decorSub = 'look';
-const DSUB = { look: ['🎨 Look', ['Theme', 'Wallpaper', 'Floor', 'Rug']], furn: ['🛋️ Furniture', ['Bed', 'Wardrobe', 'Furniture']], items: ['🧸 Decorations', ['Decorations']] };
+const DSUB = { look: ['🎨 Look', ['Home', 'Theme', 'Wallpaper', 'Floor', 'Rug']], furn: ['🛋️ Furniture', ['Bed', 'Wardrobe', 'Furniture']], items: ['🧸 Decorations', ['Decorations']] };
 const DCOLL = [['', '🏠 Basics'], ['claude', '🦀 Claude Collection'], ['synth', '🌴 Synthwave'], ['sweet', '🍰 Sweet'], ['season', '🌸 Seasonal'], ['winter', '❄️ Winter']];
 renderDecor = (old => function (roomTab) {
   const P = $('panel'), keep = $('overlay').classList.contains('show') && !roomTab ? P.scrollTop : 0;
