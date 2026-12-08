@@ -3842,7 +3842,7 @@ canvas.addEventListener('pointerup', e => {
   if (clock.elapsedTime - lastPet < 0.5) return;
   lastPet = clock.elapsedTime;
   state.fun = clamp(state.fun + 4, 0, statMax()); questEvent('pet');
-  state.petCount = (state.petCount || 0) + 1; const coinPet = state.petCount % 5 === 0; // 1 coin every 5 pets
+  state.petCount = (state.petCount || 0) + 1; const coinPet = state.petCount % 2 === 0; // 1 coin every 2 pets
   if (coinPet) state.coins += 1;
   if (mode !== 'activity') { hopT = 0.35; target = null; waitUntil = clock.elapsedTime + 2; }
   gainXP(1);
@@ -10167,7 +10167,7 @@ function cbWon(a, li, b) {
 }
 var osAppsReady = true;
 
-CHANGELOG.unshift({ v: '1.8', title: 'ClaudeOS 💻', items: [
+CHANGELOG.unshift({ v: '1.8.1', title: 'ClaudeOS 💻', items: [ // 1.8.1 only changed petting, so it shares the ClaudeOS notes
   ['💻', 'ClaudeOS', 'Tap the computer on the desk (or Homework) and Claude sits down at his very own desktop, with a sunny Start button.'],
   ['📖', 'Homework app', 'Homework lives on the computer now, and it pays 25 coins.'],
   ['🐛', 'Bug Squash', 'Tap the bugs before they crawl off the end of the code!'],
@@ -10175,7 +10175,7 @@ CHANGELOG.unshift({ v: '1.8', title: 'ClaudeOS 💻', items: [
   ['📧', 'Inbox Zero', 'Keep the real mail, spam the silly stuff, and build a streak.'],
   ['🧩', 'Code Blocks', 'Program the crab to reach the star in 10 puzzle levels.'],
   ['😴', 'Sleepy logoff', 'When Claude runs out of energy he logs off and goes to rest.'],
-  ['🪙', 'More coins', 'Bigger daily rewards and quests, 100 coins for finishing all quests, +5 for ball and bubble games, and a coin every 5 pets.'],
+  ['🪙', 'More coins', 'Bigger daily rewards and quests, 100 coins for finishing all quests, +5 for ball and bubble games, and a coin every 2 pets.'],
 ] });
 window.MC = { catchCold, coldCure, DECOR, navPath, walkHere: (x, z) => { stopActivity(); mode = 'free'; target = v3(x, 0, z); waitUntil = 0; }, wxNow, weatherOf, seasonOf, Box3: THREE.Box3, leaveForSanta, openSantaNote, winterApply, winter: on => { state.forceWinter = on; applyDecor(); }, W: () => state.winter, collectOrnament, startBath, startChore, startVacuum, spawnDust, refreshChoreVisuals, addDirt, homeState: () => ({ bathS, chore, vac, scrub }), endBath, checkCollectionReward, DECOR, enterPhoto, exitPhoto, takePhoto, startPreview, endPreview, openNews, iconFor, arms, legs, bodyPivot, renderer, gainXP, sendToTimeout, startCooking, openCookbook, openStorage, RECIPES, getCook: () => cook, cookHit, goToRoom, scene, room, living, house, resetPose, head, thumbMode: () => { mode = 'traveling'; target = null; }, openShells, feedFish, travel, setRoom, setTV, goThroughDoor, startActivity, getAct: () => act, hurt, startCare, getMode: () => mode, startGame, endGame, getGame: () => game, claude, camera, controls, state, applyOutfit, applyDecor, goToSleep, wakeUp, startWork, startHolding, giveFood, FOOD, heldPoint, freeze: () => { mode = 'work'; workEnd = 1e9; }, openStore, npcs, greetNPC, refreshLeftovers, eatMeal, foodModel, questEvent, openDaily, dailyState, say, setTempExpr, CAFE, hold: s => { mode = 'free'; target = null; waitUntil = clock.elapsedTime + s; }, crash, leaveHome, trust, forgive, refreshGuide };
 </script>
