@@ -3421,7 +3421,7 @@ const HAT_SHOWS = ['hat', 'santa', 'chefHat', 'sunHat', 'hood', 'crabHood'];
 function applyAcc() {
   const o = OUTFITS[wearing] || OUTFITS.default, a = state.acc || {}, hatOn = o.show.some(s => HAT_SHOWS.includes(s));
   for (const k in accMeshes) accMeshes[k].visible = false;
-  if (a.head && accMeshes[a.head]) accMeshes[a.head].visible = !hatOn && wearing !== 'swim';
+  if (a.head && accMeshes[a.head]) accMeshes[a.head].visible = typeof ACC !== 'undefined' && ACC[a.head] && ACC[a.head].face ? true : !hatOn && wearing !== 'swim'; // glasses sit on the face, so hats and hoods don't hide them
   if (a.neck && accMeshes[a.neck]) accMeshes[a.neck].visible = wearing !== 'swim' && !o.show.includes('scarf');
   arms.forEach(x => { if (a.hands === 'mittens' && wearing !== 'swim') x.hand.material = mittenMat; });
 }
@@ -8594,7 +8594,7 @@ OUTFITS.synthjacket = { name: 'Neon windbreaker', top: 'synthjacket', arm: 'synt
 OUTFIT_TAGS.synthjacket = ['summer'];
 { let img = null; Object.defineProperty(WARDROBE_IMG, 'synthjacket', { get: () => img ||= outfitShot('synthjacket'), configurable: true }); }
 Object.assign(ACC, {
-  shades:     { slot: 'head', name: 'Neon sunglasses', e: '😎', cost: 0, from: 'synth', desc: 'pink frames, very cool' },
+  shades:     { slot: 'head', name: 'Neon sunglasses', e: '😎', cost: 0, from: 'synth', desc: 'pink frames, very cool', face: true },
   cupcakehat: { slot: 'head', name: 'Cupcake hat', e: '🧁', cost: 0, from: 'sweet', desc: 'frosting and a cherry on top' },
   sprinkscarf: { slot: 'neck', name: 'Sprinkle scarf', e: '🧣', cost: 0, from: 'sweet', warm: true, desc: 'pink with rainbow sprinkles' },
 });
