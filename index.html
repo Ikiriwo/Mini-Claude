@@ -6977,6 +6977,7 @@ function winterTick() {
 
 // ---------- clicks ----------
 function winterClick() {
+  if (state.room === 'bedroom' && DECOR.advent.g.visible && ray.intersectObject(DECOR.advent.g, true).length) return { id: 'home2', arg: openAdvent }; // it answers all year
   if (!isWinter()) return null;
   const hit = o => o && o.visible && ray.intersectObject(o, true).length > 0;
   if (huntOrn.visible && hit(huntOrn)) return { id: 'home2', arg: collectOrnament };
@@ -7011,7 +7012,8 @@ function openStocking() {
 }
 function openAdvent() {
   const d = decDay();
-  if (!isWinter() || d > 25) { say('the advent calendar is all done!', 2); return; }
+  if (!isWinter()) { say(pick(['the doors open again in December!', 'no more doors until December']), 2.2); return; }
+  if (d > 25) { say('the advent calendar is all done!', 2); return; }
   if (W.advent.includes(d)) { say('we already opened today\'s door!', 2); return; }
   W.advent.push(d); const c = 10 + (d === 24 || d === 25 ? 20 : 0); state.coins += c; save(); refreshUI(); drawAdvent();
   sfx.chirp(1.3); pop('🎁'); toast(`📅 Door ${d} opened!<small>+${c} coins${d === 25 ? '. Merry Christmas! 🎄' : ''}</small>`, 3500); say(pick(['door number ' + d + '!', 'what\'s inside?', 'a little surprise!']), 2); setTempExpr('happy', 2);
@@ -9213,6 +9215,52 @@ HOME_GOODS = (old => function () {
 var furnReady = true;
 applyDecor();
 
+// ---------- a crib for every collection: cake (Sweet), neon (Synthwave), Claude orange ----------
+Object.assign(CRIB_STYLES, {
+  cake:   { name: 'Cake crib', emoji: '🎂', color: 0xfff1e6, blanket: 0xffc1d9, cost: 100, desc: 'frosting drips and cherries on top', coll: 'sweet' },
+  neon:   { name: 'Neon crib', emoji: '🌆', color: 0x2b2350, blanket: 0x3a6fd8, cost: 100, desc: 'dark rails with a pink and cyan glow', coll: 'synth' },
+  claude: { name: 'Claude crib', emoji: '🧡', color: 0xfff1dc, blanket: 0xe0784a, cost: 90, desc: 'cream rails, orange trim and a starburst', coll: 'claude' },
+});
+const CRIB_ADD = {};
+{
+  const mk = k => { const g = new THREE.Group(); g.visible = false; crib.add(g); CRIB_ADD[k] = g; return g; };
+  // cake: a pink frosting layer, drips on the rails, a cherry on every post, a strawberry on the headboard
+  const c = mk('cake');
+  c.add(mesh(new RoundedBoxGeometry(2.3, 0.16, 3.5, 2, 0.06), M(0xffc1d9), { y: 0.5, line: 1.02 }));
+  dripStrip(c, 3.3, 1.05, 1.55, 0, 0xffc1d9, Math.PI / 2); dripStrip(c, 3.3, -1.05, 1.55, 0, 0xffc1d9, Math.PI / 2);
+  dripStrip(c, 2.1, 0, 1.55, 1.65, 0xffc1d9); dripStrip(c, 2.1, 0, 1.55, -1.65, 0xffc1d9);
+  [[-1.05, -1.65], [1.05, -1.65], [-1.05, 1.65], [1.05, 1.65]].forEach(([x, z]) => { c.add(mesh(new THREE.SphereGeometry(0.14, 12, 10), M(0xfff6ea), { x, y: 1.92, z, line: 1.08 })); c.add(mesh(new THREE.SphereGeometry(0.1, 10, 8), M(0xe0303f), { x, y: 2.08, z, line: 1.1 })); });
+  const sb = mesh(new THREE.SphereGeometry(0.22, 14, 10), M(0xe0303f), { y: 1.95, z: -1.7, line: 1.06 }); sb.scale.y = 1.25; c.add(sb);
+  c.add(mesh(new THREE.ConeGeometry(0.16, 0.14, 8), M(0x69c47a), { y: 2.25, z: -1.7 }));
+  // neon: glowing rails
+  const n = mk('neon');
+  [-1.05, 1.05].forEach(x => { neonBar(n, 0.04, 0.04, 3.3, x, 1.67, 0, PINK); neonBar(n, 0.04, 0.04, 3.4, x * 1.06, 0.52, 0, CYAN); });
+  [-1.65, 1.65].forEach(z => { neonBar(n, 2.1, 0.04, 0.04, 0, 1.67, z, PINK); neonBar(n, 2.25, 0.04, 0.04, 0, 0.52, z * 1.03, CYAN); });
+  [[-1.05, -1.65], [1.05, -1.65], [-1.05, 1.65], [1.05, 1.65]].forEach(([x, z]) => n.add(mesh(new THREE.SphereGeometry(0.09, 10, 8), NEON(SUN), { x, y: 1.92, z, shadow: false })));
+  // claude: orange top rails and posts, a starburst on the headboard
+  const o = mk('claude'), or = M(0xe0784a);
+  [-1.05, 1.05].forEach(x => o.add(mesh(new THREE.BoxGeometry(0.14, 0.12, 3.35), or, { x, y: 1.62, line: 1.06 })));
+  [-1.65, 1.65].forEach(z => o.add(mesh(new THREE.BoxGeometry(2.2, 0.12, 0.14), or, { y: 1.62, z, line: 1.06 })));
+  [[-1.05, -1.65], [1.05, -1.65], [-1.05, 1.65], [1.05, 1.65]].forEach(([x, z]) => o.add(mesh(new THREE.SphereGeometry(0.12, 12, 10), or, { x, y: 1.92, z, line: 1.08 })));
+  const st = mesh(new THREE.CircleGeometry(0.42, 24), new THREE.MeshBasicMaterial({ map: starburstTex(128, '#e0784a'), transparent: true }), { y: 1.15, z: -1.71, shadow: false }); st.rotation.y = Math.PI; o.add(st);
+  const st2 = st.clone(); st2.position.z = -1.59; st2.rotation.y = 0; o.add(st2);
+}
+applyFurnitureStyles = (old => function () { old(); const d = state.decor; for (const k in CRIB_ADD) CRIB_ADD[k].visible = d.bed === 'crib' && d.cribStyle === k; })(applyFurnitureStyles);
+XCOLL.sweet.extra.push('crib_cake'); XCOLL.synth.extra.push('crib_neon'); CLAUDE_FURN.push('crib_claude');
+HOME_GOODS = (old => function () {
+  const out = old(), cribs = [], keep = [];
+  out.forEach(x => (x.key && x.key.startsWith('crib_') && CRIB_STYLES[x.key.slice(5)] && CRIB_STYLES[x.key.slice(5)].coll ? cribs : keep).push(x));
+  const put = (k, afterTest) => { const x = cribs.find(y => y.key === 'crib_' + k); if (!x) return; x.coll = CRIB_STYLES[k].coll; x.head = null; let i = -1; keep.forEach((y, j) => { if (afterTest(y)) i = j; }); keep.splice(i + 1, 0, x); };
+  put('cake', y => y.key === 'bed_cereal'); put('neon', y => y.key === 'bed_synth'); put('claude', y => y.coll === 'claude' && y.key && y.key.startsWith('fs_'));
+  return keep;
+})(HOME_GOODS);
+applyFurnitureStyles();
+// seasonal window-sill items in the living room: when the window is round (context window, spaceship) they move to the mantel
+applyDecor = (old => function () { old(); const mantel = DECOR.ctxwin.g.visible || themeOf('living') === 'space';
+  SEASON_ITEMS.forEach(k => { const o = DECOR[k]; if (o.room !== 'living') return; const sl = SEASON_SLOT[o.season];
+    if (mantel) o.g.position.set(3.4 + sl * 0.5, 2.57, -5.45); else o.g.position.set(SILLS.living.x + sl * SILLS.living.w, SILLS.living.y, -5.78);
+    o.g.children[0].visible = !mantel; }); })(applyDecor);
+applyDecor();
 if (state.decor.items.sk_beanbag && state.decor.items.beanbag) { state.decor.items.beanbag = false; applyDecor(); } // the cotton candy beanbag now takes the beanbag's spot
 // ---------- a tidier Decorate menu: Look / Furniture / Decorations, decorations grouped by collection ----------
 let decorSub = 'look';
