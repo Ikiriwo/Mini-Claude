@@ -5925,7 +5925,7 @@ state.recipesMade ||= {};
 const HOUSE_ROOMS = ['bedroom', 'living', 'kitchen', 'bathroom'];
 const ROOM_LABEL = { bedroom: '🛏️ Bedroom', living: '🛋️ Living room', kitchen: '🍳 Kitchen', bathroom: '🛁 Bathroom' };
 const collItems = () => Object.values(DECOR).filter(o => o.coll === 'claude');
-const COLL_KEYS = () => collItems().map(o => 'f_' + o.id).concat(['w_crab']);
+const COLL_KEYS = () => collItems().map(o => 'f_' + o.id).concat(['w_crab', 'w_sparkle', 'w_bubbles', 'fl_startile', 'fl_terminal']);
 const collOwned = () => COLL_KEYS().filter(k => state.owned.includes(k)).length;
 function collInRoom(r) {
   return collItems().filter(o => o.room === r && state.owned.includes('f_' + o.id) && state.decor.items[o.id]).length + (state.decor.rooms[r] && state.decor.rooms[r].wall === 'crab' ? 1 : 0);
@@ -8694,9 +8694,77 @@ weatherFrame = (old => function (dt, t) {
   const dark = state.lightsOff && state.room === 'living' && pg.visible;
   pg.userData.spots.forEach(d => { const a = d.userData.a + t * 0.4; d.position.set(0.5 + Math.cos(a) * d.userData.r, 0.04, 0.5 + Math.sin(a) * d.userData.r * 0.8); d.material.opacity += ((dark ? 0.75 : 0) - d.material.opacity) * Math.min(1, dt * 3); d.visible = d.material.opacity > 0.02; });
 })(weatherFrame);
+// ---------- more walls and floors for every collection ----------
+Object.assign(WALLS, {
+  sunset:   { name: 'Sunset wall', base: '#3a2a6e', pat: 'sunset', cost: 45, coll: 'synth' },
+  zigzag:   { name: 'Neon zigzag', base: '#1d1a33', pat: 'zigzag', cost: 40, coll: 'synth' },
+  palms:    { name: 'Palm silhouettes', base: '#4a2f7a', pat: 'palms', cost: 40, coll: 'synth' },
+  icing:    { name: 'Drippy icing', base: '#fff6ea', pat: 'icing', cost: 40, coll: 'sweet' },
+  macarons: { name: 'Macaron dots', base: '#fff1f6', pat: 'macarons', cost: 40, coll: 'sweet' },
+  waffle:   { name: 'Waffle cone', base: '#f2c98a', pat: 'waffle', cost: 40, coll: 'sweet' },
+  sparkle:  { name: 'Orange sparkles', base: '#fff3e6', pat: 'sparkle', cost: 40, coll: 'claude' },
+  bubbles:  { name: 'Speech bubbles', base: '#f3ece2', pat: 'bubbles', cost: 40, coll: 'claude' },
+});
+Object.assign(FLOORS, {
+  darktile:   { name: 'Dark neon tiles', sw: '#1a1726', cost: 40, coll: 'synth' },
+  terrazzo:   { name: 'Purple terrazzo', sw: '#8a7ab8', cost: 40, coll: 'synth' },
+  pastelcheck: { name: 'Pastel checkerboard', sw: '#ffd6e8', cost: 40, coll: 'sweet' },
+  wafer:      { name: 'Wafer cookie floor', sw: '#e9b86a', cost: 40, coll: 'sweet' },
+  strawtile:  { name: 'Strawberry milk tiles', sw: '#ffc9d9', cost: 40, coll: 'sweet' },
+  startile:   { name: 'Starburst tiles', sw: '#f7e6d2', cost: 40, coll: 'claude' },
+  terminal:   { name: 'Terminal floor', sw: '#23201f', cost: 45, coll: 'claude' },
+});
+XCOLL.synth.walls.push('sunset', 'zigzag', 'palms'); XCOLL.synth.floors.push('darktile', 'terrazzo');
+XCOLL.sweet.walls.push('icing', 'macarons', 'waffle'); XCOLL.sweet.floors.push('pastelcheck', 'wafer', 'strawtile');
+const CLAUDE_WF = { walls: ['sparkle', 'bubbles'], floors: ['startile', 'terminal'] };
+const sparkleAt = (g, x, y, r, col) => { g.fillStyle = col; g.beginPath(); for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2, rr = i % 2 ? r * 0.28 : r; g.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); } g.closePath(); g.fill(); };
+wallTexFor = (old => function (k) {
+  const W = WALLS[k], P = W && W.pat;
+  if (!['sunset', 'zigzag', 'palms', 'icing', 'macarons', 'waffle', 'sparkle', 'bubbles'].includes(P)) return old(k);
+  let rx = 4, ry = 2;
+  const t = canvasTex(256, 256, (g, w, h) => {
+    g.fillStyle = W.base; g.fillRect(0, 0, w, h);
+    if (P === 'sunset') { rx = 2; ry = 1; const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#2b2350'); gr.addColorStop(0.45, '#7a3a8c'); gr.addColorStop(0.7, '#ff5fa8'); gr.addColorStop(1, '#ffb347'); g.fillStyle = gr; g.fillRect(0, 0, w, h); g.fillStyle = '#ffd166'; g.beginPath(); g.arc(w / 2, h * 0.78, 52, Math.PI, 0); g.fill(); g.fillStyle = '#2b2350'; for (let y = h * 0.62; y < h * 0.8; y += 9) g.fillRect(0, y, w, 3); for (let i = 0; i < 30; i++) { g.fillStyle = 'rgba(255,255,255,.7)'; g.fillRect((i * 83) % w, (i * 37) % (h * 0.4), 2, 2); } }
+    else if (P === 'zigzag') { g.lineWidth = 6; g.lineJoin = 'miter'; [['#ff5fa8', 60], ['#4fe3f0', 150]].forEach(([c, y]) => { g.strokeStyle = c; g.shadowColor = c; g.shadowBlur = 8; g.beginPath(); for (let x = 0; x <= w; x += 32) g.lineTo(x, y + (x / 32 % 2 ? -18 : 18)); g.stroke(); }); g.shadowBlur = 0; }
+    else if (P === 'palms') { const palm = (x, s) => { g.fillStyle = '#26164a'; g.fillRect(x - 3 * s, 150 - 80 * s, 6 * s, 106 * s + 10); for (let i = 0; i < 6; i++) { g.save(); g.translate(x, 150 - 80 * s); g.rotate(-2.6 + i * 0.6 + (i > 2 ? 0.5 : 0)); g.beginPath(); g.ellipse(26 * s, 0, 28 * s, 7 * s, 0, 0, 7); g.fill(); g.restore(); } }; const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#4a2f7a'); gr.addColorStop(1, '#c2549a'); g.fillStyle = gr; g.fillRect(0, 0, w, h); palm(64, 1); palm(190, 0.75); g.fillStyle = '#26164a'; g.fillRect(0, 236, w, 20); }
+    else if (P === 'icing') { rx = 2; ry = 1; g.fillStyle = '#ffd1e4'; g.fillRect(0, 0, w, 40); for (let x = 8; x < w; x += 22) { const d = 20 + ((x * 7) % 45); g.fillRect(x - 7, 30, 14, d); g.beginPath(); g.arc(x, 30 + d, 7, 0, 7); g.fill(); } for (let i = 0; i < 70; i++) { g.fillStyle = pick(['#7fc8ff', '#ffe066', '#69f0ae', '#ff8a8a']); g.fillRect((i * 53) % w, 90 + (i * 31) % 160, 7, 2.5); } }
+    else if (P === 'macarons') { for (let y = 32; y < h; y += 64) for (let x = 32 + (y / 64 % 2) * 32; x < w; x += 64) { const c = pick(['#ffb3cf', '#b9e3ff', '#d8f5c4', '#e6d6ff', '#fff0a8']); g.fillStyle = c; g.beginPath(); g.ellipse(x, y - 6, 14, 6, 0, 0, 7); g.ellipse(x, y + 6, 14, 6, 0, 0, 7); g.fill(); g.fillStyle = '#fff6ea'; g.fillRect(x - 13, y - 2, 26, 4); } }
+    else if (P === 'waffle') { g.strokeStyle = '#d29a4a'; g.lineWidth = 6; for (let i = -h; i < w + h; i += 32) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i + h, h); g.stroke(); g.beginPath(); g.moveTo(i, h); g.lineTo(i + h, 0); g.stroke(); } }
+    else if (P === 'sparkle') { for (let y = 32; y < h; y += 64) for (let x = 32 + (y / 64 % 2) * 32; x < w; x += 64) sparkleAt(g, x, y, 11, '#e0784a'); }
+    else if (P === 'bubbles') { for (let y = 40; y < h; y += 96) for (let x = 40 + (y / 96 % 2) * 64; x < w; x += 128) { g.fillStyle = (x + y) % 3 ? '#ffffff' : '#ffd9c2'; g.beginPath(); g.ellipse(x, y, 30, 20, 0, 0, 7); g.fill(); g.beginPath(); g.moveTo(x - 12, y + 14); g.lineTo(x - 20, y + 30); g.lineTo(x, y + 18); g.fill(); g.fillStyle = '#c9b8a8'; [-10, 0, 10].forEach(d => { g.beginPath(); g.arc(x + d, y, 3, 0, 7); g.fill(); }); } }
+  });
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry); return t;
+})(wallTexFor);
+floorTexFor = (old => function (k) {
+  if (!['darktile', 'terrazzo', 'pastelcheck', 'wafer', 'strawtile', 'startile', 'terminal'].includes(k)) return old(k);
+  let rp = 2;
+  const t = canvasTex(512, 512, (g, w, h) => {
+    if (k === 'darktile') { rp = 3; g.fillStyle = '#ff5fa8'; g.fillRect(0, 0, w, h); for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) { g.fillStyle = (x + y) % 2 ? '#1a1726' : '#221d33'; g.fillRect(x * 128 + 3, y * 128 + 3, 122, 122); } }
+    else if (k === 'terrazzo') { g.fillStyle = '#8a7ab8'; g.fillRect(0, 0, w, h); for (let i = 0; i < 500; i++) { g.fillStyle = pick(['#ff5fa8', '#4fe3f0', '#ffd166', '#2b2350', '#f4f1ff']); g.beginPath(); g.ellipse(Math.random() * w, Math.random() * h, rand(2, 7), rand(2, 5), rand(0, 3), 0, 7); g.fill(); } }
+    else if (k === 'pastelcheck') { for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) { g.fillStyle = (x + y) % 2 ? '#ffd6e8' : '#c9f0dc'; g.fillRect(x * 64, y * 64, 64, 64); } }
+    else if (k === 'wafer') { g.fillStyle = '#e9b86a'; g.fillRect(0, 0, w, h); g.fillStyle = '#d29a4a'; for (let i = 0; i < w; i += 64) { g.fillRect(i, 0, 10, h); g.fillRect(0, i, w, 10); } g.fillStyle = 'rgba(255,255,255,.15)'; for (let i = 12; i < w; i += 64) g.fillRect(i, 0, 6, h); }
+    else if (k === 'strawtile') { rp = 3; g.fillStyle = '#fff6ea'; g.fillRect(0, 0, w, h); for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) { g.fillStyle = (x + y) % 2 ? '#ffc9d9' : '#ffdbe6'; g.fillRect(x * 128 + 4, y * 128 + 4, 120, 120); if ((x + y) % 2) { g.fillStyle = '#e0303f'; g.beginPath(); g.arc(x * 128 + 64, y * 128 + 68, 18, 0, 7); g.fill(); g.fillStyle = '#6fae5a'; g.fillRect(x * 128 + 56, y * 128 + 44, 16, 8); } } }
+    else if (k === 'startile') { rp = 3; g.fillStyle = '#e6cdb4'; g.fillRect(0, 0, w, h); for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) { g.fillStyle = '#f7e6d2'; g.fillRect(x * 128 + 3, y * 128 + 3, 122, 122); sparkleAt(g, x * 128 + 64, y * 128 + 64, 30, '#e0784a'); } }
+    else if (k === 'terminal') { g.fillStyle = '#23201f'; g.fillRect(0, 0, w, h); g.font = '18px monospace'; for (let y = 24; y < h; y += 28) { g.fillStyle = 'rgba(224,120,74,.35)'; g.fillText('> ' + pick(['hello world', 'npm run dev', 'git commit -m "wip"', 'claude --help', 'ls -la', 'echo 🦀', 'make coffee']), 10, y); } g.fillStyle = 'rgba(255,255,255,.04)'; for (let i = 0; i < w; i += 128) { g.fillRect(i, 0, 2, h); g.fillRect(0, i, w, 2); } }
+  });
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rp, rp); return t;
+})(floorTexFor);
+// shop: Claude walls and floors go in its Extras; Synthwave and Sweet pick theirs up from XCOLL
+HOME_GOODS = (old => function () {
+  const out = old().filter(x => !(x.key && ((x.key.startsWith('w_') && WALLS[x.key.slice(2)] && WALLS[x.key.slice(2)].coll && !x.coll) || (x.key.startsWith('fl_') && FLOORS[x.key.slice(3)] && FLOORS[x.key.slice(3)].coll && !x.coll))));
+  const i = out.findIndex(x => x.key === 'w_crab'), extra = CLAUDE_WF.walls.map(k => ({ key: 'w_' + k, name: WALLS[k].name, sw: WALLS[k].base, emoji: '🎨', desc: 'wallpaper for any room', cost: WALLS[k].cost, coll: 'claude', use: () => {}, msg: 'Put it up in any room from Decorate.' }))
+    .concat(CLAUDE_WF.floors.map(k => ({ key: 'fl_' + k, name: FLOORS[k].name, sw: FLOORS[k].sw, emoji: '🟧', desc: 'a floor for any room', cost: FLOORS[k].cost, coll: 'claude', use: () => {}, msg: 'Lay it down in any room from Decorate.' })));
+  out.splice(i + 1, 0, ...extra); return out;
+})(HOME_GOODS);
+collInRoom = (old => function (r) {
+  const R = state.decor.rooms[r] || {}; return Math.max(old(r), old(r) + (CLAUDE_WF.walls.includes(R.wall) ? 1 : 0) + (CLAUDE_WF.floors.includes(R.floor) ? 1 : 0));
+})(collInRoom);
+var wfReady = true;
+
 CHANGELOG.unshift({ v: '1.8', title: 'Two new collections 🌴🍰', items: [
   ['🌴', 'The Synthwave Collection', 'Neon signs, an arcade machine he plays, a cassette rack that changes the music, a chrome toaster and a modern neon bed.'],
   ['🍰', 'The Sweet Collection', 'A cake bookshelf, a gumball machine, a cereal bowl bed, a candy cane rocking horse and a party globe for the lights off.'],
+  ['🎨', 'Walls & floors', 'New wallpapers and floors for all three collections, so every room can match: neon tiles, a sunset wall, drippy icing, a terminal floor and more.'],
   ['🎁', 'Rewards', 'Finish Synthwave for a jacket and neon sunglasses, or Sweet for a cupcake hat and a sprinkle scarf.'],
 ] });
 var collsReady = true;
