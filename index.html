@@ -9215,6 +9215,59 @@ HOME_GOODS = (old => function () {
 var furnReady = true;
 applyDecor();
 
+// ---------- a festive space station in December: painted shops, neon lights, a hologram tree, gifts, robots in Santa hats ----------
+{
+  const F = stationFest, cx = STATION.centre.position.x, cz = STATION.centre.position.z;
+  F.children[1].visible = false; // the plain tree makes way for the hologram one
+  const glow = c => new THREE.MeshBasicMaterial({ color: c });
+  const LIGHTS = [0xff5fa8, 0x7fe9ff, 0xffd86b, 0x8dff9a, 0xb18cff];
+  // shops get holiday paint, a snowy roof and a string of neon bulbs
+  const PAINT = { market: [0xff8fa8, 0xfff6ea], cafe: [0x8fe0b8, 0xfff6ea], mall: [0xb9a8ff, 0xfff6ea] };
+  const shopKeep = {};
+  for (const [k, b] of Object.entries(STATION.shops)) {
+    shopKeep[k] = [b.children[0].material, b.children[1].material];
+    const w = b.children[0].geometry.parameters.width, h = b.children[0].geometry.parameters.height;
+    for (let i = 0; i <= 16; i++) { const x = b.position.x - w / 2 + 0.1 + i * (w - 0.2) / 16, y = h - 0.1 - Math.sin(i / 16 * Math.PI * 3) ** 2 * 0.3; F.add(mesh(new THREE.SphereGeometry(0.07, 8, 6), glow(LIGHTS[i % 5]), { x, y, z: b.position.z + 1.75, shadow: false })); }
+    [-1, 1].forEach(sd => { const wr = new THREE.Group(); wr.position.set(b.position.x + sd * w * 0.3, 2.55, b.position.z + 1.74); F.add(wr); wr.add(mesh(new THREE.TorusGeometry(0.26, 0.04, 6, 24), glow(0x8dff9a), { shadow: false })); for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2; wr.add(mesh(new THREE.SphereGeometry(0.04, 6, 4), glow(LIGHTS[i % 5]), { x: Math.cos(a) * 0.26, y: Math.sin(a) * 0.26, shadow: false })); } });
+  }
+  const paintMats = Object.fromEntries(Object.entries(PAINT).map(([k, [a, r]]) => [k, [M(a), M(r)]]));
+  // the hologram tree: stacked glowing cones that turn slowly, orbiting baubles and a star
+  const holo = new THREE.Group(); holo.position.set(cx + 4.2, 0, cz - 1.4); F.add(holo);
+  holo.add(mesh(new THREE.CylinderGeometry(0.9, 1.05, 0.35, 24), M(0x8fa1bb), { y: 0.18, line: 1.03 }));
+  holo.add(mesh(new THREE.CylinderGeometry(0.75, 0.75, 0.04, 24), glow(0x7fe9ff), { y: 0.37, shadow: false }));
+  const cones = new THREE.Group(); holo.add(cones);
+  [[1.3, 1.5, 1.1, 0x8dff9a], [1.0, 1.3, 2.0, 0x7fe9ff], [0.7, 1.1, 2.8, 0xff5fa8]].forEach(([r, h, y, c]) => {
+    cones.add(mesh(new THREE.ConeGeometry(r, h, 12, 3), new THREE.MeshBasicMaterial({ color: c, wireframe: true, transparent: true, opacity: 0.85 }), { y, shadow: false }));
+    cones.add(mesh(new THREE.ConeGeometry(r * 0.96, h * 0.96, 12), new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: 0.18, depthWrite: false }), { y, shadow: false }));
+  });
+  const star = mesh(new THREE.OctahedronGeometry(0.28), glow(0xffd86b), { y: 3.6, shadow: false }); holo.add(star);
+  const baubles = new THREE.Group(); holo.add(baubles);
+  for (let i = 0; i < 14; i++) { const y = 0.7 + (i % 7) * 0.38, r = 1.25 - (y - 0.6) * 0.38, a = i * 2.4; baubles.add(mesh(new THREE.SphereGeometry(0.09, 10, 8), glow(LIGHTS[i % 5]), { x: Math.cos(a) * r, y, z: Math.sin(a) * r, shadow: false })); }
+  // gifts around it
+  [[-1.4, 0.6, 0xff5fa8, 0xffd86b, 0.5], [-1.0, 1.3, 0x7fe9ff, 0xff5fa8, 0.4], [1.3, 0.9, 0xffd86b, 0x7fe9ff, 0.45], [0.6, 1.5, 0xb18cff, 0xfff6ea, 0.35], [1.5, -0.3, 0x8dff9a, 0xff5fa8, 0.4], [-1.5, -0.4, 0xfff6ea, 0xff5fa8, 0.35]].forEach(([x, z, c, rb, s]) => {
+    const gft = new THREE.Group(); gft.position.set(x, 0, z); gft.rotation.y = x * 0.7; holo.add(gft);
+    gft.add(mesh(new RoundedBoxGeometry(s, s * 0.85, s, 2, 0.03), M(c), { y: s * 0.42, line: 1.05 }));
+    gft.add(mesh(new THREE.BoxGeometry(s + 0.02, s * 0.86, 0.07), M(rb), { y: s * 0.42 })); gft.add(mesh(new THREE.BoxGeometry(0.07, s * 0.86, s + 0.02), M(rb), { y: s * 0.42 }));
+    [-1, 1].forEach(sd => gft.add(mesh(new THREE.TorusGeometry(0.07, 0.025, 6, 12), M(rb), { x: sd * 0.07, y: s * 0.86 + 0.05 }).rotateY(Math.PI / 2)));
+  });
+  // floating holo snowflakes over the plaza
+  const flakes = [];
+  for (let i = 0; i < 10; i++) { const f = new THREE.Group(); f.position.set(cx + rand(-6, 7), rand(3.2, 5.2), cz + rand(-4, 5)); F.add(f); for (let j = 0; j < 3; j++) f.add(mesh(new THREE.BoxGeometry(0.5, 0.04, 0.04), glow(pick([0x7fe9ff, 0xffffff, 0xb18cff])), { shadow: false }).rotateZ(j * Math.PI / 3)); flakes.push(f); }
+  // light strings from lamp to lamp across the plaza
+  [[[-3.0, -3.3], [3.8, -3.3]], [[-4.6, 5.6], [6.4, 2.6]]].forEach(([[x1, z1], [x2, z2]]) => { for (let i = 1; i < 18; i++) { const t = i / 18, y = 3.0 - Math.sin(t * Math.PI) * 0.6; F.add(mesh(new THREE.SphereGeometry(0.06, 8, 6), glow(LIGHTS[i % 5]), { x: x1 + (x2 - x1) * t, y, z: z1 + (z2 - z1) * t, shadow: false })); } });
+  // Santa hats for the station robots
+  const hats = [];
+  npcs.filter(n => n.robot && n.scene3 === station).forEach(n => { const h = new THREE.Group(); h.position.set(0.05, 1.5, 0); h.rotation.z = 0.35; n.body.add(h); h.add(mesh(new THREE.ConeGeometry(0.24, 0.5, 16), M(0xe0303f), { y: 0.25, line: 1.06 })); h.add(mesh(new THREE.TorusGeometry(0.25, 0.06, 8, 18), M(0xffffff), { line: 1.08 }).rotateX(Math.PI / 2)); h.add(mesh(new THREE.SphereGeometry(0.07, 8, 6), M(0xffffff), { y: 0.52, line: 1.1 })); hats.push(h); });
+  let wasOn = null;
+  weatherFrame = (old => function (dt, t) {
+    old(dt, t);
+    const on = F.visible;
+    if (on !== wasOn) { wasOn = on; hats.forEach(h => h.visible = on); for (const [k, b] of Object.entries(STATION.shops)) { const m = on ? paintMats[k] : shopKeep[k]; b.children[0].material = m[0]; b.children[1].material = m[1]; } }
+    if (!on || state.room !== 'outside' || themeOf('living') !== 'space') return;
+    cones.rotation.y += dt * 0.4; baubles.rotation.y -= dt * 0.25; star.rotation.y += dt * 1.5; star.scale.setScalar(1 + Math.sin(t * 3) * 0.12);
+    flakes.forEach((f, i) => { f.rotation.z += dt * 0.5; f.position.y += Math.sin(t * 0.8 + i) * dt * 0.15; });
+  })(weatherFrame);
+}
 // ---------- a crib for every collection: cake (Sweet), neon (Synthwave), Claude orange ----------
 Object.assign(CRIB_STYLES, {
   cake:   { name: 'Cake crib', emoji: '🎂', color: 0xfff1e6, blanket: 0xffc1d9, cost: 100, desc: 'frosting drips and cherries on top', coll: 'sweet' },
