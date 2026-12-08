@@ -466,7 +466,7 @@ $('i-shop').src = SPRITES.btn_shop; $('i-play').src = SPRITES.btn_play; $('i-car
 // ---------- sound: background music + synthesized sound effects ----------
 let ac = null, musicBus = null, sfxBus = null, noiseBuf = null;
 const tracks = { base: 'music/base.mp3', bedtime: 'music/bedtime.mp3', space: 'music/space.mp3', minigames: 'music/minigames.mp3', winter: 'music/winter.mp3', rain: 'music/rain.mp3', synth: 'music/synth.mp3', sweet: 'music/sweet.mp3', dance: 'music/dance.mp3' };
-const XFADE = { base: 2.5, bedtime: 3, space: 1.2, minigames: 0.8, winter: 2, rain: 2.5, synth: 2, sweet: 1.5, dance: 0.6 }; // overlap when a song loops back to its start
+const XFADE = { base: 2.5, bedtime: 3, space: 1.2, minigames: 0.8, winter: 2, rain: 2.5, synth: 2, sweet: 1.5, dance: 2 }; // overlap when a song loops back to its start
 const buffers = {};
 let curTrack = null;
 if (state.musicVol === undefined) state.musicVol = state.music === false ? 0 : 60;
