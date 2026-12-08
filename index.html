@@ -5738,7 +5738,7 @@ function startPreview(kind, key, where, tab) {
     claude.rotation.y = Math.atan2(camera.position.x - claude.position.x, camera.position.z - claude.position.z);
   } else {
     const x = HOME_GOODS().find(y => y.key === key); name = x.name; cost = x.cost;
-    const roomFor = key.startsWith('w_') || key.startsWith('fl_') ? (state.room === 'outside' ? 'bedroom' : state.room) : (key.startsWith('f_') && DECOR[key.slice(2)] && DECOR[key.slice(2)].room) || 'bedroom';
+    const roomFor = x.room || (key.startsWith('w_') || key.startsWith('fl_') ? (state.room === 'outside' ? 'bedroom' : state.room) : (key.startsWith('f_') && DECOR[key.slice(2)] && DECOR[key.slice(2)].room) || 'bedroom');
     state.owned.push(key); x.use();
     if (key.startsWith('w_')) d.rooms[roomFor].wall = key.slice(2);
     if (key.startsWith('fl_')) d.rooms[roomFor].floor = key.slice(3);
@@ -5926,7 +5926,7 @@ state.recipesMade ||= {};
 const HOUSE_ROOMS = ['bedroom', 'living', 'kitchen', 'bathroom'];
 const ROOM_LABEL = { bedroom: '🛏️ Bedroom', living: '🛋️ Living room', kitchen: '🍳 Kitchen', bathroom: '🛁 Bathroom' };
 const collItems = () => Object.values(DECOR).filter(o => o.coll === 'claude');
-const COLL_KEYS = () => collItems().map(o => 'f_' + o.id).concat(['w_crab', 'w_sparkle', 'w_bubbles', 'fl_startile', 'fl_terminal', 'wd_claudewd', 'rug_woven']);
+const COLL_KEYS = () => collItems().map(o => 'f_' + o.id).concat(['w_crab', 'w_sparkle', 'w_bubbles', 'fl_startile', 'fl_terminal', 'wd_claudewd', 'rug_woven'], typeof CLAUDE_FURN !== 'undefined' ? CLAUDE_FURN : []);
 const collOwned = () => COLL_KEYS().filter(k => state.owned.includes(k)).length;
 function collInRoom(r) {
   return collItems().filter(o => o.room === r && state.owned.includes('f_' + o.id) && state.decor.items[o.id]).length + (state.decor.rooms[r] && state.decor.rooms[r].wall === 'crab' ? 1 : 0);
@@ -8979,7 +8979,181 @@ homeApplyDecor = (old => function () {
 })(homeApplyDecor);
 applyDecor();
 
+// ---------- furniture styles: restyle the room's own couch, TV, counters and more (Decorate → Furniture) ----------
+// a style recolors the piece's parts and can add a few details, so everything that uses the piece keeps working
+state.decor.furn ||= {};
+const colorsOf = mats => mats.map(m => m.color.getHex());
+const meshesIn = (g, test) => { const out = []; g.traverse(o => { if (o.isMesh && test(o)) out.push(o); }); return out; };
+const ownMat = meshes => { if (!meshes.length) return []; const m = meshes[0].material.clone(); meshes.forEach(x => x.material = m); return [m]; };
+const near = (a, b, e = 0.06) => Math.abs(a - b) < e;
+// the parts of each piece (own copies where a material was shared with other things)
+const tvFrame = meshesIn(tv, o => o.material.color.getHex() === 0x2b2f3a && o !== tvScreen).map(o => o.material);
+const tvDoors = living.children.filter(o => o.isMesh && o.material.color.getHex() === 0x6b4430 && near(o.position.z, -5.04)).map(o => o.material);
+const ctTop = living.children.filter(o => o.isMesh && o.geometry.type === 'RoundedBoxGeometry' && near(o.position.y, 0.55) && near(o.position.z, -3.3));
+const ctLegs = living.children.filter(o => o.isMesh && o.geometry.type === 'CylinderGeometry' && near(o.position.y, 0.25) && Math.abs(o.position.z + 3.3) < 0.5);
+const deskWood = ownMat(desk.children.filter(o => o.isMesh && o.material === wood));
+const chairSeat = ownMat(chair.children.filter(o => o.isMesh && o.material.color.getHex() === 0xd27b4f));
+const chairLegs = ownMat(chair.children.filter(o => o.isMesh && o.material === wood));
+const pcBody = ownMat([crt.children[0]].concat(desk.children.filter(o => o.isMesh && o.material.color.getHex() === 0xe8dcc2)));
+const ktTop = ownMat([ktable.children[0]]);
+const ktWood = ownMat(ktable.children.filter(o => o.isMesh && o.material.color.getHex() === 0x8a5a3a));
+const kcSeat = ownMat(kchairs.flatMap(c => c.children.filter(o => o.isMesh && o.material.color.getHex() === 0xd27b4f)));
+const kcLegs = ownMat(kchairs.flatMap(c => c.children.filter(o => o.isMesh && o.material.color.getHex() === 0x8a5a3a)));
+const tubPorc = ownMat([tubBody, tubRim]);
+const tubFeet = ownMat(tub.children.filter(o => o.isMesh && o.geometry.type === 'SphereGeometry' && near(o.position.y, 0.13)));
+const vanDoors = ownMat(bSink.children.filter(o => o.isMesh && o.material.color.getHex() === 0xd7eefb));
+const FURN = {
+  couch:    { room: 'living', name: 'Couch', themed: true, parts: { fab: [couchMat], dark: [couchDark], pil: [cushionMat] } },
+  tv:       { room: 'living', name: 'TV', parts: { frame: tvFrame, stand: [tvStand.material], doors: tvDoors } },
+  ctable:   { room: 'living', name: 'Coffee table', parts: { top: ownMat(ctTop), legs: ownMat(ctLegs) } },
+  counters: { room: 'kitchen', name: 'Counters', themed: true, parts: { cab: [cabMat], door: [cabDark], top: [counterMat] } },
+  fridge:   { room: 'kitchen', name: 'Fridge', parts: { body: [fridgeMat] } },
+  ktable:   { room: 'kitchen', name: 'Table & chairs', parts: { top: ktTop, wood: ktWood, seat: kcSeat, cleg: kcLegs } },
+  desk:     { room: 'bedroom', name: 'Desk, chair & PC', parts: { wood: deskWood, seat: chairSeat, cleg: chairLegs, pc: pcBody } },
+  tub:      { room: 'bathroom', name: 'Bathtub', parts: { body: tubPorc, feet: tubFeet } },
+  vanity:   { room: 'bathroom', name: 'Sink & mirror', themed: true, parts: { body: [vanityMat], doors: vanDoors, frame: [mirrorFrameMat] } },
+};
+for (const P of Object.values(FURN)) { P.orig = {}; for (const [k, mats] of Object.entries(P.parts)) P.orig[k] = colorsOf(mats); }
+// little extra details a style can add
+function addon(piece, build) { const g = new THREE.Group(); g.visible = false; ROOM_GROUP[FURN[piece].room].add(g); build(g); return g; }
+const sprinkleTex = (bg, n = 90) => canvasTex(128, 128, c => { c.fillStyle = bg; c.fillRect(0, 0, 128, 128); for (let i = 0; i < n; i++) { c.save(); c.translate(Math.random() * 128, Math.random() * 128); c.rotate(Math.random() * 3); c.fillStyle = pick(['#ffffff', '#7fc8ff', '#ffe066', '#69f0ae', '#b18cff']); c.fillRect(-5, -1.5, 10, 3); c.restore(); } });
+const dripStrip = (g, w, x, y, z, col, rotY = 0) => { const s = new THREE.Group(); s.position.set(x, y, z); s.rotation.y = rotY; g.add(s); const m = M(col); s.add(mesh(new THREE.BoxGeometry(w, 0.1, 0.06), m)); for (let i = 0; i < w / 0.22; i++) { const d = 0.08 + ((i * 7) % 5) * 0.04, xx = -w / 2 + 0.1 + i * 0.22; s.add(mesh(new THREE.BoxGeometry(0.08, d, 0.05), m, { x: xx, y: -d / 2 })); s.add(mesh(new THREE.SphereGeometry(0.045, 8, 6), m, { x: xx, y: -d })); } };
+const neonBar = (g, w, h, d, x, y, z, col) => g.add(mesh(new THREE.BoxGeometry(w, h, d), NEON(col), { x, y, z, shadow: false }));
+const checkTex = canvasTex(64, 64, c => { for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) { c.fillStyle = (x + y) % 2 ? '#1d1a33' : '#f4f1ff'; c.fillRect(x * 16, y * 16, 16, 16); } });
+const FSTYLES = {
+  couch: {
+    claude: { name: 'Claude orange couch', emoji: '🧡', cost: 90, coll: 'claude', c: { fab: 0xe0784a, dark: 0xc8532e, pil: 0xfff1dc },
+      add: () => addon('couch', g => { const p = mesh(new THREE.CylinderGeometry(0.26, 0.26, 0.12, 24), new THREE.MeshToonMaterial({ map: starburstTex(128, '#fff1dc'), gradientMap: gradMap }), { x: 1.5, y: 1.08, z: -1.2, line: 1.06 }); p.rotation.x = Math.PI / 2 - 0.2; g.add(p); }) },
+    synth: { name: 'Neon blue couch', emoji: '🌴', cost: 90, coll: 'synth', c: { fab: 0x3a6fd8, dark: 0x2d56b0, pil: 0xff5fa8 },
+      add: () => addon('couch', g => [-0.2, 1.4].forEach(x => { const p = mesh(new RoundedBoxGeometry(0.5, 0.48, 0.16, 3, 0.07), M(0xffffff, { map: checkTex }), { x: 0.5 + x - 0.9, y: 1.08, z: -1.18, line: 1.06 }); p.rotation.z = -0.15; g.add(p); })) },
+    sweet: { name: 'Donut couch', emoji: '🍩', cost: 90, coll: 'sweet', c: { fab: 0xffffff, dark: 0xffffff, pil: 0xe2b06a }, map: { fab: () => sprinkleTex('#ff9fc8'), dark: () => sprinkleTex('#f28bb6') } },
+    green: { name: 'Green velvet couch', emoji: '🌿', cost: 70, c: { fab: 0x6fa880, dark: 0x5a9070, pil: 0xf2c14e } },
+    cream: { name: 'Cream linen couch', emoji: '🤍', cost: 70, c: { fab: 0xefe2cf, dark: 0xddcdb5, pil: 0xd9643f } },
+  },
+  tv: {
+    claude: { name: 'Claude orange TV', emoji: '🧡', cost: 60, coll: 'claude', c: { frame: 0xe0784a, stand: 0xfff1dc, doors: 0xf2dcc0 },
+      add: () => addon('tv', g => { const s = mesh(new THREE.CircleGeometry(0.16, 20), new THREE.MeshBasicMaterial({ map: starburstTex(64, '#fff1dc') }), { x: 1.75, y: 2.3, z: -5.47, shadow: false }); g.add(s); }) },
+    synth: { name: 'Retro CRT TV', emoji: '📺', cost: 70, coll: 'synth', c: { frame: 0xffd166, stand: 0x2b2350, doors: 0x3a2f6a },
+      add: () => addon('tv', g => { neonBar(g, 3.0, 0.05, 0.05, 0.5, 2.52, -5.47, CYAN); neonBar(g, 3.0, 0.05, 0.05, 0.5, 0.78, -5.47, CYAN); neonBar(g, 0.05, 1.75, 0.05, -0.97, 1.65, -5.47, CYAN); neonBar(g, 0.05, 1.75, 0.05, 1.97, 1.65, -5.47, CYAN); [[-0.3, 0.4], [0.3, -0.3]].forEach(([x, r]) => { const a = mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.8, 4), M(0x1d1a33), { x: 0.5 + x, y: 2.85, z: -5.6 }); a.rotation.z = r; g.add(a); }); }) },
+    sweet: { name: 'Cake TV', emoji: '🎂', cost: 70, coll: 'sweet', c: { frame: 0xffc1d9, stand: 0xfff1e6, doors: 0xffd6e8 },
+      add: () => addon('tv', g => { dripStrip(g, 2.9, 0.5, 2.5, -5.46, 0xfff6ea); g.add(mesh(new THREE.SphereGeometry(0.15, 12, 10), M(0xe0303f), { x: 0.5, y: 2.65, z: -5.55, line: 1.08 })); }) },
+    white: { name: 'White modern TV', emoji: '🤍', cost: 50, c: { frame: 0xf4f1ea, stand: 0xdcb88f, doors: 0xc9a77e } },
+  },
+  ctable: {
+    claude: { name: 'Orange coffee table', emoji: '🧡', cost: 40, coll: 'claude', c: { top: 0xe0784a, legs: 0xfff1dc } },
+    synth: { name: 'Neon coffee table', emoji: '🌴', cost: 45, coll: 'synth', c: { top: 0x1d1a33, legs: 0x1d1a33 },
+      add: () => addon('ctable', g => { neonBar(g, 1.85, 0.03, 0.03, 0.5, 0.49, -2.84, PINK); neonBar(g, 1.85, 0.03, 0.03, 0.5, 0.49, -3.76, PINK); }) },
+    sweet: { name: 'Ice cream sandwich table', emoji: '🍪', cost: 45, coll: 'sweet', c: { top: 0x6b3f2a, legs: 0x6b3f2a },
+      add: () => addon('ctable', g => { g.add(mesh(new RoundedBoxGeometry(1.7, 0.12, 0.82, 2, 0.04), M(0xfff6ea), { x: 0.5, y: 0.43, z: -3.3, line: 1.03 })); g.add(mesh(new RoundedBoxGeometry(1.8, 0.1, 0.9, 2, 0.04), M(0x6b3f2a), { x: 0.5, y: 0.32, z: -3.3, line: 1.03 })); }) },
+    white: { name: 'White coffee table', emoji: '🤍', cost: 30, c: { top: 0xf4f1ea, legs: 0xdcb88f } },
+  },
+  counters: {
+    claude: { name: 'Claude kitchen', emoji: '🧡', cost: 110, coll: 'claude', c: { cab: 0xfff1dc, door: 0xe0784a, top: 0x8a5a3a } },
+    synth: { name: 'Retro kitchen', emoji: '🌴', cost: 120, coll: 'synth', c: { cab: 0x9fe3d0, door: 0xff8fc6, top: 0xf4f1ff },
+      add: () => addon('counters', g => neonBar(g, 7.8, 0.04, 0.04, -0.3, 0.05, -5.03, PINK)) },
+    sweet: { name: 'Drippy candy kitchen', emoji: '🍭', cost: 120, coll: 'sweet', c: { cab: 0xfff1e6, door: 0xffc1d9, top: 0xff8fc6 },
+      add: () => addon('counters', g => dripStrip(g, 7.9, -0.3, 0.95, -4.96, 0xff8fc6)) },
+    sage: { name: 'Sage kitchen', emoji: '🌿', cost: 90, c: { cab: 0xdfe9d6, door: 0xb9d3a8, top: 0xc9a77e } },
+    navy: { name: 'Navy kitchen', emoji: '⚓', cost: 90, c: { cab: 0x2d3b5e, door: 0x3e4f78, top: 0xe8e2d8 } },
+  },
+  fridge: {
+    claude: { name: 'Orange fridge', emoji: '🧡', cost: 50, coll: 'claude', c: { body: 0xe0784a } },
+    synth: { name: 'Chrome & pink fridge', emoji: '🌴', cost: 55, coll: 'synth', c: { body: 0xd9e2ec }, add: () => addon('fridge', g => neonBar(g, 1.46, 0.08, 0.03, -5.0, 2.12, -4.6, PINK)) },
+    sweet: { name: 'Blue candy fridge', emoji: '🍬', cost: 55, coll: 'sweet', c: { body: 0xbfe3ff } },
+    mint: { name: 'Mint fridge', emoji: '🌱', cost: 40, c: { body: 0xc6ead6 } },
+  },
+  ktable: {
+    claude: { name: 'Orange table set', emoji: '🧡', cost: 60, coll: 'claude', c: { top: 0xe0784a, wood: 0x8a5a3a, seat: 0xfff1dc, cleg: 0x8a5a3a } },
+    synth: { name: 'Diner table set', emoji: '🌴', cost: 65, coll: 'synth', c: { top: 0x4fe3f0, wood: 0xd9e2ec, seat: 0xe0303f, cleg: 0xd9e2ec } },
+    sweet: { name: 'Macaron table & ice cream chairs', emoji: '🍦', cost: 65, coll: 'sweet', c: { top: 0xffb3cf, wood: 0xfff6ea, seat: 0xc6ead6, cleg: 0xe2b06a },
+      add: () => addon('ktable', g => { g.add(mesh(new THREE.CylinderGeometry(0.9, 0.9, 0.08, 28), M(0xfff6ea), { x: 1.9, y: 0.92, z: 1.3, line: 1.03 })); g.add(mesh(new THREE.CylinderGeometry(0.95, 0.95, 0.08, 28), M(0xffb3cf), { x: 1.9, y: 0.84, z: 1.3, line: 1.03 })); }) },
+    white: { name: 'White table set', emoji: '🤍', cost: 45, c: { top: 0xf4f1ea, wood: 0xdcb88f, seat: 0xb9d3a8, cleg: 0xdcb88f } },
+  },
+  desk: {
+    claude: { name: 'Claude desk & PC', emoji: '🧡', cost: 60, coll: 'claude', c: { wood: 0xe0784a, seat: 0xfff1dc, cleg: 0xc8532e, pc: 0xfff1dc },
+      add: () => addon('desk', g => { const s = mesh(new THREE.CircleGeometry(0.12, 16), new THREE.MeshBasicMaterial({ map: starburstTex(64, '#e0784a') }), { x: -4.5, y: 1.82, z: -2.05, shadow: false }); s.rotation.y = Math.PI / 2; g.add(s); }) },
+    synth: { name: 'Old-school PC desk', emoji: '💾', cost: 65, coll: 'synth', c: { wood: 0x1d1a33, seat: 0xff5fa8, cleg: 0x1d1a33, pc: 0x2b2350 } },
+    sweet: { name: 'Pastel desk', emoji: '🧁', cost: 65, coll: 'sweet', c: { wood: 0xfff1e6, seat: 0xff8fc6, cleg: 0xffc1d9, pc: 0xffc1d9 } },
+    white: { name: 'White desk', emoji: '🤍', cost: 45, c: { wood: 0xf4f1ea, seat: 0xb9d3a8, cleg: 0xdcb88f, pc: 0xf4f1ea } },
+  },
+  tub: {
+    claude: { name: 'Orange bathtub', emoji: '🧡', cost: 70, coll: 'claude', c: { body: 0xe0784a, feet: 0xfff1dc } },
+    synth: { name: 'Glowing bathtub', emoji: '🌴', cost: 80, coll: 'synth', c: { body: 0x2b2350, feet: 0xff5fa8 },
+      add: () => addon('tub', g => { const r = mesh(new THREE.TorusGeometry(1, 0.05, 6, 40), NEON(CYAN), { x: 3.6, y: 0.3, z: -4.85, shadow: false }); r.scale.set(1.45, 0.82, 1); r.rotation.x = Math.PI / 2; g.add(r); }) },
+    sweet: { name: 'Teacup bathtub', emoji: '🫖', cost: 80, coll: 'sweet', c: { body: 0xffc1d9, feet: 0xfff6ea },
+      add: () => addon('tub', g => { const h = mesh(new THREE.TorusGeometry(0.35, 0.09, 8, 16, Math.PI * 1.3), M(0xffc1d9), { x: 5.25, y: 0.85, z: -4.85, line: 1.05 }); h.rotation.y = Math.PI / 2; h.rotation.z = -0.65; g.add(h); const s = mesh(new THREE.CylinderGeometry(2.1, 2.0, 0.08, 40), M(0xfff6ea), { x: 3.6, y: 0.04, z: -4.85, line: 1.02 }); s.scale.z = 0.62; g.add(s); [[-0.9, 0xff8fc6], [0.3, 0x7fc8ff], [1.1, 0xffe066]].forEach(([x, c]) => g.add(mesh(new THREE.SphereGeometry(0.12, 10, 8), M(c), { x: 3.6 + x, y: 0.9, z: -3.98, line: 1.08 }))); }) },
+    mint: { name: 'Mint bathtub', emoji: '🌱', cost: 60, c: { body: 0xc6ead6, feet: 0xf2c14e } },
+  },
+  vanity: {
+    claude: { name: 'Claude sink & mirror', emoji: '🧡', cost: 50, coll: 'claude', c: { body: 0xfff1dc, doors: 0xe0784a, frame: 0xe0784a } },
+    synth: { name: 'Neon mirror & sink', emoji: '🌴', cost: 55, coll: 'synth', c: { body: 0x2b2350, doors: 0x3a2f6a, frame: 0x1d1a33 },
+      add: () => addon('vanity', g => { const r = mesh(new THREE.TorusGeometry(0.88, 0.04, 6, 40), NEON(PINK), { x: -0.6, y: 3.1, z: -5.84, shadow: false }); g.add(r); const r2 = mesh(new THREE.TorusGeometry(0.98, 0.025, 6, 40), NEON(CYAN), { x: -0.6, y: 3.1, z: -5.84, shadow: false }); g.add(r2); }) },
+    sweet: { name: 'Sundae sink & donut mirror', emoji: '🍨', cost: 55, coll: 'sweet', c: { body: 0xfff6ea, doors: 0xffc1d9, frame: 0xe2b06a },
+      add: () => addon('vanity', g => { const fr = mesh(new THREE.TorusGeometry(0.85, 0.12, 10, 36), M(0xffffff, { map: sprinkleTex('#ff9fc8', 40) }), { x: -0.6, y: 3.1, z: -5.8, line: 1.03 }); g.add(fr); g.add(mesh(new THREE.SphereGeometry(0.14, 12, 10), M(0xe0303f), { x: -0.6, y: 1.4, z: -5.4, line: 1.08 })); dripStrip(g, 1.25, -0.6, 1.2, -5.18, 0xffc1d9); }) },
+    lilac: { name: 'Lilac sink & mirror', emoji: '💜', cost: 40, c: { body: 0xdccff4, doors: 0xc9b8ee, frame: 0xb18cff } },
+  },
+};
+for (const [p, S] of Object.entries(FSTYLES)) for (const st of Object.values(S)) { if (st.add) st.g = st.add(); if (st.map) for (const k in st.map) st.map[k] = st.map[k](); }
+const fKey = (p, s) => 'fs_' + p + '_' + s;
+const ownedF = (p, s) => s === 'default' || state.owned.includes(fKey(p, s));
+function applyFurn() {
+  const F = state.decor.furn;
+  for (const [p, P] of Object.entries(FURN)) {
+    const s = FSTYLES[p][F[p]] ? F[p] : 'default', st = FSTYLES[p][s];
+    for (const [k, mats] of Object.entries(P.parts)) mats.forEach((m, i) => {
+      const map = st && st.map && st.map[k] || null;
+      if (m.map !== map && !(k === 'frame' && p === 'tv')) { m.map = map; m.needsUpdate = true; }
+      if (st && st.c[k] !== undefined) m.color.set(st.c[k]);
+      else if (!P.themed) m.color.set(P.orig[k][i]);
+    });
+    if (s === 'default' && p === 'tub') tubPorc.forEach(m => m.color.copy(porcelain.color));
+    for (const o of Object.values(FSTYLES[p])) if (o.g) o.g.visible = o === st;
+  }
+  if (typeof drawCRT === 'function' && !crtBusy()) drawCRT();
+}
+const crtBusy = () => mode === 'work';
+// the old-school PC shows a sunset wallpaper
+drawCRT = (old => function (progress = -1) {
+  old(progress);
+  if (progress >= 0 || state.decor.furn.desk !== 'synth') return;
+  const g = crtG, w = 256, h = 200, gr = g.createLinearGradient(0, 0, 0, h - 22); gr.addColorStop(0, '#2b2350'); gr.addColorStop(0.6, '#ff5fa8'); gr.addColorStop(1, '#ffb347');
+  g.fillStyle = gr; g.fillRect(0, 0, w, h - 22); g.fillStyle = '#ffd166'; g.beginPath(); g.arc(w / 2, h * 0.72, 40, Math.PI, 0); g.fill(); g.fillStyle = '#2b2350'; for (let y = h * 0.56; y < h * 0.72; y += 7) g.fillRect(0, y, w, 3);
+  crtTex.needsUpdate = true;
+})(drawCRT);
+applyDecor = (old => function () { old(); if (typeof furnReady !== 'undefined') applyFurn(); })(applyDecor);
+// Decorate → Furniture
+renderDecor = (old => function (roomTab) {
+  old(roomTab);
+  const P = $('panel'), r = decorRoom, pieces = Object.entries(FURN).filter(([, f]) => f.room === r); if (!pieces.length) return;
+  const anchor = [...P.querySelectorAll('.section')].find(s => s.textContent.trim().startsWith('Rug')) || [...P.querySelectorAll('.section')].find(s => s.textContent.trim().startsWith('Floor'));
+  if (!anchor) return;
+  const F = state.decor.furn;
+  const html = `<div class="section">Furniture</div>` + pieces.map(([p, f]) => `<div style="font-size:12px;font-weight:700;opacity:.7;margin:6px 2px 2px">${f.name}</div><div class="chips">${[['default', { name: 'Original', emoji: '🏠' }]].concat(Object.entries(FSTYLES[p])).filter(([s]) => ownedF(p, s)).map(([s, st]) => `<button data-furn="${p}:${s}" class="${(F[p] || 'default') === s ? 'on' : ''}">${st.emoji} ${st.name}</button>`).join('')}</div>`).join('');
+  anchor.nextElementSibling.insertAdjacentHTML('afterend', html);
+  P.querySelectorAll('[data-furn]').forEach(b => b.onclick = () => { const [p, s] = b.dataset.furn.split(':'); F[p] = s; applyDecor(); save(); renderDecor(); sfx.click(); });
+})(renderDecor);
+// shop: plain styles in Furniture, collection styles in their collection tabs
+const fItem = (p, s) => { const st = FSTYLES[p][s], f = FURN[p]; return { key: fKey(p, s), name: st.name, emoji: st.emoji, desc: `restyles the ${f.name.toLowerCase()} in the ${ROOM_NAMES[f.room].toLowerCase()}`, cost: st.cost, coll: st.coll, room: f.room, use: () => { state.decor.furn[p] = s; }, msg: `The ${f.name.toLowerCase()} got a makeover! Switch back any time in Decorate → Furniture.` }; };
+const fOf = c => Object.entries(FSTYLES).flatMap(([p, S]) => Object.entries(S).filter(([, st]) => st.coll === c).map(([s]) => [p, s]));
+XCOLL.synth.extra.push(...fOf('synth').map(([p, s]) => fKey(p, s)));
+XCOLL.sweet.extra.push(...fOf('sweet').map(([p, s]) => fKey(p, s)));
+var CLAUDE_FURN = fOf('claude').map(([p, s]) => fKey(p, s));
+HOME_GOODS = (old => function () {
+  const out = old();
+  const plain = Object.entries(FSTYLES).flatMap(([p, S]) => Object.entries(S).filter(([, st]) => !st.coll).map(([s]) => fItem(p, s)));
+  plain.forEach((x, i) => x.head = i === 0 ? 'Furniture styles' : null);
+  out.unshift(...plain.splice(0)); // they lead Furniture after the seasonal corner below
+  const sc = out.findIndex(x => x.key && x.key.startsWith('f_') && DECOR[x.key.slice(2)] && DECOR[x.key.slice(2)].coll === 'season');
+  if (sc === 0) { const n = out.filter(x => x.key && x.key.startsWith('f_') && DECOR[x.key.slice(2)] && DECOR[x.key.slice(2)].coll === 'season').length; const fs = out.splice(0, Object.values(FSTYLES).flatMap(S => Object.values(S).filter(st => !st.coll)).length); out.splice(n, 0, ...fs); }
+  const add = (c, after, head) => { const items = fOf(c).map(([p, s], i) => Object.assign(fItem(p, s), { head: i === 0 ? head : null })); const i = out.map(x => x.key).lastIndexOf(after); out.splice(i + 1, 0, ...items); };
+  add('synth', 'rug_sunset', '🌴 Furniture styles'); add('sweet', 'rug_strawberry', '🍰 Furniture styles'); add('claude', 'rug_woven', '🦀 Furniture styles');
+  return out;
+})(HOME_GOODS);
+var furnReady = true;
+applyDecor();
+
 CHANGELOG.unshift({ v: '1.8', title: 'Two new collections 🌴🍰', items: [
+  ['🛋️', 'Furniture styles', 'Restyle the couch, TV, counters, fridge, table, desk, bathtub and sink. Mix and match in Decorate → Furniture.'],
   ['🌴', 'The Synthwave Collection', 'Neon signs, an arcade machine he plays, a cassette rack that changes the music, a chrome toaster and a modern neon bed.'],
   ['🍰', 'The Sweet Collection', 'A cake bookshelf, a gumball machine, a cereal bowl bed, a candy cane rocking horse and a party globe for the lights off.'],
   ['🎨', 'Walls & floors', 'New wallpapers and floors for all three collections, so every room can match: neon tiles, a sunset wall, drippy icing, a terminal floor and more.'],
