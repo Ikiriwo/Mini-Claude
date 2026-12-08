@@ -5238,7 +5238,7 @@ setTimeout(() => { if (state.gone) showGoodbye(true); else if (state.sleeping) g
 // ---------- loop ----------
 // tall screens: widen the view so the room still fits side to side (more when the camera is fixed, like the bath or bubbles)
 function fovFor(a) {
-  const want = typeof controls !== 'undefined' && !controls.enabled ? 1.25 : 0.9;
+  const want = document.body.classList.contains('inGame') ? 1.25 : 0.9; // minigames get the wider view, not every time the camera is held still (petting him used to zoom out)
   return a < want ? 2 * Math.atan(Math.tan(19 * Math.PI / 180) * want / a) * 180 / Math.PI : 38;
 }
 function resize() {
