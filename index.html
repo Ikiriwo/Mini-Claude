@@ -5926,7 +5926,7 @@ state.recipesMade ||= {};
 const HOUSE_ROOMS = ['bedroom', 'living', 'kitchen', 'bathroom'];
 const ROOM_LABEL = { bedroom: '🛏️ Bedroom', living: '🛋️ Living room', kitchen: '🍳 Kitchen', bathroom: '🛁 Bathroom' };
 const collItems = () => Object.values(DECOR).filter(o => o.coll === 'claude');
-const COLL_KEYS = () => collItems().map(o => 'f_' + o.id).concat(['w_crab', 'w_sparkle', 'w_bubbles', 'fl_startile', 'fl_terminal']);
+const COLL_KEYS = () => collItems().map(o => 'f_' + o.id).concat(['w_crab', 'w_sparkle', 'w_bubbles', 'fl_startile', 'fl_terminal', 'wd_claudewd', 'rug_woven']);
 const collOwned = () => COLL_KEYS().filter(k => state.owned.includes(k)).length;
 function collInRoom(r) {
   return collItems().filter(o => o.room === r && state.owned.includes('f_' + o.id) && state.decor.items[o.id]).length + (state.decor.rooms[r] && state.decor.rooms[r].wall === 'crab' ? 1 : 0);
@@ -8379,7 +8379,7 @@ xdecor('synth', 'sw_diner', 'kitchen', 'Neon diner sign', '🍔', 40, 'it says D
   g.add(mesh(new RoundedBoxGeometry(2.0, 0.8, 0.06, 2, 0.08), M(0x1d1a33), { line: 1.02 }));
   const tx = canvasTex(256, 96, (c, w, h) => { c.font = 'bold 66px Fredoka, sans-serif'; c.textAlign = 'center'; c.fillStyle = '#ff5fa8'; c.shadowColor = '#ff5fa8'; c.shadowBlur = 10; c.fillText('DINER', w / 2, 72); });
   g.add(mesh(new THREE.PlaneGeometry(1.8, 0.66), new THREE.MeshBasicMaterial({ map: tx, transparent: true }), { z: 0.04, shadow: false }));
-  g.add(mesh(new THREE.TorusGeometry(0.95, 0.02, 4, 4), NEON(CYAN), { z: 0.04 })).scale.set(1.05, 0.45, 1);
+  const frame = mesh(new THREE.TorusGeometry(0.95, 0.02, 4, 4), NEON(CYAN), { z: 0.04 }); frame.scale.set(1.05, 0.45, 1); g.add(frame);
 });
 // bedroom
 xdecor('synth', 'sw_cactus', 'bedroom', 'Cactus lamp', '🌵', 35, 'a glowing neon cactus for the desk', 'globe', g => {
@@ -8529,7 +8529,7 @@ BED_STYLES.cereal = { name: 'Cereal bowl bed', emoji: '🥣', blanket: 0xfff6ea,
 {
   const g = new THREE.Group(); bed.add(g); bedStyleGroups.cereal = g; g.visible = false;
   const bowl = mesh(new THREE.CylinderGeometry(1.45, 1.1, 0.7, 28, 1, true), M(0x7fc8ff, { side: THREE.DoubleSide }), { y: 0.35, line: 1.02 }); bowl.scale.z = 1.35; g.add(bowl);
-  g.add(mesh(new THREE.TorusGeometry(1.45, 0.08, 8, 28), M(0xffffff), { y: 0.7 }).rotateX(Math.PI / 2)).scale.y = 1.35;
+  const rim = mesh(new THREE.TorusGeometry(1.45, 0.08, 8, 28), M(0xffffff), { y: 0.7 }); rim.rotation.x = Math.PI / 2; rim.scale.y = 1.35; g.add(rim);
   for (let i = 0; i < 26; i++) { const a = rand(0, 6.3), r = rand(0.9, 1.35); g.add(mesh(new THREE.TorusGeometry(0.08, 0.035, 6, 10), M(pick([0xff8a8a, 0xffe066, 0x69f0ae, 0xb18cff, 0xffa64d])), { x: Math.cos(a) * r, y: 0.72, z: Math.sin(a) * r * 1.3 }).rotateX(Math.PI / 2)); }
   const sp = mesh(new THREE.CapsuleGeometry(0.12, 1.4, 4, 8), M(0xd9e2ec), { x: 1.3, y: 1.3, z: -1.2, line: 1.05 }); sp.rotation.z = -0.5; g.add(sp);
 }
@@ -8592,7 +8592,7 @@ const XCOLL = {
   sweet: { name: 'The Sweet Collection', e: '🍰', blurb: 'Cakes, candy and sprinkles everywhere.', reward: ['a_cupcakehat', 'a_sprinkscarf'], rewardText: 'a cupcake hat and a sprinkle scarf', walls: ['candystripe'], floors: ['sprinkles'], bed: 'cereal' },
 };
 const xItems = c => Object.values(DECOR).filter(o => o.coll === c);
-const xKeys = c => xItems(c).map(o => 'f_' + o.id).concat(XCOLL[c].walls.map(k => 'w_' + k), XCOLL[c].floors.map(k => 'fl_' + k), ['bed_' + XCOLL[c].bed]);
+const xKeys = c => xItems(c).map(o => 'f_' + o.id).concat(XCOLL[c].walls.map(k => 'w_' + k), XCOLL[c].floors.map(k => 'fl_' + k), ['bed_' + XCOLL[c].bed], XCOLL[c].extra || []);
 const xOwned = c => xKeys(c).filter(k => state.owned.includes(k)).length;
 function xGoods(c, add, d) {
   const X = XCOLL[c];
@@ -8763,10 +8763,228 @@ collInRoom = (old => function (r) {
 applyDecor(); // repaint now that every wall and floor exists
 var wfReady = true;
 
+// ---------- wardrobes for every collection ----------
+Object.assign(WARDROBES, {
+  claudewd: { name: 'Claude wardrobe', emoji: '🦀', cost: 80, desc: 'orange, with a starburst and claw handles', coll: 'claude' },
+  neon:     { name: 'Neon wardrobe', emoji: '🌆', cost: 85, desc: 'black with a sunset and neon edges', coll: 'synth' },
+  pie:      { name: 'Pie wardrobe', emoji: '🥧', cost: 85, desc: 'a lattice pie with a cherry on top', coll: 'sweet' },
+  cottage:  { name: 'Cottage wardrobe', emoji: '🌼', cost: 70, desc: 'light wood with painted flowers' },
+});
+makeWardrobe('claudewd', 0xe0784a, 0xe9895a, 0xfff1dc, 0xc8532e, g => {
+  const sb = new THREE.MeshBasicMaterial({ map: starburstTex(128, null), transparent: true });
+  g.add(mesh(new THREE.PlaneGeometry(0.5, 0.5), sb, { x: 0, y: 2.05, z: 0.34, shadow: false }));
+  [-1, 1].forEach(s => { const c = mesh(new THREE.TorusGeometry(0.07, 0.025, 6, 10, Math.PI * 1.4), M(0xfff1dc), { x: s * 0.06, y: 1.5, z: 0.36 }); c.rotation.z = s > 0 ? 0.3 : Math.PI - 0.3 + Math.PI * 0.4; g.add(c); });
+});
+makeWardrobe('neon', 0x1d1a33, 0x221d3a, 0xff5fa8, 0x2b2350, g => {
+  const tx = canvasTex(128, 128, (c, w, h) => { const gr = c.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#2b2350'); gr.addColorStop(0.6, '#ff5fa8'); gr.addColorStop(1, '#ffb347'); c.fillStyle = gr; c.fillRect(0, 0, w, h); c.fillStyle = '#ffd166'; c.beginPath(); c.arc(w / 2, h * 0.78, 30, Math.PI, 0); c.fill(); c.fillStyle = '#2b2350'; for (let y = h * 0.62; y < h * 0.8; y += 7) c.fillRect(0, y, w, 2); });
+  g.add(mesh(new THREE.PlaneGeometry(0.9, 0.9), new THREE.MeshBasicMaterial({ map: tx }), { y: 2.0, z: 0.34, shadow: false }));
+  [[0.585, 1.42, 0.04, 2.7], [-0.585, 1.42, 0.04, 2.7]].forEach(([x, y, w, h]) => g.add(mesh(new THREE.BoxGeometry(w, h, 0.62), NEON(CYAN), { x, y })));
+  g.add(mesh(new THREE.BoxGeometry(1.26, 0.03, 0.67), NEON(PINK), { y: 2.89 }));
+});
+makeWardrobe('pie', 0xe2b06a, 0xedc07a, 0xe0303f, 0xd29a4a, g => {
+  for (let i = 0; i < 4; i++) { g.add(mesh(new THREE.BoxGeometry(1.0, 0.07, 0.03), M(0xf2d29a), { y: 0.6 + i * 0.55, z: 0.34 })); g.add(mesh(new THREE.BoxGeometry(0.07, 2.2, 0.03), M(0xf2d29a), { x: -0.42 + i * 0.28, y: 1.5, z: 0.345 })); }
+  const crust = mesh(new THREE.TorusGeometry(0.62, 0.1, 8, 24), M(0xd29a4a), { y: 2.9, line: 1.04 }); crust.rotation.x = Math.PI / 2; crust.scale.y = 0.6; g.add(crust);
+  const fill = mesh(new THREE.SphereGeometry(0.4, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2), M(0xe0303f), { y: 2.88, line: 1.04 }); fill.scale.set(1.5, 0.35, 0.8); g.add(fill);
+  g.add(mesh(new THREE.SphereGeometry(0.13, 12, 10), M(0xc4162a), { y: 3.15, line: 1.08 }));
+  g.add(mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.25, 4), M(0x6b4430), { x: 0.05, y: 3.3 }).rotateZ(-0.4));
+});
+makeWardrobe('cottage', 0xdcb88f, 0xe6c79f, 0xfff6ea, 0xc49a6c, g => {
+  [[-0.27, 2.2, 0xf7a8c8], [-0.3, 0.9, 0xfff3a6], [0.25, 1.8, 0xb9a3ec], [0.3, 0.7, 0xff8a8a], [0.2, 2.5, 0xffffff]].forEach(([x, y, c]) => { for (let p = 0; p < 5; p++) { const a = p / 5 * 6.28; g.add(mesh(new THREE.CircleGeometry(0.035, 8), M(c), { x: x + Math.cos(a) * 0.045, y: y + Math.sin(a) * 0.045, z: 0.335, shadow: false })); } g.add(mesh(new THREE.CircleGeometry(0.025, 8), M(0xf2c14e), { x, y, z: 0.336, shadow: false })); g.add(mesh(new THREE.BoxGeometry(0.015, 0.2, 0.01), M(0x6fae5a), { x, y: y - 0.13, z: 0.334 })); });
+});
+
+// ---------- rugs: each room's main rug is your choice (Decorate → Rug) ----------
+const RUGS = {
+  default:    { name: 'Original rug', sw: '#e8c9b5' },
+  cream:      { name: 'Cream rug', sw: '#f3e7d3', cost: 20 },
+  sage:       { name: 'Sage rug', sw: '#b9d3a8', cost: 20 },
+  lilac:      { name: 'Lilac rug', sw: '#d9c9f2', cost: 20 },
+  braided:    { name: 'Braided rag rug', sw: '#c9955a', cost: 30 },
+  shag:       { name: 'Fluffy shag rug', sw: '#ffc1d9', cost: 30 },
+  cloud:      { name: 'Cloud rug', sw: '#ffffff', cost: 30 },
+  heart:      { name: 'Heart rug', sw: '#ff8fb0', cost: 30 },
+  checker:    { name: 'Checkered rug', sw: '#f7d6c4', cost: 25 },
+  sunset:     { name: 'Sunset rug', sw: '#ff5fa8', cost: 35, coll: 'synth' },
+  strawberry: { name: 'Strawberry rug', sw: '#e0303f', cost: 35, coll: 'sweet' },
+  woven:      { name: 'Orange woven rug', sw: '#e0784a', cost: 35, coll: 'claude' },
+};
+// where each room's main rug sits: round (radius) or rectangle (w × h)
+const RUG_SLOTS = {
+  bedroom:  { round: 2.4, x: 0.2, z: 0.8, base: () => [cozyRug] },
+  living:   { w: 5.2, h: 3.6, x: lrug.position.x, z: lrug.position.z, base: () => [lrug] },
+  kitchen:  { round: 1.7, x: 1.9, z: 1.3, base: () => kitchen.children.filter(c => c.isMesh && c.geometry.type === 'CylinderGeometry' && c.geometry.parameters.radiusTop === 1.7 && Math.abs(c.position.x - 1.9) < 0.01) },
+  bathroom: { round: 1.5, x: 0.4, z: 1.0, base: () => [bathRug] },
+};
+function rugTexFor(k, round, aspect) {
+  const W = 256, H = round ? 256 : Math.round(256 / aspect);
+  return canvasTex(W, H, (c, w, h) => {
+    const R = RUGS[k], cx = w / 2, cy = h / 2;
+    const clipShape = () => { if (round) { c.beginPath(); c.ellipse(cx, cy, w / 2 - 2, h / 2 - 2, 0, 0, 7); c.clip(); } };
+    c.save();
+    if (k === 'cloud') { c.fillStyle = '#ffffff'; c.strokeStyle = '#d8e6f2'; c.lineWidth = 6; const bumps = [[0.3, 0.55, 0.22], [0.5, 0.42, 0.28], [0.7, 0.55, 0.22], [0.42, 0.65, 0.2], [0.6, 0.66, 0.2]]; c.beginPath(); bumps.forEach(([x, y, r]) => { c.moveTo(x * w + r * Math.min(w, h), y * h); c.arc(x * w, y * h, r * Math.min(w, h), 0, 7); }); c.fill(); return; }
+    if (k === 'heart') { const s = Math.min(w, h) * 0.46; c.fillStyle = '#ff8fb0'; c.beginPath(); c.moveTo(cx, cy + s * 0.9); c.bezierCurveTo(cx - s * 1.4, cy, cx - s * 0.7, cy - s * 1.1, cx, cy - s * 0.4); c.bezierCurveTo(cx + s * 0.7, cy - s * 1.1, cx + s * 1.4, cy, cx, cy + s * 0.9); c.fill(); c.strokeStyle = '#ffd1e0'; c.lineWidth = 8; c.stroke(); return; }
+    if (k === 'strawberry') { c.fillStyle = '#e0303f'; c.beginPath(); c.moveTo(cx, h * 0.95); c.bezierCurveTo(w * 0.05, h * 0.55, w * 0.1, h * 0.15, cx, h * 0.2); c.bezierCurveTo(w * 0.9, h * 0.15, w * 0.95, h * 0.55, cx, h * 0.95); c.fill(); c.fillStyle = '#ffe9a8'; for (let i = 0; i < 26; i++) { const x = cx + (Math.sin(i * 2.4) * 0.28) * w, y = h * (0.3 + (i % 7) * 0.08); c.beginPath(); c.ellipse(x, y, 4, 6, 0, 0, 7); c.fill(); } c.fillStyle = '#4caf50'; for (let i = 0; i < 5; i++) { c.save(); c.translate(cx, h * 0.2); c.rotate(-1 + i * 0.5); c.beginPath(); c.ellipse(0, -18, 9, 22, 0, 0, 7); c.fill(); c.restore(); } return; }
+    clipShape();
+    const base = { cream: '#f3e7d3', sage: '#b9d3a8', lilac: '#d9c9f2', shag: '#ffc1d9', checker: '#f7d6c4', sunset: '#2b2350', woven: '#e0784a', braided: '#c9955a' }[k] || R.sw;
+    c.fillStyle = base; c.fillRect(0, 0, w, h);
+    if (k === 'cream' || k === 'sage' || k === 'lilac') { c.strokeStyle = 'rgba(255,255,255,.7)'; c.lineWidth = 10; if (round) { c.beginPath(); c.ellipse(cx, cy, w / 2 - 22, h / 2 - 22, 0, 0, 7); c.stroke(); } else c.strokeRect(18, 18, w - 36, h - 36); for (let i = 0; i < 2500; i++) { c.fillStyle = 'rgba(0,0,0,.04)'; c.fillRect(Math.random() * w, Math.random() * h, 2, 2); } }
+    if (k === 'braided') { const cols = ['#c9955a', '#e0b98a', '#9b6a40', '#d98a6a', '#b9c99a']; for (let r = Math.max(w, h); r > 0; r -= 12) { c.fillStyle = cols[Math.floor(r / 12) % 5]; c.beginPath(); c.ellipse(cx, cy, r * (w / Math.max(w, h)), r * (h / Math.max(w, h)), 0, 0, 7); c.fill(); } }
+    if (k === 'shag') { for (let i = 0; i < 4000; i++) { c.strokeStyle = Math.random() < 0.5 ? 'rgba(255,255,255,.35)' : 'rgba(200,90,130,.18)'; c.lineWidth = 2; const x = Math.random() * w, y = Math.random() * h; c.beginPath(); c.moveTo(x, y); c.lineTo(x + rand(-4, 4), y + rand(-6, 6)); c.stroke(); } }
+    if (k === 'checker') { for (let y = 0; y < h; y += 32) for (let x = 0; x < w; x += 32) if ((x + y) / 32 % 2) { c.fillStyle = '#ffffff'; c.fillRect(x, y, 32, 32); } }
+    if (k === 'sunset') { const gr = c.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#2b2350'); gr.addColorStop(0.5, '#ff5fa8'); gr.addColorStop(1, '#ffb347'); c.fillStyle = gr; c.fillRect(0, 0, w, h); c.fillStyle = '#ffd166'; c.beginPath(); c.arc(cx, h * 0.62, Math.min(w, h) * 0.22, Math.PI, 0); c.fill(); c.fillStyle = '#2b2350'; for (let y = h * 0.5; y < h * 0.64; y += 8) c.fillRect(0, y, w, 3); c.strokeStyle = '#4fe3f0'; c.lineWidth = 2; for (let x = -w; x < w * 2; x += 28) { c.beginPath(); c.moveTo(cx, h * 0.64); c.lineTo(x, h); c.stroke(); } }
+    if (k === 'woven') { c.strokeStyle = 'rgba(255,241,220,.45)'; c.lineWidth = 3; for (let i = 0; i < w + h; i += 10) { c.beginPath(); c.moveTo(i, 0); c.lineTo(i - h, h); c.stroke(); } const st = starburstTex(128, '#fff1dc').image; c.drawImage(st, cx - 50, cy - 50, 100, 100); }
+    c.restore();
+    if (round) { c.strokeStyle = 'rgba(0,0,0,.08)'; c.lineWidth = 4; c.beginPath(); c.ellipse(cx, cy, w / 2 - 3, h / 2 - 3, 0, 0, 7); c.stroke(); }
+  });
+}
+const rugMeshes = {};
+for (const [r, S] of Object.entries(RUG_SLOTS)) {
+  const geo = S.round ? new THREE.CircleGeometry(S.round, 48) : new THREE.PlaneGeometry(S.w, S.h);
+  const m = mesh(geo, new THREE.MeshToonMaterial({ color: 0xffffff, gradientMap: gradMap, transparent: true }), { x: S.x, y: 0.045, z: S.z, shadow: false });
+  m.rotation.x = -Math.PI / 2; m.visible = false; ROOM_GROUP[r].add(m); rugMeshes[r] = m;
+}
+const rugTexCache = {};
+function applyRugs() {
+  for (const [r, S] of Object.entries(RUG_SLOTS)) {
+    const R = state.decor.rooms[r] || {}, k = RUGS[R.rug] ? R.rug : 'default', m = rugMeshes[r];
+    // the bedroom's decor rugs (kitty, crab) sit in the same place and win
+    const covered = r === 'bedroom' && (DECOR.catrug.g.visible || DECOR.crabrug.g.visible);
+    const on = k !== 'default' && !covered && !(r === 'bedroom' && themeOf('bedroom') === 'space');
+    m.visible = on;
+    if (on) { const key = r + k; m.material.map = rugTexCache[key] ||= rugTexFor(k, !!S.round, S.round ? 1 : S.w / S.h); m.material.needsUpdate = true; }
+    if (k !== 'default') S.base().forEach(b => b.visible = false);
+  }
+}
+applyDecor = (old => function () { old(); if (typeof rugsReady !== 'undefined') applyRugs(); })(applyDecor);
+const ownedRug = k => !RUGS[k].cost || state.owned.includes('rug_' + k);
+renderDecor = (old => function (roomTab) {
+  old(roomTab);
+  const P = $('panel'), r = decorRoom, R = state.decor.rooms[r]; if (!R || !RUG_SLOTS[r]) return;
+  const floorChips = [...P.querySelectorAll('.section')].find(s => s.textContent.trim().startsWith('Floor'));
+  if (!floorChips) return;
+  const html = `<div class="section">Rug</div><div class="chips">${Object.entries(RUGS).filter(([k]) => ownedRug(k)).map(([k, g]) => `<button data-rug="${k}" class="${(R.rug || 'default') === k ? 'on' : ''}"><span class="sw" style="background:${g.sw}"></span>${g.name}</button>`).join('')}</div>`;
+  floorChips.nextElementSibling.insertAdjacentHTML('afterend', html);
+  P.querySelectorAll('[data-rug]').forEach(b => b.onclick = () => { R.rug = b.dataset.rug; applyDecor(); save(); renderDecor(); });
+})(renderDecor);
+
+// shop: rugs in Furniture, the collection ones (and wardrobes) in their collection tabs
+const rugItem = (k, coll) => ({ key: 'rug_' + k, name: RUGS[k].name, sw: RUGS[k].sw, emoji: '🧶', desc: 'pick which room it goes in from Decorate → Rug', cost: RUGS[k].cost, coll, use: () => { const r = state.room === 'outside' ? 'living' : state.room; state.decor.rooms[r].rug = k; }, msg: 'It\'s in this room now. Move it from Decorate → Rug.' });
+const wdItem = (k, coll) => ({ key: 'wd_' + k, icon: ['wd', k], name: WARDROBES[k].name, emoji: WARDROBES[k].emoji, desc: WARDROBES[k].desc, cost: WARDROBES[k].cost, coll, use: () => state.decor.wardrobe = k, msg: 'It\'s in his bedroom now, next to the window.' });
+XCOLL.synth.extra = ['wd_neon', 'rug_sunset']; XCOLL.sweet.extra = ['wd_pie', 'rug_strawberry'];
+HOME_GOODS = (old => function () {
+  const out = old().filter(x => !(x.key && x.key.startsWith('wd_') && WARDROBES[x.key.slice(3)].coll && !x.coll));
+  const rugs = Object.keys(RUGS).filter(k => RUGS[k].cost && !RUGS[k].coll).map((k, i) => Object.assign(rugItem(k), { head: i === 0 ? 'Rugs' : null }));
+  const wi = out.map(x => x.key).lastIndexOf(out.filter(x => x.key && x.key.startsWith('wd_')).map(x => x.key).pop());
+  out.splice(wi + 1, 0, ...rugs);
+  const add = (c, after, items) => { const i = out.map(x => x.key).lastIndexOf(after); out.splice(i + 1, 0, ...items); };
+  add('synth', 'bed_synth', [wdItem('neon', 'synth'), rugItem('sunset', 'synth')]);
+  add('sweet', 'bed_cereal', [wdItem('pie', 'sweet'), rugItem('strawberry', 'sweet')]);
+  add('claude', 'fl_terminal', [wdItem('claudewd', 'claude'), rugItem('woven', 'claude')]);
+  return out;
+})(HOME_GOODS);
+var rugsReady = true;
+
+// ---------- the new pieces do things ----------
+const lookUp = () => { head.rotation.x = -0.35; };
+Object.assign(ACTIVITIES, {
+  ccbean: {
+    ok: () => DECOR.sk_beanbag.g.visible, say: ['so squishy!', 'beanbag break'],
+    spot: () => v3(2.2, 0, -0.5), look: () => v3(2.2, 0, -1.6), dur: [7, 9],
+    begin() { act.sat = false; },
+    update(dt, t) { if (!act.sat && t - act.t0 > 0.4) { act.sat = true; claude.position.set(2.2, 0.32, -1.35); claude.rotation.y = 0; } if (act.sat) { bodyPivot.rotation.x = -0.25; arms.forEach(a => { a.pivot.rotation.x = -0.4; a.pivot.rotation.z = 0.9 * a.s; }); setTempExpr('sleepy', 0.3); } },
+    end() { bodyPivot.rotation.x = 0; claude.position.set(2.2, 0, -0.5); state.energy = clamp(state.energy + 5, 0, statMax()); state.fun = clamp(state.fun + 4, 0, statMax()); },
+  },
+  sunhug: {
+    ok: () => DECOR.sw_sun.g.visible, say: ['sunshine hug!', 'you\'re so warm'],
+    spot: () => v3(2.2, 0, -0.75), look: () => v3(2.2, 0, -1.6), dur: [4, 5],
+    begin() { act.nextFx = clock.elapsedTime + 0.5; },
+    update(dt, t) { arms.forEach(a => { a.pivot.rotation.x = -1.5; a.pivot.rotation.z = -0.3 * a.s; }); setTempExpr('happy', 0.3); DECOR.sw_sun.g.scale.setScalar(1 + Math.sin(t * 6) * 0.03); if (t > act.nextFx) { act.nextFx = t + 0.7; popAt(v3(2.2, 1.6, -1.4), pick(['💛', '☀️', '😎'])); } },
+    end() { DECOR.sw_sun.g.scale.setScalar(1); state.fun = clamp(state.fun + 5, 0, statMax()); },
+  },
+  balloon: {
+    ok: () => DECOR.sk_balloons.g.visible, say: ['balloons!', 'boop!'],
+    spot: () => v3(3, 0, -4.3), look: () => v3(3, 0, -6), dur: [4, 5],
+    begin() { act.nextFx = clock.elapsedTime; },
+    update(dt, t) { claude.position.y = Math.abs(Math.sin(t * 6)) * 0.45; arms.forEach(a => { a.pivot.rotation.x = -2.9; a.pivot.rotation.z = 0.3 * a.s; }); lookUp(); DECOR.sk_balloons.g.rotation.z = Math.sin(t * 8) * 0.15; if (t > act.nextFx) { act.nextFx = t + Math.PI / 6; tone('sine', 500, 700, 0.08, 0.08); } },
+    end() { claude.position.y = 0; head.rotation.x = 0; state.fun = clamp(state.fun + 5, 0, statMax()); },
+  },
+  cupcake: {
+    ok: () => DECOR.sk_cupcakes.g.visible && state.hunger < statMax() - 10, say: ['just one cupcake…', 'cupcake time!'],
+    spot: () => v3(-3, 0, -4.3), look: () => v3(-3, 0, -6), dur: [3.5, 4],
+    begin() { act.n = 0; act.nextFx = clock.elapsedTime + 0.8; },
+    update(dt, t) { arms[1].pivot.rotation.x = -1.7; setTempExpr('eat', 0.3); if (t > act.nextFx && act.n < 3) { act.n++; act.nextFx = t + 0.7; sfx.munch(); } },
+    end() { state.hunger = clamp(state.hunger + 8, 0, statMax()); say(pick(['sprinkles!', 'yummy', 'one more? no… okay maybe']), 2); },
+  },
+  cakeread: {
+    ok: () => DECOR.sk_cakeshelf.g.visible, say: ['story time', 'which book today?'],
+    spot: () => v3(-3.9, 0, -2.6), look: () => v3(-6, 0, -2.6), dur: [7, 9],
+    begin() { act.turned = false; },
+    update(dt, t) { if (!act.turned && t - act.t0 > 1.2) { act.turned = true; claude.rotation.y = Math.atan2(camera.position.x - claude.position.x, camera.position.z - claude.position.z); } if (act.turned) { arms.forEach(a => { a.pivot.rotation.x = -1.2; a.pivot.rotation.z = -0.2 * a.s; }); head.rotation.x = 0.3; } },
+    end() { head.rotation.x = 0; state.fun = clamp(state.fun + 5, 0, statMax()); say(pick(['this one was about a cake that ate a cake', 'what a story!', 'I love a happy ending']), 2.5); },
+  },
+  party: {
+    ok: () => DECOR.sk_partyglobe.g.visible, say: ['party time!!', 'dance party!'], noAuto: true,
+    spot: () => v3(0.5, 0, 1.6), look: () => v3(camera.position.x, 0, camera.position.z), dur: [6, 7],
+    begin() { act.nextFx = clock.elapsedTime; partyUntil = clock.elapsedTime + 7; },
+    update(dt, t) { const b = t * 7; claude.position.y = Math.abs(Math.sin(b)) * 0.25; arms.forEach((a, i) => { a.pivot.rotation.x = -2.6 + Math.sin(b + i * Math.PI) * 0.5; a.pivot.rotation.z = 0.5 * a.s; }); setTempExpr('happy', 0.3); if (t > act.nextFx) { act.nextFx = t + 0.45; tone('square', pick([523, 659, 784, 988]), 0, 0.12, 0.05); popAt(claude.position.clone().add(v3(0, 2.8, 0)), pick(['🎉', '✨', '🪩', '♪'])); } },
+    end() { claude.position.y = 0; state.fun = clamp(state.fun + 10, 0, statMax()); },
+  },
+  cactuslamp: {
+    ok: () => DECOR.sw_cactus.g.visible, say: null, noAuto: true,
+    spot: () => v3(-3.9, 0, -2.2), look: () => v3(-4.95, 0, -1.5), dur: [1.6, 1.8],
+    begin() { state.cactusOff = !state.cactusOff; DECOR.sw_cactus.g.traverse(o => { if (o.isMesh && o.material.isMeshBasicMaterial) o.material.color.set(state.cactusOff ? 0x2f6b4c : 0x69f0ae); }); sfx.click(); say(state.cactusOff ? 'night night, cactus' : 'glow, cactus!', 1.6); },
+    update() { arms[1].pivot.rotation.x = -1.6; },
+    end() {},
+  },
+  squeak: {
+    ok: () => DECOR.sw_duck.g.visible || DECOR.sk_gummies.g.visible, say: ['squeak!', 'bath toys!'],
+    spot: () => v3(2.45, 0, -3.45), look: () => v3(2.45, 0, -4.4), dur: [3, 3.5],
+    begin() { act.nextFx = clock.elapsedTime + 0.4; },
+    update(dt, t) { arms.forEach(a => { a.pivot.rotation.x = -1.5; a.pivot.rotation.z = -0.2 * a.s; }); if (t > act.nextFx) { act.nextFx = t + 0.8; tone('square', 1400, 900, 0.1, 0.08); popAt(v3(2.45, 2.0, -4.3), DECOR.sw_duck.g.visible ? '🦆' : '🧸'); setTempExpr('happy', 0.6); } },
+    end() { state.fun = clamp(state.fun + 3, 0, statMax()); },
+  },
+  clockL: {
+    ok: () => DECOR.sk_donutclock.g.visible, say: null, noAuto: true, spot: () => v3(-4.6, 0, 0.3), look: () => v3(-6, 0, 0.3), dur: [2.6, 2.8],
+    begin() { const n = new Date(), h = n.getHours() % 12 || 12; say(`it's ${h}:${String(n.getMinutes()).padStart(2, '0')}!`, 2.4); },
+    update() { lookUp(); }, end() { head.rotation.x = 0; },
+  },
+  clockB: {
+    ok: () => DECOR.sw_clock.g.visible, say: null, noAuto: true, spot: () => v3(3, 0, -4.3), look: () => v3(3, 0, -6), dur: [2.6, 2.8],
+    begin() { const n = new Date(), h = n.getHours() % 12 || 12; say(`it's ${h}:${String(n.getMinutes()).padStart(2, '0')}!`, 2.4); },
+    update() { lookUp(); }, end() { head.rotation.x = 0; },
+  },
+  candy: {
+    ok: () => DECOR.sk_jarshelf.g.visible && state.hunger < statMax() - 5, say: ['just one candy', 'which jar…'], noAuto: true,
+    spot: () => v3(-4.7, 0, 1.95), look: () => v3(-6, 0, 1.95), dur: [3, 3.4],
+    begin() { act.got = false; },
+    update(dt, t) { arms[1].pivot.rotation.x = -2.4; lookUp(); if (!act.got && t - act.t0 > 1.2) { act.got = true; sfx.munch(); popAt(v3(-5.3, 3.1, 1.95), pick(['🍬', '🍭'])); setTempExpr('happy', 1.2); } },
+    end() { head.rotation.x = 0; state.hunger = clamp(state.hunger + 3, 0, statMax()); state.fun = clamp(state.fun + 3, 0, statMax()); },
+  },
+});
+Object.assign(ACTIVITY_ROOM, { ccbean: 'bedroom', sunhug: 'bedroom', balloon: 'bedroom', cupcake: 'kitchen', cakeread: 'living', party: 'living', cactuslamp: 'bedroom', squeak: 'bathroom', clockL: 'living', clockB: 'bedroom', candy: 'kitchen' });
+Object.assign(XCLICK, { sk_beanbag: 'ccbean', sw_sun: 'sunhug', sk_balloons: 'balloon', sk_cupcakes: 'cupcake', sk_cakeshelf: 'cakeread', sk_partyglobe: 'party', sw_cactus: 'cactuslamp', sw_duck: 'squeak', sk_gummies: 'squeak', sw_clock: 'clockB', sk_donutclock: 'clockL', sk_jarshelf: 'candy' });
+let partyUntil = 0;
+// the party globe's lights also come on during a dance party
+weatherFrame = (old => function (dt, t) {
+  old(dt, t);
+  const pg = DECOR.sk_partyglobe.g; if (!pg.visible || t > partyUntil || state.room !== 'living') return;
+  pg.userData.ball.rotation.y += dt * 3;
+  pg.userData.spots.forEach(d => { d.visible = true; d.material.opacity = Math.min(0.75, d.material.opacity + dt * 3); });
+})(weatherFrame);
+if (state.cactusOff) DECOR.sw_cactus.g.traverse(o => { if (o.isMesh && o.material.isMeshBasicMaterial) o.material.color.set(0x2f6b4c); });
+// the cake bookshelf and arcade replace the built-in shelf, the rainbow rug the plain bath mat
+homeApplyDecor = (old => function () {
+  old(); const D = k => DECOR[k].g.visible, shelfGone = D('cbookshelf') || D('sk_cakeshelf') || D('sw_arcade');
+  shelfG.visible = !shelfGone; oldShelfBits.forEach(o => o.visible = !shelfGone);
+  if (D('sk_rainbowrug')) plainMat.visible = false;
+})(homeApplyDecor);
+applyDecor();
+
 CHANGELOG.unshift({ v: '1.8', title: 'Two new collections 🌴🍰', items: [
   ['🌴', 'The Synthwave Collection', 'Neon signs, an arcade machine he plays, a cassette rack that changes the music, a chrome toaster and a modern neon bed.'],
   ['🍰', 'The Sweet Collection', 'A cake bookshelf, a gumball machine, a cereal bowl bed, a candy cane rocking horse and a party globe for the lights off.'],
   ['🎨', 'Walls & floors', 'New wallpapers and floors for all three collections, so every room can match: neon tiles, a sunset wall, drippy icing, a terminal floor and more.'],
+  ['🚪', 'Wardrobes & rugs', 'A wardrobe for each collection, plus a cottage one. Every room\'s main rug is now yours to pick in Decorate → Rug.'],
+  ['👆', 'More to do', 'Tap the new pieces: flop in the beanbag, hug the sun plushie, bop the balloons, start a dance party under the party globe and more.'],
   ['🎁', 'Rewards', 'Finish Synthwave for a jacket and neon sunglasses, or Sweet for a cupcake hat and a sprinkle scarf.'],
 ] });
 var collsReady = true;
