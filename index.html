@@ -3693,8 +3693,9 @@ const texCache = {};
 function applyDecor() {
   const d = state.decor, R = d.rooms[state.room === 'outside' ? 'living' : state.room] || d.rooms.bedroom;
   const bT = themeOf('bedroom'), lT = themeOf('living'), cT = curTheme();
-  wallMat.map = texCache['w' + R.wall] ||= wallTexFor(R.wall); wallMat.needsUpdate = true;
-  floorMat.map = texCache['f' + R.floor] ||= floorTexFor(R.floor); floorMat.needsUpdate = true;
+  // a wall or floor from a later part of the game may not exist yet while loading: show the plain one until it does
+  wallMat.map = WALLS[R.wall] ? (texCache['w' + R.wall] ||= wallTexFor(R.wall)) : (texCache.wpeach ||= wallTexFor('peach')); wallMat.needsUpdate = true;
+  floorMat.map = FLOORS[R.floor] ? (texCache['f' + R.floor] ||= floorTexFor(R.floor)) : (texCache.fwood ||= floorTexFor('wood')); floorMat.needsUpdate = true;
   applyFurnitureStyles();
   couchMat.color.set(lT === 'kitty' ? 0xf2a7c3 : lT === 'space' ? 0xa9b9d3 : 0x7fa7d9);
   couchDark.color.set(lT === 'kitty' ? 0xe68fb0 : lT === 'space' ? 0x8fa1bb : 0x6a92c6);
@@ -8759,6 +8760,7 @@ HOME_GOODS = (old => function () {
 collInRoom = (old => function (r) {
   const R = state.decor.rooms[r] || {}; return Math.max(old(r), old(r) + (CLAUDE_WF.walls.includes(R.wall) ? 1 : 0) + (CLAUDE_WF.floors.includes(R.floor) ? 1 : 0));
 })(collInRoom);
+applyDecor(); // repaint now that every wall and floor exists
 var wfReady = true;
 
 CHANGELOG.unshift({ v: '1.8', title: 'Two new collections 🌴🍰', items: [
