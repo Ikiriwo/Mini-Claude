@@ -5618,7 +5618,7 @@ function showGoodbye(atBoot) {
 }
 
 // ---------- version + "what's new" ----------
-const GAME_VERSION = '1.6.2';
+const gameVersion = () => CHANGELOG[0].v;
 const CHANGELOG = [
   { v: '1.3', title: 'Quality of life update', items: [
     ['📸', 'Photo mode', 'Pose Mini Claude, add stickers, pick a frame, then save the picture or hang it in the living room.'],
@@ -5643,7 +5643,7 @@ function openNews() {
     <button class="aero big" id="nOk">Yay! 🧡</button>`;
   $('dX').onclick = $('nOk').onclick = () => $('dailyOv').classList.remove('show');
   $('dailyOv').classList.add('show');
-  state.seenVersion = GAME_VERSION; save();
+  state.seenVersion = gameVersion(); save();
 }
 $('b-news').onclick = () => $('dailyOv').classList.contains('show') ? $('dailyOv').classList.remove('show') : openNews();
 
@@ -5910,10 +5910,12 @@ refreshPhotoWall();
 $('t-photo').onclick = () => photo ? exitPhoto() : enterPhoto();
 $('t-light').classList.toggle('on', !!state.lightsOff);
 // show what's new once after an update (new players start on the latest version)
-if (state.seenVersion !== GAME_VERSION) {
+// the version is the newest changelog entry, checked once all of them are in
+setTimeout(() => {
+  if (state.seenVersion === gameVersion()) return;
   if (state.seenVersion || state.cooked || state.level > 1 || (state.owned || []).length > 2) setTimeout(() => { if (!state.gone) openNews(); }, 1800);
-  else { state.seenVersion = GAME_VERSION; }
-}
+  else { state.seenVersion = gameVersion(); save(); }
+}, 0);
 
 // ---------- home life: dirt, baths, chores and the Claude Collection (behaviour) ----------
 state.dirt ??= 0; state.dishes ??= 0; state.dirtyPlay ??= 0;
