@@ -3991,11 +3991,11 @@ const ACTIVITIES = {
     end() { say(pick(['the kitty likes me!', 'purr purr', 'best cat']), 2); state.fun = clamp(state.fun + 6, 0, statMax()); },
   },
   beanbag: {
-    ok: () => DECOR.beanbag.g.visible, say: ['beanbag time', 'flop!', 'gonna relax a bit'],
+    ok: () => DECOR.beanbag.g.visible || !!(DECOR.sk_beanbag && DECOR.sk_beanbag.g.visible), say: ['beanbag time', 'flop!', 'gonna relax a bit'],
     spot: () => v3(-3.55, 0, 2.5), dur: [9, 14], exit: () => v3(-3.55, 0, 2.5),
-    begin() { seatPose(0.82, Math.PI / 2); claude.position.set(-4.45, claude.position.y, 2.5); sfx.plop(); DECOR.beanbag.g.userData.bag.scale.y = 0.42; say(pick(['ahh, comfy', 'so squishy', 'five minutes of rest']), 2); setTempExpr('happy', 2); },
+    begin() { seatPose(0.82, Math.PI / 2); claude.position.set(-4.45, claude.position.y, 2.5); sfx.plop(); (DECOR.sk_beanbag && DECOR.sk_beanbag.g.visible ? (DECOR.sk_beanbag.g.userData.bag.scale.y = 0.85) : (DECOR.beanbag.g.userData.bag.scale.y = 0.42)); say(pick(['ahh, comfy', 'so squishy', 'five minutes of rest']), 2); setTempExpr('happy', 2); },
     update(dt, t) { seatPose(0.82, Math.PI / 2); head.rotation.z = Math.sin(t * 0.8) * 0.06; arms.forEach(a => a.pivot.rotation.z = 0.7 * a.s); },
-    end() { DECOR.beanbag.g.userData.bag.scale.y = 0.5; state.energy = clamp(state.energy + 6, 0, statMax()); },
+    end() { DECOR.beanbag.g.userData.bag.scale.y = 0.5; if (DECOR.sk_beanbag) DECOR.sk_beanbag.g.userData.bag.scale.y = 1; state.energy = clamp(state.energy + 6, 0, statMax()); },
   },
   armchair: {
     ok: () => DECOR.kittychair.g.visible, say: ['armchair time', 'my comfy chair'],
@@ -8510,11 +8510,13 @@ xdecor('sweet', 'sk_jarshelf', 'kitchen', 'Candy jar shelf', '🍬', 35, 'jars o
   [-0.6, 0, 0.6].forEach((x, i) => { g.add(mesh(new THREE.CylinderGeometry(0.17, 0.17, 0.4, 14), new THREE.MeshToonMaterial({ color: 0xe9f6ff, gradientMap: gradMap, transparent: true, opacity: 0.55 }), { x, y: 0.24, line: 1.05 })); for (let k = 0; k < 6; k++) g.add(mesh(new THREE.SphereGeometry(0.05, 8, 6), M([0xff8a8a, 0xffe066, 0x7fc8ff][i]), { x: x + rand(-0.08, 0.08), y: 0.1 + k * 0.045, z: rand(-0.08, 0.08) })); g.add(mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.06, 14), M([0xffffff, 0xff8fc6, 0x7fc8ff][i]), { x, y: 0.47 })); });
 });
 // bedroom
-xdecor('sweet', 'sk_beanbag', 'bedroom', 'Cotton candy beanbag', '☁️', 40, 'squishy, pink and blue', 'penguin', g => {
-  g.position.set(2.2, 0, -1.6);
-  const a = mesh(new THREE.SphereGeometry(0.6, 18, 12), M(0xffc1e3), { x: -0.15, y: 0.45, line: 1.03 }); a.scale.set(1, 0.75, 1); g.add(a);
-  const b = mesh(new THREE.SphereGeometry(0.5, 18, 12), M(0xbfe3ff), { x: 0.3, y: 0.5, z: -0.1, line: 1.03 }); b.scale.set(1, 0.8, 1); g.add(b);
-  g.add(mesh(new THREE.SphereGeometry(0.35, 14, 10), M(0xffd6ec), { y: 0.8, z: -0.25, line: 1.04 }));
+xdecor('sweet', 'sk_beanbag', 'bedroom', 'Cotton candy beanbag', '☁️', 40, 'squishy, pink and blue, replaces the beanbag', 'beanbag', g => {
+  g.position.set(-4.6, 0, 2.5);
+  const bag = new THREE.Group(); g.add(bag); g.userData.bag = bag;
+  const seat = mesh(new THREE.SphereGeometry(1, 24, 16), M(0xffc1e3), { y: 0.42, line: 1.03 }); seat.scale.set(0.95, 0.46, 0.92); bag.add(seat);
+  const back = mesh(new THREE.SphereGeometry(1, 20, 14), M(0xbfe3ff), { x: -0.5, y: 0.78, z: 0.25, line: 1.03 }); back.scale.set(0.42, 0.5, 0.55); bag.add(back);
+  const puff = mesh(new THREE.SphereGeometry(1, 18, 12), M(0xffd6ec), { x: -0.5, y: 0.85, z: -0.35, line: 1.04 }); puff.scale.set(0.38, 0.42, 0.45); bag.add(puff);
+  [[0.4, 0.62, 0.55, 0xbfe3ff, 0.22], [0.2, 0.6, -0.65, 0xffc1e3, 0.2]].forEach(([x, y, z, c, r]) => bag.add(mesh(new THREE.SphereGeometry(r, 12, 10), M(c), { x, y, z, line: 1.06 })));
 });
 xdecor('sweet', 'sk_horse', 'bedroom', 'Candy cane rocking horse', '🎠', 50, 'red and white stripes, it really rocks', 'rockkitty', g => {
   g.position.set(3.7, 0, 4.3); g.rotation.y = -0.6;
@@ -9007,7 +9009,7 @@ Object.assign(ACTIVITIES, {
   },
 });
 Object.assign(ACTIVITY_ROOM, { ccbean: 'bedroom', sunhug: 'bedroom', balloon: 'bedroom', cupcake: 'kitchen', cakeread: 'living', party: 'living', cactuslamp: 'bedroom', squeak: 'bathroom', clockL: 'living', clockB: 'bedroom', candy: 'kitchen' });
-Object.assign(XCLICK, { sk_beanbag: 'ccbean', sw_sun: 'sunhug', sk_balloons: 'balloon', sk_cupcakes: 'cupcake', sk_cakeshelf: 'cakeread', sk_partyglobe: 'party', sw_cactus: 'cactuslamp', sw_duck: 'squeak', sk_gummies: 'squeak', sw_clock: 'clockB', sk_donutclock: 'clockL', sk_jarshelf: 'candy' });
+Object.assign(XCLICK, { sk_beanbag: 'beanbag', sw_sun: 'sunhug', sk_balloons: 'balloon', sk_cupcakes: 'cupcake', sk_cakeshelf: 'cakeread', sk_partyglobe: 'party', sw_cactus: 'cactuslamp', sw_duck: 'squeak', sk_gummies: 'squeak', sw_clock: 'clockB', sk_donutclock: 'clockL', sk_jarshelf: 'candy' });
 let partyUntil = 0;
 // the party globe's lights also come on during a dance party
 weatherFrame = (old => function (dt, t) {
@@ -9210,6 +9212,43 @@ HOME_GOODS = (old => function () {
 })(HOME_GOODS);
 var furnReady = true;
 applyDecor();
+
+if (state.decor.items.sk_beanbag && state.decor.items.beanbag) { state.decor.items.beanbag = false; applyDecor(); } // the cotton candy beanbag now takes the beanbag's spot
+// ---------- a tidier Decorate menu: Look / Furniture / Decorations, decorations grouped by collection ----------
+let decorSub = 'look';
+const DSUB = { look: ['🎨 Look', ['Theme', 'Wallpaper', 'Floor', 'Rug']], furn: ['🛋️ Furniture', ['Bed', 'Wardrobe', 'Furniture']], items: ['🧸 Decorations', ['Decorations']] };
+const DCOLL = [['', '🏠 Basics'], ['claude', '🦀 Claude Collection'], ['synth', '🌴 Synthwave'], ['sweet', '🍰 Sweet'], ['season', '🌸 Seasonal'], ['winter', '❄️ Winter']];
+renderDecor = (old => function (roomTab) {
+  const P = $('panel'), keep = $('overlay').classList.contains('show') && !roomTab ? P.scrollTop : 0;
+  old(roomTab);
+  const secs = [...P.querySelectorAll('.section')];
+  if (!secs.length || P.querySelector('.dsub')) return;
+  const subOf = s => { const t = s.textContent.trim(); return Object.keys(DSUB).find(k => DSUB[k][1].some(n => t.startsWith(n))) || 'look'; };
+  const have = {};
+  secs.forEach(s => {
+    const box = document.createElement('div'); box.className = 'dgrp'; box.dataset.sub = subOf(s); have[box.dataset.sub] = true; s.before(box);
+    let n = s; while (n && (n === s || !(n.classList.contains('section') || (n.tagName === 'P' && n.classList.contains('sub'))))) { const nx = n.nextElementSibling; box.appendChild(n); n = nx; }
+  });
+  { const fg = [...P.querySelectorAll('.dgrp[data-sub="furn"]')], st = fg.find(g => g.firstChild.textContent.trim().startsWith('Furniture')); if (st && fg.length > 1) fg[fg.length - 1].after(st); } // bed and wardrobe first, then the restyles
+  // decorations: one small heading per collection
+  P.querySelectorAll('.dgrp[data-sub="items"] .chips').forEach(ch => {
+    const btns = [...ch.querySelectorAll('[data-item]')]; if (!btns.length) return;
+    const frag = document.createDocumentFragment();
+    DCOLL.forEach(([c, label]) => {
+      const mine = btns.filter(b => { const o = DECOR[b.dataset.item]; return ((o && o.cost && o.coll) || '') === c; }); if (!mine.length) return;
+      const h = document.createElement('div'); h.className = 'dcoll'; h.textContent = label; frag.appendChild(h);
+      const box = document.createElement('div'); box.className = 'chips'; mine.forEach(b => { b.innerHTML = b.innerHTML.replace(' ✨', ''); box.appendChild(b); }); frag.appendChild(box);
+    });
+    ch.replaceWith(frag);
+  });
+  if (!have[decorSub]) decorSub = 'look';
+  const tabs = Object.entries(DSUB).filter(([k]) => have[k]).map(([k, [l]]) => `<button data-dsub="${k}" class="${k === decorSub ? 'on' : ''}">${l}</button>`).join('');
+  (P.querySelector('p.sub') || P.querySelector('.tabs')).insertAdjacentHTML('afterend', `<div class="tabs dsub">${tabs}</div>`);
+  P.querySelectorAll('.dgrp').forEach(g => g.style.display = g.dataset.sub === decorSub ? '' : 'none');
+  P.querySelectorAll('[data-dsub]').forEach(b => b.onclick = () => { decorSub = b.dataset.dsub; P.querySelectorAll('[data-dsub]').forEach(x => x.classList.toggle('on', x === b)); P.querySelectorAll('.dgrp').forEach(g => g.style.display = g.dataset.sub === decorSub ? '' : 'none'); P.scrollTop = 0; sfx.click && sfx.click(); });
+  P.scrollTop = keep;
+})(renderDecor);
+document.head.insertAdjacentHTML('beforeend', '<style>.dsub{margin:2px 0 8px}.dsub button{font-size:13px;padding:6px 10px}.dcoll{font-size:12px;font-weight:800;opacity:.65;margin:8px 2px 3px}.dgrp .section:first-child{margin-top:4px}</style>');
 
 CHANGELOG.unshift({ v: '1.8', title: 'Two new collections 🌴🍰', items: [
   ['🛋️', 'Furniture styles', 'Restyle the couch, TV, counters, fridge, table, desk, bathtub and sink. Mix and match in Decorate → Furniture.'],
