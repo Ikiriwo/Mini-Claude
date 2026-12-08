@@ -8525,6 +8525,8 @@ xdecor('sweet', 'sk_horse', 'bedroom', 'Candy cane rocking horse', '🎠', 50, '
   g.add(mesh(new THREE.BoxGeometry(0.1, 0.3, 0.06), M(0xff8fc6), { x: 0.32, y: 1.15 }));
   [[-0.25, -0.15], [-0.25, 0.15], [0.25, -0.15], [0.25, 0.15]].forEach(([x, z]) => g.add(mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.4, 6), sm, { x, y: 0.4, z })));
   g.add(mesh(new THREE.SphereGeometry(0.04, 8, 6), M(0x3a2320), { x: 0.55, y: 1.16, z: 0.1 }));
+  g.add(mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.4, 6), M(0xff8fc6), { x: 0.33, y: 1.05 }).rotateX(Math.PI / 2)); // handle
+  g.scale.setScalar(1.5); // big enough for him to ride
 });
 xdecor('sweet', 'sk_balloons', 'bedroom', 'Balloons', '🎈', 20, 'three balloons tied to the shelf', 'clawd', g => {
   g.position.set(3, 3.25, -5.72);
@@ -8695,10 +8697,20 @@ Object.assign(ACTIVITIES, {
   },
   rockhorse: {
     ok: () => DECOR.sk_horse.g.visible, say: ['giddy up!', 'yeehaw!'],
-    spot: () => v3(3.7, 0, 3.2), look: () => v3(3.7, 0, 4.3), dur: [4, 5],
-    begin() {},
-    update(dt, t) { DECOR.sk_horse.g.rotation.z = Math.sin(t * 4) * 0.12; bodyPivot.rotation.x = Math.sin(t * 4) * 0.08; setTempExpr('happy', 0.3); },
-    end() { DECOR.sk_horse.g.rotation.z = 0; bodyPivot.rotation.x = 0; state.fun = clamp(state.fun + 6, 0, statMax()); },
+    spot: () => v3(3.2, 0, 3.3), look: () => v3(3.7, 0, 4.3), dur: [5, 7],
+    begin() { act.on = false; },
+    update(dt, t) {
+      const H = DECOR.sk_horse.g;
+      if (!act.on && t - act.t0 > 0.4) act.on = true;
+      if (!act.on) return;
+      const rock = Math.sin(t * 4) * 0.12; H.rotation.z = rock; H.updateMatrixWorld(true);
+      claude.position.copy(H.localToWorld(v3(-0.12, 0.66, 0))); claude.rotation.y = Math.atan2(Math.cos(0.6), Math.sin(0.6));
+      bodyPivot.rotation.x = -rock;
+      legs.forEach((l, i) => { l.pivot.rotation.x = -0.25; l.pivot.rotation.z = (i ? 1 : -1) * 0.45; });
+      arms.forEach(a => { a.pivot.rotation.x = -1.1; a.pivot.rotation.z = 0.15 * a.s; });
+      setTempExpr('happy', 0.3);
+    },
+    end() { const H = DECOR.sk_horse.g; H.rotation.z = 0; bodyPivot.rotation.x = 0; legs.forEach(l => { l.pivot.rotation.x = 0; l.pivot.rotation.z = 0; }); claude.position.set(3.2, 0, 3.3); state.fun = clamp(state.fun + 6, 0, statMax()); },
   },
 });
 Object.assign(ACTIVITY_ROOM, { arcade: 'living', tapes: 'living', toaster: 'kitchen', gumball: 'living', rockhorse: 'bedroom' });
@@ -9057,8 +9069,20 @@ const FSTYLES = {
   tv: {
     claude: { name: 'Claude orange TV', emoji: '🧡', cost: 60, coll: 'claude', c: { frame: 0xe0784a, stand: 0xfff1dc, doors: 0xf2dcc0 },
       add: () => addon('tv', g => { const s = mesh(new THREE.CircleGeometry(0.16, 20), new THREE.MeshBasicMaterial({ map: starburstTex(64, '#fff1dc') }), { x: 1.75, y: 2.3, z: -5.47, shadow: false }); g.add(s); }) },
-    synth: { name: 'Retro CRT TV', emoji: '📺', cost: 70, coll: 'synth', c: { frame: 0xffd166, stand: 0x2b2350, doors: 0x3a2f6a },
-      add: () => addon('tv', g => { neonBar(g, 3.0, 0.05, 0.05, 0.5, 2.52, -5.47, CYAN); neonBar(g, 3.0, 0.05, 0.05, 0.5, 0.78, -5.47, CYAN); neonBar(g, 0.05, 1.75, 0.05, -0.97, 1.65, -5.47, CYAN); neonBar(g, 0.05, 1.75, 0.05, 1.97, 1.65, -5.47, CYAN); [[-0.3, 0.4], [0.3, -0.3]].forEach(([x, r]) => { const a = mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.8, 4), M(0x1d1a33), { x: 0.5 + x, y: 2.85, z: -5.6 }); a.rotation.z = r; g.add(a); }); }) },
+    synth: { name: 'Retro CRT TV', emoji: '📺', cost: 70, coll: 'synth', c: { frame: 0x3a2f6a, stand: 0x2b2350, doors: 0x3a2f6a }, crt: true,
+      add: () => addon('tv', g => {
+        // a chunky old box TV; the real screen moves into its front
+        const body = M(0xd9c9a8), dark = M(0x3a3340); g.position.x = -0.25;
+        g.add(mesh(new RoundedBoxGeometry(2.3, 1.75, 1.15, 3, 0.18), body, { x: 0.5, y: 1.58, z: -5.32, line: 1.02 }));
+        g.add(mesh(new RoundedBoxGeometry(1.7, 1.3, 0.5, 3, 0.15), body, { x: 0.5, y: 1.6, z: -5.95, line: 1.02 }));
+        g.add(mesh(new RoundedBoxGeometry(1.85, 1.4, 0.08, 2, 0.12), dark, { x: 0.35, y: 1.62, z: -4.74, line: 1.02 }));
+        [1.95, 1.72].forEach(y => g.add(mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.08, 14), dark, { x: 1.43, y, z: -4.72, line: 1.1 }).rotateX(Math.PI / 2)));
+        for (let i = 0; i < 4; i++) g.add(mesh(new THREE.BoxGeometry(0.22, 0.025, 0.02), dark, { x: 1.43, y: 1.35 - i * 0.06, z: -4.74, shadow: false }));
+        g.add(mesh(new THREE.SphereGeometry(0.035, 8, 6), NEON(PINK), { x: 1.43, y: 1.05, z: -4.73, shadow: false }));
+        g.add(mesh(new THREE.SphereGeometry(0.12, 12, 8), dark, { x: 0.6, y: 2.47, z: -5.4 }));
+        [[-0.35, 0.45], [0.35, -0.45]].forEach(([x, r]) => { const a = mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.9, 5), dark, { x: 0.6 + x, y: 2.85, z: -5.4 }); a.rotation.z = r; g.add(a); g.add(mesh(new THREE.SphereGeometry(0.035, 8, 6), dark, { x: 0.6 + x * 2, y: 3.25, z: -5.4 })); });
+        neonBar(g, 2.2, 0.03, 0.03, 0.5, 0.72, -4.76, CYAN);
+      }) },
     sweet: { name: 'Cake TV', emoji: '🎂', cost: 70, coll: 'sweet', c: { frame: 0xffc1d9, stand: 0xfff1e6, doors: 0xffd6e8 },
       add: () => addon('tv', g => { dripStrip(g, 2.9, 0.5, 2.5, -5.46, 0xfff6ea); g.add(mesh(new THREE.SphereGeometry(0.15, 12, 10), M(0xe0303f), { x: 0.5, y: 2.65, z: -5.55, line: 1.08 })); }) },
     white: { name: 'White modern TV', emoji: '🤍', cost: 50, c: { frame: 0xf4f1ea, stand: 0xdcb88f, doors: 0xc9a77e } },
@@ -9132,6 +9156,7 @@ function applyFurn() {
     });
     if (s === 'default' && p === 'tub') tubPorc.forEach(m => m.color.copy(porcelain.color));
     for (const o of Object.values(FSTYLES[p])) if (o.g) o.g.visible = o === st;
+    if (p === 'tv') { const boxy = !!(st && st.crt); tv.children[0].visible = tv.children[1].visible = !boxy; tv.scale.set(boxy ? 0.56 : 1, boxy ? 0.72 : 1, 1); tv.position.set(boxy ? 0.1 : 0.5, boxy ? 1.62 : 1.65, boxy ? -4.77 : -5.55); }
   }
   if (typeof drawCRT === 'function' && !crtBusy()) drawCRT();
 }
