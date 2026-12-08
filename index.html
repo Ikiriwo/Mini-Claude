@@ -8441,12 +8441,18 @@ BED_STYLES.synth = { name: 'Modern neon bed', emoji: '🌆', blanket: 0x2b2350, 
 // living room
 xdecor('sweet', 'sk_cakeshelf', 'living', 'Cake bookshelf', '🎂', 80, 'a three-tier cake that holds books', 'cbookshelf', g => {
   g.position.set(-5.2, 0, -2.6);
+  // each tier is half a cake with its back to the wall, open towards the room, with a shelf inside
+  const half = (r, h) => new THREE.CylinderGeometry(r, r, h, 28, 1, false, Math.PI, Math.PI);
   [[1.1, 0, 0xfff1e6], [0.85, 1.25, 0xffc1d9], [0.6, 2.4, 0xfff1e6]].forEach(([r, y, c], i) => {
-    g.add(mesh(new THREE.CylinderGeometry(r, r, 1.1, 24, 1, false, Math.PI / 2, Math.PI), M(c, { side: THREE.DoubleSide }), { y: y + 0.55, line: 1.02 }));
-    g.add(mesh(new THREE.TorusGeometry(r, 0.07, 8, 24, Math.PI), M(i % 2 ? 0xffffff : 0xff8fb0), { y: y + 1.1 }).rotateX(-Math.PI / 2).rotateZ(Math.PI / 2));
-    for (let k = 0; k < 5; k++) g.add(mesh(new THREE.BoxGeometry(0.12, 0.5, 0.3), M([0x7fc8ff, 0xffe066, 0xb18cff, 0x69f0ae, 0xff8a8a][k]), { x: 0.15, y: y + 0.3, z: -r * 0.6 + k * r * 0.3 }));
+    const m = M(c, { side: THREE.DoubleSide });
+    g.add(mesh(half(r, 1.1), m, { y: y + 0.55, line: 1.02 }));
+    g.add(mesh(half(r, 0.1), M(c), { y: y + 0.05, line: 1.02 }));
+    g.add(mesh(half(r + 0.02, 0.08), M(i % 2 ? 0xfff6ea : 0xff8fb0), { y: y + 1.11, line: 1.02 }));
+    const fr = new THREE.Group(); fr.position.y = y + 1.12; fr.rotation.y = Math.PI / 2; g.add(fr);
+    const t = mesh(new THREE.TorusGeometry(r, 0.07, 8, 28, Math.PI), M(i % 2 ? 0xffffff : 0xff8fb0), { line: 1.06 }); t.rotation.x = -Math.PI / 2; fr.add(t);
+    for (let k = 0; k < 5; k++) g.add(mesh(new THREE.BoxGeometry(0.3, 0.5, 0.12), M([0x7fc8ff, 0xffe066, 0xb18cff, 0x69f0ae, 0xff8a8a][k]), { x: -r * 0.45, y: y + 0.35, z: -r * 0.5 + k * r * 0.25 }));
   });
-  g.add(mesh(new THREE.SphereGeometry(0.16, 12, 10), M(0xe0303f), { y: 3.65, line: 1.08 }));
+  g.add(mesh(new THREE.SphereGeometry(0.16, 12, 10), M(0xe0303f), { x: -0.25, y: 3.68, line: 1.08 }));
 });
 xdecor('sweet', 'sk_gumball', 'living', 'Gumball machine', '🍬', 45, 'he gets a gumball now and then', 'record', g => {
   g.position.set(-5.2, 0, 2.0);
@@ -8563,10 +8569,28 @@ floorTexFor = (old => function (k) {
 })(floorTexFor);
 
 // rewards: a jacket and sunglasses, a cupcake hat and a sprinkle scarf
-const SYNTH_JACKET = canvasTex(64, 128, c => { c.fillStyle = '#2b2350'; c.fillRect(0, 0, 64, 128); c.fillStyle = '#ff5fa8'; c.fillRect(0, 40, 64, 10); c.fillStyle = '#4fe3f0'; c.fillRect(0, 56, 64, 6); c.fillStyle = '#ffb347'; c.fillRect(0, 68, 64, 4); c.fillStyle = '#ff5fa8'; c.fillRect(30, 0, 4, 128); });
-topMats.synthjacket = M(0xffffff, { map: SYNTH_JACKET }); topMats.synthjacketArm = M(0x2b2350);
-OUTFITS.synthjacket = { name: 'Synthwave jacket', top: 'synthjacket', arm: 'synthjacketArm', bottom: 'jeans', shoe: 0xff5fa8, hand: C.orange, show: [] };
-OUTFIT_TAGS.synthjacket = ['warm'];
+// the Synthwave reward: a light color-block windbreaker for hot days (navy, mint sleeves, pink hood and gloves)
+const SYNTH_JACKET = canvasTex(128, 128, c => {
+  c.fillStyle = '#26225a'; c.fillRect(0, 0, 128, 128);
+  c.fillStyle = '#3fe0c5'; c.fillRect(0, 104, 128, 14); // crop band
+  c.fillStyle = '#7b5cff'; c.fillRect(0, 118, 128, 10);
+  c.fillStyle = '#3fe0c5'; [6, 122].forEach(x => { c.fillRect(x - 1, 0, 3, 58); c.beginPath(); c.arc(x, 60, 3, 0, 7); c.fill(); }); // drawstrings
+  c.fillStyle = '#ff4fb4'; c.fillRect(70, 52, 12, 8); // little pink patch on the side
+});
+const SYNTH_SLEEVE = canvasTex(64, 64, c => { c.fillStyle = '#3fe0c5'; c.fillRect(0, 0, 64, 64); c.fillStyle = '#26225a'; c.fillRect(0, 0, 64, 10); c.fillStyle = '#ff4fb4'; c.fillRect(0, 56, 64, 8); });
+const SYNTH_PANTS = canvasTex(64, 128, c => { c.fillStyle = '#4b2fa8'; c.fillRect(0, 0, 64, 128); c.fillStyle = '#3fe0c5'; c.save(); c.translate(32, 64); c.rotate(-0.45); c.fillRect(-60, -8, 120, 14); c.restore(); c.fillStyle = '#26225a'; c.fillRect(0, 100, 64, 28); });
+topMats.synthjacket = M(0xffffff, { map: SYNTH_JACKET }); topMats.synthjacketArm = M(0xffffff, { map: SYNTH_SLEEVE });
+pantsMats.synthpants = M(0xffffff, { map: SYNTH_PANTS });
+const synthHood = new THREE.Group(); bodyPivot.add(synthHood);
+{
+  const pk = M(0xff4fb4);
+  const col = mesh(new THREE.TorusGeometry(0.3, 0.085, 10, 28), pk, { y: 1.22, line: 1.06 }); col.rotation.x = Math.PI / 2; synthHood.add(col);
+  const back = mesh(new THREE.SphereGeometry(1, 18, 12), pk, { y: 1.2, z: -0.34, line: 1.05 }); back.scale.set(0.3, 0.2, 0.14); back.rotation.x = 0.5; synthHood.add(back);
+}
+synthHood.visible = false; EXTRAS.synthHood = synthHood;
+OUTFITS.synthjacket = { name: 'Neon windbreaker', top: 'synthjacket', arm: 'synthjacketArm', bottom: 'synthpants', shoe: 0x26225a, hand: 0xff4fb4, show: ['synthHood'] };
+OUTFIT_TAGS.synthjacket = ['summer'];
+{ let img = null; Object.defineProperty(WARDROBE_IMG, 'synthjacket', { get: () => img ||= outfitShot('synthjacket'), configurable: true }); }
 Object.assign(ACC, {
   shades:     { slot: 'head', name: 'Neon sunglasses', e: '😎', cost: 0, from: 'synth', desc: 'pink frames, very cool' },
   cupcakehat: { slot: 'head', name: 'Cupcake hat', e: '🧁', cost: 0, from: 'sweet', desc: 'frosting and a cherry on top' },
@@ -8588,7 +8612,7 @@ Object.assign(ACC, {
 
 // ---------- shop sections, progress and rewards ----------
 const XCOLL = {
-  synth: { name: 'The Synthwave Collection', e: '🌴', blurb: 'Neon, sunsets and arcade nights.', reward: ['synthjacket', 'a_shades'], rewardText: 'the Synthwave jacket and neon sunglasses', walls: ['synthtile'], floors: ['checker', 'neongrid'], bed: 'synth' },
+  synth: { name: 'The Synthwave Collection', e: '🌴', blurb: 'Neon, sunsets and arcade nights.', reward: ['synthjacket', 'a_shades'], rewardText: 'the Neon windbreaker (light and cool for hot days) and neon sunglasses', walls: ['synthtile'], floors: ['checker', 'neongrid'], bed: 'synth' },
   sweet: { name: 'The Sweet Collection', e: '🍰', blurb: 'Cakes, candy and sprinkles everywhere.', reward: ['a_cupcakehat', 'a_sprinkscarf'], rewardText: 'a cupcake hat and a sprinkle scarf', walls: ['candystripe'], floors: ['sprinkles'], bed: 'cereal' },
 };
 const xItems = c => Object.values(DECOR).filter(o => o.coll === c);
