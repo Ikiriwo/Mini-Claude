@@ -890,21 +890,56 @@ const crt = new THREE.Group(); crt.position.set(-0.1, 1.55, 0); crt.rotation.y =
 crt.add(mesh(new RoundedBoxGeometry(0.95, 0.8, 0.8, 3, 0.08), M(0xe8dcc2), { line: 1.04 }));
 const crtTex = canvasTex(256, 200, () => {});
 const crtG = crtTex.image.getContext('2d');
-function drawCRT(progress = -1) {
-  const g = crtG, w = 256, h = 200;
+// the desk style picks the computer's look: the screen here and ClaudeOS (src/34-os-themes.js)
+const crtTheme = () => ({ claude: 'claude', synth: 'retro', sweet: 'candy' })[state.decor && state.decor.furn && state.decor.furn.desk] || 'aero';
+const CRT_LOOK = { // document title bar, taskbar, start button
+  aero: { doc: '#9cc8ef', docTxt: '#3a2622', bar: '#0a1f3a', orb: '#4fb0ff' },
+  claude: { doc: '#e0784a', docTxt: '#ffffff', bar: '#e0784a', orb: '#fff1dc' },
+  retro: { doc: '#2b2350', docTxt: '#ffffff', bar: '#c0c0c0', orb: '#c0c0c0' },
+  candy: { doc: '#ff8fc6', docTxt: '#ffffff', bar: '#ffffff', orb: '#ff8fc6' },
+};
+function crtWallpaper(g, w, h, th) {
+  if (th === 'claude') { // cream with the orange starburst
+    const gr = g.createRadialGradient(w / 2, h * 0.42, 10, w / 2, h * 0.42, w * 0.7); gr.addColorStop(0, '#fff6ea'); gr.addColorStop(1, '#f6cba8');
+    g.fillStyle = gr; g.fillRect(0, 0, w, h); g.fillStyle = '#e0784a';
+    for (let i = 0; i < 12; i++) { g.save(); g.translate(w / 2, h * 0.42); g.rotate(i / 12 * Math.PI * 2); g.beginPath(); g.moveTo(-5, 0); g.lineTo(0, -56); g.lineTo(5, 0); g.fill(); g.restore(); }
+    g.beginPath(); g.arc(w / 2, h * 0.42, 11, 0, 7); g.fill(); return;
+  }
+  if (th === 'retro') { // synthwave sunset
+    const gr = g.createLinearGradient(0, 0, 0, h - 22); gr.addColorStop(0, '#2b2350'); gr.addColorStop(0.6, '#ff5fa8'); gr.addColorStop(1, '#ffb347');
+    g.fillStyle = gr; g.fillRect(0, 0, w, h); g.fillStyle = '#ffd166'; g.beginPath(); g.arc(w / 2, h * 0.72, 40, Math.PI, 0); g.fill();
+    g.fillStyle = '#2b2350'; for (let y = h * 0.56; y < h * 0.72; y += 7) g.fillRect(0, y, w, 3);
+    g.fillStyle = '#1d1a33'; g.fillRect(0, h * 0.72, w, h); g.strokeStyle = '#4fe3f0'; g.lineWidth = 1;
+    for (let i = -8; i <= 8; i++) { g.beginPath(); g.moveTo(w / 2 + i * 6, h * 0.72); g.lineTo(w / 2 + i * 40, h); g.stroke(); }
+    for (let y = h * 0.75; y < h; y += 7) { g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke(); }
+    return;
+  }
+  if (th === 'candy') { // pink to mint with sprinkles
+    const gr = g.createLinearGradient(0, 0, w, h); gr.addColorStop(0, '#ffd6e8'); gr.addColorStop(1, '#c9f0e4');
+    g.fillStyle = gr; g.fillRect(0, 0, w, h);
+    for (let i = 0; i < 40; i++) { const x = (i * 97) % w, y = (i * 53 + (i * i) % 37) % h; g.save(); g.translate(x, y); g.rotate(i * 1.3); g.fillStyle = ['#ff8fc6', '#7fd8c4', '#ffd166', '#9fd3f5', '#ffffff'][i % 5]; g.fillRect(-5, -1.5, 10, 3); g.restore(); }
+    g.fillStyle = '#ffffff'; [[0, 0, 26], [-22, 6, 18], [22, 6, 18]].forEach(([x, y, r]) => { g.beginPath(); g.arc(w / 2 + x, h * 0.42 + y, r, 0, 7); g.fill(); });
+    g.fillStyle = '#ff8fc6'; g.beginPath(); g.arc(w / 2 - 8, h * 0.42 + 2, 3, 0, 7); g.arc(w / 2 + 8, h * 0.42 + 2, 3, 0, 7); g.fill(); return;
+  }
   const gr = g.createLinearGradient(0, 0, w, h); gr.addColorStop(0, '#1e6fb8'); gr.addColorStop(1, '#0b3a6e');
   g.fillStyle = gr; g.fillRect(0, 0, w, h);
   g.fillStyle = 'rgba(255,255,255,.25)'; g.beginPath(); g.ellipse(w * .5, h * .45, 60, 40, 0, 0, 7); g.fill();
+}
+function drawCRT(progress = -1) {
+  const g = crtG, w = 256, h = 200, th = crtTheme(), L = CRT_LOOK[th];
+  crtWallpaper(g, w, h, th);
   if (progress >= 0) { // a little document being typed
     g.fillStyle = '#ffffff'; g.fillRect(28, 18, 200, 150);
-    g.fillStyle = '#9cc8ef'; g.fillRect(28, 18, 200, 16);
-    g.fillStyle = '#3a2622'; g.font = 'bold 11px sans-serif'; g.fillText('Thesis_final_v7.docx', 34, 30);
+    g.fillStyle = L.doc; g.fillRect(28, 18, 200, 16);
+    g.fillStyle = L.docTxt; g.font = 'bold 11px sans-serif'; g.fillText('Thesis_final_v7.docx', 34, 30);
     const lines = Math.floor(progress * 11);
     for (let i = 0; i < lines; i++) { g.fillStyle = '#8a8a8a'; g.fillRect(40, 46 + i * 10, i % 4 === 3 ? 90 : 170 - (i * 23 % 40), 4); }
     if (Math.floor(Date.now() / 300) % 2) { g.fillStyle = '#3a2622'; g.fillRect(40 + (lines % 4 === 3 ? 90 : 170 - (lines * 23 % 40)) * ((Date.now() / 80) % 1), 44 + lines * 10, 2, 8); }
   }
-  g.fillStyle = '#0a1f3a'; g.fillRect(0, h - 22, w, 22);
-  g.fillStyle = '#4fb0ff'; g.beginPath(); g.arc(16, h - 11, 8, 0, 7); g.fill();
+  g.fillStyle = L.bar; g.fillRect(0, h - 22, w, 22);
+  if (th === 'retro') { g.fillStyle = '#ffffff'; g.fillRect(0, h - 22, w, 2); g.fillRect(3, h - 18, 40, 2); g.fillRect(3, h - 18, 2, 14); g.fillStyle = '#404040'; g.fillRect(3, h - 5, 40, 2); g.fillRect(41, h - 18, 2, 14); g.fillStyle = '#000'; g.font = 'bold 10px sans-serif'; g.fillText('Start', 10, h - 7); }
+  else if (th === 'candy') { g.fillStyle = '#ff8fc6'; g.fillRect(0, h - 22, w, 3); g.beginPath(); g.arc(16, h - 10, 8, 0, 7); g.fill(); }
+  else { g.fillStyle = L.orb; g.beginPath(); g.arc(16, h - 11, 8, 0, 7); g.fill(); }
   crtTex.needsUpdate = true;
 }
 drawCRT();
@@ -9598,14 +9633,6 @@ function applyFurn() {
   if (typeof drawCRT === 'function' && !crtBusy()) drawCRT();
 }
 const crtBusy = () => mode === 'work';
-// the old-school PC shows a sunset wallpaper
-drawCRT = (old => function (progress = -1) {
-  old(progress);
-  if (progress >= 0 || state.decor.furn.desk !== 'synth') return;
-  const g = crtG, w = 256, h = 200, gr = g.createLinearGradient(0, 0, 0, h - 22); gr.addColorStop(0, '#2b2350'); gr.addColorStop(0.6, '#ff5fa8'); gr.addColorStop(1, '#ffb347');
-  g.fillStyle = gr; g.fillRect(0, 0, w, h - 22); g.fillStyle = '#ffd166'; g.beginPath(); g.arc(w / 2, h * 0.72, 40, Math.PI, 0); g.fill(); g.fillStyle = '#2b2350'; for (let y = h * 0.56; y < h * 0.72; y += 7) g.fillRect(0, y, w, 3);
-  crtTex.needsUpdate = true;
-})(drawCRT);
 // Decorate → Furniture
 function decorFurnChips() {
   const P = $('panel'), r = decorRoom, pieces = Object.entries(FURN).filter(([, f]) => f.room === r); if (!pieces.length) return;
@@ -10019,6 +10046,7 @@ function openOS() {
   if (mode !== 'free' && mode !== 'activity' && mode !== 'chase') { say('one sec, I\'m busy!', 1.5); return; }
   if (state.energy < 10) { say(pick(['too sleepy for the computer… 😴', 'no screens, I need a nap']), 2.5); setTempExpr('sad', 2); return; }
   stopActivity(); target = null;
+  osApplyTheme(); // the desk style picks the look
   osOn = true; mode = 'os'; resetPose(); sitPose();
   $('os').classList.add('show'); osMenu(false); osWin(null); sfx.click();
   osSay(pick(['ClaudeOS is booting up!', 'my computer! ✨', 'what should we open?']));
@@ -10559,7 +10587,144 @@ CHANGELOG.unshift({ v: '1.9', title: 'Cooking update 🍳', items: [
   ['🍞', 'Chrome toaster', 'If the Synthwave toaster is out, Claude uses it to make toast. Ding!'],
   ['📋', 'New daily quest', 'Cook a 3-star dish.'],
 ] });
-window.MC = { catchCold, coldCure, DECOR, navPath, walkHere: (x, z) => { stopActivity(); mode = 'free'; target = v3(x, 0, z); waitUntil = 0; }, wxNow, weatherOf, seasonOf, Box3: THREE.Box3, leaveForSanta, openSantaNote, winterApply, winter: on => { state.forceWinter = on; applyDecor(); }, W: () => state.winter, collectOrnament, startBath, startChore, startVacuum, spawnDust, refreshChoreVisuals, addDirt, homeState: () => ({ bathS, chore, vac, scrub }), endBath, checkCollectionReward, DECOR, enterPhoto, exitPhoto, takePhoto, startPreview, endPreview, openNews, iconFor, arms, legs, bodyPivot, renderer, gainXP, sendToTimeout, startCooking, openCookbook, openStorage, RECIPES, STEPS, MECH, getCook: () => cook, cookNextStep, finishCooking, goToRoom, scene, room, living, house, resetPose, head, thumbMode: () => { mode = 'traveling'; target = null; }, openShells, feedFish, travel, setRoom, setTV, goThroughDoor, startActivity, getAct: () => act, hurt, startCare, getMode: () => mode, startGame, endGame, getGame: () => game, claude, camera, controls, state, applyOutfit, applyDecor, goToSleep, wakeUp, startWork, startHolding, giveFood, FOOD, heldPoint, freeze: () => { mode = 'work'; workEnd = 1e9; }, openStore, npcs, greetNPC, refreshLeftovers, eatMeal, foodModel, questEvent, openDaily, dailyState, say, setTempExpr, CAFE, hold: s => { mode = 'free'; target = null; waitUntil = clock.elapsedTime + s; }, crash, leaveHome, trust, forgive, refreshGuide };
+// ---------- ClaudeOS themes: the desk style picks the look (crtTheme() in 11-room.js) ----------
+// aero = the blue default (default and white desks), claude = Claude desk, retro = Old-school PC desk, candy = Pastel desk
+const OS_THEMES = {
+  aero: { name: 'ClaudeOS', start: '☀️' },
+  claude: { name: 'ClaudeOS', start: '' },
+  retro: { name: 'ClaudeOS Retro', start: '☀️' },
+  candy: { name: 'ClaudeOS Sweet', start: '🍬' },
+};
+function osApplyTheme() {
+  const th = crtTheme(), T = OS_THEMES[th], el = $('os');
+  Object.keys(OS_THEMES).forEach(k => el.classList.toggle('th-' + k, k === th));
+  $('osLogo').textContent = T.name; $('osMenu').querySelector('.hd').textContent = T.name; $('osStartB').querySelector('span').textContent = T.start;
+}
+(function () {
+  const el = $('os');
+  el.style.setProperty('--osBurst', `url(${starburstTex(128).image.toDataURL()})`);
+  el.style.setProperty('--osBurstBtn', `url(${starburstTex(64, '#fff1dc').image.toDataURL()})`);
+  const bevel = 'border: 2px solid; border-color: #fff #404040 #404040 #fff;', bevelIn = 'border: 2px solid; border-color: #404040 #fff #fff #404040;';
+  const css = `
+  /* wallpaper layers (#osDesk::before/::after) stay under the icons and windows */
+  #os #osDesk::before, #os #osDesk::after { z-index: 0; } #os #osIcons, #os .osWin { z-index: 1; }
+  /* ---- Claude: cream and orange, the starburst ---- */
+  #os.th-claude { color: #3a2622; background: radial-gradient(circle at 50% 50%, #fff6ea 0, #fbe3cc 50%, #f2c4a0 100%); }
+  #os.th-claude::after { background: none; }
+  #os.th-claude #osDesk::before { content: ''; position: absolute; inset: 0; background: var(--osBurst) no-repeat 50% 42% / min(260px, 56vw); opacity: .2; pointer-events: none; }
+  #os.th-claude #osLogo { color: rgba(200,83,46,.45); text-shadow: 0 2px 0 rgba(255,255,255,.7); }
+  #os.th-claude .osIcon .e { border-radius: 18px; background: #fff6ea; border: 2px solid #e0784a; box-shadow: 0 3px 0 #c8532e; }
+  #os.th-claude .osIcon .n { color: #5a3020; text-shadow: 0 1px 0 rgba(255,255,255,.8); }
+  #os.th-claude .osIcon:hover { background: rgba(224,120,74,.15); border-color: transparent; }
+  #os.th-claude .osWin { background: #fff1dc; border: 2px solid #e0784a; border-radius: 16px; backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: 0 12px 30px rgba(120,50,20,.35); }
+  #os.th-claude .osTitle { color: #fff; text-shadow: none; background: #e0784a; margin: 0 -7px 7px; padding: 8px 8px 8px 12px; border-radius: 13px 13px 0 0; }
+  #os.th-claude .osTitle button { background: #fff1dc; color: #c8532e; border: none; border-radius: 10px; margin: 0; text-shadow: none; align-self: center; box-shadow: none; }
+  #os.th-claude .osTitle button:hover { background: #fff; }
+  #os.th-claude .osBody { border: 1px solid #f2c4a0; border-radius: 10px; }
+  #os.th-claude .osBody .go { background: #e0784a; color: #fff; border: none; border-radius: 999px; box-shadow: 0 3px 0 #c8532e; }
+  #os.th-claude .osBody .go:hover { background: #e8875a; }
+  #os.th-claude .osBody .go2, #os.th-claude .osBody .osQ { border-color: #e0a080; color: #5a3020; background: #fff6ea; }
+  #os.th-claude .osHow { background: #fff6ea; border-color: #f2c4a0; color: #5a3020 !important; }
+  #os.th-claude .osProg { border-color: #e0a080; } #os.th-claude .osProg i { background: #e0784a; }
+  #os.th-claude .osPopTxt { color: #c8532e; }
+  #os.th-claude #osBar { background: #fff1dc; border-top: 2px solid #e0784a; color: #5a3020; backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: 0 -2px 10px rgba(120,50,20,.2); }
+  #os.th-claude #osStats, #os.th-claude #osClock { text-shadow: none; } #os.th-claude #osClock { border-left-color: rgba(224,120,74,.4); }
+  #os.th-claude #osTask:not(:empty) { background: #fbe3cc; border-color: #e0a080; }
+  #os.th-claude #osStartB { background: #e0784a; border: 2px solid #c8532e; box-shadow: 0 3px 0 #c8532e; }
+  #os.th-claude #osStartB::before { display: none; }
+  #os.th-claude #osStartB span { width: 36px; height: 36px; background: var(--osBurstBtn) center / contain no-repeat; filter: none; }
+  #os.th-claude #osStartB:hover, #os.th-claude #osStartB.on { box-shadow: 0 3px 0 #c8532e, 0 0 14px 3px rgba(255,200,140,.8); }
+  #os.th-claude #osMenu { background: #fff1dc; border: 2px solid #e0784a; backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: 0 10px 26px rgba(120,50,20,.35); }
+  #os.th-claude #osMenu .hd { color: #c8532e; text-shadow: none; }
+  #os.th-claude #osMenuApps { border-color: #f2c4a0; }
+  #os.th-claude #osMenu button { color: #3a2622; } #os.th-claude #osMenu button:hover { background: #fbe3cc; border-color: #e0a080; }
+  #os.th-claude #osMenu #osOff { background: #e0784a; color: #fff; border: none; } #os.th-claude #osMenu #osOff:hover { background: #c8532e; }
+  #os.th-claude #osSay div { background: #fff6ea; border-color: #e0a080; }
+
+  /* ---- Retro: synthwave sunset with chunky grey 90s windows ---- */
+  #os.th-retro { color: #000; background: linear-gradient(180deg, #1d1a33 0%, #2b2350 16%, #ff5fa8 36%, #ffb347 52%); }
+  #os.th-retro::after { background: repeating-linear-gradient(180deg, rgba(0,0,0,.12) 0 2px, transparent 2px 4px); }
+  #os.th-retro #osDesk::before { content: ''; position: absolute; left: 50%; top: 52%; width: min(300px, 70vw); aspect-ratio: 2; transform: translate(-50%, -100%); border-radius: 999px 999px 0 0; pointer-events: none;
+    background: linear-gradient(180deg, #ffe066, #ff8a5c); mask: linear-gradient(180deg, #000 55%, transparent 55% 60%, #000 60% 68%, transparent 68% 74%, #000 74% 82%, transparent 82% 88%, #000 88%); -webkit-mask: linear-gradient(180deg, #000 55%, transparent 55% 60%, #000 60% 68%, transparent 68% 74%, #000 74% 82%, transparent 82% 88%, #000 88%); }
+  #os.th-retro #osDesk::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 48%; pointer-events: none;
+    background: repeating-linear-gradient(90deg, rgba(79,227,240,.55) 0 2px, transparent 2px 56px), repeating-linear-gradient(180deg, rgba(79,227,240,.55) 0 2px, transparent 2px 28px), #1d1a33; }
+  #os.th-retro #osLogo { top: 30%; color: #fff; font-style: italic; letter-spacing: 2px; text-shadow: 0 0 10px #ff5fa8, 0 0 22px #4fe3f0, 3px 3px 0 #2b2350; }
+  #os.th-retro .osIcon .e { border-radius: 0; background: #c0c0c0; ${bevel} box-shadow: 2px 2px 0 rgba(0,0,0,.5); }
+  #os.th-retro .osIcon .n { color: #fff; text-shadow: 1px 1px 0 #000, 0 0 6px #2b2350; }
+  #os.th-retro .osIcon:hover { background: rgba(43,35,80,.45); border: 1px dotted #fff; border-radius: 0; }
+  #os.th-retro .osWin { border-radius: 0; background: #c0c0c0; ${bevel} box-shadow: 3px 3px 0 rgba(0,0,0,.55); backdrop-filter: none; -webkit-backdrop-filter: none; padding: 3px; }
+  #os.th-retro .osTitle { background: linear-gradient(90deg, #2b2350, #ff5fa8); color: #fff; text-shadow: none; margin: 0 0 3px; padding: 4px 4px 4px 8px; }
+  #os.th-retro .osTitle button { border-radius: 0; background: #c0c0c0; color: #000; text-shadow: none; ${bevel} margin: 0; width: 40px; height: 26px; align-self: center; box-shadow: none; }
+  #os.th-retro .osTitle button:hover { background: #d4d4d4; } #os.th-retro .osTitle button:active { ${bevelIn} }
+  #os.th-retro .osBody { border-radius: 0; ${bevelIn} }
+  #os.th-retro .osBody .go, #os.th-retro .osBody .go2, #os.th-retro .osBody .osQ { border-radius: 0; background: #c0c0c0; color: #000; ${bevel} box-shadow: none; }
+  #os.th-retro .osBody .go:hover, #os.th-retro .osBody .go2:hover { background: #d4d4d4; }
+  #os.th-retro .osBody .go:active, #os.th-retro .osBody .go2:active { ${bevelIn} }
+  #os.th-retro .osHow { border-radius: 0; background: #ffffe1; border: 1px solid #000; color: #000 !important; }
+  #os.th-retro .osProg { border-radius: 0; ${bevelIn} background: #fff; } #os.th-retro .osProg i { background: repeating-linear-gradient(90deg, #ff5fa8 0 10px, transparent 10px 12px); }
+  #os.th-retro .osPopTxt { color: #ff2f8a; }
+  #os.th-retro #osBar { background: #c0c0c0; border-top: 2px solid #fff; color: #000; backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: none; height: 46px; }
+  #os.th-retro #osStartB { border-radius: 0; width: auto; height: 36px; margin-top: 0; padding: 0 10px 0 6px; gap: 4px; font-size: 20px; background: #c0c0c0; ${bevel} box-shadow: none; }
+  #os.th-retro #osStartB::before { display: none; }
+  #os.th-retro #osStartB::after { content: 'Start'; font-weight: 800; font-size: 16px; color: #000; }
+  #os.th-retro #osStartB span { filter: none; }
+  #os.th-retro #osStartB.on, #os.th-retro #osStartB:active { ${bevelIn} transform: none; }
+  #os.th-retro #osStartB:hover { box-shadow: none; }
+  #os.th-retro #osStats, #os.th-retro #osClock { text-shadow: none; }
+  #os.th-retro #osClock { padding: 4px 8px; ${bevelIn} border-color: #808080 #fff #fff #808080; }
+  #os.th-retro #osTask:not(:empty) { border-radius: 0; background: #d4d4d4; ${bevelIn} color: #000; }
+  #os.th-retro #osMenu { border-radius: 0; bottom: 52px; padding: 3px 3px 3px 30px; ${bevel} box-shadow: 3px 3px 0 rgba(0,0,0,.5); backdrop-filter: none; -webkit-backdrop-filter: none;
+    background: linear-gradient(90deg, #2b2350 0 26px, #c0c0c0 26px); }
+  #os.th-retro #osMenu .hd { color: #000; text-shadow: none; font-style: italic; }
+  #os.th-retro #osMenuApps { background: none; border: none; padding: 0; }
+  #os.th-retro #osMenu button { color: #000; border-radius: 0; } #os.th-retro #osMenu button:hover { background: #2b2350; color: #fff; border-color: transparent; }
+  #os.th-retro #osMenu #osOff { color: #000; background: none; border: none; border-top: 1px solid #808080; border-radius: 0; } #os.th-retro #osMenu #osOff:hover { background: #ff5fa8; color: #fff; }
+  #os.th-retro #osSay div { border-radius: 0; background: #ffffe1; border: 1px solid #000; }
+  #os.th-retro #osSay img { border-radius: 0; }
+
+  /* ---- Sweet: pastel pink and mint, round and bubbly ---- */
+  #os.th-candy { color: #6a3a52; background: radial-gradient(circle, #ff8fc6 2px, transparent 3px) 0 0 / 44px 44px, radial-gradient(circle, #7fd8c4 2px, transparent 3px) 22px 22px / 44px 44px,
+      radial-gradient(circle, #ffd166 1.5px, transparent 2.5px) 11px 30px / 44px 44px, linear-gradient(160deg, #ffd6e8 0%, #ffe9f2 45%, #d4f5ea 100%); }
+  #os.th-candy::after { background: none; }
+  #os.th-candy #osLogo { color: rgba(242,122,174,.6); text-shadow: 0 3px 0 #fff; }
+  #os.th-candy .osIcon .e { border-radius: 50%; background: #fff; border: 3px solid #ff8fc6; box-shadow: 0 4px 0 #f27aae; }
+  #os.th-candy .osIcon .n { color: #a0406e; text-shadow: 0 1px 0 #fff, 0 0 6px #fff; }
+  #os.th-candy .osIcon:hover { background: rgba(255,255,255,.45); border-color: transparent; border-radius: 20px; }
+  #os.th-candy .osWin { border-radius: 24px; background: #fff6fa; border: 3px solid #ff8fc6; box-shadow: 0 6px 0 #f27aae, 0 14px 30px rgba(200,80,140,.3); backdrop-filter: none; -webkit-backdrop-filter: none; padding: 0 8px 8px; }
+  #os.th-candy .osTitle { color: #fff; text-shadow: none; background: #ff8fc6; margin: 0 -8px 8px; padding: 8px 10px 8px 14px; border-radius: 20px 20px 0 0; }
+  #os.th-candy .osTitle button { border-radius: 50%; width: 32px; height: 32px; background: #fff; color: #f27aae; border: none; text-shadow: none; margin: 0; align-self: center; box-shadow: 0 2px 0 #f27aae; }
+  #os.th-candy .osTitle button:hover { background: #ffe9f2; }
+  #os.th-candy .osBody { border-radius: 16px; border: 2px solid #ffd6e8; }
+  #os.th-candy .osBody .go { border-radius: 999px; background: #7fd8c4; color: #fff; border: none; box-shadow: 0 4px 0 #4fb8a2; text-shadow: 0 1px 0 rgba(0,0,0,.15); }
+  #os.th-candy .osBody .go:hover { background: #8fe3cf; }
+  #os.th-candy .osBody .go2, #os.th-candy .osBody .osQ { border-radius: 999px; background: #fff; border: 2px solid #ffc1d9; color: #a0406e; }
+  #os.th-candy .osHow { background: #fff0f6; border: 2px dashed #ffc1d9; border-radius: 14px; color: #6a3a52 !important; }
+  #os.th-candy .osProg { border-radius: 999px; border-color: #ffc1d9; } #os.th-candy .osProg i { background: repeating-linear-gradient(45deg, #ff8fc6 0 8px, #ffb3d1 8px 16px); }
+  #os.th-candy .osPopTxt { color: #f27aae; }
+  #os.th-candy #osBar { background: rgba(255,255,255,.88); border-top: 3px solid #ff8fc6; color: #a0406e; backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: 0 -3px 0 #ffd6e8; }
+  #os.th-candy #osStats, #os.th-candy #osClock { text-shadow: none; } #os.th-candy #osClock { border-left-color: #ffc1d9; }
+  #os.th-candy #osTask:not(:empty) { background: #ffe9f2; border-color: #ffc1d9; border-radius: 999px; }
+  #os.th-candy #osStartB { background: radial-gradient(circle at 50% 35%, #ffe0ee, #ff8fc6 70%); border: 3px solid #fff; box-shadow: 0 3px 0 #f27aae; }
+  #os.th-candy #osStartB span { filter: none; }
+  #os.th-candy #osStartB:hover, #os.th-candy #osStartB.on { box-shadow: 0 3px 0 #f27aae, 0 0 14px 4px rgba(255,180,215,.9); }
+  #os.th-candy #osMenu { border-radius: 20px; background: #fff6fa; border: 3px solid #ff8fc6; backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: 0 5px 0 #f27aae, 0 12px 26px rgba(200,80,140,.3); }
+  #os.th-candy #osMenu .hd { color: #f27aae; text-shadow: none; }
+  #os.th-candy #osMenuApps { border: none; background: none; }
+  #os.th-candy #osMenu button { color: #6a3a52; border-radius: 12px; } #os.th-candy #osMenu button:hover { background: #ffe9f2; border-color: #ffc1d9; }
+  #os.th-candy #osMenu #osOff { background: #ff8fc6; color: #fff; border: none; border-radius: 999px; } #os.th-candy #osMenu #osOff:hover { background: #f27aae; }
+  #os.th-candy #osSay div { border-radius: 16px 16px 4px 16px; background: #fff; border: 2px solid #ffc1d9; }
+  @media (max-width: 600px) { #os.th-retro #osLogo { top: 74%; font-size: 34px; } #os.th-candy .osTitle button { width: 38px; height: 38px; } #os.th-retro .osTitle button { width: 50px; height: 32px; } }`;
+  const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
+  osApplyTheme();
+})();
+
+CHANGELOG.unshift({ v: '1.10', title: 'Computer themes 🖥️', items: [
+  ['🧡', 'Claude desk', 'The PC and ClaudeOS turn cream and orange, with a starburst Start button.'],
+  ['💾', 'Old-school PC desk', 'ClaudeOS Retro: chunky grey 90s windows, a neon sunset grid and a real Start button.'],
+  ['🧁', 'Pastel desk', 'ClaudeOS Sweet: round pink and mint windows, sprinkles and a candy Start button.'],
+  ['🖥️', 'Matching screen', 'The PC screen in the room matches the desk too, even during homework.'],
+] });
+window.MC = { catchCold, coldCure, DECOR, navPath, walkHere: (x, z) => { stopActivity(); mode = 'free'; target = v3(x, 0, z); waitUntil = 0; }, wxNow, weatherOf, seasonOf, Box3: THREE.Box3, leaveForSanta, openSantaNote, winterApply, winter: on => { state.forceWinter = on; applyDecor(); }, W: () => state.winter, collectOrnament, startBath, startChore, startVacuum, spawnDust, refreshChoreVisuals, addDirt, homeState: () => ({ bathS, chore, vac, scrub }), endBath, checkCollectionReward, DECOR, enterPhoto, exitPhoto, takePhoto, startPreview, endPreview, openNews, iconFor, arms, legs, bodyPivot, renderer, gainXP, sendToTimeout, startCooking, openCookbook, openStorage, RECIPES, drawCRT, crtTheme, STEPS, MECH, getCook: () => cook, cookNextStep, finishCooking, goToRoom, scene, room, living, house, resetPose, head, thumbMode: () => { mode = 'traveling'; target = null; }, openShells, feedFish, travel, setRoom, setTV, goThroughDoor, startActivity, getAct: () => act, hurt, startCare, getMode: () => mode, startGame, endGame, getGame: () => game, claude, camera, controls, state, applyOutfit, applyDecor, goToSleep, wakeUp, startWork, startHolding, giveFood, FOOD, heldPoint, freeze: () => { mode = 'work'; workEnd = 1e9; }, openStore, npcs, greetNPC, refreshLeftovers, eatMeal, foodModel, questEvent, openDaily, dailyState, say, setTempExpr, CAFE, hold: s => { mode = 'free'; target = null; waitUntil = clock.elapsedTime + s; }, crash, leaveHome, trust, forgive, refreshGuide };
 </script>
 </body>
 </html>
