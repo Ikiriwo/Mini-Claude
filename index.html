@@ -78,6 +78,41 @@
   .ckBtns { display: flex; gap: 8px; justify-content: center; margin-top: 10px; }
   .ckBtns button { font: inherit; font-weight: 700; padding: 6px 16px; border: 3px solid #3a2622; border-radius: 10px; background: #ffd9b8; box-shadow: 0 3px 0 #3a2622; cursor: var(--cur-arrow), pointer; }
   #ckGo { background: #8fd18a; font-size: 16px; padding: 6px 26px; }
+  /* v1.9 cooking steps */
+  #ckMsg b { display: block; font-size: 15px; margin-top: 2px; }
+  .ckSteps { display: inline-flex; gap: 2px; align-items: center; font-size: 18px; } .ckSteps span { opacity: .35; transition: transform .2s; } .ckSteps span.done { opacity: .8; } .ckSteps span.cur { opacity: 1; transform: scale(1.3); } .ckSteps i, .ckIcons i { font-style: normal; opacity: .4; margin: 0 2px; font-size: 12px; }
+  .ckHint { display: inline-block; background: #fff3b0; border: 2px solid #e0b84a; border-radius: 10px; padding: 3px 10px; margin-top: 4px; font-size: 13px; opacity: 1; }
+  #ckStage { position: relative; width: 100%; height: 130px; border: 3px solid #3a2622; border-radius: 14px; background: #fff6e8; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; cursor: var(--cur-arrow), pointer; }
+  .ckE { position: absolute; transform: translate(-50%, -50%); font-size: 40px; line-height: 1; pointer-events: none; }
+  #ckFb { position: absolute; left: 50%; top: 10px; transform: translateX(-50%); font-weight: 800; font-size: 18px; opacity: 0; pointer-events: none; text-shadow: 0 2px 0 #fff; }
+  #ckFb.show { animation: ckFb .8s ease-out; } #ckFb.great { color: #2f9a3a; } #ckFb.ok { color: #c78a00; } #ckFb.miss { color: #d0453a; }
+  @keyframes ckFb { 0% { opacity: 0; transform: translate(-50%, 6px) scale(.8); } 20% { opacity: 1; transform: translate(-50%, 0) scale(1.1); } 100% { opacity: 0; transform: translate(-50%, -10px); } }
+  .ckCount { position: absolute; right: 8px; top: 6px; font-size: 16px; }
+  .ckRing { position: absolute; left: 50%; top: 55%; width: 120px; height: 92px; transform: translate(-50%, -50%); border: 3px dashed #d9b08a; border-radius: 50%; pointer-events: none; }
+  .ckArrow { position: absolute; left: 10px; top: 6px; font-size: 26px; opacity: .45; animation: ckSpin 2s linear infinite; pointer-events: none; } @keyframes ckSpin { to { transform: rotate(360deg); } }
+  .ckVMeter { position: absolute; right: 14px; top: 12px; bottom: 12px; width: 18px; border: 3px solid #3a2622; border-radius: 9px; background: #f0dcc8; overflow: hidden; pointer-events: none; }
+  #ckWFill { position: absolute; left: 0; right: 0; bottom: 0; height: 0; background: #8fd18a; }
+  .ckBoard { position: absolute; left: 4%; right: 4%; top: 36%; height: 56%; background: #e7c08f; border-radius: 12px; box-shadow: inset 0 -4px 0 #c99a62; }
+  .ckKnifeLine { position: absolute; left: 50%; top: 30%; bottom: 4%; border-left: 2px dashed rgba(58,38,34,.35); }
+  #ckKnife.chopA { animation: ckChop .18s ease-in; } @keyframes ckChop { 50% { top: 48%; } }
+  #ckStrip { position: absolute; top: 44%; width: 50%; height: 42%; display: flex; align-items: center; justify-content: space-around; font-size: 40px; }
+  .ckCut { position: absolute; top: -4%; bottom: -4%; border-left: 3px dotted #3a2622; } .ckCut.cut { border-left: 3px solid #fff6e8; } .ckCut.miss { border-left-color: #d0453a; opacity: .6; }
+  #ckGlass { position: absolute; left: 56%; top: 14%; width: 74px; height: 98px; transform: translateX(-50%); border: 3px solid #3a2622; border-top: none; border-radius: 0 0 16px 16px; background: rgba(255,255,255,.6); overflow: hidden; }
+  #ckLiq { position: absolute; left: 0; right: 0; bottom: 0; height: 0; }
+  #ckMark { position: absolute; left: -2px; right: -2px; height: 0; border-top: 3px dashed #d0453a; }
+  #ckJug { transition: transform .2s; }
+  .ckM { position: absolute; left: 6%; width: 88%; top: 62%; }
+  #ckPan.flipA { animation: ckFlip .45s ease-out; } @keyframes ckFlip { 50% { transform: translate(-50%, -110%) rotate(180deg); } 100% { transform: translate(-50%, -50%) rotate(360deg); } }
+  .ckBar { position: absolute; left: 6%; right: 6%; bottom: 12px; height: 18px; border: 3px solid #3a2622; border-radius: 9px; background: linear-gradient(90deg, #fff2cf, #e9b35a 55%, #a0522d 80%, #2b1a12); }
+  .ckBar .gold { position: absolute; top: 0; bottom: 0; background: rgba(255,224,138,.75); border-left: 2px solid #c78a00; border-right: 2px solid #c78a00; } .ckBar .best { position: absolute; top: 0; bottom: 0; background: rgba(143,209,138,.85); }
+  #ckBMark { position: absolute; top: -6px; bottom: -6px; width: 6px; margin-left: -3px; background: #3a2622; border-radius: 3px; }
+  #ckPlate { position: absolute; left: 36%; top: 50%; width: 124px; height: 104px; transform: translate(-50%, -50%); border-radius: 50%; background: #fff; border: 3px solid #3a2622; box-shadow: inset 0 0 0 8px #f3e6d6; display: flex; align-items: center; justify-content: center; font-size: 54px; pointer-events: none; }
+  #ckTray { position: absolute; right: 8px; top: 8px; bottom: 8px; width: 104px; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .ckTop { display: flex; align-items: center; justify-content: center; font-size: 30px; background: #fff; border: 3px solid #3a2622; border-radius: 12px; box-shadow: 0 3px 0 #3a2622; }
+  .ckDrag { font-size: 34px; z-index: 2; } .ckPlaced { font-size: 26px; animation: ckPlop .25s ease-out; } @keyframes ckPlop { 0% { transform: translate(-50%, -50%) scale(1.6); } }
+  .ckIcons { font-size: 15px; margin: 4px 0 2px; }
+  .ckCard { text-align: center; } .ckDish { font-size: 64px; line-height: 1; animation: ckPlop .5s ease-out; } .ckDish img.ico { width: 120px; height: 120px; object-fit: contain; display: block; margin: 0 auto; } .ckCard h2 { margin: 4px 0; } .ckStars { font-size: 34px; letter-spacing: 4px; }
+  .ckResRow { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin: 6px 0; } .ckRes { display: inline-flex; align-items: center; gap: 2px; background: #fff3e0; border-radius: 10px; padding: 3px 8px; font-size: 20px; } .ckRes b { font-size: 16px; }
   .need { display: inline-block; font-size: 12px; font-weight: 700; padding: 1px 6px; margin: 1px; border-radius: 8px; background: #e7f6e2; }
   .need.miss { background: #ffd2d2; }
   .tabs { display: flex; gap: 6px; margin: 6px 0 10px; } .tabs button.on { background: #ffb27a; }
@@ -2222,7 +2257,13 @@ function freeSpot() { // a random spot on the floor that isn't inside furniture
 // ---------- 3D food ----------
 const SLICES = { cake: 4, pizza: 4 }; // dishes that get cut and kept on the counter
 function plate(g, r = 0.28, col = 0xffffff) { g.add(mesh(new THREE.CylinderGeometry(r, r * 0.8, 0.04, 24), M(col), { y: 0.02, line: 1.04 })); }
-function wedge(r, h, a0, len, col) { const m = mesh(new THREE.CylinderGeometry(r, r, h, 16, 1, false, a0, len), M(col), { line: 1.04 }); return m; }
+function wedgeGeo(r, h, a0, len) { // a solid pie slice (a cut cylinder has no walls on the cut sides, so slices looked hollow)
+  const sh = new THREE.Shape(), seg = Math.max(4, Math.ceil(40 * len / (Math.PI * 2))); sh.moveTo(0, 0);
+  for (let i = 0; i <= seg; i++) { const a = a0 + len * i / seg; sh.lineTo(r * Math.sin(a), -r * Math.cos(a)); }
+  sh.lineTo(0, 0);
+  return new THREE.ExtrudeGeometry(sh, { depth: h, bevelEnabled: false, curveSegments: 1 }).rotateX(-Math.PI / 2).translate(0, -h / 2, 0); // same placement as CylinderGeometry(r, r, h, …, a0, len)
+}
+function wedge(r, h, a0, len, col) { const m = mesh(wedgeGeo(r, h, a0, len), M(col), { line: 1.04 }); return m; }
 function cakeLayers(g, r, a0, len, base, y0 = 0) { // sponge / cream / sponge / frosting
   [[base, 0.09], [0xfff1dc, 0.025], [base, 0.09], [0x4a2a1c, 0.03]].reduce((y, [c, h]) => { const w = wedge(r, h, a0, len, c); w.position.y = y + h / 2; g.add(w); return y + h; }, y0);
 }
@@ -2247,7 +2288,7 @@ function foodModel(id, slices) {
     case 'gingercookie': { const b = mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.04, 14), M(0xb9703f), { y: 0.02, line: 1.06 }); b.scale.set(0.8, 1, 1.2); f.add(b); const hd = mesh(new THREE.SphereGeometry(0.075, 10, 8), M(0xb9703f), { y: 0.02, z: 0.14, line: 1.06 }); hd.scale.set(1, 0.3, 1); f.add(hd); [-1, 1].forEach(k => f.add(mesh(new THREE.SphereGeometry(0.012, 5, 4), M(0xffffff), { x: 0.025 * k, y: 0.045, z: 0.15 }))); break; }
     case 'peppermint': { mug(f, 0xffffff, 0x6b4430); f.add(mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.25, 6), M(0xe03b3b), { x: 0.05, y: 0.25 }).rotateZ(0.3)); break; }
     case 'cocoa': { mug(f, 0x6aa0d8, 0x6b4430); [-0.03, 0.03].forEach(x => f.add(mesh(new THREE.BoxGeometry(0.04, 0.03, 0.04), M(0xfff6ea), { x, y: 0.21 }))); break; }
-    case 'ramen': {
+    case 'ramen': case 'r:ramen': {
       const b = mesh(new THREE.SphereGeometry(0.22, 20, 10, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), M(0xe5604f, { side: THREE.DoubleSide }), { y: 0.22, line: 1.04 }); g.add(b);
       f.add(mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.01, 20), M(0xe8b06a), { y: 0.19 }));
       for (let i = 0; i < 5; i++) f.add(mesh(new THREE.TorusGeometry(0.06, 0.012, 4, 12), M(0xf6d97a), { x: rand(-0.08, 0.08), y: 0.2, z: rand(-0.08, 0.08) }).rotateX(Math.PI / 2));
@@ -2305,6 +2346,85 @@ function foodModel(id, slices) {
       g.add(mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.3, 6), M(0x6aa0d8), { x: 0.04, y: 0.42 }).rotateZ(-0.25));
       break;
     }
+    // ---- v1.9 cooking update dishes ----
+    case 'r:curry': { plate(g, 0.3);
+      const rice = mesh(new THREE.SphereGeometry(0.13, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2), M(0xfff6ea), { x: -0.09, y: 0.04, line: 1.05 }); rice.scale.y = 0.7; f.add(rice);
+      const sauce = mesh(new THREE.SphereGeometry(0.15, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), M(0xd08a2a), { x: 0.08, y: 0.04, line: 1.04 }); sauce.scale.y = 0.3; f.add(sauce);
+      for (let i = 0; i < 6; i++) f.add(mesh(new THREE.BoxGeometry(0.035, 0.035, 0.035), M(i % 2 ? 0xf0822e : 0x6b3a24), { x: 0.08 + rand(-0.08, 0.08), y: 0.085, z: rand(-0.08, 0.08), line: 1.1 }).rotateY(rand(0, 3)));
+      break; }
+    case 'r:macncheese': {
+      g.add(mesh(new THREE.SphereGeometry(0.2, 18, 8, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), M(0x6aa0d8, { side: THREE.DoubleSide }), { y: 0.2, line: 1.05 }));
+      f.add(mesh(new THREE.CircleGeometry(0.18, 20), M(0xf6c445), { y: 0.17, shadow: false }).rotateX(-Math.PI / 2));
+      for (let i = 0; i < 14; i++) { const a = rand(0, 6.28), d = rand(0, 0.13); f.add(mesh(new THREE.TorusGeometry(0.022, 0.01, 5, 8, Math.PI), M(0xf2b632), { x: Math.cos(a) * d, y: 0.185, z: Math.sin(a) * d }).rotateY(rand(0, 3)).rotateX(-0.6)); }
+      break; }
+    case 'r:waffles': case 'waffle': { plate(g, 0.24);
+      const w = new THREE.Group(); w.position.y = 0.06; w.rotation.y = 0.3; f.add(w);
+      w.add(mesh(new RoundedBoxGeometry(0.26, 0.05, 0.26, 2, 0.02), M(0xe0a34e), { line: 1.05 }));
+      for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) w.add(mesh(new THREE.BoxGeometry(0.055, 0.012, 0.055), M(0xb87a32), { x: i * 0.075, y: 0.022, z: j * 0.075 }));
+      w.add(mesh(new THREE.BoxGeometry(0.06, 0.04, 0.05), M(0xfff1a8), { y: 0.05, line: 1.1 }));
+      break; }
+    case 'r:toast': { plate(g, 0.22);
+      const t = new THREE.Group(); t.position.y = 0.045; t.rotation.y = -0.4; f.add(t);
+      t.add(mesh(new RoundedBoxGeometry(0.22, 0.035, 0.22, 2, 0.03), M(0xc98a4a), { line: 1.05 }));
+      t.add(mesh(new RoundedBoxGeometry(0.18, 0.012, 0.18, 2, 0.005), M(0xd9342b), { y: 0.02 }));
+      [[0.04, 0.03], [-0.05, -0.04]].forEach(([x, z]) => t.add(mesh(new THREE.SphereGeometry(0.02, 8, 6), M(0xe5604f), { x, y: 0.03, z })));
+      break; }
+    case 'r:cereal': {
+      g.add(mesh(new THREE.SphereGeometry(0.2, 18, 8, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), M(0xf2a7c3, { side: THREE.DoubleSide }), { y: 0.2, line: 1.05 }));
+      f.add(mesh(new THREE.CircleGeometry(0.18, 20), M(0xfffaf0), { y: 0.17, shadow: false }).rotateX(-Math.PI / 2));
+      for (let i = 0; i < 12; i++) { const a = rand(0, 6.28), d = rand(0, 0.13); f.add(mesh(new THREE.TorusGeometry(0.022, 0.011, 5, 10), M(pick([0xf2c14e, 0xe5604f, 0x6cc070, 0x9b7be0])), { x: Math.cos(a) * d, y: 0.18, z: Math.sin(a) * d }).rotateX(Math.PI / 2 + rand(-0.4, 0.4))); }
+      g.add(mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.22, 6), M(0xcfd6dd), { x: 0.1, y: 0.25 }).rotateZ(-0.6));
+      break; }
+    case 'r:cupcakes': case 'cupcake': { const two = id === 'r:cupcakes';
+      (two ? [[-0.08, 0xf2a7c3], [0.09, 0x9fd3f5]] : [[0, 0xf2a7c3]]).forEach(([x, col]) => {
+        const c = new THREE.Group(); c.position.x = x; f.add(c);
+        c.add(mesh(new THREE.CylinderGeometry(0.075, 0.055, 0.09, 14), M(col), { y: 0.045, line: 1.06 }));
+        { const fr = mesh(new THREE.SphereGeometry(0.08, 14, 8), M(0xfff1f6), { y: 0.1, line: 1.05 }); fr.scale.set(1, 0.6, 1); c.add(fr); }
+        c.add(mesh(new THREE.ConeGeometry(0.05, 0.07, 12), M(0xfff1f6), { y: 0.16 }));
+        c.add(mesh(new THREE.SphereGeometry(0.025, 8, 6), M(0xd9342b), { y: 0.205 }));
+        for (let i = 0; i < 6; i++) { const a = i, d = 0.055; c.add(mesh(new THREE.BoxGeometry(0.02, 0.008, 0.008), M(pick([0xe5604f, 0x6cc070, 0xf2c14e, 0x6aa0d8])), { x: Math.cos(a) * d, y: 0.13, z: Math.sin(a) * d }).rotateY(a)); }
+      });
+      break; }
+    case 'r:donuts': case 'donut': { if (id === 'r:donuts') plate(g, 0.26);
+      (id === 'r:donuts' ? [[-0.09, 0, 0.3], [0.1, 0.02, -0.4]] : [[0, 0, 0]]).forEach(([x, y, r]) => {
+        const d = new THREE.Group(); d.position.set(x, 0.07 + y, 0); d.rotation.set(Math.PI / 2, 0, r); f.add(d);
+        d.add(mesh(new THREE.TorusGeometry(0.075, 0.04, 10, 18), M(0xe0a34e), { line: 1.06 }));
+        const ice = mesh(new THREE.TorusGeometry(0.075, 0.042, 10, 18, Math.PI * 2), M(0xf58fb5), { z: -0.012 }); ice.scale.set(1, 1, 0.6); d.add(ice);
+        for (let i = 0; i < 8; i++) { const a = i * 0.8; d.add(mesh(new THREE.BoxGeometry(0.018, 0.008, 0.008), M(pick([0xffffff, 0x6cc070, 0xf2c14e, 0x6aa0d8])), { x: Math.cos(a) * 0.075, y: Math.sin(a) * 0.075, z: -0.045 }).rotateZ(a)); }
+      });
+      break; }
+    case 'r:sundae': case 'sundae': {
+      g.add(mesh(new THREE.CylinderGeometry(0.03, 0.08, 0.04, 14), M(0xe6f4ff, { transparent: true, opacity: 0.8 }), { y: 0.02, line: 1.06 }));
+      g.add(mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.08, 8), M(0xe6f4ff, { transparent: true, opacity: 0.8 }), { y: 0.08 }));
+      g.add(mesh(new THREE.CylinderGeometry(0.14, 0.06, 0.12, 16, 1, true), M(0xe6f4ff, { transparent: true, opacity: 0.7, side: THREE.DoubleSide }), { y: 0.18, line: 1.04 }));
+      [[-0.04, 0.24, 0xfff6ea], [0.05, 0.24, 0xf6b8cf], [0, 0.31, 0x8a5a3a]].forEach(([x, y, c]) => f.add(mesh(new THREE.SphereGeometry(0.065, 12, 8), M(c), { x, y, line: 1.05 })));
+      const sauce = mesh(new THREE.SphereGeometry(0.07, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2), M(0x4a2a1c), { y: 0.33 }); sauce.scale.y = 0.5; f.add(sauce);
+      f.add(mesh(new THREE.SphereGeometry(0.03, 8, 6), M(0xd9342b), { y: 0.38, line: 1.1 }));
+      f.add(mesh(new THREE.BoxGeometry(0.03, 0.12, 0.015), M(0xe0a34e), { x: 0.07, y: 0.33 }).rotateZ(-0.4));
+      break; }
+    case 'r:tacos': { plate(g, 0.3);
+      [[-0.09, -0.05, 0.35], [0.09, 0.06, -0.3]].forEach(([x, z, r]) => { // half-moon shells standing up, filling peeking out the top
+        const t = new THREE.Group(); t.position.set(x, 0.17, z); t.rotation.y = r; f.add(t);
+        t.add(mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.09, 22, 1, false, Math.PI / 2, Math.PI), M(0xf2c14e), { line: 1.05 }).rotateX(-Math.PI / 2));
+        for (let i = 0; i < 9; i++) t.add(mesh(new THREE.SphereGeometry(rand(0.025, 0.035), 6, 4), M([0x6fae5a, 0x6b3a24, 0x6b3a24, 0xf6c445, 0xe5604f][i % 5]), { x: -0.11 + i * 0.027, y: 0.005 + rand(0, 0.02), z: rand(-0.02, 0.02) }));
+      });
+      break; }
+    case 'r:burger': { plate(g, 0.24);
+      const layers = [[0.11, 0.035, 0xe0a34e], [0.115, 0.035, 0x6b3a24], [0.12, 0.01, 0xf6c445], [0.12, 0.012, 0x6fae5a], [0.1, 0.015, 0xe5604f]];
+      let y = 0.04; layers.forEach(([r, h, c]) => { f.add(mesh(new THREE.CylinderGeometry(r, r, h, 18), M(c), { y: y + h / 2, line: 1.05 })); y += h; });
+      const top = mesh(new THREE.SphereGeometry(0.115, 18, 10, 0, Math.PI * 2, 0, Math.PI / 2), M(0xe0a34e), { y, line: 1.05 }); top.scale.y = 0.7; f.add(top);
+      for (let i = 0; i < 7; i++) { const a = i * 0.9, d = rand(0.03, 0.08); f.add(mesh(new THREE.SphereGeometry(0.008, 4, 3), M(0xfff6ea), { x: Math.cos(a) * d, y: y + 0.075 - d * 0.35, z: Math.sin(a) * d })); }
+      break; }
+    case 'r:bento': {
+      g.add(mesh(new RoundedBoxGeometry(0.46, 0.08, 0.32, 2, 0.03), M(0x2b2f3a), { y: 0.04, line: 1.04 }));
+      g.add(mesh(new THREE.BoxGeometry(0.42, 0.01, 0.28), M(0xc0392b), { y: 0.081 }));
+      g.add(mesh(new THREE.BoxGeometry(0.015, 0.03, 0.28), M(0x2b2f3a), { x: 0, y: 0.09 }));
+      f.add(mesh(new THREE.BoxGeometry(0.19, 0.04, 0.26), M(0xfff6ea), { x: -0.1, y: 0.1 })); f.add(mesh(new THREE.SphereGeometry(0.025, 8, 6), M(0xd9342b), { x: -0.1, y: 0.125 }));
+      f.add(mesh(new THREE.BoxGeometry(0.15, 0.04, 0.07), M(0xf2955a), { x: 0.1, y: 0.1, z: -0.08, line: 1.08 }));
+      [-0.02, 0.04].forEach(z => f.add(mesh(new THREE.BoxGeometry(0.07, 0.045, 0.05), M(0xf6d04a), { x: 0.07, y: 0.1, z: z + 0.04, line: 1.08 })));
+      [[0.16, 0.02], [0.17, 0.09]].forEach(([x, z]) => f.add(mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.02, 8), M(0xf0822e), { x, y: 0.1, z })));
+      f.add(mesh(new THREE.SphereGeometry(0.035, 8, 6), M(0x5c9a59), { x: 0.16, y: 0.11, z: -0.07 }));
+      break; }
     default: f.add(mesh(new THREE.SphereGeometry(0.12, 10, 8), M(0xf2c14e), { y: 0.12, line: 1.06 }));
   }
   return g;
@@ -4360,25 +4480,48 @@ const INGREDIENTS = {
   flour: { e: '🌾', name: 'Flour', where: 'pantry', price: 2 }, sugar: { e: '🍬', name: 'Sugar', where: 'pantry', price: 2 },
   rice: { e: '🍚', name: 'Rice', where: 'pantry', price: 3 }, chocolate: { e: '🍫', name: 'Chocolate', where: 'pantry', price: 4 },
   bread: { e: '🍞', name: 'Bread', where: 'pantry', price: 3 }, seaweed: { e: '🌿', name: 'Seaweed', where: 'pantry', price: 3 },
+  // v1.9
+  carrot: { e: '🥕', name: 'Carrot', where: 'fridge', price: 2 }, beef: { e: '🥩', name: 'Ground beef', where: 'fridge', price: 5 },
+  icecream: { e: '🍦', name: 'Ice cream', where: 'fridge', price: 4 },
+  noodles: { e: '🍥', name: 'Ramen noodles', where: 'pantry', price: 4 }, pasta: { e: '🍝', name: 'Macaroni', where: 'pantry', price: 2 },
+  spice: { e: '🌶️', name: 'Curry spice', where: 'pantry', price: 3 }, jam: { e: '🫙', name: 'Jam', where: 'pantry', price: 3 },
+  cereal: { e: '📦', name: 'Cereal', where: 'pantry', price: 3 }, tortilla: { e: '🫓', name: 'Tortillas', where: 'pantry', price: 3 },
+  bun: { e: '🥯', name: 'Burger buns', where: 'pantry', price: 3 }, sprinkles: { e: '🍭', name: 'Sprinkles', where: 'pantry', price: 2 },
 };
 const RECIPES = [
-  { id: 'pizza', e: '🍕', name: 'Pepperoni pizza', need: { flour: 2, tomato: 3, pepperoni: 1, cheese: 1 }, step: 'bake', fx: { hunger: 60, fun: 15 } },
-  { id: 'pancakes', e: '🥞', name: 'Pancakes', need: { flour: 1, egg: 1, milk: 1, butter: 1 }, step: 'flip', fx: { hunger: 40, fun: 10 } },
-  { id: 'omelette', e: '🍳', name: 'Omelette', need: { egg: 2, cheese: 1, butter: 1 }, step: 'flip', fx: { hunger: 35, health: 5 } },
-  { id: 'grilledcheese', e: '🥪', name: 'Grilled cheese', need: { bread: 2, cheese: 1, butter: 1 }, step: 'flip', fx: { hunger: 35, fun: 5 } },
-  { id: 'salad', e: '🥗', name: 'Salad', need: { lettuce: 2, tomato: 1, cheese: 1 }, step: 'chop', fx: { hunger: 25, health: 12 } },
-  { id: 'sushi', e: '🍣', name: 'Homemade sushi', need: { rice: 2, fish: 1, seaweed: 1 }, step: 'roll', fx: { hunger: 45, health: 8 } },
-  { id: 'onigiri', e: '🍙', name: 'Onigiri', need: { rice: 1, seaweed: 1 }, step: 'roll', fx: { hunger: 25, fun: 5 } },
-  { id: 'cake', e: '🎂', name: 'Chocolate cake', need: { flour: 2, sugar: 1, egg: 2, chocolate: 1, butter: 1 }, step: 'bake', fx: { hunger: 40, fun: 30 } },
-  { id: 'milkshake', e: '🥤', name: 'Strawberry milkshake', need: { strawberry: 2, milk: 1, sugar: 1 }, step: 'blend', fx: { hunger: 20, fun: 20, energy: 10 } },
+  { id: 'pizza', e: '🍕', name: 'Pepperoni pizza', need: { flour: 2, tomato: 3, pepperoni: 1, cheese: 1 }, steps: ['chop', 'decorate', 'bake'], top: ['🍖', '🧀', '🍅', '🌿'], fx: { hunger: 60, fun: 15 } },
+  { id: 'pancakes', e: '🥞', name: 'Pancakes', need: { flour: 1, egg: 1, milk: 1, butter: 1 }, steps: ['crack', 'whisk', 'pour', 'flip'], liquid: '#f3d9a4', jug: '🥣', fx: { hunger: 40, fun: 10 } },
+  { id: 'omelette', e: '🍳', name: 'Omelette', need: { egg: 2, cheese: 1, butter: 1 }, steps: ['crack', 'whisk', 'fry'], fx: { hunger: 35, health: 5 } },
+  { id: 'grilledcheese', e: '🥪', name: 'Grilled cheese', need: { bread: 2, cheese: 1, butter: 1 }, steps: ['chop', 'fry', 'flip'], fx: { hunger: 35, fun: 5 } },
+  { id: 'salad', e: '🥗', name: 'Salad', need: { lettuce: 2, tomato: 1, cheese: 1 }, steps: ['chop', 'toss', 'decorate'], top: ['🍅', '🧀', '🥕', '🫒'], fx: { hunger: 25, health: 12 } },
+  { id: 'sushi', e: '🍣', name: 'Homemade sushi', need: { rice: 2, fish: 1, seaweed: 1 }, steps: ['stir', 'chop', 'decorate'], top: ['🐟', '🥑', '🥒', '🌿'], fx: { hunger: 45, health: 8 } },
+  { id: 'onigiri', e: '🍙', name: 'Onigiri', need: { rice: 1, seaweed: 1 }, steps: ['stir', 'decorate'], top: ['🌿', '🐟', '🥒', '✨'], fx: { hunger: 25, fun: 5 } },
+  { id: 'cake', e: '🎂', name: 'Chocolate cake', need: { flour: 2, sugar: 1, egg: 2, chocolate: 1, butter: 1 }, steps: ['crack', 'whisk', 'bake', 'decorate'], top: ['🍓', '🍫', '🍒', '✨'], fx: { hunger: 40, fun: 30 } },
+  { id: 'milkshake', e: '🥤', name: 'Strawberry milkshake', need: { strawberry: 2, milk: 1, sugar: 1 }, steps: ['chop', 'pour', 'blend'], liquid: '#ffc4d6', fx: { hunger: 20, fun: 20, energy: 10 } },
 ];
-const STEPS = {
-  bake: { verb: 'Bake', msg: 'Take it out of the oven when the needle is in the green!', hits: 1, speed: 0.55, great: 0.12, ok: 0.26 },
-  flip: { verb: 'Flip', msg: 'Flip it when the needle hits the green. Twice!', hits: 2, speed: 0.8, great: 0.12, ok: 0.26 },
-  roll: { verb: 'Roll', msg: 'Roll it tight: hit the green zone twice!', hits: 2, speed: 0.75, great: 0.1, ok: 0.22 },
-  chop: { verb: 'Chop', msg: 'Chop chop! Hit the green zone five times.', hits: 5, speed: 1.15, great: 0.14, ok: 0.28 },
-  blend: { verb: 'Blend', msg: 'Hold the button to blend, let go in the green.', hits: 1, hold: true, speed: 0.4, great: 0.1, ok: 0.22 },
+const STEPS = { // v1.9: each recipe is 2-4 of these. m = which minigame it uses
+  crack: { m: 'crack', e: '🥚', verb: 'Crack the eggs' }, whisk: { m: 'whisk', e: '🥄', verb: 'Whisk it' }, stir: { m: 'whisk', e: '🥄', verb: 'Stir it' },
+  blend: { m: 'whisk', e: '🌀', verb: 'Blend it' }, toss: { m: 'whisk', e: '🥗', verb: 'Toss it' }, chop: { m: 'chop', e: '🔪', verb: 'Chop it' },
+  pour: { m: 'pour', e: '🥛', verb: 'Pour it' }, flip: { m: 'flip', e: '🍳', verb: 'Flip it' }, bake: { m: 'bake', e: '🔥', verb: 'Bake it', oven: true },
+  fry: { m: 'bake', e: '🔥', verb: 'Fry it' }, decorate: { m: 'decorate', e: '🍓', verb: 'Decorate it' },
+  iron: { m: 'bake', e: '🧇', verb: 'Waffle iron' }, toast: { m: 'bake', e: '🍞', verb: 'Toast it', btn: 'Pop it up!' },
+  cereal: { m: 'pour', e: '🥣', verb: 'Pour the cereal', jug: '📦', liquid: '#e8b04a' }, sauce: { m: 'pour', e: '🍫', verb: 'Pour the chocolate', jug: '🍫', liquid: '#5a3020' },
+  broth: { m: 'pour', e: '🍜', verb: 'Pour the broth', jug: '🫖', liquid: '#e8b06a' },
 };
+RECIPES.push( // v1.9: the cooking update
+  { id: 'ramen', e: '🍜', name: 'Homemade ramen', need: { noodles: 1, egg: 1, seaweed: 1 }, steps: ['broth', 'stir', 'crack'], fx: { hunger: 50, fun: 5 } },
+  { id: 'curry', e: '🍛', name: 'Curry rice', need: { rice: 1, carrot: 1, beef: 1, spice: 1 }, steps: ['chop', 'fry', 'stir'], fx: { hunger: 55, health: 6 } },
+  { id: 'macncheese', e: '🧀', name: 'Mac & cheese', need: { pasta: 1, cheese: 1, milk: 1, butter: 1 }, steps: ['pour', 'stir', 'bake'], fx: { hunger: 45, fun: 10 } },
+  { id: 'waffles', e: '🧇', name: 'Waffles', need: { flour: 1, egg: 1, milk: 1, sugar: 1 }, steps: ['crack', 'whisk', 'pour', 'iron'], liquid: '#f3d9a4', jug: '🥣', fx: { hunger: 35, fun: 12 } },
+  { id: 'toast', e: '🍞', name: 'Toast with jam', need: { bread: 1, jam: 1 }, steps: ['toast', 'decorate'], top: ['🍓', '🫐', '🧈', '🍯'], fx: { hunger: 20, fun: 8 } },
+  { id: 'cereal', e: '🥣', name: 'Cereal', need: { cereal: 1, milk: 1 }, steps: ['cereal', 'pour'], fx: { hunger: 25, energy: 8 } },
+  { id: 'cupcakes', e: '🧁', name: 'Cupcakes', need: { flour: 1, sugar: 1, egg: 1, butter: 1, sprinkles: 1 }, steps: ['crack', 'whisk', 'bake', 'decorate'], top: ['🍒', '🍓', '✨', '🍫'], fx: { hunger: 30, fun: 20 } },
+  { id: 'donuts', e: '🍩', name: 'Donuts', need: { flour: 1, sugar: 1, milk: 1, sprinkles: 1 }, steps: ['whisk', 'fry', 'decorate'], top: ['🍫', '🍓', '✨', '🍬'], fx: { hunger: 30, fun: 15 } },
+  { id: 'sundae', e: '🍨', name: 'Ice cream sundae', need: { icecream: 1, chocolate: 1, strawberry: 1 }, steps: ['chop', 'sauce', 'decorate'], top: ['🍒', '🍓', '🍪', '✨'], fx: { hunger: 20, fun: 25 } },
+  { id: 'tacos', e: '🌮', name: 'Tacos', need: { tortilla: 1, beef: 1, lettuce: 1, cheese: 1 }, steps: ['chop', 'fry', 'decorate'], top: ['🥬', '🧀', '🍅', '🌶️'], fx: { hunger: 50, fun: 10 } },
+  { id: 'burger', e: '🍔', name: 'Burger', need: { bun: 1, beef: 1, cheese: 1, lettuce: 1, tomato: 1 }, steps: ['chop', 'fry', 'flip', 'decorate'], top: ['🧀', '🥬', '🍅', '🥒'], fx: { hunger: 60, fun: 10 } },
+  { id: 'bento', e: '🍱', name: 'Bento box', need: { rice: 1, fish: 1, egg: 1, carrot: 1 }, steps: ['crack', 'fry', 'chop', 'decorate'], top: ['🍣', '🥕', '🥚', '🌿'], fx: { hunger: 50, health: 10 } },
+);
 if (!state.ingredients) state.ingredients = { flour: 3, egg: 4, milk: 2, butter: 2, tomato: 3, lettuce: 2, cheese: 2, bread: 2 };
 if (!state.meals) state.meals = [];
 const have = k => state.ingredients[k] || 0;
@@ -4390,7 +4533,8 @@ function drawStorageNotes() {
     c.fillStyle = '#fffdf3'; c.fillRect(0, 0, 256, 320); c.fillStyle = '#9fd3f5'; for (let y = 64; y < 320; y += 28) c.fillRect(10, y, 236, 2);
     c.fillStyle = '#d9643f'; c.font = 'bold 26px sans-serif'; c.fillText(title, 14, 40);
     c.font = '20px sans-serif'; c.fillStyle = '#3a2622';
-    noteLines(where).forEach(([k, v], i) => c.fillText(`${v.e} ${v.name}  x${have(k)}`, 16, 86 + i * 28));
+    const L = noteLines(where), two = L.length > 8; if (two) c.font = '15px sans-serif';
+    L.forEach(([k, v], i) => two ? c.fillText(`${v.e} ${v.name.length <= 10 ? v.name : v.name.split(' ').pop().replace(/^./, c => c.toUpperCase())} ${have(k)}`, 10 + (i % 2) * 124, 86 + Math.floor(i / 2) * 28) : c.fillText(`${v.e} ${v.name}  x${have(k)}`, 16, 86 + i * 28));
     tex.needsUpdate = true;
   });
 }
@@ -4406,15 +4550,18 @@ function openStorage(where) {
 }
 function openCookbook() {
   openPanel(`<h2>📖 Cookbook</h2><p class="sub">Pick a recipe. Green = you have enough, red = you need more.</p><div class="grid">` +
-    RECIPES.map(r => `<div class="card ${canCook(r) ? '' : 'off'}"><div class="big">${r.e}</div><div class="name">${r.name}</div>
+    RECIPES.map(r => `<div class="card ${canCook(r) ? '' : 'off'}">${icoImg('food', 'r:' + r.id, null, r.e)}<div class="name">${r.name}</div>
       <div class="desc">${Object.entries(r.need).map(([k, n]) => `<span class="need ${have(k) >= n ? '' : 'miss'}">${INGREDIENTS[k].e} ${have(k)}/${n}</span>`).join('')}</div>
-      <button data-cook="${r.id}" ${canCook(r) ? '' : 'disabled'}>${STEPS[r.step].verb} it!</button></div>`).join('') + `</div>`);
+      <div class="ckIcons">${ckStepIcons(r)}</div><button data-cook="${r.id}" ${canCook(r) ? '' : 'disabled'}>Cook it!</button></div>`).join('') + `</div>`);
   $('panel').querySelectorAll('[data-cook]').forEach(b => b.onclick = () => { closePanel(); goToRoom('kitchen', () => startCooking(RECIPES.find(r => r.id === b.dataset.cook))); });
 }
 
 // the cooking minigame
 let cook = null;
-const STOVE_SPOT = v3(0.65, 0, -4.35);
+const STOVE_SPOT = v3(0.65, 0, -4.35), TOASTER_SPOT = v3(-3, 0, -4.2);
+const toasterOut = () => typeof DECOR !== 'undefined' && DECOR.sw_toaster && DECOR.sw_toaster.g.visible;
+// where the steam and sparkles come from: the pot, or the chrome toaster when he's making toast with it
+const ckPot = () => cook && cook.toaster ? v3(-3, 1.25, -5.35) : pot.getWorldPosition(new THREE.Vector3());
 function startCooking(r) {
   if (!canCook(r) || state.sleeping || state.crashed) return;
   stopActivity(); if (held) dropHeld(true);
@@ -4425,7 +4572,8 @@ function startCooking(r) {
   const others = Object.keys(INGREDIENTS).filter(k => !r.need[k]);
   for (let i = 0; i < 3; i++) chips.push({ k: pick(others), good: false });
   chips.sort(() => Math.random() - 0.5);
-  cook = { r, phase: 'walk', chips, mistakes: 0, hits: 0, score: 0, pos: 0, dir: 1, fill: 0, holding: false, zone: 0, t0: clock.elapsedTime };
+  cook = { r, phase: 'walk', chips, mistakes: 0, results: [], s: null, si: -1, t0: clock.elapsedTime, toaster: r.id === 'toast' && toasterOut() };
+  cook.spot = cook.toaster ? TOASTER_SPOT : STOVE_SPOT;
   mode = 'cook'; target = null; refreshUI();
   $('cookHud').classList.add('show'); $('ckTitle').textContent = `${r.e} ${r.name}`; $('ckMsg').textContent = 'heading to the stove…'; $('ckArea').innerHTML = ''; $('ckGo').style.display = 'none';
   say(pick(['chef Claude reporting for duty!', 'let\'s cook!', `${r.name}, coming right up`]), 2);
@@ -4436,49 +4584,264 @@ function cookAddPhase() {
   $('ckArea').innerHTML = cook.chips.map((c, i) => `<button class="chip" data-chip="${i}" title="${INGREDIENTS[c.k].name}">${INGREDIENTS[c.k].e}</button>`).join('');
   $('ckArea').querySelectorAll('[data-chip]').forEach(b => b.onclick = () => {
     const c = cook.chips[+b.dataset.chip];
-    if (c.good) { b.remove(); c.used = true; sfx.plop(); popAt(pot.getWorldPosition(new THREE.Vector3()).add(v3(0, 0.6, 0)), INGREDIENTS[c.k].e); }
+    if (c.good) { b.remove(); c.used = true; sfx.plop(); popAt(ckPot().add(v3(0, 0.6, 0)), INGREDIENTS[c.k].e); }
     else { b.classList.remove('bad'); void b.offsetWidth; b.classList.add('bad'); cook.mistakes++; sfx.error(); say(pick(['that doesn\'t go in there!', 'hmm, no', 'not that one!']), 1.2); }
-    if (cook.chips.every(x => !x.good || x.used)) cookStepPhase();
+    if (cook.chips.every(x => !x.good || x.used)) { cook.si = -1; cookNextStep(); }
   });
 }
-function cookStepPhase() {
-  const st = STEPS[cook.r.step];
-  cook.phase = 'step'; cook.st = st; cook.hits = 0; cook.zone = rand(0.2, 0.8); cook.pos = 0; cook.dir = 1; cook.fill = 0;
-  $('ckMsg').textContent = st.msg;
-  $('ckArea').innerHTML = `<div class="meter"><div class="ok"></div><div class="great"></div>${st.hold ? '<div class="fillbar"></div>' : '<div class="needle"></div>'}</div>`;
-  placeZone();
-  const go = $('ckGo'); go.style.display = ''; go.textContent = st.hold ? 'Hold to blend' : st.verb + '!';
-  go.onpointerdown = () => { if (st.hold) { cook.holding = true; } };
-  go.onpointerup = go.onpointerleave = () => { if (st.hold && cook.holding) { cook.holding = false; cookHit(cook.fill); } };
-  go.onclick = () => { if (!st.hold) cookHit(cook.pos); };
+// ---- the steps (v1.9): each one is a few seconds, played in a little stage under the title ----
+const CK_PEN = 0.08; // stars lost per wrong ingredient
+const CHOPPABLE = ['pepperoni', 'tomato', 'lettuce', 'carrot', 'fish', 'strawberry', 'cheese', 'bread', 'beef'];
+const ckEl = id => document.getElementById(id);
+const ckPct = (el, k, v) => { if (el) el.style[k] = (v * 100).toFixed(2) + '%'; };
+function ckSteps(r) { return r.steps || ['bake']; }
+function ckStepIcons(r) { return ckSteps(r).map(k => STEPS[k].e).join('<i>›</i>'); }
+function cookNextStep() {
+  const keys = ckSteps(cook.r);
+  cook.si++;
+  if (cook.si >= keys.length) { finishCooking(); return; }
+  const key = keys[cook.si], st = STEPS[key], M = MECH[st.m];
+  cook.phase = 'step'; cook.st = st;
+  const s = cook.s = { key, st, M, t: 0, scores: [] };
+  if (!state.cookHints) state.cookHints = {};
+  const first = !state.cookHints[st.m]; state.cookHints[st.m] = 1;
+  $('ckMsg').innerHTML = `<span class="ckSteps">${keys.map((k, i) => `<span class="${i < cook.si ? 'done' : i === cook.si ? 'cur' : ''}">${STEPS[k].e}</span>`).join('<i>›</i>')}</span>
+    <b>${st.verb}${st.what ? ' ' + st.what(cook.r) : ''}</b>${first ? `<div class="ckHint">💡 ${M.hint}</div>` : ''}`;
+  $('ckArea').innerHTML = `<div id="ckStage" class="ck-${st.m}"></div>`;
+  const stage = ckEl('ckStage');
+  M.init(s, stage, cook.r);
+  stage.insertAdjacentHTML('beforeend', '<div id="ckFb"></div>');
+  const pt = e => { const b = stage.getBoundingClientRect(); return { x: (e.clientX - b.left) / b.width, y: (e.clientY - b.top) / b.height, cx: e.clientX - b.left - b.width / 2, cy: e.clientY - b.top - b.height / 2 }; };
+  stage.onpointerdown = e => { if (s.over) return; e.preventDefault(); try { stage.setPointerCapture(e.pointerId); } catch (_) { } if (M.down) M.down(s, pt(e), e); else if (M.tap) M.tap(s); };
+  stage.onpointermove = e => { if (!s.over && M.move) M.move(s, pt(e), e); };
+  stage.onpointerup = stage.onpointercancel = e => { if (!s.over && M.up) M.up(s, pt(e), e); };
+  const go = $('ckGo'); go.disabled = false;
+  if (M.btn) { go.style.display = ''; go.textContent = M.btn(s); } else go.style.display = 'none';
+  go.onpointerdown = () => { if (!s.over && M.hold) M.hold(s, true); };
+  go.onpointerup = go.onpointerleave = () => { if (!s.over && M.hold && s.holding) M.hold(s, false); };
+  go.onclick = () => { if (s.over) return; if (M.go) M.go(s); else if (M.tap && !M.hold) M.tap(s); };
+  if (M.btnOff) go.disabled = M.btnOff(s);
+  if (st.oven) ovenGlassMat.color.set(0xff8a3d);
 }
-function placeZone() {
-  const st = cook.st, m = $('ckArea').querySelector('.meter'); if (!m) return;
-  const ok = m.querySelector('.ok'), gr = m.querySelector('.great');
-  ok.style.left = (cook.zone - st.ok / 2) * 100 + '%'; ok.style.width = st.ok * 100 + '%';
-  gr.style.left = (cook.zone - st.great / 2) * 100 + '%'; gr.style.width = st.great * 100 + '%';
+// rate a timing: distance d, great/ok windows -> 1 / 0.6 / 0.15, with feedback
+function ckRate(d, great, ok) {
+  const r = d <= great ? 1 : d <= ok ? 0.6 : 0.15;
+  ckFeedback(r);
+  return r;
 }
-function cookHit(p) {
-  if (!cook || cook.phase !== 'step') return;
-  const st = cook.st, d = Math.abs(p - cook.zone);
-  const pts = d <= st.great / 2 ? 2 : d <= st.ok / 2 ? 1 : 0;
-  cook.score += pts; cook.hits++;
-  popAt(pot.getWorldPosition(new THREE.Vector3()).add(v3(0, 0.8, 0)), pts === 2 ? '✨' : pts === 1 ? '👍' : '💨');
-  if (pts === 2) { sfx.perfect(); setTempExpr('happy', 0.8); } else if (pts === 1) sfx.thud(4); else { sfx.oof(); setTempExpr('wow', 0.8); }
-  if (cook.hits >= st.hits) { finishCooking(); return; }
-  cook.zone = rand(0.2, 0.8); cook.fill = 0; placeZone();
+function ckFeedback(r) {
+  popAt(ckPot().add(v3(0, 0.8, 0)), r >= 1 ? '✨' : r >= 0.6 ? '👍' : '💨');
+  if (r >= 1) { sfx.perfect(); setTempExpr('happy', 0.8); } else if (r >= 0.6) sfx.thud(4); else { sfx.oof(); setTempExpr('wow', 0.8); }
+  const fb = ckEl('ckFb'); if (fb) { fb.textContent = r >= 1 ? 'Perfect!' : r >= 0.6 ? 'Good' : 'Oops'; fb.className = r >= 1 ? 'great' : r >= 0.6 ? 'ok' : 'miss'; void fb.offsetWidth; fb.classList.add('show'); }
+}
+function ckStepDone(s, score) {
+  if (s.over) return; s.over = true;
+  cook.results.push({ key: s.key, e: s.st.e, score });
+  if (s.st.oven) ovenGlassMat.color.set(0x3a3030);
+  $('ckGo').disabled = true;
+  s.wait = 0.85; // a short beat so you can see how it went
+}
+function ckToasterPop() { // ding! the toast jumps up and settles back
+  const T = DECOR.sw_toaster.g.userData.toast; T.position.y = 0.12; tone('sine', 1568, 1568, 0.5, 0.2); popAt(v3(-3, 2.2, -5.3), '🍞'); setTempExpr('wow', 1);
+  let k = 0; const iv = setInterval(() => { T.position.y *= 0.8; if (++k > 20) { T.position.y = 0; clearInterval(iv); } }, 40);
+}
+const avg = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0;
+const MECH = {
+  // 🥚 an egg swings over the counter: tap when it's over the bowl
+  crack: {
+    hint: 'Tap when the swinging egg is right above the bowl.', btn: () => 'Crack!',
+    init(s, el, r) {
+      s.n = Math.min(2, Math.max(1, r.need.egg || 1)); s.ph = rand(0, 6.3); s.bowl = rand(0.28, 0.72); s.max = 6 * s.n + 1;
+      el.innerHTML = `<div class="ckE" id="ckBowl" style="top:74%;font-size:54px">🥣</div><div class="ckE" id="ckEgg" style="top:26%">🥚</div><div class="ckCount" id="ckCnt"></div>`;
+      ckPct(ckEl('ckBowl'), 'left', s.bowl); this.count(s);
+    },
+    count(s) { ckEl('ckCnt').textContent = '🥚'.repeat(s.n - s.scores.length); },
+    update(s, dt) {
+      s.ph += dt * 1.9 * (1 + s.scores.length * 0.15); s.x = 0.5 + 0.4 * Math.sin(s.ph);
+      const egg = ckEl('ckEgg'); ckPct(egg, 'left', s.x); if (egg) egg.style.transform = `translate(-50%,-50%) rotate(${Math.cos(s.ph) * 28}deg)`;
+    },
+    tap(s) {
+      if (s.x == null) return;
+      const r = ckRate(Math.abs(s.x - s.bowl), 0.045, 0.1); s.scores.push(r); sfx.pop();
+      if (r > 0.15) { const b = ckEl('ckBowl'); b.textContent = '🍳'; setTimeout(() => { if (b) b.textContent = '🥣'; }, 450); }
+      this.count(s);
+      if (s.scores.length >= s.n) { ckStepDone(s, avg(s.scores)); return; }
+      s.bowl = rand(0.28, 0.72); setTimeout(() => ckPct(ckEl('ckBowl'), 'left', s.bowl), 450);
+    },
+    timeout(s) { while (s.scores.length < s.n) s.scores.push(0.15); ckFeedback(0.15); ckStepDone(s, avg(s.scores)); },
+  },
+  // 🥄 drag in circles to fill the meter (Space works too)
+  whisk: {
+    hint: 'Drag round and round in the bowl to fill the meter, quick!',
+    init(s, el) {
+      s.fill = 0; s.last = null; s.max = 11; s.go = null;
+      el.innerHTML = `<div class="ckRing"></div><div class="ckE" style="left:50%;top:55%;font-size:56px">🥣</div><div class="ckE" id="ckSpoon" style="left:50%;top:40%;font-size:34px">🥄</div>
+        <div class="ckVMeter"><div id="ckWFill"></div></div><div class="ckArrow">↻</div>`;
+    },
+    down(s, p) { s.last = Math.atan2(p.cy, p.cx); if (s.go == null) s.go = s.t; },
+    move(s, p) {
+      if (s.last == null) return;
+      const a = Math.atan2(p.cy, p.cx), sp = ckEl('ckSpoon');
+      let da = a - s.last; while (da > Math.PI) da -= 2 * Math.PI; while (da < -Math.PI) da += 2 * Math.PI; s.last = a;
+      if (Math.hypot(p.cx, p.cy) > 10) this.add(s, Math.min(Math.abs(da), 1) / (2 * Math.PI * 3.5));
+      if (sp) { sp.style.left = `calc(50% + ${Math.cos(a) * 34}px)`; sp.style.top = `calc(55% + ${Math.sin(a) * 26}px)`; }
+    },
+    up(s) { s.last = null; },
+    key(s) { if (s.go == null) s.go = s.t; this.add(s, 0.06); const sp = ckEl('ckSpoon'); if (sp) { const a = s.fill * 40; sp.style.left = `calc(50% + ${Math.cos(a) * 34}px)`; sp.style.top = `calc(55% + ${Math.sin(a) * 26}px)`; } },
+    add(s, v) {
+      s.fill = Math.min(1, s.fill + v); if (Math.random() < v * 12) sfx.tap();
+      if (s.fill >= 1) { const took = s.t - (s.go || 0); ckStepDone(s, ckRate(took, 4.5, 7)); }
+    },
+    update(s) { const f = ckEl('ckWFill'); if (f) ckPct(f, 'height', s.fill); },
+    timeout(s) { ckFeedback(0.15); ckStepDone(s, 0.15 + s.fill * 0.3); },
+  },
+  // 🔪 the food slides under the knife: tap when each dotted line passes it
+  chop: {
+    hint: 'Tap as each dotted line passes under the knife.', btn: () => 'Chop!',
+    init(s, el, r) {
+      const k = CHOPPABLE.find(k => r.need[k]) || null, e = k ? INGREDIENTS[k].e : r.e;
+      s.x = 1.04; s.W = 0.5; s.cuts = [0.2, 0.4, 0.6, 0.8].map(f => ({ f, done: false })); s.max = 9; s.speed = 0.3;
+      el.innerHTML = `<div class="ckBoard"></div><div class="ckKnifeLine"></div><div class="ckE" id="ckKnife" style="left:50%;top:20%;font-size:34px">🔪</div>
+        <div id="ckStrip"><span>${e}</span><span>${e}</span><span>${e}</span>${s.cuts.map((c, i) => `<div class="ckCut" id="ckCut${i}" style="left:${c.f * 100}%"></div>`).join('')}</div>`;
+      this.update(s, 0);
+    },
+    update(s, dt) {
+      s.x -= dt * s.speed; ckPct(ckEl('ckStrip'), 'left', s.x);
+      s.cuts.forEach((c, i) => { if (!c.done && s.x + c.f * s.W < 0.5 - 0.075) { c.done = true; s.scores.push(0.15); ckFeedback(0.15); const el = ckEl('ckCut' + i); if (el) el.classList.add('miss'); } });
+      if (s.cuts.every(c => c.done)) ckStepDone(s, avg(s.scores));
+    },
+    tap(s) {
+      const k = ckEl('ckKnife'); if (k) { k.classList.remove('chopA'); void k.offsetWidth; k.classList.add('chopA'); }
+      let best = null, bd = 9;
+      s.cuts.forEach((c, i) => { if (!c.done) { const d = Math.abs(s.x + c.f * s.W - 0.5); if (d < bd) { bd = d; best = i; } } });
+      if (best == null || bd > 0.075) { sfx.tap(); return; } // chopped thin air
+      const c = s.cuts[best]; c.done = true; const r = ckRate(bd, 0.028, 0.075); s.scores.push(r);
+      const el = ckEl('ckCut' + best); if (el) el.classList.add(r > 0.15 ? 'cut' : 'miss');
+    },
+    timeout(s) { s.cuts.forEach(c => { if (!c.done) { c.done = true; s.scores.push(0.15); } }); ckStepDone(s, avg(s.scores)); },
+  },
+  // 🥛 hold to pour, let go at the line
+  pour: {
+    hint: 'Hold to pour. Let go when it reaches the line!', btn: () => 'Hold to pour', hold(s, on) {
+      if (on) { s.holding = true; return; }
+      s.holding = false; if (s.fill < 0.04) return;
+      ckStepDone(s, ckRate(Math.abs(s.fill - s.line), 0.035, 0.085));
+    },
+    init(s, el, r) {
+      s.fill = 0; s.line = rand(0.55, 0.82); s.max = 12; s.holding = false;
+      el.innerHTML = `<div id="ckGlass"><div id="ckLiq" style="background:${s.st.liquid || r.liquid || '#fffaf0'}"></div><div id="ckMark"></div></div><div class="ckE" id="ckJug" style="left:34%;top:24%;font-size:40px">${s.st.jug || r.jug || '🥛'}</div>`;
+      ckPct(ckEl('ckMark'), 'bottom', s.line);
+    },
+    down(s) { this.hold(s, true); }, up(s) { if (s.holding) this.hold(s, false); },
+    update(s, dt) {
+      if (s.holding) { s.fill += dt * 0.3; if (s.fill >= 1) { s.fill = 1; s.holding = false; ckFeedback(0.15); say('it\'s overflowing!', 1.2); ckStepDone(s, 0.15); } }
+      ckPct(ckEl('ckLiq'), 'height', s.fill);
+      const j = ckEl('ckJug'); if (j) j.style.transform = `translate(-50%,-50%) rotate(${s.holding ? 60 : 0}deg)`;
+    },
+    timeout(s) { ckFeedback(0.15); ckStepDone(s, 0.15); },
+  },
+  // 🍳 the classic needle: tap in the green, twice
+  flip: {
+    hint: 'Tap when the needle is in the green. Twice!', btn: () => 'Flip!',
+    init(s, el) {
+      s.pos = 0; s.dir = 1; s.zone = rand(0.2, 0.8); s.n = 2; s.max = 10;
+      el.innerHTML = `<div class="ckE" id="ckPan" style="left:50%;top:26%;font-size:38px">${cook.r.e}</div><div class="meter ckM"><div class="ok"></div><div class="great"></div><div class="needle"></div></div>`;
+      this.zoneUI(s);
+    },
+    zoneUI(s) {
+      const m = ckEl('ckStage').querySelector('.meter'); if (!m) return;
+      ckPct(m.querySelector('.ok'), 'left', s.zone - 0.13); ckPct(m.querySelector('.ok'), 'width', 0.26);
+      ckPct(m.querySelector('.great'), 'left', s.zone - 0.06); ckPct(m.querySelector('.great'), 'width', 0.12);
+    },
+    update(s, dt) {
+      s.pos += s.dir * dt * 0.8; if (s.pos > 1) { s.pos = 1; s.dir = -1; } if (s.pos < 0) { s.pos = 0; s.dir = 1; }
+      const n = ckEl('ckStage') && ckEl('ckStage').querySelector('.needle'); ckPct(n, 'left', s.pos);
+    },
+    tap(s) {
+      const r = ckRate(Math.abs(s.pos - s.zone), 0.06, 0.13); s.scores.push(r);
+      const p = ckEl('ckPan'); if (p) { p.classList.remove('flipA'); void p.offsetWidth; p.classList.add('flipA'); }
+      if (s.scores.length >= s.n) { ckStepDone(s, avg(s.scores)); return; }
+      s.zone = rand(0.2, 0.8); this.zoneUI(s);
+    },
+    timeout(s) { while (s.scores.length < s.n) s.scores.push(0.15); ckFeedback(0.15); ckStepDone(s, avg(s.scores)); },
+  },
+  // 🔥 it browns over time: take it out in the golden window
+  bake: {
+    hint: 'Take it out in the gold zone. Don\'t burn it!', btn: s => s.st.btn || (s.key !== 'bake' ? 'Off the heat!' : 'Take it out!'),
+    init(s, el, r) {
+      s.p = 0; s.dur = s.key === 'bake' ? 6.5 : 5; s.win = rand(0.58, 0.74); s.max = 99; s.wide = cook.toaster ? 1.4 : 1; // the chrome toaster is extra forgiving
+      if (cook.toaster) { DECOR.sw_toaster.g.userData.toast.position.y = -0.12; s.dur = 6; }
+      el.innerHTML = `<div class="ckE" id="ckFood" style="left:50%;top:40%;font-size:58px">${r.e}</div>
+        <div class="ckBar"><div class="gold"></div><div class="best"></div><div id="ckBMark"></div></div>`;
+      const b = el.querySelector('.ckBar');
+      ckPct(b.querySelector('.gold'), 'left', s.win - 0.085 * s.wide); ckPct(b.querySelector('.gold'), 'width', 0.17 * s.wide);
+      ckPct(b.querySelector('.best'), 'left', s.win - 0.035 * s.wide); ckPct(b.querySelector('.best'), 'width', 0.07 * s.wide);
+    },
+    update(s, dt) {
+      s.p = Math.min(1, s.p + dt / s.dur);
+      const f = ckEl('ckFood'); if (f) f.style.filter = `sepia(${Math.min(1, s.p * 1.4).toFixed(2)}) saturate(${(1 + s.p * 1.5).toFixed(2)}) brightness(${(1.3 - s.p * 0.95).toFixed(2)})`;
+      ckPct(ckEl('ckBMark'), 'left', s.p);
+      if (s.p > s.win + 0.1 && Math.random() < dt * 4) popAt(ckPot().add(v3(rand(-0.2, 0.2), 0.8, 0)), '💨');
+      if (s.p >= 1) { if (cook.toaster) ckToasterPop(); ckFeedback(0.15); say(pick(['it burnt!', 'oh no, it\'s black!']), 1.4); ckStepDone(s, 0.15); }
+    },
+    tap(s) { ckStepDone(s, ckRate(Math.abs(s.p - s.win), 0.035 * s.wide, 0.085 * s.wide)); if (cook.toaster) ckToasterPop(); },
+  },
+  // 🍓 drag toppings on, no score
+  decorate: {
+    hint: 'Drag or tap toppings onto the dish. Just for fun!', btn: () => 'Done ✓', btnOff: s => s.placed < 1,
+    init(s, el, r) {
+      s.placed = 0; s.max = 40; s.tops = r.top || ['🍓', '🍫', '✨', '🌿'];
+      el.innerHTML = `<div id="ckPlate"><span>${r.e}</span></div><div id="ckTray">${s.tops.map((t, i) => `<div class="ckTop" data-top="${i}">${t}</div>`).join('')}</div>`;
+    },
+    down(s, p, e) {
+      const t = e.target.closest && e.target.closest('[data-top]'); if (!t) return;
+      const f = document.createElement('div'); f.className = 'ckE ckDrag'; f.textContent = s.tops[+t.dataset.top];
+      ckEl('ckStage').appendChild(f); s.drag = { f, sx: p.x, sy: p.y, moved: false }; this.move(s, p);
+    },
+    move(s, p) {
+      if (!s.drag) return; if (Math.hypot(p.x - s.drag.sx, (p.y - s.drag.sy) * 0.4) > 0.03) s.drag.moved = true;
+      ckPct(s.drag.f, 'left', p.x); ckPct(s.drag.f, 'top', p.y);
+    },
+    up(s, p) {
+      const d = s.drag; if (!d) return; s.drag = null; d.f.remove();
+      const pl = ckEl('ckPlate'), st = ckEl('ckStage'); if (!pl || !st) return;
+      const b = st.getBoundingClientRect(), q = pl.getBoundingClientRect();
+      const cx = (q.left + q.width / 2 - b.left) / b.width, cy = (q.top + q.height / 2 - b.top) / b.height;
+      const rx = q.width / 2 / b.width, ry = q.height / 2 / b.height;
+      let x = p.x, y = p.y;
+      if (!d.moved) { const a = rand(0, 6.28), k = Math.sqrt(Math.random()) * 0.75; x = cx + Math.cos(a) * rx * k; y = cy + Math.sin(a) * ry * k; }
+      else if (((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 > 1.1) { sfx.tap(); return; }
+      const t = document.createElement('div'); t.className = 'ckE ckPlaced'; t.textContent = d.f.textContent; ckPct(t, 'left', x); ckPct(t, 'top', y); st.appendChild(t);
+      s.placed++; sfx.plop(); $('ckGo').disabled = false;
+      if (s.placed >= 12) ckStepDone(s, null);
+    },
+    key(s) { const st = ckEl('ckStage'), i = Math.floor(rand(0, s.tops.length)); this.down(s, { x: 0.8, y: 0.5 }, { target: st.querySelector(`[data-top="${i}"]`) }); this.up(s, { x: 0.8, y: 0.5 }); },
+    go(s) { if (s.placed > 0) { sfx.click(); ckStepDone(s, null); } },
+    timeout(s) { ckStepDone(s, null); },
+  },
+};
+function cookStepUpdate(dt) {
+  const s = cook.s; if (!s) return;
+  if (s.over) { s.wait -= dt; if (s.wait <= 0) cookNextStep(); return; }
+  s.t += dt;
+  s.M.update && s.M.update(s, dt);
+  if (!s.over && s.t > s.max) (s.M.timeout || (x => ckStepDone(x, 0.15))).call(s.M, s);
 }
 function finishCooking() {
-  const r = cook.r, st = cook.st, maxPts = st.hits * 2;
-  const ratio = Math.max(0, cook.score - cook.mistakes) / maxPts;
-  const stars = ratio >= 0.85 ? 3 : ratio >= 0.45 ? 2 : 1;
+  const r = cook.r, mistakes = cook.mistakes, scored = cook.results.filter(x => x.score != null).map(x => x.score);
+  const ratio = (scored.length ? avg(scored) : 1) - cook.mistakes * CK_PEN;
+  const stars = ratio >= 0.8 ? 3 : ratio >= 0.45 ? 2 : 1;
+  const steps = cook.results.map(x => `<span class="ckRes">${x.e}<b>${x.score == null ? '🎨' : x.score >= 1 ? '✨' : x.score >= 0.6 ? '👍' : '💨'}</b></span>`).join('');
   state.meals.push(SLICES[r.id] ? { id: r.id, stars, slices: SLICES[r.id] } : { id: r.id, stars }); refreshLeftovers(); setTimeout(() => gainXP(4 + stars * 2), 0);
-  state.fun = clamp(state.fun + 6, 0, statMax()); state.cooked = (state.cooked || 0) + 1; questEvent('cook');
+  state.fun = clamp(state.fun + 6, 0, statMax()); state.cooked = (state.cooked || 0) + 1; questEvent('cook'); if (stars === 3) questEvent('cook3');
   cook = null; mode = 'free'; resetPose(); $('cookHud').classList.remove('show'); waitUntil = clock.elapsedTime + 2; ovenGlassMat.color.set(0x3a3030);
   sfx.fanfare(); hopT = 0.35; setTempExpr('happy', 2);
   say(stars === 3 ? pick(['masterpiece!!', 'chef\'s kiss', 'Michelin star material']) : stars === 2 ? pick(['pretty good!', 'tasty enough']) : pick(['it\'s… edible', 'a little burnt, but made with love']), 2.5);
   save(); refreshUI();
-  openPanel(`<h2>${r.e} ${r.name}</h2><p class="sub"><span class="stars">${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}</span> · ${stars === 3 ? 'Perfect!' : stars === 2 ? 'Nicely done.' : 'Could be better…'} It's saved in your meals.</p>
+  const pct = { 1: '70%', 2: '100%', 3: '120%' }[stars];
+  openPanel(`<div class="ckCard"><div class="ckDish">${icoImg('food', 'r:' + r.id, null, r.e)}</div><h2>${r.name}</h2><div class="stars ckStars">${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}</div>
+    <p class="sub">${stars === 3 ? 'Perfect! He\'ll love this one.' : stars === 2 ? 'Nicely done.' : 'Could be better…'}</p>
+    <div class="ckResRow">${steps}${mistakes ? `<span class="ckRes">🙅<b>×${mistakes}</b></span>` : ''}</div><p class="sub" style="font-size:12px">Eating it gives ${pct} of its effects. It's saved in your meals.</p></div>
     <button id="eatNow">${SLICES[r.id] ? 'Have a slice now' : 'Eat it now'}</button> <button id="eatLater">Save for later</button>${homeReady && r.id === 'cookies' && isWinter() ? ` <button id="forSanta" class="santaBtn" ${W.santa ? 'disabled' : ''}>${W.santa ? '🎅 Santa already has cookies' : '🎅 Leave for Santa ✨'}</button>` : ''}`);
   if ($('forSanta')) $('forSanta').onclick = leaveForSanta;
   $('eatNow').onclick = () => { closePanel(); holdMeal(state.meals[state.meals.length - 1]); };
@@ -4491,30 +4854,27 @@ function stopCooking() {
 }
 $('ckStop').onclick = stopCooking;
 addEventListener('keydown', e => {
-  if (!cook || cook.phase !== 'step' || e.code !== 'Space') return;
-  e.preventDefault();
-  if (cook.st.hold) { if (!e.repeat) cook.holding = true; } else if (!e.repeat) cookHit(cook.pos);
+  if (!cook || cook.phase !== 'step' || e.code !== 'Space' || !cook.s || cook.s.over) return;
+  e.preventDefault(); const s = cook.s, M = s.M;
+  if (M.hold) { if (!e.repeat) M.hold(s, true); }
+  else if (M.key) { if (!e.repeat) M.key(s); }
+  else if (M.tap && !e.repeat) M.tap(s);
 });
-addEventListener('keyup', e => { if (cook && cook.phase === 'step' && cook.st.hold && e.code === 'Space' && cook.holding) { cook.holding = false; cookHit(cook.fill); } });
+addEventListener('keyup', e => { if (cook && cook.s && !cook.s.over && cook.s.M.hold && e.code === 'Space' && cook.s.holding) cook.s.M.hold(cook.s, false); });
 function updateCooking(dt, t) {
   if (cook.phase === 'walk') {
-    const moving = walkTo(STOVE_SPOT, dt, 1.4, 0.05);
+    const moving = walkTo(cook.spot, dt, 1.4, 0.05);
     if (!moving || t - cook.t0 > 9) { claude.rotation.y = Math.PI; cookAddPhase(); }
     return moving;
   }
-  turnToward(STOVE_SPOT.x, -6, dt, 6);
+  turnToward(cook.spot.x, -6, dt, 6);
   arms.forEach((a, i) => { a.pivot.rotation.x = -1.3 + Math.sin(t * 6 + i * 1.5) * 0.25; a.pivot.rotation.z = 0.15 * a.s; });
-  if (Math.random() < dt * 1.5) popAt(pot.getWorldPosition(new THREE.Vector3()).add(v3(rand(-0.2, 0.2), 0.7, 0)), pick(['💨', '♨️']));
-  if (cook.phase === 'step') {
-    const st = cook.st, m = $('ckArea').querySelector('.meter');
-    if (st.hold) { if (cook.holding) { cook.fill = Math.min(1, cook.fill + dt * st.speed); if (cook.fill >= 1) { cook.holding = false; cookHit(1); return false; } } if (m) m.querySelector('.fillbar').style.width = cook.fill * 100 + '%'; }
-    else { cook.pos += cook.dir * dt * st.speed; if (cook.pos > 1) { cook.pos = 1; cook.dir = -1; } if (cook.pos < 0) { cook.pos = 0; cook.dir = 1; } if (m) m.querySelector('.needle').style.left = cook.pos * 100 + '%'; }
-    ovenGlassMat.color.set(cook.r.step === 'bake' ? 0xff8a3d : 0x3a3030);
-  }
+  if (!cook.toaster && Math.random() < dt * 1.5) popAt(ckPot().add(v3(rand(-0.2, 0.2), 0.7, 0)), pick(['💨', '♨️']));
+  if (cook.phase === 'step') cookStepUpdate(dt);
   return false;
 }
 // meals you cooked show up in the Feed menu
-const MULT = { 1: 0.7, 2: 1, 3: 1.3 };
+const MULT = { 1: 0.7, 2: 1, 3: 1.2 };
 function holdMeal(m) { eatMeal(m); }
 function eatMeal(m) {
   closePanel();
@@ -4537,6 +4897,10 @@ const CAFE = [
   { id: 'boba', emoji: '🧋', name: 'Boba tea', cost: 9, desc: '+10 hunger, +20 fun', fx: { hunger: 10, fun: 20 } },
   { id: 'cakeslice', emoji: '🍰', name: 'Cake slice', cost: 10, desc: '+20 hunger, +15 fun', fx: { hunger: 20, fun: 15 } },
   { id: 'cocoa', emoji: '🍫', name: 'Hot cocoa', cost: 6, desc: '+5 hunger, +10 fun, +10 energy', fx: { hunger: 5, fun: 10, energy: 10 } },
+  { id: 'waffle', emoji: '🧇', name: 'Waffle', cost: 10, desc: '+25 hunger, +10 fun', fx: { hunger: 25, fun: 10 } },
+  { id: 'cupcake', emoji: '🧁', name: 'Cupcake', cost: 8, desc: '+15 hunger, +15 fun', fx: { hunger: 15, fun: 15 } },
+  { id: 'donut', emoji: '🍩', name: 'Donut', cost: 7, desc: '+20 hunger, +8 fun', fx: { hunger: 20, fun: 8 } },
+  { id: 'sundae', emoji: '🍨', name: 'Sundae', cost: 10, desc: '+10 hunger, +22 fun', fx: { hunger: 10, fun: 22 } },
 ];
 const STORE_INFO = {
   online: { title: '🛍️ Shop', tabs: ['clothes', 'furniture', 'groceries'], sub: 'Online shopping. Groceries cost +1 for delivery, they\'re cheaper at the supermarket in town.' },
@@ -4706,6 +5070,11 @@ Object.assign(ACTIVITIES, {
       for (const k in act.r.fx) fx[k] = Math.round(act.r.fx[k] * MULT[m.stars]);
       for (const k in fx) state[k] = clamp(state[k] + fx[k], 0, statMax());
       setTimeout(() => gainXP(5), 0); tempExpr = null; setTempExpr('happy', 2); questEvent('feed');
+      if (m.stars === 3) { // a perfect dish gets a happy little reaction
+        hopT = 0.35; setTempExpr('happy', 3.5); sfx.chirp(1.2);
+        [0, 250, 500].forEach(d => setTimeout(() => popAt(claude.position.clone().add(v3(rand(-0.3, 0.3), 2.1, 0)), pick(['💛', '⭐', '✨', '😋'])), d));
+        say(pick(['that was PERFECT!!', 'three stars, I can taste it!', 'best. meal. ever!!', 'you\'re the best chef']), 2.6); save(); refreshUI(); return;
+      }
       say(pick(['that was delicious', 'I\'m so full', 'compliments to the chef (us)', 'best meal ever']), 2.2); save(); refreshUI();
     },
   },
@@ -7328,7 +7697,7 @@ function checkWinterReward() {
 }
 
 // ---------- cookies, the café, quests, Daily hint ----------
-RECIPES.push({ id: 'cookies', e: '🍪', name: 'Chocolate chip cookies', need: { flour: 2, egg: 1, chocolate: 1 }, step: 'bake', fx: { hunger: 25, fun: 15 } });
+RECIPES.push({ id: 'cookies', e: '🍪', name: 'Chocolate chip cookies', need: { flour: 2, egg: 1, chocolate: 1 }, steps: ['crack', 'whisk', 'bake'], fx: { hunger: 25, fun: 15 } });
 CAFE.push({ id: 'gingercookie', emoji: '🍪', name: 'Gingerbread cookie', cost: 5, desc: '+15 hunger, +10 fun', fx: { hunger: 15, fun: 10 }, season: 'winter' },
   { id: 'peppermint', emoji: '🍵', name: 'Peppermint cocoa', cost: 8, desc: '+10 hunger, +15 fun, +10 energy', fx: { hunger: 10, fun: 15, energy: 10 }, season: 'winter' });
 function leaveForSanta() {
@@ -7880,7 +8249,7 @@ CHANGELOG.unshift({ v: '1.6', title: 'Weather & Seasons ☔', items: [
 // colds are mild: sniffles, sneezes, a bit less energy. They never count as a strike.
 state.chill ??= 0;
 // soup: a new recipe, a café bowl and an instant cup in the shop
-RECIPES.push({ id: 'soup', e: '🍲', name: 'Cozy tomato soup', need: { tomato: 3, butter: 1, milk: 1 }, step: 'blend', fx: { hunger: 40, health: 8 } });
+RECIPES.push({ id: 'soup', e: '🍲', name: 'Cozy tomato soup', need: { tomato: 3, butter: 1, milk: 1 }, steps: ['chop', 'pour', 'stir'], liquid: '#fffaf0', fx: { hunger: 40, health: 8 } });
 CAFE.push({ id: 'soup', emoji: '🍲', name: 'Warm soup', cost: 8, desc: '+30 hunger. great when he has a cold', fx: { hunger: 30, health: 5 } });
 FOOD.push({ id: 'soup', emoji: '🍲', name: 'Instant soup', cost: 8, desc: '+25 hunger. helps with colds', fx: { hunger: 25, health: 4 } });
 const CURE = { soup: 50, cocoa: 30, cocoabottle: 30, latte: 10 };
@@ -9489,6 +9858,7 @@ CHANGELOG.unshift({ v: '1.7.1', title: 'New songs 🎵', items: [
     #hint { display: none; }
     #bubble { font-size: 13px; max-width: 170px; padding: 6px 10px; }
     #cookHud { bottom: 16px; }
+    #cookHud.show ~ #toast { top: 60px; bottom: auto; } /* keep messages off the cooking stage */
     #gameHud { zoom: .8; top: auto; bottom: calc(16px / .8); }
     #homeHud { zoom: .85; top: auto; bottom: calc(16px / .85); width: calc(94vw / .85); white-space: normal; flex-wrap: wrap; justify-content: center; text-align: center; row-gap: 6px; }
     #homeHud #hhMsg { flex: 1 1 100%; }
@@ -10177,7 +10547,19 @@ CHANGELOG.unshift({ v: '1.8.1', title: 'ClaudeOS 💻', items: [ // 1.8.1 only c
   ['😴', 'Sleepy logoff', 'When Claude runs out of energy he logs off and goes to rest.'],
   ['🪙', 'More coins', 'Bigger daily rewards and quests, 100 coins for finishing all quests, +5 for ball and bubble games, and a coin every 2 pets.'],
 ] });
-window.MC = { catchCold, coldCure, DECOR, navPath, walkHere: (x, z) => { stopActivity(); mode = 'free'; target = v3(x, 0, z); waitUntil = 0; }, wxNow, weatherOf, seasonOf, Box3: THREE.Box3, leaveForSanta, openSantaNote, winterApply, winter: on => { state.forceWinter = on; applyDecor(); }, W: () => state.winter, collectOrnament, startBath, startChore, startVacuum, spawnDust, refreshChoreVisuals, addDirt, homeState: () => ({ bathS, chore, vac, scrub }), endBath, checkCollectionReward, DECOR, enterPhoto, exitPhoto, takePhoto, startPreview, endPreview, openNews, iconFor, arms, legs, bodyPivot, renderer, gainXP, sendToTimeout, startCooking, openCookbook, openStorage, RECIPES, getCook: () => cook, cookHit, goToRoom, scene, room, living, house, resetPose, head, thumbMode: () => { mode = 'traveling'; target = null; }, openShells, feedFish, travel, setRoom, setTV, goThroughDoor, startActivity, getAct: () => act, hurt, startCare, getMode: () => mode, startGame, endGame, getGame: () => game, claude, camera, controls, state, applyOutfit, applyDecor, goToSleep, wakeUp, startWork, startHolding, giveFood, FOOD, heldPoint, freeze: () => { mode = 'work'; workEnd = 1e9; }, openStore, npcs, greetNPC, refreshLeftovers, eatMeal, foodModel, questEvent, openDaily, dailyState, say, setTempExpr, CAFE, hold: s => { mode = 'free'; target = null; waitUntil = clock.elapsedTime + s; }, crash, leaveHome, trust, forgive, refreshGuide };
+// ---------- v1.9 cooking update: a daily quest and the changelog (the cooking itself lives in 20-cooking-town.js) ----------
+QUESTS.cook3 = { t: () => 'Cook a 3-star dish', n: [1], e: '⭐', coins: 30 }; // finishCooking sends questEvent('cook3')
+
+CHANGELOG.unshift({ v: '1.9', title: 'Cooking update 🍳', items: [
+  ['🍳', 'Cooking in steps', 'Every recipe is now 2 to 4 quick steps: crack eggs, whisk, chop, pour, flip, bake and decorate.'],
+  ['⭐', 'Star chef', 'Each step gets a rating and the dish gets 1 to 3 stars. A 3-star dish is worth 120%, and Claude loves it.'],
+  ['🍔', '12 new recipes', 'Ramen, curry, mac & cheese, waffles, toast with jam, cereal, cupcakes, donuts, sundaes, tacos, burgers and bento boxes.'],
+  ['🛒', 'New ingredients', 'Carrots, beef, ice cream, noodles, macaroni, curry spice, jam, cereal, tortillas, buns and sprinkles at the supermarket.'],
+  ['🧁', 'Café treats', 'The café now sells waffles, cupcakes, donuts and sundaes.'],
+  ['🍞', 'Chrome toaster', 'If the Synthwave toaster is out, Claude uses it to make toast. Ding!'],
+  ['📋', 'New daily quest', 'Cook a 3-star dish.'],
+] });
+window.MC = { catchCold, coldCure, DECOR, navPath, walkHere: (x, z) => { stopActivity(); mode = 'free'; target = v3(x, 0, z); waitUntil = 0; }, wxNow, weatherOf, seasonOf, Box3: THREE.Box3, leaveForSanta, openSantaNote, winterApply, winter: on => { state.forceWinter = on; applyDecor(); }, W: () => state.winter, collectOrnament, startBath, startChore, startVacuum, spawnDust, refreshChoreVisuals, addDirt, homeState: () => ({ bathS, chore, vac, scrub }), endBath, checkCollectionReward, DECOR, enterPhoto, exitPhoto, takePhoto, startPreview, endPreview, openNews, iconFor, arms, legs, bodyPivot, renderer, gainXP, sendToTimeout, startCooking, openCookbook, openStorage, RECIPES, STEPS, MECH, getCook: () => cook, cookNextStep, finishCooking, goToRoom, scene, room, living, house, resetPose, head, thumbMode: () => { mode = 'traveling'; target = null; }, openShells, feedFish, travel, setRoom, setTV, goThroughDoor, startActivity, getAct: () => act, hurt, startCare, getMode: () => mode, startGame, endGame, getGame: () => game, claude, camera, controls, state, applyOutfit, applyDecor, goToSleep, wakeUp, startWork, startHolding, giveFood, FOOD, heldPoint, freeze: () => { mode = 'work'; workEnd = 1e9; }, openStore, npcs, greetNPC, refreshLeftovers, eatMeal, foodModel, questEvent, openDaily, dailyState, say, setTempExpr, CAFE, hold: s => { mode = 'free'; target = null; waitUntil = clock.elapsedTime + s; }, crash, leaveHome, trust, forgive, refreshGuide };
 </script>
 </body>
 </html>
