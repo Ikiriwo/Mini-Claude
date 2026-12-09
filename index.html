@@ -1229,6 +1229,14 @@ const THEMES = {
   space: { name: 'Spaceship', emoji: '🚀', wall: 'station', floor: 'metal' },
 };
 const themeGroups = {};
+// each room remembers its wall and floor per home theme (R.looks = { cozy: {wall, floor}, space: {...} }), so switching back brings them back.
+// A theme the room has never had starts from that theme's defaults (the bathroom uses tiles in the cozy home). Old saves have no looks yet; that's fine.
+function roomThemeLook(r, R, k) {
+  if (R.theme === k) return;
+  R.looks ||= {}; R.looks[R.theme] = { wall: R.wall, floor: R.floor };
+  const t = THEMES[k], tiles = r === 'bathroom' && k === 'cozy', saved = R.looks[k];
+  R.theme = k; R.wall = saved ? saved.wall : tiles ? 'tile' : t.wall; R.floor = saved ? saved.floor : tiles ? 'tiles' : t.floor;
+}
 
 // kitty nursery: cat rug, pink armchair, toy box, rocking kitty, cat lamp, sweet sign
 {
@@ -3954,7 +3962,7 @@ function decorChips(roomTab) {
   const bind = (attr, fn) => $('panel').querySelectorAll(`[data-${attr}]`).forEach(b => b.onclick = () => { fn(b.dataset[attr]); applyDecor(); save(); renderDecor(); });
   $('panel').querySelectorAll('[data-room]').forEach(b => b.onclick = () => renderDecor(b.dataset.room));
   bind('theme', k => {
-    const t = THEMES[k], tiles = decorRoom === 'bathroom' && k === 'cozy'; R.theme = k; R.wall = tiles ? 'tile' : t.wall; R.floor = tiles ? 'tiles' : t.floor;
+    roomThemeLook(decorRoom, R, k);
     if (!state.sleeping) { say(k === 'space' ? 'one small step for Claude!' : 'home sweet home', 2.5); setTempExpr('happy', 1.5); }
   });
   bind('wall', k => R.wall = k);
@@ -9782,7 +9790,7 @@ let stationFestClick = () => null, stationFestFrame = () => {}; // the block bel
   };
 }
 // ---------- one home theme for the whole house (cozy home or spaceship), picked once ----------
-function setHomeTheme(k) { const t = THEMES[k]; for (const [r, R] of Object.entries(state.decor.rooms)) { if (R.theme === k) continue; const tiles = r === 'bathroom' && k === 'cozy'; R.theme = k; R.wall = tiles ? 'tile' : t.wall; R.floor = tiles ? 'tiles' : t.floor; } }
+function setHomeTheme(k) { for (const [r, R] of Object.entries(state.decor.rooms)) roomThemeLook(r, R, k); }
 { const lv = state.decor.rooms.living.theme; if (Object.values(state.decor.rooms).some(R => R.theme !== lv)) { for (const R of Object.values(state.decor.rooms)) R.theme = lv; applyDecor(); save(); } } // old saves: everyone follows the living room
 // Decorate: "Theme" becomes "Home", and picking one changes every room
 function decorHomeChips() {
@@ -10762,7 +10770,7 @@ CHANGELOG.unshift({ v: '1.10', title: 'Computer themes 🖥️', items: [
   ['🧁', 'Pastel desk', 'ClaudeOS Sweet: round pink and mint windows, sprinkles and a candy Start button.'],
   ['🖥️', 'Matching screen', 'The PC screen in the room matches the desk too, even during homework.'],
 ] });
-window.MC = { catPose, catchCold, coldCure, DECOR, navPath, walkHere: (x, z) => { stopActivity(); mode = 'free'; target = v3(x, 0, z); waitUntil = 0; }, wxNow, weatherOf, seasonOf, Box3: THREE.Box3, leaveForSanta, openSantaNote, winterApply, winter: on => { state.forceWinter = on; applyDecor(); }, W: () => state.winter, collectOrnament, startBath, startChore, startVacuum, spawnDust, refreshChoreVisuals, addDirt, homeState: () => ({ bathS, chore, vac, scrub }), endBath, checkCollectionReward, DECOR, enterPhoto, exitPhoto, takePhoto, startPreview, endPreview, openNews, iconFor, arms, legs, bodyPivot, renderer, gainXP, sendToTimeout, startCooking, openCookbook, openStorage, RECIPES, drawCRT, crtTheme, STEPS, MECH, getCook: () => cook, cookNextStep, finishCooking, goToRoom, scene, room, living, house, resetPose, head, thumbMode: () => { mode = 'traveling'; target = null; }, openShells, feedFish, travel, setRoom, setTV, goThroughDoor, startActivity, getAct: () => act, hurt, startCare, getMode: () => mode, startGame, endGame, getGame: () => game, claude, camera, controls, state, applyOutfit, applyDecor, goToSleep, wakeUp, startWork, startHolding, giveFood, FOOD, heldPoint, freeze: () => { mode = 'work'; workEnd = 1e9; }, openStore, npcs, greetNPC, refreshLeftovers, eatMeal, foodModel, questEvent, openDaily, dailyState, say, setTempExpr, CAFE, hold: s => { mode = 'free'; target = null; waitUntil = clock.elapsedTime + s; }, crash, leaveHome, trust, forgive, refreshGuide };
+window.MC = { catPose, setHomeTheme, renderDecor, catchCold, coldCure, DECOR, navPath, walkHere: (x, z) => { stopActivity(); mode = 'free'; target = v3(x, 0, z); waitUntil = 0; }, wxNow, weatherOf, seasonOf, Box3: THREE.Box3, leaveForSanta, openSantaNote, winterApply, winter: on => { state.forceWinter = on; applyDecor(); }, W: () => state.winter, collectOrnament, startBath, startChore, startVacuum, spawnDust, refreshChoreVisuals, addDirt, homeState: () => ({ bathS, chore, vac, scrub }), endBath, checkCollectionReward, DECOR, enterPhoto, exitPhoto, takePhoto, startPreview, endPreview, openNews, iconFor, arms, legs, bodyPivot, renderer, gainXP, sendToTimeout, startCooking, openCookbook, openStorage, RECIPES, drawCRT, crtTheme, STEPS, MECH, getCook: () => cook, cookNextStep, finishCooking, goToRoom, scene, room, living, house, resetPose, head, thumbMode: () => { mode = 'traveling'; target = null; }, openShells, feedFish, travel, setRoom, setTV, goThroughDoor, startActivity, getAct: () => act, hurt, startCare, getMode: () => mode, startGame, endGame, getGame: () => game, claude, camera, controls, state, applyOutfit, applyDecor, goToSleep, wakeUp, startWork, startHolding, giveFood, FOOD, heldPoint, freeze: () => { mode = 'work'; workEnd = 1e9; }, openStore, npcs, greetNPC, refreshLeftovers, eatMeal, foodModel, questEvent, openDaily, dailyState, say, setTempExpr, CAFE, hold: s => { mode = 'free'; target = null; waitUntil = clock.elapsedTime + s; }, crash, leaveHome, trust, forgive, refreshGuide };
 </script>
 <!-- visitor-count: public build only. patch_admin.py and patch_personal.py cut this block out. -->
 <script>
