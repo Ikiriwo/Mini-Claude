@@ -1925,6 +1925,36 @@ function makeDog(color, robo = false) {
   const tail = mesh(new THREE.CylinderGeometry(0.03, 0.02, 0.25, 6), m, { y: 0.55, z: -0.35 }); tail.rotation.x = -0.6; body.add(tail);
   return { g, body, legs, arms: [], dog: true, tail };
 }
+// the town cat: walks on four legs, sits down (the decor cat model) when she stops. dog: true so she follows her owner and can be petted like the dogs
+function makeTownCat(furC, lightC) {
+  const g = new THREE.Group(), body = new THREE.Group(); g.add(body);
+  const sit = new THREE.Group(); makeCat(sit, furC, lightC, 0.6); body.add(sit);
+  const walk = new THREE.Group(); body.add(walk); const fur = M(furC), light = M(lightC);
+  const torso = mesh(new THREE.CapsuleGeometry(0.11, 0.3, 4, 10), fur, { y: 0.3, line: 1.07 }); torso.rotation.x = Math.PI / 2; walk.add(torso);
+  const chest = mesh(new THREE.SphereGeometry(1, 12, 8), light, { y: 0.29, z: 0.17 }); chest.scale.set(0.08, 0.09, 0.08); walk.add(chest);
+  walk.add(mesh(new THREE.SphereGeometry(0.15, 16, 12), fur, { y: 0.47, z: 0.25, line: 1.07 }));
+  [-1, 1].forEach(sd => {
+    const ear = mesh(new THREE.ConeGeometry(0.055, 0.11, 4), fur, { x: 0.085 * sd, y: 0.61, z: 0.24, line: 1.1 }); ear.rotation.z = -0.3 * sd; walk.add(ear);
+    walk.add(mesh(new THREE.SphereGeometry(0.019, 8, 6), M(0x2a1a16), { x: 0.055 * sd, y: 0.49, z: 0.385, shadow: false }));
+  });
+  walk.add(mesh(new THREE.SphereGeometry(0.018, 8, 6), M(0xff8fa0), { y: 0.455, z: 0.4, shadow: false }));
+  const legs = [[-0.07, 0.15], [0.07, 0.15], [-0.07, -0.15], [0.07, -0.15]].map(([x, z]) => {
+    const p = new THREE.Group(); p.position.set(x, 0.24, z); walk.add(p);
+    p.add(mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.22, 6), fur, { y: -0.11 }));
+    p.add(mesh(new THREE.SphereGeometry(0.036, 8, 6), light, { y: -0.215, z: 0.01, line: 1.1 }));
+    return p;
+  });
+  const tail = new THREE.Group(); tail.position.set(0, 0.34, -0.24); walk.add(tail);
+  const tm = mesh(new THREE.CylinderGeometry(0.025, 0.02, 0.32, 6), fur, { y: 0.15, line: 1.1 }); tail.add(tm); tail.rotation.x = -0.45;
+  walk.visible = false;
+  return { g, body, legs, arms: [], dog: true, cat: true, tail, sit, walk, still: 1 };
+}
+// sit when she's been still for a moment, stand up and walk when she moves; the winter scarf follows her neck
+const CAT_NECK = { sit: [0, 0.42, 0, 0], walk: [0, 0.37, 0.12, -0.6] };
+function catPose(n, sitting) {
+  n.sit.visible = sitting; n.walk.visible = !sitting;
+  if (n.scarfG) { const [x, y, z, rx] = CAT_NECK[sitting ? 'sit' : 'walk']; n.scarfG.position.set(x, y, z); n.scarfG.rotation.x = rx; n.scarfG.userData.end.visible = sitting; } // the dangling end would poke into her chin when she walks
+}
 const npcs = [];
 function addNPC(scene3, made, x, z, opts = {}) { made.g.position.set(x, 0, z); scene3.add(made.g); const n = Object.assign({ target: null, wait: rand(0, 2), speed: made.dog ? 1.6 : rand(0.6, 0.95), scene3 }, made, opts); npcs.push(n); return n; }
 function buildOutside(g, space) {
@@ -2013,7 +2043,7 @@ function buildOutside(g, space) {
     add(makeDog(0xd9a46a), -1.0, -2.0).owner = a;
     add(makePerson(pick(skins), 0x6aa0d8, 0x2b2f3a, 0xf2c14e), 4.0, 0.5);
     const c = add(makePerson(pick(skins), 0x8fc77e, 0x6b4430, 0x8a5a3a), -3.0, 4.6);
-    const cat2 = new THREE.Group(); makeCat(cat2, 0x3a3f4c, 0xffffff, 0.6); add({ g: cat2, body: cat2, legs: [], arms: [], dog: true }, -2.4, 4.8).owner = c;
+    add(makeTownCat(0x3a3f4c, 0xffffff), -2.4, 4.8).owner = c;
     add(makePerson(pick(skins), 0xf2a7c3, 0xffffff, 0x2a1a16), 5.5, -2.8);
   } else {
     const a = add(makePerson(pick(skins), 0xf4f6fa, 0xf4f6fa, 0x3a2622, true), -1.5, -2.6);
@@ -2244,6 +2274,7 @@ function updateOutside(dt, t) {
       } else if (!n.owner && (!n.route || n.route.length <= 1)) { n.target = freeOutsideSpot(); n.wait = rand(1, 4); }
     }
     const sw = moving ? Math.sin(t * (n.dog ? 14 : 8) + n.speed * 10) * 0.5 : 0;
+    if (n.cat) { n.still = moving ? 0 : n.still + dt; const sitting = n.still > 0.5; if (n.sit.visible !== sitting) catPose(n, sitting); }
     if (n.dog) { n.legs.forEach((l, i) => l.rotation.x = i % 3 === 0 ? sw : -sw); if (n.tail) n.tail.rotation.z = Math.sin(t * 12) * 0.5; n.body.position.y = moving ? Math.abs(Math.sin(t * 14)) * 0.04 : 0; }
     else if (n.robot) { n.body.position.y = Math.sin(t * 3 + n.speed * 9) * 0.03; n.arms.forEach((a, i) => a.rotation.x = moving ? Math.sin(t * 6 + i * 3) * 0.3 : 0); }
     else { n.legs[0].rotation.x = sw; n.legs[1].rotation.x = -sw; n.arms[0].rotation.x = -sw * 0.7; n.body.position.y = moving ? Math.abs(Math.sin(t * 8 + n.speed * 10)) * 0.04 : 0; }
@@ -7354,7 +7385,13 @@ npcs.filter(n => n.scene3 === town).forEach(n => {
   const gear = new THREE.Group(); n.body.add(gear); n.wgear = gear; const c1 = M(pick(FEST)), c2 = M(pick(FEST));
   const scarf = (y, r) => { const s = mesh(new THREE.TorusGeometry(r, r * 0.38, 8, 18), c1, { y, line: 1.05 }); s.rotation.x = Math.PI / 2; gear.add(s); const t = mesh(new RoundedBoxGeometry(r * 0.7, r * 1.9, r * 0.3, 2, r * 0.12), c1, { x: r * 0.5, y: y - r * 1.1, z: r * 0.9, line: 1.06 }); t.rotation.z = 0.2; gear.add(t); };
   const beanie = (y, r) => { const b = mesh(new THREE.SphereGeometry(r, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2), c2, { y, line: 1.05 }); b.scale.y = 0.8; gear.add(b); gear.add(mesh(new THREE.CylinderGeometry(r * 1.02, r * 1.02, r * 0.3, 14, 1, true), M(0xffffff), { y: y + 0.02 })); gear.add(mesh(new THREE.SphereGeometry(r * 0.3, 8, 6), M(0xffffff), { y: y + r * 0.85, line: 1.1 })); };
-  if (n.dog) { // a little sweater and booties
+  if (n.cat) { // the black cat in town: just a tiny scarf, sized for her (the dog's sweater floated around her). catPose() moves it to her neck
+    const s = new THREE.Group(); gear.add(s); n.scarfG = s;
+    const ring = mesh(new THREE.TorusGeometry(0.115, 0.044, 8, 18), c1, { line: 1.05 }); ring.rotation.x = Math.PI / 2; s.add(ring);
+    const end = mesh(new RoundedBoxGeometry(0.08, 0.2, 0.035, 2, 0.014), c1, { x: 0.05, y: -0.09, z: 0.12, line: 1.06 }); end.rotation.set(-0.25, 0, 0.2); s.add(end); s.userData.end = end;
+    catPose(n, n.sit.visible);
+  }
+  else if (n.dog) { // a little sweater and booties
     const coat = mesh(new THREE.CapsuleGeometry(0.19, 0.3, 4, 10), c1, { y: 0.44, z: -0.02, line: 1.05 }); coat.rotation.x = Math.PI / 2; gear.add(coat);
     gear.add(mesh(new THREE.TorusGeometry(0.14, 0.05, 6, 14), M(0xffffff), { y: 0.5, z: 0.2 }));
     n.legs.forEach(l => gear.add(mesh(new RoundedBoxGeometry(0.11, 0.1, 0.13, 2, 0.03), c2, { x: l.position.x, y: 0.05, z: l.position.z + 0.02, line: 1.1 })));
@@ -8014,6 +8051,7 @@ const UMB_COLS = [['#f7a8c8', '#fff6ea'], ['#8fc6ef', '#fff6ea'], ['#f6cf4a', '#
 const umbTex = UMB_COLS.map(([a, b]) => canvasTex(128, 32, (c, w, h) => { for (let i = 0; i < 8; i++) { c.fillStyle = i % 2 ? b : a; c.fillRect(i * w / 8, 0, w / 8 + 1, h); } }));
 npcs.filter(n => n.scene3 === town).forEach(n => {
   const gear = new THREE.Group(); gear.visible = false; n.body.add(gear); n.rgear = gear;
+  if (n.cat) return; // the cat doesn't wear a raincoat
   if (n.dog) { // a yellow doggy raincoat
     const coat = mesh(new THREE.CapsuleGeometry(0.2, 0.3, 4, 10), M(0xf6cf4a), { y: 0.45, z: -0.02, line: 1.05 }); coat.rotation.x = Math.PI / 2; gear.add(coat);
     return;
@@ -10724,7 +10762,7 @@ CHANGELOG.unshift({ v: '1.10', title: 'Computer themes 🖥️', items: [
   ['🧁', 'Pastel desk', 'ClaudeOS Sweet: round pink and mint windows, sprinkles and a candy Start button.'],
   ['🖥️', 'Matching screen', 'The PC screen in the room matches the desk too, even during homework.'],
 ] });
-window.MC = { catchCold, coldCure, DECOR, navPath, walkHere: (x, z) => { stopActivity(); mode = 'free'; target = v3(x, 0, z); waitUntil = 0; }, wxNow, weatherOf, seasonOf, Box3: THREE.Box3, leaveForSanta, openSantaNote, winterApply, winter: on => { state.forceWinter = on; applyDecor(); }, W: () => state.winter, collectOrnament, startBath, startChore, startVacuum, spawnDust, refreshChoreVisuals, addDirt, homeState: () => ({ bathS, chore, vac, scrub }), endBath, checkCollectionReward, DECOR, enterPhoto, exitPhoto, takePhoto, startPreview, endPreview, openNews, iconFor, arms, legs, bodyPivot, renderer, gainXP, sendToTimeout, startCooking, openCookbook, openStorage, RECIPES, drawCRT, crtTheme, STEPS, MECH, getCook: () => cook, cookNextStep, finishCooking, goToRoom, scene, room, living, house, resetPose, head, thumbMode: () => { mode = 'traveling'; target = null; }, openShells, feedFish, travel, setRoom, setTV, goThroughDoor, startActivity, getAct: () => act, hurt, startCare, getMode: () => mode, startGame, endGame, getGame: () => game, claude, camera, controls, state, applyOutfit, applyDecor, goToSleep, wakeUp, startWork, startHolding, giveFood, FOOD, heldPoint, freeze: () => { mode = 'work'; workEnd = 1e9; }, openStore, npcs, greetNPC, refreshLeftovers, eatMeal, foodModel, questEvent, openDaily, dailyState, say, setTempExpr, CAFE, hold: s => { mode = 'free'; target = null; waitUntil = clock.elapsedTime + s; }, crash, leaveHome, trust, forgive, refreshGuide };
+window.MC = { catPose, catchCold, coldCure, DECOR, navPath, walkHere: (x, z) => { stopActivity(); mode = 'free'; target = v3(x, 0, z); waitUntil = 0; }, wxNow, weatherOf, seasonOf, Box3: THREE.Box3, leaveForSanta, openSantaNote, winterApply, winter: on => { state.forceWinter = on; applyDecor(); }, W: () => state.winter, collectOrnament, startBath, startChore, startVacuum, spawnDust, refreshChoreVisuals, addDirt, homeState: () => ({ bathS, chore, vac, scrub }), endBath, checkCollectionReward, DECOR, enterPhoto, exitPhoto, takePhoto, startPreview, endPreview, openNews, iconFor, arms, legs, bodyPivot, renderer, gainXP, sendToTimeout, startCooking, openCookbook, openStorage, RECIPES, drawCRT, crtTheme, STEPS, MECH, getCook: () => cook, cookNextStep, finishCooking, goToRoom, scene, room, living, house, resetPose, head, thumbMode: () => { mode = 'traveling'; target = null; }, openShells, feedFish, travel, setRoom, setTV, goThroughDoor, startActivity, getAct: () => act, hurt, startCare, getMode: () => mode, startGame, endGame, getGame: () => game, claude, camera, controls, state, applyOutfit, applyDecor, goToSleep, wakeUp, startWork, startHolding, giveFood, FOOD, heldPoint, freeze: () => { mode = 'work'; workEnd = 1e9; }, openStore, npcs, greetNPC, refreshLeftovers, eatMeal, foodModel, questEvent, openDaily, dailyState, say, setTempExpr, CAFE, hold: s => { mode = 'free'; target = null; waitUntil = clock.elapsedTime + s; }, crash, leaveHome, trust, forgive, refreshGuide };
 </script>
 <!-- visitor-count: public build only. patch_admin.py and patch_personal.py cut this block out. -->
 <script>
