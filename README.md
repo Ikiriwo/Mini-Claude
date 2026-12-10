@@ -2,7 +2,7 @@
 
 > **Not affiliated with, endorsed by or sponsored by Anthropic.** Mini Claude is an unofficial, free fan project. Claude is a trademark of Anthropic, PBC.
 
-A little 3D virtual pet that lives in your browser, inspired by the tamagotchi section of MiSide.
+A little 3D virtual pet that lives in your browser.
 
 Mini Claude has a TV for a head, crab claws for ears and a cozy house with a bedroom and a living room. You feed him, play with him, dress him up, decorate his room and keep his systems healthy.
 
