@@ -5688,6 +5688,7 @@ function hurt(n) {
   if (state.health <= 0 && !state.crashed) crash();
 }
 let wakeTimer = 0;
+const SLEEP_FULL = 240; // seconds from empty to a full energy bar while asleep
 function decay(sec) {
   if (state.gone) return;
   if (homeReady) homeDecay(sec);
@@ -5701,7 +5702,7 @@ function decay(sec) {
   state.health = clamp(state.health - hl * sec, 0, statMax());
   if (state.health <= 0 && !state.crashed && typeof crash === 'function' && clock.elapsedTime > 1) crash();
   if (state.sleeping) {
-    state.energy = clamp(state.energy + statMax() / 75 * sec, 0, statMax()); // full bar in ~75 s, whatever his level
+    state.energy = clamp(state.energy + statMax() / SLEEP_FULL * sec, 0, statMax()); // full bar in SLEEP_FULL seconds, whatever his level
     if (state.energy >= statMax() && !wakeTimer) wakeTimer = setTimeout(() => { wakeTimer = 0; if (state.sleeping) { wakeUp(); toast('Fully recharged! ⚡'); } }, 4000);
     state.hunger = clamp(state.hunger - 0.012 * sec, 0, statMax());
   } else {
@@ -5711,7 +5712,15 @@ function decay(sec) {
     state.fun = clamp(state.fun - 0.035 * lv * sec, 0, statMax());
   }
 }
-// no catch-up while the page was closed: his stats stay frozen while you're away
+// no catch-up while the page was closed: his stats stay frozen while you're away.
+// but if the game is only minimized (or in another tab) while he sleeps, he keeps resting
+let hiddenAt = 0;
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { hiddenAt = Date.now(); save(); return; }
+  if (!hiddenAt) return;
+  const sec = Math.min((Date.now() - hiddenAt) / 1000, SLEEP_FULL * 1.2); hiddenAt = 0; // he wakes up once he's full, so more than that doesn't matter
+  if (state.sleeping && !state.gone && sec > 1) { decay(sec); refreshUI(); save(); }
+});
 refreshLeftovers();
 setRoom(state.sleeping ? 'bedroom' : (state.room || 'bedroom'));
 applyOutfit(state.outfit);
@@ -5761,6 +5770,7 @@ $('pv-sfx').oninput = e => { state.sfxVol = +e.target.value; applyVolumes(); syn
 $('pv-music').onchange = $('pv-sfx').onchange = save;
 
 addEventListener('keydown', e => { if ((e.key === 'p' || e.key === 'P') && !e.repeat && !(e.target instanceof HTMLInputElement)) setPaused(!paused); });
+var skipRender = false; // ClaudeOS sets this while it fills the screen
 function loop() {
   if (paused) { // freeze the game clock too, so timers don't run out while paused
     clock.elapsedTime -= clock.getDelta();
@@ -5899,7 +5909,7 @@ function loop() {
   const p = screenPos(mode === 'work' ? 3.1 : 3.0); b.style.left = p.x + 'px'; b.style.top = p.y + 'px';
 
   controls.update();
-  renderer.render(scene, camera);
+  if (!skipRender) renderer.render(scene, camera); // nothing to draw while ClaudeOS covers the whole screen
   requestAnimationFrame(loop);
 }
 $('loading').remove();
@@ -10093,14 +10103,14 @@ function openOS() {
   if (state.energy < 10) { say(pick(['too sleepy for the computer… 😴', 'no screens, I need a nap']), 2.5); setTempExpr('sad', 2); return; }
   stopActivity(); target = null;
   osApplyTheme(); // the desk style picks the look
-  osOn = true; mode = 'os'; resetPose(); sitPose();
+  osOn = true; skipRender = true; mode = 'os'; resetPose(); sitPose();
   $('os').classList.add('show'); osMenu(false); osWin(null); sfx.click();
   osSay(pick(['ClaudeOS is booting up!', 'my computer! ✨', 'what should we open?']));
   osTick = setInterval(osUpdate, 250); osUpdate(); refreshUI();
 }
 function closeOS() {
   if (!osOn) return;
-  osOn = false; clearInterval(osTick); osWin(null);
+  osOn = false; skipRender = false; clearInterval(osTick); osWin(null);
   $('os').classList.remove('show'); $('osSay').classList.remove('show'); sfx.click();
   if (mode === 'os') { mode = 'free'; resetPose(); claude.position.copy(DESK_SPOT); claude.rotation.set(0, -Math.PI / 2, 0); waitUntil = clock.elapsedTime + 2; }
   // if homework is still going he just keeps typing, like before
@@ -10769,6 +10779,11 @@ CHANGELOG.unshift({ v: '1.10', title: 'Computer themes 🖥️', items: [
   ['💾', 'Old-school PC desk', 'ClaudeOS Retro: chunky grey 90s windows, a neon sunset grid and a real Start button.'],
   ['🧁', 'Pastel desk', 'ClaudeOS Sweet: round pink and mint windows, sprinkles and a candy Start button.'],
   ['🖥️', 'Matching screen', 'The PC screen in the room matches the desk too, even during homework.'],
+] });
+
+CHANGELOG.unshift({ v: '1.10.1', title: 'Smoother & sleepier 😴', items: [
+  ['💻', 'Smoother ClaudeOS', 'The computer games don\'t lag anymore: the room behind the screen takes a break while the computer is on.'],
+  ['😴', 'Longer, comfier naps', 'A full recharge takes about 4 minutes now, and he keeps sleeping if you minimize the game or switch tabs.'],
 ] });
 window.MC = { catPose, setHomeTheme, renderDecor, catchCold, coldCure, DECOR, navPath, walkHere: (x, z) => { stopActivity(); mode = 'free'; target = v3(x, 0, z); waitUntil = 0; }, wxNow, weatherOf, seasonOf, Box3: THREE.Box3, leaveForSanta, openSantaNote, winterApply, winter: on => { state.forceWinter = on; applyDecor(); }, W: () => state.winter, collectOrnament, startBath, startChore, startVacuum, spawnDust, refreshChoreVisuals, addDirt, homeState: () => ({ bathS, chore, vac, scrub }), endBath, checkCollectionReward, DECOR, enterPhoto, exitPhoto, takePhoto, startPreview, endPreview, openNews, iconFor, arms, legs, bodyPivot, renderer, gainXP, sendToTimeout, startCooking, openCookbook, openStorage, RECIPES, drawCRT, crtTheme, STEPS, MECH, getCook: () => cook, cookNextStep, finishCooking, goToRoom, scene, room, living, house, resetPose, head, thumbMode: () => { mode = 'traveling'; target = null; }, openShells, feedFish, travel, setRoom, setTV, goThroughDoor, startActivity, getAct: () => act, hurt, startCare, getMode: () => mode, startGame, endGame, getGame: () => game, claude, camera, controls, state, applyOutfit, applyDecor, goToSleep, wakeUp, startWork, startHolding, giveFood, FOOD, heldPoint, freeze: () => { mode = 'work'; workEnd = 1e9; }, openStore, npcs, greetNPC, refreshLeftovers, eatMeal, foodModel, questEvent, openDaily, dailyState, say, setTempExpr, CAFE, hold: s => { mode = 'free'; target = null; waitUntil = clock.elapsedTime + s; }, crash, leaveHome, trust, forgive, refreshGuide };
 </script>
