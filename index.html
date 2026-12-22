@@ -485,7 +485,7 @@ try {
     if (r === 'bedroom') ['catrug', 'kittychair', 'toybox', 'rockkitty', 'catlamp', 'sweetsign'].forEach(k => { if (!state.owned.includes('f_' + k)) state.owned.push('f_' + k); d.items[k] = true; });
   }
 }
-const themeOf = r => state.decor.rooms[r === 'outside' ? 'living' : r].theme;
+const themeOf = r => state.decor.rooms[r === 'outside' || r === 'petshop' ? 'living' : r].theme;
 const curTheme = () => themeOf(state.room || 'bedroom');
 
 // custom cursors (little orange pointer + heart for petting)
@@ -990,8 +990,6 @@ function makeCat(g, furC = 0xf0a050, lightC = 0xfff1dc, s = 1) {
   c.userData.tail = tail;
   return c;
 }
-let petCat = null;
-decor('cat', 'Cat', '🐱', g => { g.position.set(-3.3, 0, -4.7); g.rotation.y = 0.5; petCat = makeCat(g); });
 function duck(g, x, y, z, s, ry = 0) {
   const d = new THREE.Group(); d.userData.s = s; d.position.set(x, y, z); d.scale.setScalar(s); d.rotation.y = ry; g.add(d);
   const yel = M(0xffd84d);
@@ -1872,7 +1870,7 @@ function drawFrontSign(space) {
 // ---------- the outside world: a little town, or a space station for the space theme ----------
 const outside = new THREE.Group(); outside.visible = false; scene.add(outside);
 const town = new THREE.Group(), station = new THREE.Group(); outside.add(town); outside.add(station);
-const SHOP_X = { market: -4.6, cafe: 0.4, mall: 5.2 };
+const SHOP_X = { market: -4.8, cafe: -0.95, pets: 2.65, mall: 7.0 };
 const HOME_SPOT = v3o(-5.85, 1.2), FRONT_SPOT = v3o(-3.3, -4.75);
 function v3o(x, z) { return new THREE.Vector3(x, 0, z); }
 function signCanvas(text, bg, fg, w = 320, h = 80, glow = false) {
@@ -1978,16 +1976,17 @@ function buildOutside(g, space) {
   const path = mesh(new THREE.PlaneGeometry(4.6, 1.4), M(space ? 0x8fa1bb : 0xd9cdb8), { x: -3.6, y: 0.011, z: 1.3, shadow: false }); path.rotation.x = -Math.PI / 2; g.add(path);
   // shops
   const shops = {
-    market: shopBuilding(g, SHOP_X.market, 4.4, 3.6, space ? 0xd3deee : 0xfff1dc, space ? 0x6a7a96 : 0x6aa0d8, space ? 'SPACE MART' : 'SUPERMARKET', space ? '#7fe9ff' : '#ffffff', space ? '#18234f' : '#4c8fe0', space),
-    cafe: shopBuilding(g, SHOP_X.cafe, 3.8, 3.3, space ? 0xc9d3e6 : 0xf7dfcc, space ? 0x6a7a96 : 0x8a5a3a, space ? 'ZERO-G CAFÉ' : 'CAFÉ', space ? '#ff9fd8' : '#ffffff', space ? '#2b1d3a' : '#c0603f', space),
-    mall: shopBuilding(g, SHOP_X.mall, 4.8, 4.6, space ? 0xb7c5d9 : 0xe8e0fa, space ? 0x6a7a96 : 0xb48cff, space ? 'ORBIT MALL' : 'MALL', space ? '#ffd86b' : '#ffffff', space ? '#18234f' : '#8a5cd6', space),
+    market: shopBuilding(g, SHOP_X.market, 4.0, 3.6, space ? 0xd3deee : 0xfff1dc, space ? 0x6a7a96 : 0x6aa0d8, space ? 'SPACE MART' : 'SUPERMARKET', space ? '#7fe9ff' : '#ffffff', space ? '#18234f' : '#4c8fe0', space),
+    cafe: shopBuilding(g, SHOP_X.cafe, 3.3, 3.3, space ? 0xc9d3e6 : 0xf7dfcc, space ? 0x6a7a96 : 0x8a5a3a, space ? 'ZERO-G CAFÉ' : 'CAFÉ', space ? '#ff9fd8' : '#ffffff', space ? '#2b1d3a' : '#c0603f', space),
+    pets: shopBuilding(g, SHOP_X.pets, 3.5, 3.7, space ? 0xd8cdea : 0xffe3ec, space ? 0x6a7a96 : 0xff9db8, space ? 'ORBIT PETS' : 'HAPPY PAWS', space ? '#a8ff9f' : '#ffffff', space ? '#1d2f3a' : '#ee6f98', space),
+    mall: shopBuilding(g, SHOP_X.mall, 4.6, 4.6, space ? 0xb7c5d9 : 0xe8e0fa, space ? 0x6a7a96 : 0xb48cff, space ? 'ORBIT MALL' : 'MALL', space ? '#ffd86b' : '#ffffff', space ? '#18234f' : '#8a5cd6', space),
   };
   // café tables outside
-  const cafeTable = new THREE.Group(); cafeTable.position.set(2.6, 0, -3.0); g.add(cafeTable);
+  const cafeTable = new THREE.Group(); cafeTable.position.set(0.35, 0, -3.0); g.add(cafeTable);
   cafeTable.add(mesh(new THREE.CylinderGeometry(0.55, 0.55, 0.06, 20), M(0xfff6ea), { y: 1.0, line: 1.05 }));
   cafeTable.add(mesh(new THREE.CylinderGeometry(0.05, 0.05, 1.0, 8), M(0x3a3f4c), { y: 0.5 }));
   if (!space) { cafeTable.add(mesh(new THREE.CylinderGeometry(0.03, 0.03, 1.6, 6), M(0x3a3f4c), { y: 1.8 })); cafeTable.add(mesh(new THREE.ConeGeometry(1.1, 0.5, 12), M(0xe86f5a), { y: 2.6, line: 1.03 })); }
-  const cafeChair = new THREE.Group(); cafeChair.position.set(3.45, 0, -3.0); g.add(cafeChair);
+  const cafeChair = new THREE.Group(); cafeChair.position.set(1.2, 0, -3.0); g.add(cafeChair);
   cafeChair.add(mesh(new THREE.BoxGeometry(0.6, 0.07, 0.6), M(0x3a3f4c), { y: 0.6, line: 1.06 }));
   cafeChair.add(mesh(new THREE.BoxGeometry(0.07, 0.6, 0.6), M(0x3a3f4c), { x: 0.28, y: 0.9, line: 1.06 }));
   // home
@@ -2250,7 +2249,7 @@ function drawTownSky(night, evening) {
 }
 buildExtras(town, TOWN, false); buildExtras(station, STATION, true);
 
-const OUT_BLOCKERS = [[-10, 10, -10, -5.3], [-10, -5.9, -1.4, 3.8], [-0.6, 2.6, 0, 3.2], [-3.2, -1.2, 3.5, 4.6], [3.4, 5.4, 3.5, 4.6], [1.9, 3.9, -3.7, -2.3]];
+const OUT_BLOCKERS = [[-10, 10, -10, -5.3], [-10, -5.9, -1.4, 3.8], [-0.6, 2.6, 0, 3.2], [-3.2, -1.2, 3.5, 4.6], [3.4, 5.4, 3.5, 4.6], [-0.35, 1.65, -3.7, -2.3]];
 function updateOutside(dt, t) {
   const O = OUT();
   if (O.spin) O.spin.rotation.y += dt * (O === STATION ? 0.6 : 2);
@@ -3896,7 +3895,7 @@ $('b-wardrobe').onclick = () => {
 // decorating
 const texCache = {};
 function applyDecor() {
-  const d = state.decor, R = d.rooms[state.room === 'outside' ? 'living' : state.room] || d.rooms.bedroom;
+  const d = state.decor, R = d.rooms[state.room === 'outside' || state.room === 'petshop' ? 'living' : state.room] || d.rooms.bedroom;
   const bT = themeOf('bedroom'), lT = themeOf('living'), cT = curTheme();
   // a wall or floor from a later part of the game may not exist yet while loading: show the plain one until it does
   wallMat.map = WALLS[R.wall] ? (texCache['w' + R.wall] ||= wallTexFor(R.wall)) : (texCache.wpeach ||= wallTexFor('peach')); wallMat.needsUpdate = true;
@@ -3939,8 +3938,8 @@ function renderDecor(roomTab) {
 }
 function decorChips(roomTab) {
   const d = state.decor;
-  if (roomTab) decorRoom = roomTab; else if (!$('overlay').classList.contains('show')) decorRoom = state.room === 'outside' ? 'living' : state.room;
-  decorRoom ||= state.room === 'outside' ? 'living' : state.room;
+  if (roomTab) decorRoom = roomTab; else if (!$('overlay').classList.contains('show')) decorRoom = state.room === 'outside' || state.room === 'petshop' ? 'living' : state.room;
+  decorRoom ||= state.room === 'outside' || state.room === 'petshop' ? 'living' : state.room;
   const R = d.rooms[decorRoom];
   const chip = (attr, k, label, on, sw) => `<button data-${attr}="${k}" class="${on ? 'on' : ''}">${sw ? `<span class="sw" style="background:${sw}"></span>` : ''}${label}</button>`;
   const keep = $('overlay').classList.contains('show') && !roomTab ? $('panel').scrollTop : 0;
@@ -3998,7 +3997,7 @@ canvas.addEventListener('pointerup', e => {
   mouse.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
   ray.setFromCamera(mouse, camera);
   if (game) { game.click(e); return; }
-  const hit = ray.intersectObject(claude, true).length > 0;
+  const hit = ray.intersectObject(claude, true).length > 0 && (held || !petInFront());
   if (held) {
     const p = screenPos(2.0);
     if (hit || Math.hypot(e.clientX - r.left - p.x, e.clientY - r.top - p.y) < 120) giveFood();
@@ -4011,6 +4010,7 @@ canvas.addEventListener('pointerup', e => {
     if (d && d.id === 'home2') { d.arg(); return; }
     if (d && d.id === 'front') { goThroughDoor('front'); return; }
     if (d && d.id === 'home') { goThroughDoor('home'); return; }
+    if (d && d.id === 'shop' && d.arg === 'pets') { petShopGo(); return; }
     if (d && d.id === 'shop') { openStore(d.arg); if (mode === 'free' || mode === 'activity') startActivity('shopvisit', true, d.arg); return; }
     if (d && d.id === 'npc') { greetNPC(d.arg); return; }
     if (d && d.id === 'timeout') { sendToTimeout(); return; }
@@ -4199,18 +4199,6 @@ function hugPose(t) {
   }
 }
 const ACTIVITIES = {
-  cat: {
-    ok: () => DECOR.cat.g.visible, say: ['kitty!!', 'who\'s a good kitty', 'pspspsps'],
-    spot: () => v3(-2.35, 0, -4.4), look: () => DECOR.cat.g.position, dur: [5, 7],
-    begin() { setTempExpr('happy', 99); },
-    update(dt, t) {
-      arms[1].pivot.rotation.x = -1.1 + Math.sin(t * 5) * 0.25; arms[1].pivot.rotation.z = 0.15 * arms[1].s;
-      arms[0].pivot.rotation.x = -0.2; bodyPivot.position.y = -0.04; head.rotation.x = 0.15;
-      if (petCat) petCat.userData.tail.rotation.z = 1.5 + Math.sin(t * 6) * 0.4;
-      if (t > (act.nextFx || 0)) { act.nextFx = t + 1.1; sfx.purr(); popAt(DECOR.cat.g.position.clone().add(v3(0, 1.3, 0)), pick(['💗', '♪', '💤'])); }
-    },
-    end() { say(pick(['the kitty likes me!', 'purr purr', 'best cat']), 2); state.fun = clamp(state.fun + 6, 0, statMax()); },
-  },
   beanbag: {
     ok: () => DECOR.beanbag.g.visible || !!(DECOR.sk_beanbag && DECOR.sk_beanbag.g.visible), say: ['beanbag time', 'flop!', 'gonna relax a bit'],
     spot: () => v3(-3.55, 0, 2.5), dur: [9, 14], exit: () => v3(-3.55, 0, 2.5),
@@ -4324,7 +4312,7 @@ function updateActivity(dt, t) {
   if (act.A.faceCam) turnToward(camera.position.x, camera.position.z, dt, 3);
   else if (act.A.look) turnToward(act.A.look().x, act.A.look().z, dt, 6);
   act.A.update(dt, t);
-  if (t > act.until) { const id = act.id; stopActivity(); if (id === 'cat') setTempExpr('happy', 1.5); }
+  if (t > act.until) { stopActivity(); }
   return false;
 }
 function pickActivity() {
@@ -4374,7 +4362,7 @@ function clickedDecoration() {
   if (ray.intersectObject(wardrobe, true).length) return { id: 'wardrobe3d' };
   for (const [id, k] of [['lavalamp', 'lava'], ['disco', 'disco'], ['neonsign', 'neon'], ['monstera', 'monstera']]) if (DECOR[k].g.visible && ray.intersectObject(DECOR[k].g, true).length) return { id };
   for (const p of PLUSHES) if (p.ok() && p.obj !== (hugged && hugged.p.obj) && ray.intersectObject(p.obj, true).length) return { id: 'plush', arg: p };
-  const targets = [['cat', DECOR.cat.g], ['beanbag', DECOR.beanbag.g], ['duck', bigDuck], ['toys', DECOR.toys.g], ['armchair', DECOR.kittychair.g.children[0]]];
+  const targets = [['beanbag', DECOR.beanbag.g], ['duck', bigDuck], ['toys', DECOR.toys.g], ['armchair', DECOR.kittychair.g.children[0]]];
   for (const [id, obj] of targets) {
     if (!obj || !ACTIVITIES[id].ok()) continue;
     if (ray.intersectObject(obj, true).length) return { id };
@@ -4446,7 +4434,7 @@ function goToRoom(r, after) { // rooms connect through the living room (the bath
   step(0);
 }
 let doorDeadline = 0;
-const ACTIVITY_ROOM = { cat: 'bedroom', beanbag: 'bedroom', armchair: 'bedroom', duck: 'bedroom', toys: 'bedroom', plush: 'bedroom', shells: 'bedroom', tv: 'living', window: 'living', console: 'living', fish: 'living', fire: 'living' };
+const ACTIVITY_ROOM = { beanbag: 'bedroom', armchair: 'bedroom', duck: 'bedroom', toys: 'bedroom', plush: 'bedroom', shells: 'bedroom', tv: 'living', window: 'living', console: 'living', fish: 'living', fire: 'living' };
 const inRoom = id => !ACTIVITY_ROOM[id] || ACTIVITY_ROOM[id] === state.room;
 let tvByClaude = false;
 const WIN_SPOTS = () => [v3(0.5, 0, -4.45)];
@@ -6146,9 +6134,10 @@ $('b-news').onclick = () => $('dailyOv').classList.contains('show') ? $('dailyOv
 
 // ---------- lights off ----------
 var discoSpots = [0xff8fd8, 0x7fe9ff, 0xffd86b].map((c, i) => { const l = new THREE.PointLight(c, 0, 7, 1.4); l.position.set(0, 3.2, 0); DECOR.disco.g.add(l); return l; });
-function lightsDark() { return !!state.lightsOff && state.room !== 'outside' && !state.gone; }
+function lightsDark() { return !!state.lightsOff && state.room !== 'outside' && state.room !== 'petshop' && !state.gone; }
 $('t-light').onclick = () => {
   if (state.room === 'outside') { say('I can\'t turn off the sun!', 2); return; }
+  if (state.room === 'petshop') { say('that\'s not my light switch!', 2); return; }
   state.lightsOff = !state.lightsOff; sfx.click(); updateSky(); save(); if (state.lightsOff) questEvent('lights'); $('t-light').classList.toggle('on', !!state.lightsOff);
   if (state.sleeping) return;
   if (state.lightsOff) say(DECOR.disco.g.visible && state.room === 'bedroom' ? 'party mode!!' : pick(['spooky…', 'ooh, cozy', 'it\'s dark… *yawn*', 'the glowy stuff looks so pretty']), 2.2);
@@ -6234,7 +6223,7 @@ function startPreview(kind, key, where, tab) {
     claude.rotation.y = Math.atan2(camera.position.x - claude.position.x, camera.position.z - claude.position.z);
   } else {
     const x = HOME_GOODS().find(y => y.key === key); name = x.name; cost = x.cost;
-    const roomFor = x.room || (key.startsWith('w_') || key.startsWith('fl_') ? (state.room === 'outside' ? 'bedroom' : state.room) : (key.startsWith('f_') && DECOR[key.slice(2)] && DECOR[key.slice(2)].room) || 'bedroom');
+    const roomFor = x.room || (key.startsWith('w_') || key.startsWith('fl_') ? (state.room === 'outside' || state.room === 'petshop' ? 'bedroom' : state.room) : (key.startsWith('f_') && DECOR[key.slice(2)] && DECOR[key.slice(2)].room) || 'bedroom');
     state.owned.push(key); x.use();
     if (key.startsWith('w_')) d.rooms[roomFor].wall = key.slice(2);
     if (key.startsWith('fl_')) d.rooms[roomFor].floor = key.slice(3);
@@ -6765,7 +6754,7 @@ function closeScrub(n) { scrub = null; sc.classList.remove('show'); endChore(n);
 let vac = null;
 function startVacuum(r) {
   closePanel();
-  r = r || (state.room !== 'outside' && state.dust[state.room].length ? state.room : HOUSE_ROOMS.slice().sort((a, b) => state.dust[b].length - state.dust[a].length)[0]);
+  r = r || (state.dust[state.room] && state.dust[state.room].length ? state.room : HOUSE_ROOMS.slice().sort((a, b) => state.dust[b].length - state.dust[a].length)[0]);
   if (!state.dust[r].length) { say('no dust bunnies anywhere!', 2); return; }
   if (state.sleeping || state.crashed) return;
   if (mode !== 'free' && mode !== 'activity') { say('busy right now!', 1.4); return; }
@@ -7183,7 +7172,7 @@ CHANGELOG.unshift({ v: '1.4', title: 'Home life & the Claude Collection', items:
   ['🧹', 'Chores for coins', 'Wash the dishes, clean the stove, dust the TV and ride the vacuum after dust bunnies. All in Care.'],
   ['🦀', 'The Claude Collection', 'Pieces all about Mini Claude for every room, each with something to do. Collect them all for a secret reward.'],
 ] });
-const TOY_ACTS = ['lavalamp', 'disco', 'neonsign', 'monstera', 'cat', 'beanbag', 'duck', 'toys', 'plush', 'armchair', 'cbook', 'constlamp', 'record', 'ctxwin', 'tokenjar', 'recipeboard', 'magnets', 'pillowfort', 'globe', 'cranes', 'clawd', 'debugduck', 'wipecloth'];
+const TOY_ACTS = ['lavalamp', 'disco', 'neonsign', 'monstera', 'beanbag', 'duck', 'toys', 'plush', 'armchair', 'cbook', 'constlamp', 'record', 'ctxwin', 'tokenjar', 'recipeboard', 'magnets', 'pillowfort', 'globe', 'cranes', 'clawd', 'debugduck', 'wipecloth'];
 Object.assign(QUESTS, {
   photo:  { t: () => 'Take a photo of him', n: [1], e: '📸', coins: 15 },
   dishes: { t: n => `Wash ${n} plates`, n: [2, 3], e: '🍽️', coins: 15 },
@@ -9726,7 +9715,7 @@ let stationFestClick = () => null, stationFestFrame = () => {}; // the block bel
   const glow = c => new THREE.MeshBasicMaterial({ color: c });
   const LIGHTS = [0xff5fa8, 0x7fe9ff, 0xffd86b, 0x8dff9a, 0xb18cff];
   // shops get holiday paint, a snowy roof and a string of neon bulbs
-  const PAINT = { market: [0xff8fa8, 0xfff6ea], cafe: [0x8fe0b8, 0xfff6ea], mall: [0xb9a8ff, 0xfff6ea] };
+  const PAINT = { market: [0xff8fa8, 0xfff6ea], cafe: [0x8fe0b8, 0xfff6ea], pets: [0xffc2d6, 0xfff6ea], mall: [0xb9a8ff, 0xfff6ea] };
   const shopKeep = {};
   for (const [k, b] of Object.entries(STATION.shops)) {
     shopKeep[k] = [b.children[0].material, b.children[1].material];
@@ -11873,7 +11862,1030 @@ Object.assign(XCLICK, {
   traintoy: 'train', reindeer: 'reindeerhug',
 });
 for (const k in ACTIVITIES) { const A = ACTIVITIES[k]; A.begin ||= () => {}; A.update ||= () => {}; A.end ||= () => {}; } // every activity needs all three
-window.MC = { catPose, setHomeTheme, renderDecor, catchCold, coldCure, DECOR, navPath, walkHere: (x, z) => { stopActivity(); mode = 'free'; target = v3(x, 0, z); waitUntil = 0; }, wxNow, weatherOf, seasonOf, Box3: THREE.Box3, leaveForSanta, openSantaNote, winterApply, winter: on => { state.forceWinter = on; applyDecor(); }, W: () => state.winter, collectOrnament, startBath, startChore, startVacuum, spawnDust, refreshChoreVisuals, addDirt, homeState: () => ({ bathS, chore, vac, scrub }), endBath, checkCollectionReward, DECOR, enterPhoto, exitPhoto, takePhoto, startPreview, endPreview, openNews, iconFor, arms, legs, bodyPivot, renderer, gainXP, sendToTimeout, startCooking, openCookbook, openStorage, RECIPES, drawCRT, crtTheme, STEPS, MECH, getCook: () => cook, cookNextStep, finishCooking, goToRoom, scene, room, living, house, resetPose, head, thumbMode: () => { mode = 'traveling'; target = null; }, openShells, feedFish, travel, setRoom, setTV, goThroughDoor, startActivity, getAct: () => act, hurt, startCare, getMode: () => mode, startGame, endGame, getGame: () => game, claude, camera, controls, state, applyOutfit, applyDecor, goToSleep, wakeUp, startWork, startHolding, giveFood, FOOD, heldPoint, freeze: () => { mode = 'work'; workEnd = 1e9; }, openStore, npcs, greetNPC, refreshLeftovers, eatMeal, foodModel, questEvent, openDaily, dailyState, say, setTempExpr, CAFE, hold: s => { mode = 'free'; target = null; waitUntil = clock.elapsedTime + s; }, crash, leaveHome, trust, forgive, refreshGuide };
+// ---------- pets: the cats and dogs from the pet shop ----------
+// one body for cats and one for dogs. A breed only changes the colors, ears, tail, fluff, legs and size.
+
+// paints fur onto a ball: fn gets the direction (x right, y up, z front) and returns a color
+function petFur(fn) {
+  const W = 512, H = 256;
+  return canvasTex(W, H, c => {
+    const im = c.createImageData(W, H), col = new THREE.Color();
+    for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
+      const p = (i + 0.5) / W * Math.PI * 2, th = (j + 0.5) / H * Math.PI, st = Math.sin(th);
+      col.setHex(fn(-Math.cos(p) * st, Math.cos(th), Math.sin(p) * st));
+      const k = (j * W + i) * 4, h = col.getHex(); im.data[k] = h >> 16; im.data[k + 1] = h >> 8 & 255; im.data[k + 2] = h & 255; im.data[k + 3] = 255;
+    }
+    c.putImageData(im, 0, 0);
+  });
+}
+const petNear = (x, y, z, a, b, c, r) => Math.hypot(x - a, y - b, z - c) < r;
+const petMuzzle = (x, y, z, r = 0.5) => petNear(Math.abs(x), y, z, 0.16, -0.42, 0.9, r);
+
+const PET_BREEDS = {
+  orange: { kind: 'cat', name: 'Orange', fur: 0xf2a04e, light: 0xfff0da, dark: 0xd9772e,
+    head: (x, y, z) => petMuzzle(x, y, z) ? 0xfff0da : (z > 0 && y > 0.42 && (Math.abs(x) < 0.06 || Math.abs(Math.abs(x) - 0.24) < 0.055)) || (Math.abs(x) > 0.72 && z > -0.2 && z < 0.55 && (Math.abs(y - 0.02) < 0.06 || Math.abs(y + 0.26) < 0.06)) ? 0xd9772e : 0xf2a04e,
+    coat: (x, y, z) => y < -0.45 ? 0xfff0da : y > -0.1 && Math.abs(((z + 1.02) % 0.42) - 0.21) < 0.075 ? 0xd9772e : 0xf2a04e, tailRings: true, paws: 0xfff0da },
+  siamese: { kind: 'cat', name: 'Siamese', fur: 0xf6ead6, light: 0xfff8ec, dark: 0x6d4c3f, eye: 0x4fa3e8, slim: 0.92,
+    head: (x, y, z) => petNear(x, y * 0.9, z, 0, -0.12, 0.98, 0.56) ? 0x7a5647 : petNear(x, y * 0.9, z, 0, -0.12, 0.98, 0.63) ? 0x9a7a68 : petNear(x, y * 0.9, z, 0, -0.12, 0.98, 0.72) ? 0xc4a892 : petNear(x, y * 0.9, z, 0, -0.12, 0.98, 0.81) ? 0xe2cfb9 : 0xf6ead6,
+    coat: (x, y, z) => z < -0.75 ? 0xd9c0a6 : 0xf6ead6, ears: 0x6d4c3f, tail: 0x6d4c3f, legs: 0x7a5647, paws: 0x6d4c3f, muzzle: 0x8a6555 },
+  mainecoon: { kind: 'cat', name: 'Maine Coon', fur: 0x9a7253, light: 0xf3e3cc, dark: 0x5e4030, eye: 0x8fb84a, s: 1.16, ruff: true, fluffyTail: true, tufts: true,
+    head: (x, y, z) => petMuzzle(x, y, z, 0.48) ? 0xf3e3cc : (z > 0 && y > 0.38 && (Math.abs(x) < 0.05 || Math.abs(Math.abs(x) - 0.22) < 0.06)) || (Math.abs(x) > 0.68 && z > -0.3 && z < 0.6 && Math.abs(y + 0.05) < 0.07) ? 0x5e4030 : 0x9a7253,
+    coat: (x, y, z) => y < -0.5 ? 0xf3e3cc : y > 0 && Math.abs(((z + 1.02) % 0.4) - 0.2) < 0.08 ? 0x5e4030 : 0x9a7253, tailRings: true, paws: 0xf3e3cc },
+  munchkin: { kind: 'cat', name: 'Munchkin', fur: 0x9aa6b8, light: 0xffffff, dark: 0x7c889b, eye: 0xd99a2b, s: 0.95, leg: 0.12,
+    head: (x, y, z) => z > 0 && (Math.abs(x) < 0.13 + Math.max(0, -y) * 0.75 + Math.max(0, 0.1 - y) * 0.3) ? 0xffffff : 0x9aa6b8,
+    coat: (x, y, z) => y < -0.25 || z > 0.55 ? 0xffffff : 0x9aa6b8, legs: 0xffffff, paws: 0xffffff },
+  shiba: { kind: 'dog', name: 'Shiba Inu', fur: 0xe39a54, light: 0xfff3e2, dark: 0xb9702f, ear: 'point', tailT: 'curl',
+    head: (x, y, z) => petNear(Math.abs(x), y, z, 0.42, -0.45, 0.75, 0.52) || petNear(Math.abs(x), y, z, 0.3, 0.52, 0.8, 0.12) ? 0xfff3e2 : 0xe39a54,
+    coat: (x, y, z) => y < -0.35 || (z > 0.7 && y < 0.25) ? 0xfff3e2 : 0xe39a54, paws: 0xfff3e2 },
+  golden: { kind: 'dog', name: 'Golden Retriever', fur: 0xecbc6c, light: 0xfbe3b0, dark: 0xcf9444, ear: 'flop', earC: 0xd59a4a, tailT: 'feather', s: 1.1, chest: true,
+    head: (x, y, z) => petNear(x, y, z, 0, -0.4, 0.9, 0.55) ? 0xfbe3b0 : 0xecbc6c, coat: (x, y, z) => y < -0.4 ? 0xfbe3b0 : 0xecbc6c },
+  husky: { kind: 'dog', name: 'Husky', fur: 0x66758c, light: 0xffffff, dark: 0x47546a, ear: 'point', tailT: 'curl', eye: 0x58b8f0, s: 1.08, chest: true,
+    head: (x, y, z) => z > 0 && (petNear(Math.abs(x), y, z, 0.42, -0.35, 0.78, 0.58) || petNear(Math.abs(x), y, z, 0.3, 0.45, 0.85, 0.2)) && !(Math.abs(x) < 0.07 && y > 0.05) ? 0xffffff : 0x66758c,
+    coat: (x, y, z) => y < -0.15 || (z > 0.7 && y < 0.4) ? 0xffffff : 0x66758c, legs: 0xffffff, paws: 0xffffff },
+  poodle: { kind: 'dog', name: 'Poodle', fur: 0xf3c9b0, light: 0xfbe0d0, dark: 0xdba88b, ear: 'puff', tailT: 'puff', s: 0.98, puffs: true,
+    head: () => 0xf8d8c5, coat: (x, y, z) => z > -0.1 ? 0xf3c9b0 : 0xf8d8c5, legs: 0xf8d8c5 },
+};
+
+// where each part goes in each pose. L is the leg length
+const PET_POSES = {
+  stand: L => ({ torso: [0, L + 0.1, 0, 0], head: [0, L + 0.37, 0.27, 0], front: [L + 0.04, 0.15, 0], back: 1, haunch: 0, tail: [0, L + 0.15, -0.25, 0], paws: 0 }),
+  sit: L => ({ torso: [0, L * 0.35 + 0.16, -0.05, -0.8], head: [0, L * 0.7 + 0.47, 0.12, 0], front: [L + 0.04, 0.13, 0], back: 0, haunch: 1, tail: [0, 0.09, -0.22, -0.7], paws: 0 }),
+  sleep: L => ({ torso: [0, 0.13, -0.05, 0], head: [0.03, 0.2, 0.25, 0.12], front: [0.05, 0.13, 0], back: 0, haunch: 1, tail: [0.06, 0.08, -0.26, -1.1], paws: 1 }),
+};
+
+const petEarGeo = (r, h) => new THREE.LatheGeometry([[r, 0], [r * 0.97, h * 0.16], [r * 0.8, h * 0.45], [r * 0.52, h * 0.75], [r * 0.27, h * 0.93], [0.0001, h]].map(([x, y]) => new THREE.Vector2(x, y)), 22);
+
+const petBall = new THREE.SphereGeometry(1, 18, 13);
+// fuses the still parts of a group into a few big meshes, so the computer has far less to draw. Groups in `skip` stay as they are
+function squash(group, skip = []) {
+  group.updateWorldMatrix(true, true); const inv = group.matrixWorld.clone().invert(), B = new Map(), gone = [], mt = new THREE.Matrix4(), nm = new THREE.Matrix3(), v = new THREE.Vector3();
+  const walk = o => { for (const c of o.children) { if (skip.includes(c)) continue; if (c.isMesh) gone.push(c); walk(c); } }; walk(group);
+  for (const m of gone) {
+    const a = m.material, toon = a.isMeshToonMaterial && !a.map && !a.transparent && a.side === THREE.FrontSide, key = a === outlineMat ? 'line' : toon ? 'toon' + m.castShadow : a.map ? a.uuid : a.type + a.color.getHex() + a.opacity + a.side;
+    if (!B.has(key)) B.set(key, { a, toon, cast: a !== outlineMat && m.castShadow, P: [], N: [], U: [], C: [], I: [] });
+    const b = B.get(key), g = m.geometry, p = g.attributes.position, n = g.attributes.normal, u = g.attributes.uv, off = b.P.length / 3; mt.multiplyMatrices(inv, m.matrixWorld); nm.getNormalMatrix(mt);
+    for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).applyMatrix4(mt); b.P.push(v.x, v.y, v.z); v.fromBufferAttribute(n, i).applyMatrix3(nm).normalize(); b.N.push(v.x, v.y, v.z); b.U.push(u ? u.getX(i) : 0, u ? u.getY(i) : 0); if (toon) b.C.push(a.color.r, a.color.g, a.color.b); }
+    if (g.index) for (let i = 0; i < g.index.count; i++) b.I.push(g.index.getX(i) + off); else for (let i = 0; i < p.count; i++) b.I.push(i + off);
+  }
+  gone.forEach(m => m.parent && m.parent.remove(m));
+  for (const b of B.values()) {
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(b.P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(b.N, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(b.U, 2)); if (b.toon) g.setAttribute('color', new THREE.Float32BufferAttribute(b.C, 3)); g.setIndex(b.I);
+    const m = new THREE.Mesh(g, b.toon ? squashMat : b.a); m.castShadow = b.cast; m.receiveShadow = b.a !== outlineMat; group.add(m);
+  }
+}
+const squashMat = M(0xffffff, { vertexColors: true });
+function petTube(curve, r0, r1) {
+  const N = 26, R = 12, geo = new THREE.TubeGeometry(curve, N, 1, R), pos = geo.attributes.position, c = new THREE.Vector3(), q = new THREE.Vector3();
+  for (let i = 0; i <= N; i++) { curve.getPointAt(i / N, c); const rad = r0 + (r1 - r0) * i / N; for (let j = 0; j <= R; j++) { const k = i * (R + 1) + j; q.fromBufferAttribute(pos, k).sub(c).normalize().multiplyScalar(rad).add(c); pos.setXYZ(k, q.x, q.y, q.z); } }
+  return geo;
+}
+
+function makePet(id) {
+  const B = PET_BREEDS[id], cat = B.kind === 'cat', L = B.leg ?? 0.21, g = new THREE.Group(), body = new THREE.Group();
+  body.scale.setScalar((B.s || 1) * 1.1); g.add(body);
+  const fur = M(B.fur), light = M(B.light), ink = M(0x2a1a16), legM = M(B.legs ?? B.fur), pawM = M(B.paws ?? B.fur);
+  const ball = (p, mat, x, y, z, sx, sy = sx, sz = sx, line = 1.06) => { const b = mesh(petBall, mat, { x, y, z, line, shadow: line > 0 }); b.scale.set(sx, sy, sz); p.add(b); return b; };
+
+  // torso
+  const torso = new THREE.Group(); body.add(torso);
+  const w = 0.17 * (B.slim || 1);
+  ball(torso, M(0xffffff, { map: petFur(B.coat) }), 0, 0, 0, w, 0.16, 0.28);
+  if (B.chest) ball(torso, light, 0, -0.01, 0.17, 0.13, 0.13, 0.13);
+  if (B.puffs) [[0, 0.02, 0.13, 0.17], [-0.09, 0.05, 0.05, 0.12], [0.09, 0.05, 0.05, 0.12], [0, 0.1, 0.03, 0.12]].forEach(([x, y, z, r]) => ball(torso, fur, x, y, z, r));
+
+  // head
+  const head = new THREE.Group(); body.add(head);
+  ball(head, M(0xffffff, { map: petFur(B.head) }), 0, 0, 0, 0.255, 0.225, 0.225, 1.05);
+  const eyes = new THREE.Group(), shut = new THREE.Group(); head.add(eyes, shut); shut.visible = false;
+  const ex = cat ? 0.108 : 0.1, ey = cat ? 0.0 : 0.025, ez = 0.197;
+  [-1, 1].forEach(sd => {
+    const e = new THREE.Group(); e.position.set(ex * sd, ey, ez); e.rotation.y = 0.42 * sd; eyes.add(e);
+    if (B.eye) { ball(e, ink, 0, 0, -0.002, 0.043, 0.051, 0.016, 0); ball(e, M(B.eye), 0, 0, 0.004, 0.036, 0.044, 0.016, 0); ball(e, ink, 0, 0, 0.011, 0.02, 0.031, 0.014, 0); }
+    else ball(e, ink, 0, 0, 0, 0.037, 0.047, 0.018, 0);
+    const wh = new THREE.MeshBasicMaterial({ color: 0xffffff });
+    const h1 = mesh(new THREE.SphereGeometry(0.012, 8, 6), wh, { x: 0.012, y: 0.019, z: 0.021, shadow: false }), h2 = mesh(new THREE.SphereGeometry(0.006, 8, 6), wh, { x: -0.011, y: -0.016, z: 0.021, shadow: false }); e.add(h1, h2);
+    const c = mesh(new THREE.TorusGeometry(0.034, 0.008, 6, 14, Math.PI), ink, { x: ex * sd, y: ey - 0.005, z: ez + 0.012, shadow: false }); c.rotation.set(0, 0.42 * sd, Math.PI); shut.add(c);
+    const bl = mesh(new THREE.CircleGeometry(0.03, 14), new THREE.MeshBasicMaterial({ color: 0xff8f8f, transparent: true, opacity: 0.4 }), { x: 0.168 * sd, y: -0.065, z: 0.166, shadow: false }); bl.rotation.y = 0.8 * sd; bl.scale.y = 0.65; head.add(bl);
+  });
+  const muzM = M(B.muzzle ?? B.light), ears = [];
+  if (cat) {
+    [-1, 1].forEach(sd => {
+      ball(head, muzM, 0.031 * sd, -0.068, 0.205, 0.042, 0.033, 0.03, 0);
+      const er = new THREE.Group(); er.position.set(0.145 * sd, 0.185, 0.0); er.rotation.z = -0.38 * sd; head.add(er); ears.push(er);
+      const o = mesh(petEarGeo(0.1, 0.19), M(B.ears ?? B.fur), { y: -0.06, line: 1.08 }); o.scale.z = 0.6; er.add(o);
+      const n = mesh(petEarGeo(0.062, 0.13), M(0xffb3b8), { y: -0.035, z: 0.034, shadow: false }); n.scale.z = 0.5; er.add(n);
+      if (B.tufts) { const tf = mesh(new THREE.ConeGeometry(0.02, 0.075, 8), M(B.dark), { y: 0.145, line: 1.1 }); er.add(tf); }
+      [0.09, -0.12].forEach((a, i) => { const wk = mesh(new THREE.CylinderGeometry(0.0028, 0.0028, 0.13, 4), M(0xfffaf2), { x: 0.13 * sd, y: -0.062 - i * 0.024, z: 0.198, shadow: false }); wk.rotation.set(0, 0.35 * sd, Math.PI / 2 + a * sd); head.add(wk); });
+    });
+    ball(head, M(0xff8fa0), 0, -0.043, 0.235, 0.017, 0.012, 0.01, 0);
+  } else {
+    ball(head, muzM, 0, -0.072, 0.21, 0.088, 0.064, 0.082, 1.05);
+    ball(head, ink, 0, -0.035, 0.283, 0.029, 0.021, 0.018, 0);
+    const tg = ball(head, M(0xff8a9a), 0, -0.128, 0.252, 0.027, 0.036, 0.012, 1.1); tg.rotation.x = -0.25;
+    [-1, 1].forEach(sd => {
+      const er = new THREE.Group(); head.add(er); ears.push(er);
+      if (B.ear === 'point') {
+        er.position.set(0.135 * sd, 0.185, 0.0); er.rotation.z = -0.25 * sd;
+        const o = mesh(petEarGeo(0.095, 0.185), fur, { y: -0.06, line: 1.08 }); o.scale.z = 0.62; er.add(o);
+        const n = mesh(petEarGeo(0.057, 0.12), M(B.light), { y: -0.035, z: 0.034, shadow: false }); n.scale.z = 0.5; er.add(n);
+      } else if (B.ear === 'flop') {
+        er.position.set(0.205 * sd, 0.12, 0.0); er.rotation.z = 0.2 * sd; ball(er, M(B.earC), 0.02 * sd, -0.1, 0.015, 0.05, 0.135, 0.085, 1.08);
+      } else {
+        er.position.set(0.22 * sd, 0.05, -0.01); [[0, -0.02, 0.075], [0.015, -0.11, 0.09], [0.0, -0.17, 0.07]].forEach(([x, y, r]) => ball(er, fur, x * sd, y, 0, r, r, r * 0.9));
+      }
+    });
+    if (B.puffs) [[0, 0.24, 0, 0.13], [-0.1, 0.2, 0.02, 0.095], [0.1, 0.2, 0.02, 0.095], [0, 0.2, 0.1, 0.09], [0, 0.19, -0.1, 0.1]].forEach(([x, y, z, r]) => ball(head, fur, x, y, z, r));
+  }
+  if (B.ruff) { ball(head, light, 0, -0.21, 0.03, 0.17, 0.13, 0.13); [-1, 1].forEach(sd => { ball(head, light, 0.17 * sd, -0.12, 0.05, 0.085, 0.1, 0.08); ball(head, light, 0.08 * sd, -0.28, 0.07, 0.065, 0.085, 0.06); }); }
+
+  // legs: a pivot at the top so they can swing
+  const leg = (x, z) => {
+    const p = new THREE.Group(); p.position.set(x, L + 0.04, z); body.add(p);
+    p.add(mesh(new THREE.CapsuleGeometry(0.046, Math.max(0.02, L - 0.05), 4, 12), legM, { y: -(L + 0.04) / 2 + 0.01, line: 1.09 }));
+    if (B.puffs) ball(p, fur, 0, -L + 0.045, 0, 0.07, 0.06, 0.07);
+    ball(p, pawM, 0, -L - 0.005, 0.02, 0.055, 0.038, 0.066, 1.08); return p;
+  };
+  const legs = [leg(-0.09, 0.15), leg(0.09, 0.15), leg(-0.09, -0.16), leg(0.09, -0.16)];
+  // folded back legs for sitting, and front paws under the chin for sleeping
+  const haunch = new THREE.Group(), paws = new THREE.Group(); body.add(haunch, paws);
+  [-1, 1].forEach(sd => { ball(haunch, fur, 0.125 * sd, 0.115, -0.07, 0.085, 0.105, 0.12); ball(haunch, pawM, 0.14 * sd, 0.036, 0.06, 0.052, 0.036, 0.075, 1.08); ball(paws, pawM, 0.085 * sd, 0.036, 0.37, 0.05, 0.036, 0.07, 1.08); });
+
+  // tail
+  const tail = new THREE.Group(), tw = new THREE.Group(); body.add(tail); tail.add(tw);
+  const tailM = M(B.tail ?? B.fur);
+  const tube = (pts, r0, r1, rings) => {
+    const cv = new THREE.CatmullRomCurve3(pts.map(p => v3(...p))), hex = c => '#' + c.toString(16).padStart(6, '0');
+    const mat = rings ? M(0xffffff, { map: canvasTex(128, 4, c => { c.fillStyle = hex(B.fur); c.fillRect(0, 0, 128, 4); c.fillStyle = hex(B.dark); [26, 54, 82, 110].forEach(x => c.fillRect(x, 0, 12, 4)); }) }) : tailM;
+    tw.add(mesh(petTube(cv, r0, r1), mat)); const o = new THREE.Mesh(petTube(cv, r0 + 0.011, r1 + 0.011), outlineMat); tw.add(o);
+    const e = cv.getPoint(1); ball(tw, rings ? M(B.dark) : tailM, e.x, e.y, e.z, r1, r1, r1, 1 + 0.011 / r1);
+  };
+  if (cat) tube([[0, 0, 0], [0, 0.07, -0.13], [0, 0.2, -0.17], [0.02, 0.33, -0.12]], B.fluffyTail ? 0.055 : 0.034, B.fluffyTail ? 0.075 : 0.031, B.tailRings);
+  else if (B.tailT === 'curl') { tube([[0, 0, 0], [0, 0.11, -0.06], [0.01, 0.19, 0.0], [0.03, 0.17, 0.08], [0.05, 0.1, 0.07]], 0.05, 0.045); ball(tw, light, 0.055, 0.1, 0.06, 0.044); }
+  else if (B.tailT === 'feather') tube([[0, 0, 0], [0, 0.04, -0.13], [0, 0.13, -0.23], [0, 0.23, -0.26]], 0.04, 0.06);
+  else { tube([[0, 0, 0], [0, 0.07, -0.05], [0, 0.16, -0.08]], 0.025, 0.025); ball(tw, fur, 0, 0.21, -0.09, 0.075); }
+
+  squash(head, [eyes, shut]); [eyes, shut, torso, haunch, paws, tw, ...legs].forEach(o => squash(o));
+  const pet = { id, g, body, torso, head, legs, tail, tw, eyes, shut, ears, cat, L, pose: 'stand', cur: null, blinkAt: 0 };
+  // k = 1 jumps straight to the pose, less than 1 eases into it
+  pet.apply = (name, k = 1) => {
+    pet.pose = name; const P = PET_POSES[name](L), mix = (o, key, v) => { o[key] += (v - o[key]) * k; };
+    [[torso, P.torso], [head, P.head], [tail, P.tail]].forEach(([o, [x, y, z, rx]]) => { mix(o.position, 'x', x); mix(o.position, 'y', y); mix(o.position, 'z', z); mix(o.rotation, 'x', rx); });
+    legs.forEach((l, i) => { l.visible = !P.paws && (i < 2 || !!P.back); if (i < 2) mix(l.position, 'z', P.front[1]); });
+    haunch.visible = !!P.haunch; paws.visible = !!P.paws; head.rotation.z += ((P.paws ? 0.16 : 0) - head.rotation.z) * k;
+    eyes.visible = !P.paws; shut.visible = !!P.paws;
+  };
+  pet.update = (dt, t, moving = false) => {
+    if (moving && pet.pose !== 'stand') pet.apply('stand');
+    pet.apply(pet.pose, Math.min(1, dt * 9));
+    legs.forEach((l, i) => { l.rotation.x = moving ? Math.sin(t * 13 + (i % 3 === 0 ? 0 : Math.PI)) * 0.55 : l.rotation.x * 0.8; });
+    body.position.y = moving ? Math.abs(Math.sin(t * 13)) * 0.025 : 0;
+    const zz = pet.pose === 'sleep'; torso.scale.y = 1 + Math.sin(t * (zz ? 1.6 : 2.6)) * (zz ? 0.05 : 0.02);
+    tw.rotation.z = zz ? 0 : Math.sin(t * (cat ? 2 : 11)) * (cat ? 0.25 : 0.4);
+    if (!zz) { if (t > pet.blinkAt) pet.blinkAt = t + rand(2.5, 5); const b = pet.blinkAt - t < 0.12; eyes.visible = !b; shut.visible = b; }
+  };
+  pet.apply('stand'); return pet;
+}
+// ---------- pet life: the pet walks around the house, sits, naps and follows Claude ----------
+// saved as a list so a second pet can come later, but only one lives at home for now
+state.pets ||= [];
+delete state.decor.items.cat; // the old cat decoration, replaced by real pets
+const petsLive = [];
+const PET_PERS = {
+  sweet:   { name: 'Sweet', e: '💛', does: [38, 34, 22, 6], line: 'gentle with everyone and always happy to be petted' },
+  sleepy:  { name: 'Sleepy', e: '💤', does: [22, 16, 34, 28], line: 'could nap anywhere, and does' },
+  playful: { name: 'Playful', e: '🎾', does: [30, 56, 12, 2], line: 'never runs out of energy' },
+  clingy:  { name: 'Clingy', e: '🧲', does: [72, 10, 14, 4], line: 'wants to be right next to you, all the time' },
+  rascal:  { name: 'Rascal', e: '😼', does: [18, 60, 18, 4], line: 'cute face, big plans, probably has your sock' },
+};
+const petTurn = (P, x, z, dt, sp = 7) => { let d = Math.atan2(x - P.g.position.x, z - P.g.position.z) - P.g.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d)); P.g.rotation.y += d * Math.min(1, dt * sp); return Math.abs(d); };
+const petFlat = o => v3(o.position.x, 0, o.position.z);
+const petHome = P => (HOUSE_ROOMS.includes(state.room) || !!P.trip) && !state.gone; // P.trip: walking home from the pet shop with him
+const petCellFree = p => { const G = navGrid(), [i, j] = navCell(G, p); return navFree(G, i, j); };
+
+// is a pet closer to the camera than Claude, right under the pointer? then the tap is for the pet
+function petInFront() {
+  const c = ray.intersectObject(claude, true)[0];
+  return petsLive.some(P => { const h = P.g.visible && ray.intersectObject(P.g, true)[0]; return h && (!c || h.distance < c.distance); });
+}
+
+function petSpawn(rec) {
+  const P = Object.assign(makePet(rec.id), { rec, room: null, does: 'sit', path: [], until: 0, arrive: 0, happy: 0 });
+  P.g.visible = false; scene.add(P.g); petsLive.push(P); return P;
+}
+function petAdopt(id, name, per = pick(Object.keys(PET_PERS))) { // null sends the test pet away
+  petsLive.splice(0).forEach(P => scene.remove(P.g)); state.pets = id ? [{ id, name: name || PET_BREEDS[id].name, per, since: Date.now() }] : [];
+  state.pets.forEach(petSpawn); save();
+}
+// a free spot next to Claude, on the camera's side if there's room (his head hides anything behind him)
+function petNearClaude(P, r = 1.25) {
+  const c = petFlat(claude), opts = [], cam = petFlat(camera).sub(c).normalize(), score = p => p.distanceTo(P.g.position) * 0.35 - p.clone().sub(c).normalize().dot(cam) * 1.6;
+  for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2, p = v3(c.x + Math.sin(a) * r, 0, c.z + Math.cos(a) * r); if (petCellFree(p)) opts.push(p); }
+  return opts.sort((a, b) => score(a) - score(b))[0] || null;
+}
+function petDo(P, what) {
+  const t = clock.elapsedTime; P.does = what; P.path = []; P.goal = null;
+  if (what === 'walk') P.goal = freeSpot();
+  if (what === 'follow') { P.goal = petNearClaude(P); P.until = t + 9; }
+  if (P.goal) { P.path = navPath(petFlat(P.g), P.goal); P.until = t + 14; return; }
+  if (what === 'walk' || what === 'follow') P.does = 'sit';
+  P.apply(P.does === 'sleep' ? 'sleep' : P.does === 'stand' ? 'stand' : 'sit', 0.01);
+  P.lookCam = Math.random() < 0.55;
+  P.until = t + (P.does === 'sleep' ? state.sleeping ? rand(40, 80) : rand(18, 32) : rand(4, 10));
+}
+function petThink(P) {
+  if (state.sleeping) { // he naps on the floor next to Claude
+    if (P.g.position.distanceTo(petFlat(claude)) > 2.6 && P.does !== 'follow') return petDo(P, 'follow');
+    return petDo(P, 'sleep');
+  }
+  const far = P.g.position.distanceTo(petFlat(claude)) > 1.7, w = (PET_PERS[P.rec.per] || PET_PERS.sweet).does; // [follow, walk, sit, sleep]
+  let k = Math.random() * w.reduce((a, b) => a + b, 0), i = 0; while (i < 3 && (k -= w[i]) > 0) i++;
+  petDo(P, ['follow', 'walk', 'sit', 'sleep'][i === 0 && !far ? 2 : P.trip && i === 3 ? 2 : i]);
+}
+function petStep(P, dt, t) {
+  if (!P.path.length) return false;
+  const to = P.path[0], d = Math.hypot(to.x - P.g.position.x, to.z - P.g.position.z);
+  if (d < 0.1) { P.path.shift(); return P.path.length > 0; }
+  const off = petTurn(P, to.x, to.z, dt, 9), sp = (P.does === 'zoom' ? 3.7 : P.does === 'follow' || P.does === 'gift' || P.does === 'toperch' ? 1.75 : 1.05) * (P.L < 0.15 ? 0.85 : 1) * (off > 1 ? 0.25 : 1), m = Math.min(d, sp * dt);
+  P.g.position.x += (to.x - P.g.position.x) / d * m; P.g.position.z += (to.z - P.g.position.z) / d * m;
+  return true;
+}
+function petFrame(P, dt, t) {
+  // changing rooms: the pet comes in through the same door a moment after him, or finishes its nap first
+  if (petHome(P) && P.room !== state.room) {
+    if (P.seen !== state.room) { P.seen = state.room; P.door = P.room ? petFlat(claude) : freeSpot(); P.arrive = !P.room ? 0 : t + (P.does === 'sleep' ? rand(12, 30) : rand(1.2, 2.6)); }
+    if (t >= P.arrive && mode !== 'traveling') {
+      if (P.trip && HOUSE_ROOMS.includes(state.room)) { P.trip = false; petWelcome(P); }
+      P.g.scale.setScalar(state.room === 'outside' ? 0.7 : 1); P.room = state.room; P.g.position.copy(P.door); P.g.rotation.y = claude.rotation.y; P.apply('stand'); petDo(P, Math.random() < 0.7 ? 'follow' : 'walk'); }
+  } else P.seen = state.room;
+  P.g.visible = petHome(P) && P.room === state.room && !game && mode !== 'preview';
+  if (!P.g.visible) return;
+  if (P.perch) { perchFrame(P, dt, t); return; } // up on the bed, couch or desk
+  let moving = petStep(P, dt, t);
+  if ((P.does === 'walk' || P.does === 'follow') && (!moving || t > P.until)) { P.path = []; moving = false; petDo(P, state.sleeping ? 'sleep' : 'sit'); }
+  else if (t > P.until && !moving && P.does !== 'petted') petThink(P);
+  // never in his way: step aside when he walks into the pet
+  const c = petFlat(claude), dx = P.g.position.x - c.x, dz = P.g.position.z - c.z, d = Math.hypot(dx, dz) || 0.01, R = P.does === 'petted' ? 0.6 : 0.78;
+  if (d < R && claude.position.y < 0.4 && !state.sleeping) {
+    const push = Math.min(R - d, dt * 2.4), a = Math.atan2(dx, dz);
+    for (const o of [0, 0.7, -0.7, 1.4, -1.4]) { const p = v3(P.g.position.x + Math.sin(a + o) * push, 0, P.g.position.z + Math.cos(a + o) * push); if (petCellFree(p)) { P.g.position.x = p.x; P.g.position.z = p.z; break; } }
+    if (P.does === 'sleep' && d < R * 0.8) petDo(P, 'sit');
+  }
+  if (!moving && P.does === 'sit' && !state.sleeping) { const e = P.lookCam ? camera.position : c; petTurn(P, e.x, e.z, dt, 3); } // looks at you or at him
+  if (P.does === 'sleep' && t > (P.zAt || 0)) { P.zAt = t + 3.2; popAt(P.g.position.clone().add(v3(0, 0.8, 0)), '💤'); }
+  P.update(dt, t, moving);
+  if (t < P.happy) { P.body.position.y = Math.abs(Math.sin(t * 9)) * 0.07; P.head.rotation.z = Math.sin(t * 5) * 0.12; }
+}
+homeFrame = (old => function (dt, t) { old(dt, t); petsLive.forEach(P => petFrame(P, dt, t)); })(homeFrame);
+
+// tapping the pet: Claude goes over and pets it
+function petLove(P) {
+  const t = clock.elapsedTime; P.happy = t + 1.6; popAt(P.g.position.clone().add(v3(0, 1, 0)), pick(['💗', '🐾', '♪', '💛']));
+  if (P.cat) sfx.purr(); else { tone('triangle', 520, 380, 0.09, 0.16); tone('triangle', 560, 400, 0.09, 0.16, 0.15); }
+}
+ACTIVITIES.petmine = {
+  ok: () => petsLive.some(P => P.g.visible), noAuto: true, say: ['come here, you!', 'who\'s so cute?!', 'hi buddy!'], dur: [4.5, 6],
+  spot: () => {
+    const P = act.P = petsLive.find(x => x.g.visible); P.does = 'petted'; P.path = []; P.until = clock.elapsedTime + 14; P.apply('sit', 0.01);
+    const p = petFlat(P.g), a0 = Math.atan2(claude.position.x - p.x, claude.position.z - p.z);
+    for (const o of [0, 0.5, -0.5, 1, -1, 1.6, -1.6, 2.3, -2.3, 3.1]) { const s = v3(p.x + Math.sin(a0 + o) * 1.05, 0, p.z + Math.cos(a0 + o) * 1.05); if (petCellFree(s)) return s; }
+    return petFlat(claude);
+  },
+  look: () => act.P.g.position,
+  begin() { setTempExpr('happy', 6); act.nextFx = 0; },
+  update(dt, t) {
+    const P = act.P; P.until = t + 2; petTurn(P, claude.position.x, claude.position.z, dt, 6);
+    arms[1].pivot.rotation.x = -0.75 + Math.sin(t * 6) * 0.22; arms[1].pivot.rotation.z = 0.12 * arms[1].s; arms[0].pivot.rotation.x = -0.15; head.rotation.x = 0.2; bodyPivot.position.y = -0.05;
+    if (t > act.nextFx) { act.nextFx = t + 1.3; petLove(P); }
+  },
+  end() { petDo(act.P, 'sit'); head.rotation.x = 0; tempExpr = null; state.fun = clamp(state.fun + 6, 0, statMax()); say(pick(['so soft…', 'best friend!!', act.P.cat ? 'purr purr purr' : 'good dog!!']), 2); },
+};
+Object.defineProperty(ACTIVITY_ROOM, 'petmine', { get: () => state.room, enumerable: true }); // wherever the pet is
+winterClick = (old => function () {
+  for (const P of petsLive) if (P.g.visible && ray.intersectObject(P.g, true).length) return { id: 'home2', arg: () => { if (!state.sleeping && !state.crashed && (mode === 'free' || mode === 'activity')) startActivity('petmine', true); else petLove(P); } };
+  return old();
+})(winterClick);
+state.pets.filter(r => PET_BREEDS[r.id]).slice(0, 1).forEach(petSpawn);
+// ---------- Happy Paws: the pet shop in town ----------
+// four pets live here at a time. Each has a hidden timer; when it ends, someone adopts it and a new pet moves in
+const petShop = new THREE.Group(); petShop.visible = false; scene.add(petShop);
+const HOUR = 3600000, PET_NAMES = ['Mochi', 'Biscuit', 'Pixel', 'Waffle', 'Peanut', 'Luna', 'Cookie', 'Nugget', 'Bean', 'Toast', 'Pudding', 'Miso', 'Coco', 'Pickle', 'Ziggy', 'Noodle', 'Clover', 'Button', 'Tofu', 'Sprout'];
+const PEN = [[-0.5, -3.9], [2.0, -3.9], [4.5, -3.9], [4.5, -1.0]]; // middle of each pen
+const petEsc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const petIcon = id => iconCache['pet:' + id] ||= (() => { try { const p = makePet(id); p.apply('sit'); p.g.rotation.y = 0.15; return iconFrom(p.g); } catch (e) { return ''; } })();
+
+// ----- the room (it shares the floor, walls and door with the house) -----
+const shopWallTex = canvasTex(512, 256, (c, w, h) => {
+  c.fillStyle = '#ffeef3'; c.fillRect(0, 0, w, h); c.fillStyle = '#ffe0ea'; for (let i = 0; i < 8; i++) c.fillRect(i * 64, 0, 32, h);
+  c.fillStyle = '#ffc4d6'; for (let y = 0; y < 4; y++) for (let x = 0; x < 8; x++) { const px = x * 64 + 16 + (y % 2) * 32, py = y * 64 + 34; c.beginPath(); c.ellipse(px, py, 7, 6, 0, 0, 7); c.fill(); [[-8, -7], [-3, -11], [3, -11], [8, -7]].forEach(([a, b]) => { c.beginPath(); c.arc(px + a, py + b, 2.8, 0, 7); c.fill(); }); }
+});
+shopWallTex.wrapS = shopWallTex.wrapT = THREE.RepeatWrapping; shopWallTex.repeat.set(2, 2);
+const shopFloorTex = canvasTex(128, 128, c => { for (let y = 0; y < 2; y++) for (let x = 0; x < 2; x++) { c.fillStyle = (x + y) % 2 ? '#fff8ee' : '#cfeee2'; c.fillRect(x * 64, y * 64, 64, 64); } });
+shopFloorTex.wrapS = shopFloorTex.wrapT = THREE.RepeatWrapping; shopFloorTex.repeat.set(6, 6);
+const shopBulb = new THREE.PointLight(0xffe2b8, 0, 16, 1.4); shopBulb.position.set(0.5, 5, 0.5); petShop.add(shopBulb);
+const shopTags = [];
+{
+  const S = petShop, wood = M(0xd9a06a), white = M(0xfffaf2), pink = M(0xff9db8), mint = M(0x8fd8bf), add = (geo, mat, o) => { const m = mesh(geo, mat, o); S.add(m); return m; };
+  // counter with a till and a bell
+  add(new RoundedBoxGeometry(2.4, 1.05, 0.8, 2, 0.05), M(0xffc2d3), { x: -3.6, y: 0.525, z: -3.5, line: 1.02 }); add(new RoundedBoxGeometry(2.6, 0.1, 1.0, 2, 0.04), wood, { x: -3.6, y: 1.1, z: -3.5, line: 1.03 });
+  add(new THREE.PlaneGeometry(1.5, 0.5), M(0xffffff, { map: signCanvas('🐾 ADOPT 🐾', '#fffaf2', '#ee6f98', 300, 100) }), { x: -3.6, y: 0.58, z: -3.09, shadow: false });
+  add(new RoundedBoxGeometry(0.55, 0.34, 0.42, 2, 0.05), mint, { x: -4.3, y: 1.32, z: -3.5, line: 1.05 }); const scr = add(new RoundedBoxGeometry(0.42, 0.28, 0.06, 2, 0.02), white, { x: -4.3, y: 1.62, z: -3.62, line: 1.06 }); scr.rotation.x = -0.25;
+  add(new THREE.SphereGeometry(0.1, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2), M(0xf2c14e), { x: -2.8, y: 1.15, z: -3.3, line: 1.08 });
+  // shelf behind the counter with food bags, cans and balls
+  [2.35, 3.3].forEach((y, r) => { add(new RoundedBoxGeometry(2.6, 0.09, 0.5, 2, 0.02), wood, { x: -3.6, y, z: -5.7, line: 1.03 }); for (let i = 0; i < 5; i++) { const x = -4.6 + i * 0.5, c = [0xff9db8, 0x8fc6ef, 0xf6cf4a, 0x9fe08a, 0xb9a3ec][(i + r * 2) % 5]; if ((i + r) % 2) add(new THREE.CylinderGeometry(0.14, 0.14, 0.3, 16), M(c), { x, y: y + 0.2, z: -5.68, line: 1.07 }); else { add(new RoundedBoxGeometry(0.34, 0.5, 0.2, 2, 0.05), M(c), { x, y: y + 0.3, z: -5.68, line: 1.05 }); add(new THREE.CircleGeometry(0.09, 14), white, { x, y: y + 0.3, z: -5.575, shadow: false }); } } });
+  // big sign
+  add(new RoundedBoxGeometry(3.6, 0.85, 0.12, 2, 0.05), white, { x: 1.9, y: 4.15, z: -5.88, line: 1.02 }); add(new THREE.PlaneGeometry(3.4, 0.68), new THREE.MeshBasicMaterial({ map: signCanvas('🐾 Happy Paws 🐾', '#ee6f98', '#ffffff', 500, 100) }), { x: 1.9, y: 4.15, z: -5.81, shadow: false });
+  // pens: a soft mat, a low fence with an open look, a name tag and little bowls
+  PEN.forEach(([x, z], i) => {
+    const c = [0xffd3e0, 0xd3ecff, 0xfff0b8, 0xd9f5cf][i], w = 0.98, d = 1.05, mat = add(new RoundedBoxGeometry(w * 2, 0.05, d * 2, 2, 0.02), M(c), { x, y: 0.025, z, shadow: false });
+    const rail = (rx, rz, len, turn) => { [0.18, 0.42].forEach(y => { const r = add(new RoundedBoxGeometry(len, 0.07, 0.06, 2, 0.02), white, { x: rx, y, z: rz, line: 1.05 }); if (turn) r.rotation.y = Math.PI / 2; }); const n = Math.round(len / 0.4); for (let k = 0; k <= n; k++) { const o = -len / 2 + len * k / n; add(new RoundedBoxGeometry(0.07, 0.52, 0.07, 2, 0.02), white, { x: turn ? rx : rx + o, y: 0.27, z: turn ? rz + o : rz, line: 1.07 }); } };
+    rail(x, z - d, w * 2); rail(x - w, z, d * 2, true); rail(x + w, z, d * 2, true); rail(x - 0.62, z + d, 0.72); rail(x + 0.62, z + d, 0.72);
+    const tex = canvasTex(256, 96, () => {}), tag = add(new THREE.PlaneGeometry(0.86, 0.32), new THREE.MeshBasicMaterial({ map: tex }), { x: x - 0.5, y: 0.36, z: z + d + 0.05, shadow: false }); shopTags.push(tex);
+    add(new THREE.CylinderGeometry(0.15, 0.18, 0.09, 18), [pink, mint, M(0x8fc6ef), M(0xf6cf4a)][i], { x: x + 0.62, y: 0.09, z: z - 0.7, line: 1.08 }); add(new THREE.CylinderGeometry(0.12, 0.12, 0.02, 16), M(0x9a5f3c), { x: x + 0.62, y: 0.14, z: z - 0.7, shadow: false });
+    mat.receiveShadow = true;
+  });
+  // cat tree, beds, a ball basket and bags of food at the front
+  const ct = v3(-5.2, 0, -1.5); add(new RoundedBoxGeometry(1.0, 0.14, 1.25, 2, 0.04), mint, { x: ct.x, y: 0.07, z: ct.z, line: 1.03 });
+  [[-0.35, 0.9], [0.35, 1.7]].forEach(([dx, h]) => { add(new THREE.CylinderGeometry(0.11, 0.11, h, 14), M(0xe8c79a), { x: ct.x, y: h / 2 + 0.1, z: ct.z - dx, line: 1.08 }); add(new THREE.CylinderGeometry(0.44, 0.44, 0.12, 22), pink, { x: ct.x, y: h + 0.14, z: ct.z - dx, line: 1.04 }); });
+  [[1.0, 4.9, 0xb9a3ec], [-0.9, 5.0, 0xff9db8]].forEach(([x, z, c]) => { const b = add(new THREE.TorusGeometry(0.5, 0.17, 12, 28), M(c), { x, y: 0.17, z, line: 1.04 }); b.rotation.x = Math.PI / 2; add(new THREE.CylinderGeometry(0.46, 0.46, 0.1, 24), white, { x, y: 0.1, z }); });
+  [[4.9, 4.4, 0xf6cf4a], [4.35, 4.75, 0x8fc6ef]].forEach(([x, z, c], i) => { const b = add(new RoundedBoxGeometry(0.62, 0.95, 0.36, 2, 0.1), M(c), { x, y: 0.48, z, line: 1.04 }); b.rotation.y = -0.5; const l = add(new THREE.PlaneGeometry(0.44, 0.44), M(0xffffff, { map: signCanvas(i ? '🐟' : '🦴', '#fffaf2', '#ee6f98', 80, 80) }), { x: x - 0.095, y: 0.5, z: z + 0.165, shadow: false }); l.rotation.y = -0.5; });
+  const rug = add(new THREE.CircleGeometry(1.35, 40), M(0xffffff, { map: canvasTex(256, 256, c => { c.fillStyle = '#ffb3c8'; c.fillRect(0, 0, 256, 256); c.fillStyle = '#fff6ea'; c.beginPath(); c.ellipse(128, 158, 48, 40, 0, 0, 7); c.fill(); [[62, 104], [104, 70], [152, 70], [194, 104]].forEach(([x, y]) => { c.beginPath(); c.ellipse(x, y, 19, 25, 0, 0, 7); c.fill(); }); }) }), { x: 0.4, y: 0.015, z: 1.3, shadow: false }); rug.rotation.x = -Math.PI / 2;
+  const tag = add(new RoundedBoxGeometry(1.7, 0.42, 0.06, 2, 0.03), white, { x: -3.6, y: 4.15, z: -5.85, line: 1.03 }); tag.receiveShadow = false; add(new THREE.PlaneGeometry(1.6, 0.34), new THREE.MeshBasicMaterial({ map: signCanvas('🦴 Treats & toys', '#fffaf2', '#ee6f98', 420, 90) }), { x: -3.6, y: 4.15, z: -5.81, shadow: false });
+  squash(petShop);
+}
+const shopShelf = new THREE.Mesh(new THREE.BoxGeometry(2.9, 2.4, 0.7), new THREE.MeshBasicMaterial()); shopShelf.position.set(-3.6, 3.2, -5.6); shopShelf.visible = false; petShop.add(shopShelf); // only for taps
+ROOM_BLOCKERS.petshop = [[-5.1, -2.2, -6, -2.95], ...PEN.map(([x, z]) => [x - 0.95, x + 0.95, z - 1.1, z + 1.1]), [-5.8, -4.7, -2.2, -0.95], [3.9, 5.4, 4.1, 5.1], [0.4, 1.6, 4.3, 5.5], [-1.5, -0.3, 4.4, 5.6]];
+
+// "Found a home!" board: photos of the last pets that got adopted
+const homesTex = canvasTex(640, 440, () => {});
+{ const bd = mesh(new RoundedBoxGeometry(2.35, 1.65, 0.1, 2, 0.04), M(0xb9784a), { x: -5.9, y: 3.2, z: 3.4, line: 1.02 }); bd.rotation.y = Math.PI / 2; petShop.add(bd); const f = mesh(new THREE.PlaneGeometry(2.18, 1.48), M(0xffffff, { map: homesTex }), { x: -5.84, y: 3.2, z: 3.4, shadow: false }); f.rotation.y = Math.PI / 2; petShop.add(f); petShop.userData.board = bd; }
+function drawHomes() {
+  const c = homesTex.image.getContext('2d'), L = state.petShop.homes.slice(-6).reverse();
+  c.fillStyle = '#f0d3a4'; c.fillRect(0, 0, 640, 440); c.fillStyle = '#c2276f'; c.font = 'bold 46px sans-serif'; c.textAlign = 'center'; c.fillText('Found a home! 💛', 320, 56);
+  if (!L.length) { c.fillStyle = '#8a5a3a'; c.font = '30px sans-serif'; c.fillText('the first photo goes here soon', 320, 250); }
+  L.forEach((h, i) => {
+    const x = 112 + (i % 3) * 208, y = 152 + (i / 3 | 0) * 186; c.save(); c.translate(x, y); c.rotate([-0.05, 0.04, -0.02, 0.05, -0.04, 0.02][i]);
+    c.fillStyle = '#fff'; c.fillRect(-86, -74, 172, 164); c.fillStyle = h.me ? '#ffe0c2' : '#d3ecff'; c.fillRect(-76, -64, 152, 116); c.fillStyle = '#3a2622'; c.font = 'bold 22px sans-serif'; c.fillText(h.name.slice(0, 11), 0, 78);
+    const [skin, shirt, , hair = 0x3a2622] = h.look || [0xf1d3ad, 0x6aa0d8], hex = n => '#' + n.toString(16).padStart(6, '0');
+    if (h.me) { c.fillStyle = '#d9643f'; c.fillRect(-66, -40, 62, 50); c.fillStyle = '#9fd3f5'; c.fillRect(-59, -33, 48, 36); c.fillStyle = '#2f5fae'; c.fillRect(-48, -20, 6, 9); c.fillRect(-28, -20, 6, 9); c.fillStyle = '#fff6ea'; c.fillRect(-52, 10, 34, 42); }
+    else { c.fillStyle = hex(shirt); c.beginPath(); c.ellipse(-36, 46, 30, 34, 0, Math.PI, 0); c.fill(); c.fillStyle = hex(skin); c.beginPath(); c.arc(-36, -10, 24, 0, 7); c.fill(); c.fillStyle = hex(hair); c.beginPath(); c.arc(-36, -13, 25, Math.PI * 1.02, -0.06); c.fill(); c.fillStyle = '#2a1a16'; c.fillRect(-46, -9, 5, 7); c.fillRect(-31, -9, 5, 7); }
+    const im = new Image(); im.onload = () => { const g = homesTex.image.getContext('2d'); g.drawImage(im, 28, 22, 104, 116, x - 12, y - 48, 88, 98); homesTex.needsUpdate = true; }; im.src = petIcon(h.id) || '';
+    c.restore();
+  });
+  homesTex.needsUpdate = true;
+}
+
+// the shopkeeper
+const keeper = makePerson(0xf1d3ad, 0xffffff, 0x3f4b5c, 0xb0562f); keeper.g.scale.setScalar(1.4); keeper.g.position.set(-3.6, 0, -4.55); petShop.add(keeper.g);
+{ const ap = mesh(new RoundedBoxGeometry(0.4, 0.5, 0.06, 2, 0.02), M(0xff9db8), { y: 0.88, z: 0.2, line: 1.05 }); keeper.body.add(ap); keeper.body.add(mesh(new THREE.CircleGeometry(0.08, 14), M(0xffffff), { y: 0.95, z: 0.235, shadow: false })); [-1, 1].forEach(s => { const b = mesh(new THREE.SphereGeometry(0.13, 12, 10), M(0xb0562f), { x: 0.29 * s, y: 1.6, z: -0.06, line: 1.06 }); keeper.body.add(b); }); }
+let keeperTalk = 0;
+function keeperSay(text, sec = 3.6) { // her own little speech bubble
+  keeperTalk = clock.elapsedTime + sec; $('kBubble').textContent = text; $('kBubble').classList.add('show'); sfx.chirp(1.1);
+}
+document.head.insertAdjacentHTML('beforeend', `<style>
+#kBubble { position: absolute; transform: translate(-50%, -100%); max-width: 230px; padding: 9px 14px; border-radius: 16px; background: #fff3f7; color: #8a2f55; font-weight: bold; font-size: 14px; text-align: center; box-shadow: 0 4px 12px rgba(60,20,30,.25); opacity: 0; transition: opacity .2s; pointer-events: none; }
+#kBubble.show { opacity: 1; }
+.pAd { display: flex; gap: 16px; align-items: center; margin: 4px 0 10px; } .pPic { width: 150px; height: 150px; border-radius: 22px; overflow: hidden; background: radial-gradient(circle at 50% 35%, #fff, #ffd3e2); flex: none; } .pPic img { width: 100%; height: 100%; transform: scale(1.4); } .pAd p { margin: 6px 0; }
+.pPer { display: inline-block; padding: 4px 11px; border-radius: 99px; background: #ffe6a8; font-weight: bold; font-size: 13px; }
+.pBtns { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-top: 8px; } .pName { display: flex; gap: 8px; justify-content: center; margin: 10px 0; }
+.pName input { font: inherit; font-weight: bold; font-size: 18px; text-align: center; width: 190px; padding: 9px 12px; border-radius: 14px; border: 2px solid #f3b6c6; background: #fff; color: #3a2622; }
+.pPaws { display: flex; justify-content: center; } .pPaws img { width: 84px; height: 84px; transform: scale(1.55); }
+@media (max-width: 520px) { .pPic { width: 112px; height: 112px; } }
+</style>`);
+$('bubble').insertAdjacentHTML('afterend', '<div id="kBubble"></div>');
+
+// ----- who's in the shop right now -----
+state.petShop ||= { slots: [], homes: [] };
+const shopPets = [null, null, null, null]; // the 3D pets in the pens
+const newShopPet = (at, used) => ({ id: pick(Object.keys(PET_BREEDS).filter(k => !used.includes(k))), name: pick(PET_NAMES.filter(n => !state.petShop.slots.some(s => s && s.name === n) && !state.petShop.homes.slice(-7).some(h => h.name === n))), per: pick(Object.keys(PET_PERS)), until: at + rand(24, 72) * HOUR });
+const petOwnerLook = () => [pick([0xf1d3ad, 0xd9a47a, 0x8d5a3b, 0xffe0c4, 0xb8835a]), pick([0xe86f5a, 0x6aa0d8, 0x8fc77e, 0xf2a7c3, 0xf2c14e, 0xb48cff]), pick([0x3f4b5c, 0x2b2f3a, 0x6b4430]), pick([0x3a2622, 0xf2c14e, 0x8a5a3a, 0x2a1a16, 0xd9643f])];
+function petGotHome(s, look, me) { const H = state.petShop.homes; H.push({ id: s.id, name: s.name, look: look || petOwnerLook(), me: me ? 1 : 0 }); if (H.length > 12) H.splice(0, H.length - 12); }
+// catches up with real time: pets whose timer ended while nobody was looking already went home, and new ones moved in
+function petShopSync() {
+  const S = state.petShop, now = Date.now();
+  for (let i = 0; i < 4; i++) {
+    let s = S.slots[i], n = 0;
+    while (s && s.id && s.until < now && n++ < 6) { petGotHome(s); s = S.slots[i] = newShopPet(Math.max(s.until, now - 40 * HOUR), S.slots.map(x => x && x.id)); }
+    if (!s || (!s.id && s.until < now)) S.slots[i] = newShopPet(now, S.slots.map(x => x && x.id));
+  }
+  if (!state.petShopSeen) ['siamese', 'shiba'].forEach((id, k, need) => { // the first visit always has a Siamese and a Shiba, after that it's random
+    if (S.slots.some(x => x.id === id)) return;
+    const i = pick([0, 1, 2, 3].filter(j => !need.includes(S.slots[j].id))); S.slots[i] = Object.assign(newShopPet(now, []), { id });
+  });
+  S.slots.map((s, i) => [s, i]).sort((a, b) => a[0].until - b[0].until).forEach(([s], k, L) => { if (k && s.until < L[k - 1][0].until + 5 * HOUR && s.id) s.until = L[k - 1][0].until + 5 * HOUR; }); // never two on the same day part
+  save();
+}
+function drawTag(i) {
+  const c = shopTags[i].image.getContext('2d'), s = state.petShop.slots[i]; c.fillStyle = '#fffaf2'; c.fillRect(0, 0, 256, 96); c.strokeStyle = '#ee6f98'; c.lineWidth = 8; c.strokeRect(4, 4, 248, 88);
+  c.fillStyle = '#8a2f55'; c.textAlign = 'center'; c.font = `bold ${s && s.id ? 46 : 30}px sans-serif`; c.fillText(s && s.id ? s.name : 'Adopted! 💛', 128, s && s.id ? 64 : 58); shopTags[i].needsUpdate = true;
+}
+function petShopFill() {
+  shopPets.forEach((P, i) => {
+    const s = state.petShop.slots[i]; if (P && s && P.s === s) return;
+    if (P) petShop.remove(P.g); shopPets[i] = null; drawTag(i); if (!s || !s.id) return;
+    const N = shopPets[i] = Object.assign(makePet(s.id), { s, i, home: v3(PEN[i][0], 0, PEN[i][1]), to: null, next: rand(0, 3), happy: 0 });
+    N.g.position.copy(N.home).add(v3(rand(-0.3, 0.3), 0.05, rand(-0.3, 0.3))); N.g.rotation.y = rand(-0.5, 0.5); N.apply('sit'); petShop.add(N.g);
+  });
+  drawHomes();
+}
+function penFrame(P, dt, t) {
+  let moving = false; const p = P.g.position, w = PET_PERS[P.s.per].does;
+  if (P.meet) { petTurn(P, claude.position.x, claude.position.z, dt, 7); if (P.pose !== 'sit') P.apply('sit', 0.01); const to = P.home.clone().add(v3(0, 0.05, 0.45)), d = to.distanceTo(p); if (d > 0.06) { p.lerp(to, Math.min(1, dt * 3)); moving = d > 0.2; } }
+  else if (P.to) { const d = Math.hypot(P.to.x - p.x, P.to.z - p.z); if (d < 0.05) { P.to = null; P.next = t + rand(3, 8); P.apply('sit', 0.01); } else { petTurn(P, P.to.x, P.to.z, dt, 8); const m = Math.min(d, dt * 0.7); p.x += (P.to.x - p.x) / d * m; p.z += (P.to.z - p.z) / d * m; moving = true; } }
+  else if (t > P.next) { const k = Math.random() * 100; if (k < w[1] + 15) { P.to = P.home.clone().add(v3(rand(-0.5, 0.5), 0, rand(-0.5, 0.5))); } else { P.apply(k > 100 - w[3] * 2 ? 'sleep' : 'sit', 0.01); P.next = t + rand(5, 12); } }
+  else if (P.pose === 'sit') petTurn(P, camera.position.x, camera.position.z, dt, 2);
+  P.update(dt, t, moving);
+  if (t < P.happy) { P.body.position.y = Math.abs(Math.sin(t * 9)) * 0.07; P.head.rotation.z = Math.sin(t * 5) * 0.12; }
+}
+
+// ----- someone comes in and adopts a pet while Claude is watching -----
+let adoption = null;
+function petShopAdoptNow(i = null) {
+  if (adoption || state.room !== 'petshop') return false;
+  const left = shopPets.filter(P => P && !P.meet && P.i !== petPanelSlot); const P = i == null ? left.sort((a, b) => a.s.until - b.s.until)[0] : shopPets[i]; if (!P) return false;
+  const look = petOwnerLook(), who = makePerson(...look); who.g.scale.setScalar(1.35); who.g.position.set(-5.3, 0, DOOR_Z); petShop.add(who.g);
+  const at = v3(P.home.x - (P.i === 3 ? 1.75 : 0), 0, P.i === 3 ? P.home.z + 0.4 : P.home.z + 1.75);
+  adoption = { P, who, look, at, step: 'in', path: navPath(v3(-5.0, 0, DOOR_Z), at), t0: clock.elapsedTime };
+  tone('triangle', 880, 880, 0.12, 0.12); tone('triangle', 1175, 1175, 0.18, 0.12, 0.12); keeperSay(pick(['welcome in! 💛', 'oh, hello! looking for a friend?']), 2.8); return true;
+}
+function walkAlong(o, path, sp, dt) { // moves a group along a path, true while it's still going
+  if (!path.length) return false; const to = path[0], d = Math.hypot(to.x - o.position.x, to.z - o.position.z); if (d < 0.08) { path.shift(); return path.length > 0; }
+  const m = Math.min(d, sp * dt); o.position.x += (to.x - o.position.x) / d * m; o.position.z += (to.z - o.position.z) / d * m;
+  let r = Math.atan2(to.x - o.position.x, to.z - o.position.z) - o.rotation.y; r = Math.atan2(Math.sin(r), Math.cos(r)); o.rotation.y += r * Math.min(1, dt * 8); return true;
+}
+function adoptionFrame(dt, t) {
+  const A = adoption, { P, who } = A; let mv = false;
+  if (A.step === 'in') { mv = walkAlong(who.g, A.path, 1.9, dt); if (!mv) { A.step = 'meet'; A.t0 = t; P.meet = true; popAt(P.g.position.clone().add(v3(0, 1.1, 0)), '❗'); } }
+  else if (A.step === 'meet') {
+    who.g.rotation.y = Math.atan2(P.g.position.x - who.g.position.x, P.g.position.z - who.g.position.z); who.arms[1].rotation.x = -1.0 + Math.sin(t * 6) * 0.2; who.body.rotation.x = 0.15;
+    if (t > (A.fx || 0)) { A.fx = t + 0.9; P.happy = t + 1; popAt(P.g.position.clone().add(v3(rand(-0.3, 0.3), 1, 0)), pick(['💗', '💛', '🐾'])); if (P.cat) sfx.purr(); else sfx.squeak(); }
+    if (t > A.t0 + 3.4) {
+      A.step = 'out'; who.arms[1].rotation.x = 0; who.body.rotation.x = 0; keeperSay(`${P.s.name} found a home!!`, 3.6); sfx.fanfare();
+      A.path = navPath(petFlat(who.g), v3(-5.1, 0, DOOR_Z)); A.pp = [v3(P.home.x, 0, P.home.z + 1.4), ...navPath(v3(P.home.x, 0, P.home.z + 1.4), v3(-5.1, 0, DOOR_Z))]; if (P.i === 3) A.pp = navPath(A.at, v3(-5.1, 0, DOOR_Z)), A.pp.unshift(A.at.clone());
+      if (mode === 'free' || mode === 'activity') startActivity('petbye', true);
+    }
+  } else {
+    mv = walkAlong(who.g, A.path, 1.5, dt); P.meet = false; const pm = t > A.t0 + 4 && walkAlong(P.g, A.pp, 1.55, dt); if (P.pose !== 'stand') P.apply('stand'); P.update(dt, t, pm);
+    if (!mv) who.g.visible = false;
+    if (!mv && !pm && t > A.t0 + 5) {
+      const S = state.petShop; petGotHome(P.s, A.look); S.slots[P.i] = { id: null, until: Date.now() + rand(1, 4) * HOUR }; petShop.remove(who.g); petShop.remove(P.g); shopPets[P.i] = null; adoption = null; drawTag(P.i); drawHomes(); townStroller(); save(); return;
+    }
+  }
+  const sw = mv ? Math.sin(t * 9) * 0.5 : 0; who.legs[0].rotation.x = sw; who.legs[1].rotation.x = -sw; who.arms[0].rotation.x = -sw * 0.7;
+  if (A.step !== 'out' && P.g.parent) penFrame(P, dt, t);
+}
+homeFrame = (old => function (dt, t) {
+  old(dt, t); if (state.room !== 'petshop') { $('kBubble').classList.remove('show'); return; }
+  shopPets.forEach(P => { if (P && !(adoption && adoption.P === P)) penFrame(P, dt, t); });
+  if (adoption) adoptionFrame(dt, t);
+  else if (mode !== 'traveling' && !$('overlay').classList.contains('show') && shopPets.some(P => P && P.s.until < Date.now() && !P.meet)) petShopAdoptNow();
+  keeper.body.position.y = Math.sin(t * 2) * 0.015; keeper.arms[1].rotation.x = t < keeperTalk ? -2.3 + Math.sin(t * 9) * 0.3 : 0; keeper.arms[1].rotation.z = t < keeperTalk ? 0.4 : 0.15;
+  keeper.g.rotation.y += (clamp(Math.atan2(claude.position.x - keeper.g.position.x, claude.position.z - keeper.g.position.z), -0.9, 0.9) - keeper.g.rotation.y) * Math.min(1, dt * 3);
+  if (t > keeperTalk) $('kBubble').classList.remove('show'); else { const v = keeper.g.position.clone().setY(2.75).project(camera), r = $('app').getBoundingClientRect(); $('kBubble').style.left = clamp((v.x + 1) / 2 * r.width, r.width < 600 ? 195 : 210, r.width - 120) + 'px'; $('kBubble').style.top = Math.max(60, (1 - v.y) / 2 * r.height) + 'px'; }
+})(homeFrame);
+
+// ----- getting there and back -----
+ROOM_PARENT.petshop = 'outside'; ROOM_NAMES.petshop = 'Pet shop';
+const PET_SHOP_ARR = () => ({ x: SHOP_X.pets, z: -5.0, yaw: 0, toX: SHOP_X.pets, toZ: -3.9 });
+arriveFor = (old => (from, to) => from === 'petshop' ? PET_SHOP_ARR() : old(from, to))(arriveFor);
+doorRoute = (old => which => state.room === 'petshop' ? { walk: DOOR_WALK.left(DOOR_Z), dest: 'outside', arrive: PET_SHOP_ARR() } : old(which))(doorRoute);
+winterBlock = (old => () => state.room === 'petshop' ? false : old())(winterBlock); weatherBlock = (old => () => state.room === 'petshop' ? false : old())(weatherBlock); // he's already out
+travel = (old => function (dest, after, arrive) {
+  if (dest === 'petshop') {
+    const first = !state.petShopSeen, then = after; petShopSync(); petShopFill();
+    after = () => { state.petShopSeen = 1; petCardApply(); save(); say(first ? 'WOW… so many friends!!' : pick(['hi everyone!!', 'pspspsps…', 'they\'re all so cute!']), 2.6); setTempExpr('wow', 2.5); setTimeout(() => { if (state.room === 'petshop') keeperSay(first ? 'Welcome to Happy Paws! Tap a pet to meet it 💛' : pick(['welcome back! 💛', 'they were waiting for you!', 'come say hi!'])); }, 1500); if (then) then(); };
+  }
+  return old(dest, after, arrive);
+})(travel);
+setRoom = (old => function (r) {
+  if (state.room === 'petshop' && r !== 'petshop' && r !== 'outside') { camera.position.set(7.5, 6.5, 10); controls.target.set(-0.3, 1.2, -0.8); }
+  old(r); petShop.visible = r === 'petshop'; if (r !== 'petshop') return;
+  drawDoorSign('← Back to town');
+  if (camera.aspect < 0.8) { camera.position.set(4.6, 9.2, 14.2); controls.target.set(0.75, 0.6, -1.4); } // phones: step back so every pen fits
+  // now and then someone's timer ends during a visit, so there's a chance to see it happen (once a day at most, never the first time)
+  const S = state.petShop; if (state.petShopSeen && S.watchDay !== dayKey() && Math.random() < 0.35) { S.watchDay = dayKey(); const s = S.slots.filter(x => x && x.id).sort((a, b) => a.until - b.until)[0]; if (s) s.until = Math.min(s.until, Date.now() + rand(35, 80) * 1000); }
+})(setRoom);
+applyDecor = (old => function () { old(); if (state.room !== 'petshop') return; wallMat.map = shopWallTex; wallMat.needsUpdate = true; floorMat.map = shopFloorTex; floorMat.needsUpdate = true; trimMat.color.set(0xff9db8); })(applyDecor);
+updateSky = (old => function () { old(); const h = new Date().getHours(); shopBulb.intensity = petShop.visible && (h < 6 || h >= 19) ? 20 : 0; if (petShop.visible) lamp.intensity = livingLamp.intensity = kLamp.intensity = 0; })(updateSky);
+function petShopGo() { // tapping the shop in town: he walks to the door and goes in
+  if (state.sleeping || state.crashed || (mode !== 'free' && mode !== 'activity')) { say('busy right now!', 1.4); return; }
+  startActivity('shopvisit', true, 'pets'); act.A = Object.assign({}, act.A, { spot: () => v3(SHOP_X.pets, 0, -4.7), look: () => v3(SHOP_X.pets, 0, -7), dur: [0.5, 0.6], begin() { say(pick(['the pet shop!!', 'puppies!! kitties!!']), 1.6); }, end() { head.rotation.x = 0; setTimeout(() => { if (state.room === 'outside' && mode === 'free') travel('petshop'); }, 30); } }); act.spot = act.A.spot();
+}
+
+// ----- meeting a pet -----
+let petPanelSlot = -1;
+Object.assign(ACTIVITIES, {
+  petmeet: {
+    ok: () => state.room === 'petshop' && !!shopPets[act && act.arg != null ? act.arg : 0], noAuto: true, say: ['hi there!!', 'hello, cutie!', 'can I say hi?'], dur: [30, 30],
+    spot: () => { const P = act.P = shopPets[act.arg]; P.meet = true; return P.i === 3 ? v3(P.home.x - 1.65, 0, P.home.z + 0.2) : v3(P.home.x, 0, P.home.z + 1.65); },
+    look: () => act.P.g.position,
+    begin() { setTempExpr('happy', 30); act.nextFx = 0; petPanel(act.P); },
+    update(dt, t) { arms[1].pivot.rotation.x = -0.9 + Math.sin(t * 6) * 0.22; arms[1].pivot.rotation.z = 0.12 * arms[1].s; head.rotation.x = 0.2; if (t > act.nextFx) { act.nextFx = t + 1.6; petLove(act.P); } if (petPanelSlot !== act.P.i) act.until = Math.min(act.until, t + 1.2); },
+    end() { act.P.meet = false; head.rotation.x = 0; tempExpr = null; state.fun = clamp(state.fun + 5, 0, statMax()); },
+  },
+  petbye: { // waving at a pet that just got adopted
+    ok: () => state.room === 'petshop', noAuto: true, say: null, dur: [5, 5], spot: () => claude.position.clone(), look: () => adoption ? adoption.P.g.position : v3(-5, 0, DOOR_Z),
+    begin() { const n = adoption ? adoption.P.s.name : 'friend'; say(pick([`bye bye, ${n}!! be happy!`, `${n} got a family!!`, 'awww, they look so happy together']), 3.2); setTempExpr('happy', 5); hopT = 0.35; },
+    update(dt, t) { arms[1].pivot.rotation.x = -2.7; arms[1].pivot.rotation.z = Math.sin(t * 9) * 0.4 * arms[1].s; }, end() { state.fun = clamp(state.fun + 6, 0, statMax()); },
+  },
+});
+ACTIVITY_ROOM.petmeet = ACTIVITY_ROOM.petbye = 'petshop';
+pickActivity = (old => () => state.room === 'petshop' ? 'floor' : old())(pickActivity);
+function petPanel(P) {
+  const s = P.s, B = PET_BREEDS[s.id], X = PET_PERS[s.per], full = state.pets.length > 0; petPanelSlot = P.i;
+  openPanel(`<h2>${B.kind === 'cat' ? '🐱' : '🐶'} ${petEsc(s.name)}</h2><div class="pAd"><div class="pPic"><img src="${petIcon(s.id)}" alt=""></div><div><b>${B.name}</b><p><span class="pPer">${X.e} ${X.name}</span></p><p>${X.line}.</p></div></div>
+    ${full ? `<p class="sub" style="text-align:center">${petEsc(state.pets[0].name)} already lives with him, and his home has room for one pet for now. ${petEsc(s.name)} will find a family too!</p>` : ''}
+    <div class="pBtns">${full ? '' : `<button class="primary" id="pTake">💛 Adopt ${petEsc(s.name)}</button>`}<button id="pPet">🐾 Pet ${petEsc(s.name)}</button></div>`);
+  $('pPet').onclick = () => { closePanel(); if (act && act.id === 'petmeet') act.until = clock.elapsedTime + 5; petPanelSlot = P.i; setTimeout(() => petPanelSlot = -1, 4500); };
+  if (!full) $('pTake').onclick = () => petNaming(P);
+}
+function petNaming(P) {
+  const s = P.s; petPanelSlot = P.i;
+  openPanel(`<h2>💛 What's the name?</h2><div class="pAd" style="justify-content:center"><div class="pPic"><img src="${petIcon(s.id)}" alt=""></div></div><div class="pName"><input id="pNm" maxlength="14" value="${petEsc(s.name)}"><button id="pDice" title="Another name">🎲</button></div><div class="pBtns"><button class="primary" id="pYes">🏠 Take ${PET_BREEDS[s.id].kind === 'cat' ? 'this kitty' : 'this puppy'} home</button><button id="pBack">Not yet</button></div>`);
+  $('pNm').addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') $('pYes').click(); });
+  $('pDice').onclick = () => { $('pNm').value = pick(PET_NAMES.filter(n => n !== $('pNm').value)); sfx.click(); };
+  $('pBack').onclick = () => petPanel(P);
+  $('pYes').onclick = () => petTakeHome(P, $('pNm').value.trim() || s.name);
+}
+function petTakeHome(P, name) {
+  if (state.pets.length || shopPets[P.i] !== P) { closePanel(); return; }
+  const s = P.s, at = petFlat(P.g); at.z = P.home.z; closePanel(); petPanelSlot = -1; if (act) stopActivity();
+  petGotHome({ id: s.id, name }, null, true); state.petShop.slots[P.i] = { id: null, until: Date.now() + rand(1, 4) * HOUR }; petShop.remove(P.g); shopPets[P.i] = null; drawTag(P.i); drawHomes();
+  petAdopt(s.id, name, s.per); const N = petsLive[0]; N.trip = true; N.room = N.seen = 'petshop'; N.g.position.copy(P.i === 3 ? v3(P.home.x - 1.5, 0, P.home.z + 0.2) : v3(P.home.x, 0, P.home.z + 1.4)); N.g.visible = true; N.happy = clock.elapsedTime + 3; petDo(N, 'follow');
+  sfx.fanfare(); for (let i = 0; i < 9; i++) setTimeout(() => popAt(N.g.position.clone().add(v3(rand(-0.7, 0.7), rand(0.7, 1.7), rand(-0.4, 0.4))), pick(['💛', '💗', '✨', '🐾'])), i * 130);
+  say(`${name}!! we're gonna be best friends!`, 3.4); setTempExpr('happy', 4); hopT = 0.35; toast(`💛 ${petEsc(name)} is part of the family!<small>Walk home together. The door is on the left.</small>`, 5200); setTimeout(() => { if (state.room === 'petshop') keeperSay(`take good care of ${name}! 💛`); }, 1800); save();
+}
+function petWelcome(P) { // first steps in the new home
+  setTimeout(() => { P.happy = clock.elapsedTime + 2.5; say(`welcome home, ${P.rec.name}!!`, 3); setTempExpr('happy', 3); sfx.fanfare(); }, 700);
+}
+
+// ----- taps inside the shop -----
+clickedDecoration = (old => function () {
+  if (state.room !== 'petshop') return old();
+  const hit = o => o && ray.intersectObject(o, true)[0], L = [];
+  const put = (o, arg) => { const h = hit(o); if (h) L.push([h.distance, arg]); };
+  put(door, () => goThroughDoor()); put(keeper.g, () => { keeperSay(pick(keeperLines()), 4.4); petGoods(); }); put(shopShelf, () => petGoods()); put(petShop.userData.board, () => petHomesPanel());
+  petsLive.forEach(P => { if (P.g.visible) put(P.g, () => { if (mode === 'free' || mode === 'activity') startActivity('petmine', true); }); });
+  shopPets.forEach(P => { if (P && !(adoption && adoption.P === P)) put(P.g, () => { if (mode === 'free' || mode === 'activity') startActivity('petmeet', true, P.i); else petLove(P); }); });
+  L.sort((a, b) => a[0] - b[0]); return L.length ? { id: 'home2', arg: L[0][1] } : null;
+})(clickedDecoration);
+petInFront = (old => function () { const c = ray.intersectObject(claude, true)[0]; return old() || (state.room === 'petshop' && shopPets.some(P => { const h = P && ray.intersectObject(P.g, true)[0]; return h && (!c || h.distance < c.distance); })); })(petInFront);
+function keeperLines() {
+  const out = ['every pet here finds a family. Promise!', 'new friends move in all the time, come back soon!', 'have you seen our photo wall? it makes me so happy', 'some of them just want a good head scratch'];
+  shopPets.forEach(P => { if (P) out.push(`${P.s.name}? ${PET_PERS[P.s.per].line}!`); }); if (state.pets[0]) out.push(`how is ${state.pets[0].name} doing? 💛`); return out;
+}
+function petHomesPanel() {
+  const L = state.petShop.homes.slice().reverse();
+  openPanel(`<h2>📸 Found a home!</h2><p class="sub">Every pet that left Happy Paws with a new family.</p>${L.length ? `<div class="cards">${L.map(h => `<div class="card"><img class="ico" src="${petIcon(h.id)}" alt=""><div class="name">${petEsc(h.name)}</div><div class="desc">${h.me ? 'lives with Mini Claude 🧡' : PET_BREEDS[h.id].name}</div></div>`).join('')}</div>` : '<p style="text-align:center">No photos yet. The first one goes up soon!</p>'}`);
+}
+
+// ----- a pet that got adopted, out on a walk in town with its new family -----
+let petWalker = null;
+function townStroller() {
+  const H = state.petShop.homes.filter(h => !h.me); if (!H.length) return; const h = pick(H.slice(-5));
+  if (petWalker) { [petWalker.a, petWalker.b].forEach(n => { n.scene3.remove(n.g); npcs.splice(npcs.indexOf(n), 1); }); }
+  const g = OUT() === STATION ? station : town, a = addPasser(g, makePerson(...h.look), [V3(-17, 0, 4.9), V3(-4.2, 0, 4.9), V3(-0.6, 0, 6.2), V3(6, 0, 6.2), V3(17, 0, 5.4)]), p = makePet(h.id);
+  const b = addNPC(g, Object.assign(p, { arms: [], dog: true, cat: false, still: 0, isCat: p.cat }), a.g.position.x + 0.6, 5.2); b.owner = a; b.known = h; petWalker = { a, b };
+}
+greetNPC = (old => function (n) { old(n); const k = n.known || (petWalker && n === petWalker.a && petWalker.b.known); if (k) setTimeout(() => say(pick([`${k.name}!! I know you!!`, `it's ${k.name} from the pet shop!`, `you look so happy, ${k.name}!`]), 3), 500); })(greetNPC);
+
+// ----- the adoption card at home: an invitation that goes away after his first visit -----
+const petCard = new THREE.Group(); petCard.position.set(-3.1, 0, -4.9); petCard.rotation.y = 0.35; petCard.visible = false; room.add(petCard);
+{
+  const face = canvasTex(256, 340, c => { c.fillStyle = '#fffaf2'; c.fillRect(0, 0, 256, 340); c.strokeStyle = '#ee6f98'; c.lineWidth = 12; c.strokeRect(8, 8, 240, 324); c.fillStyle = '#ee6f98'; c.textAlign = 'center'; c.font = 'bold 42px sans-serif'; c.fillText('ADOPT', 128, 66); c.fillText('A FRIEND', 128, 112); c.beginPath(); c.ellipse(128, 226, 42, 36, 0, 0, 7); c.fill(); [[72, 178], [106, 150], [150, 150], [184, 178]].forEach(([x, y]) => { c.beginPath(); c.ellipse(x, y, 16, 21, 0, 0, 7); c.fill(); }); c.font = 'bold 28px sans-serif'; c.fillText('Happy Paws', 128, 304); });
+  const tilt = new THREE.Group(); tilt.rotation.x = -0.14; petCard.add(tilt); tilt.add(mesh(new RoundedBoxGeometry(0.92, 1.2, 0.06, 2, 0.03), M(0xffc2d3), { y: 0.95, line: 1.03 })); tilt.add(mesh(new THREE.PlaneGeometry(0.84, 1.11), M(0xffffff, { map: face }), { y: 0.95, z: 0.035, shadow: false }));
+  [-0.32, 0.32].forEach(x => tilt.add(mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.95, 8), M(0xd9a06a), { x, y: 0.42, z: -0.05, line: 1.12 }))); const back = mesh(new THREE.CylinderGeometry(0.035, 0.035, 1.15, 8), M(0xd9a06a), { y: 0.52, z: -0.3, line: 1.12 }); back.rotation.x = 0.35; petCard.add(back);
+}
+function petCardApply() { petCard.visible = !state.petShopSeen && !state.pets.length; }
+extraBlockers = (old => function () { const o = old(); if (state.room === 'bedroom' && petCard.visible) o.push([-3.55, -2.65, -5.4, -4.6]); return o; })(extraBlockers);
+ACTIVITIES.petcard = {
+  ok: () => petCard.visible, noAuto: true, say: ['ooh, a letter?', 'what\'s this?'], spot: () => v3(-2.6, 0, -3.7), look: () => petCard.position, dur: [1.6, 1.6],
+  begin() { head.rotation.x = 0.1; }, update(dt, t) { arms[1].pivot.rotation.x = -1.2 + Math.sin(t * 4) * 0.05; },
+  end() {
+    head.rotation.x = 0; say('a pet shop?! can we go? PLEASE?', 3.2); setTempExpr('wow', 3); hopT = 0.35; const ids = ['orange', 'shiba', 'siamese', 'husky'];
+    openPanel(`<h2>🐾 You're invited!</h2><div class="pPaws">${ids.map(i => `<img src="${petIcon(i)}" alt="">`).join('')}</div><p style="text-align:center"><b>Happy Paws</b> just opened in town.<br>Come meet the pets! Maybe one of them is looking for you.</p><div class="pBtns"><button class="primary" id="pGo">🐾 Let's go!</button><button id="pLater">Later</button></div>`);
+    $('pLater').onclick = closePanel; $('pGo').onclick = () => { closePanel(); petTrip = { until: Date.now() + 240000, stopped: false }; setTimeout(() => goToRoom('petshop'), 60); };
+  },
+};
+ACTIVITY_ROOM.petcard = 'bedroom';
+winterClick = (old => function () { if (state.room === 'bedroom' && petCard.visible && ray.intersectObject(petCard, true).length) return { id: 'home2', arg: () => { if (mode === 'free' || mode === 'activity') startActivity('petcard', true); } }; return old(); })(winterClick);
+closePanel = (old => function () { old(); petPanelSlot = -1; })(closePanel);
+
+// on the way to the shop he may have to stop for a scarf or an umbrella. Once he's dressed he carries on by himself
+let petTrip = null;
+const tripStop = old => () => { const r = old(); if (r && petTrip) petTrip.stopped = true; return r; }; winterBlock = tripStop(winterBlock); weatherBlock = tripStop(weatherBlock);
+setInterval(() => {
+  const T = petTrip; if (!T) return; if (state.room === 'petshop' || Date.now() > T.until) { petTrip = null; return; }
+  if (!T.stopped || mode !== 'free' || act || state.sleeping || $('overlay').classList.contains('show')) return;
+  if (state.room !== 'outside' && ((isWinter() && !dressedWarm()) || (wxRainy(wxNow()) && !dressedFor('rain')))) return;
+  if (state.room !== 'outside' && (T.wait = (T.wait || 0) + 1) < 4) return; // the wardrobe usually sends him out by itself, so give it a moment
+  T.stopped = false; say(pick(['all dressed! pet shop time!', 'okay, NOW we can go!']), 2.2); goToRoom('petshop');
+}, 1000);
+
+petCardApply(); townStroller();
+if (state.room === 'petshop') { state.petShop ||= { slots: [], homes: [] }; petShopSync(); petShopFill(); setRoom('petshop'); } // saved while he was in there
+// ---------- looking after the pet: bowls, one little heart, and playing together ----------
+// Food, water and the heart go down in real time, slowly. The worst that happens is that the pet wants attention.
+state.petBowls ||= { food: 100, water: 100, at: Date.now() };
+const petRec = () => state.pets[0], petHearts = r => r.heart ?? 70;
+function petHeart(n) { const r = petRec(); if (r) { r.heart = clamp(petHearts(r) + n, 15, 100); refreshPetHud(); } }
+function petTime() {
+  const B = state.petBowls, r = petRec(), h = clamp((Date.now() - (B.at || Date.now())) / 3600000, 0, 72); B.at = Date.now(); if (!r) return;
+  B.food = Math.max(0, B.food - h * 8); B.water = Math.max(0, B.water - h * 9); // about half a day
+  const hungry = B.food < 3 || B.water < 3; const low = h > 0.5 ? 45 : 15; // while the game is closed it never gets sad, so coming back never feels bad
+  r.heart = Math.max(Math.min(petHearts(r), low), petHearts(r) - h * (hungry ? 6 : 2.2)); refreshPetHud(); bowlsLook();
+}
+
+// ----- the bowls, on a mat in the kitchen -----
+const petBowls = new THREE.Group(); petBowls.position.set(-5.15, 0, 2.45); petBowls.rotation.y = Math.PI / 2; petBowls.visible = false; kitchen.add(petBowls);
+const bowlFood = mesh(new THREE.SphereGeometry(0.2, 18, 10, 0, Math.PI * 2, 0, Math.PI / 2), M(0x9a5f3c), { x: -0.3, y: 0.13, line: 1.04 }), bowlWater = mesh(new THREE.CylinderGeometry(0.21, 0.21, 0.02, 22), M(0x7cc8f2), { x: 0.3, y: 0.15, shadow: false });
+{
+  const mat = mesh(new RoundedBoxGeometry(1.45, 0.04, 0.85, 2, 0.02), M(0xffd3e0), { y: 0.02, shadow: false }); petBowls.add(mat, bowlFood, bowlWater);
+  [[-0.3, 0xff9db8], [0.3, 0x8fc6ef]].forEach(([x, c]) => { petBowls.add(mesh(new THREE.CylinderGeometry(0.25, 0.3, 0.17, 24, 1, true), M(c, { side: THREE.DoubleSide }), { x, y: 0.12, line: 1.05 })); petBowls.add(mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.02, 22), M(0xfffaf2), { x, y: 0.06, shadow: false })); petBowls.add(mesh(new THREE.TorusGeometry(0.25, 0.022, 8, 26), M(c), { x, y: 0.205, line: 1.02 }).rotateX(Math.PI / 2)); });
+}
+function bowlsLook() {
+  const B = state.petBowls, f = B.food / 100, w = B.water / 100; petBowls.visible = !!petRec();
+  bowlFood.visible = f > 0.03; bowlFood.scale.set(0.65 + f * 0.35, 0.15 + f * 0.6, 0.65 + f * 0.35); bowlFood.position.y = 0.1 + f * 0.05; bowlWater.visible = w > 0.03; bowlWater.position.y = 0.075 + w * 0.105;
+}
+extraBlockers = (old => function () { const o = old(); if (state.room === 'kitchen' && petRec()) o.push([-5.7, -4.75, 1.75, 3.15]); return o; })(extraBlockers);
+const BOWL_AT = () => v3(-4.25, 0, 2.45);
+
+// ----- one more line under his bars -----
+document.head.insertAdjacentHTML('beforeend', `<style>
+#petHud { display: none; pointer-events: auto; cursor: pointer; border-top: 2px dashed rgba(150,70,110,.25); padding-top: 6px; margin-top: 7px; } #petHud.on { display: flex; }
+#petHud .lbl { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } #petHud .hrt { font-size: 14px; line-height: 1; } #petHud .hrt.low { animation: petBeat 1s infinite; } @keyframes petBeat { 50% { transform: scale(1.3); } }
+.pLv { display: flex; align-items: center; gap: 8px; margin: 7px 0; font-size: 14px; font-weight: bold; } .pLv span:first-child { width: 76px; } .pLv .track { flex: 1; }
+.pHeart { position: absolute; transform: translate(-50%, -100%); display: flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 99px; background: rgba(255,250,246,.95); box-shadow: 0 3px 10px rgba(60,20,30,.25); font-size: 13px; font-weight: bold; pointer-events: none; opacity: 0; transition: opacity .25s; } .pHeart.show { opacity: 1; }
+.pHeart i { display: block; width: 64px; height: 8px; border-radius: 9px; background: #f3d9e2; overflow: hidden; } .pHeart b { display: block; height: 100%; background: linear-gradient(90deg, #ff9db8, #ff6b95); border-radius: 9px; transition: width .5s; }
+</style>`);
+$('status').insertAdjacentHTML('beforebegin', '<div class="stat" id="petHud" title="Your pet"><span class="lbl"></span><div class="track"><div class="fill" style="background:#ff7fa3"></div></div><span class="hrt">💛</span></div>');
+$('app').insertAdjacentHTML('beforeend', '<div class="pHeart" id="pHeart"><span>💛</span><i><b></b></i></div>');
+$('petHud').onclick = () => { sfx.click(); petInfo(); };
+function refreshPetHud() {
+  const r = petRec(), H = $('petHud'); H.classList.toggle('on', !!r); if (!r) return; const h = petHearts(r);
+  H.querySelector('.lbl').textContent = r.name; H.querySelector('.fill').style.width = h + '%'; const e = H.querySelector('.hrt'); e.textContent = h > 75 ? '💖' : h > 35 ? '💛' : '🥺'; e.classList.toggle('low', h <= 35 || state.petBowls.food < 3 || state.petBowls.water < 3);
+  $('pHeart').querySelector('b').style.width = h + '%';
+}
+function petInfo() {
+  const r = petRec(); if (!r) return; petTime(); const B = state.petBowls, P = PET_BREEDS[r.id], X = PET_PERS[r.per] || PET_PERS.sweet, h = petHearts(r), days = Math.max(1, Math.ceil((Date.now() - (r.since || Date.now())) / 86400000));
+  const bar = (n, v, c) => `<div class="pLv"><span>${n}</span><div class="track"><div class="fill" style="width:${v}%;background:${c}"></div></div></div>`;
+  openPanel(`<h2>${P.kind === 'cat' ? '🐱' : '🐶'} ${petEsc(r.name)}</h2><div class="pAd"><div class="pPic"><img src="${petIcon(r.id)}" alt=""></div><div style="flex:1"><b>${P.name}</b> <span class="pPer">${X.e} ${X.name}</span><p class="sub" style="margin:4px 0 6px">${days === 1 ? 'first day at home' : days + ' days together'} · ${h > 75 ? 'super happy!' : h > 35 ? 'doing fine' : 'wants some attention'}</p>${bar('💛 Heart', h, '#ff7fa3')}${bar('🍖 Food', B.food, '#c98a5a')}${bar('💧 Water', B.water, '#6ab8ee')}</div></div>
+    <div class="pBtns"><button class="primary" id="piPlay">${P.kind === 'cat' ? '🪶' : '🎾'} Play together</button><button id="piFill">🥣 Fill the bowls</button><button id="piTreat">${P.kind === 'cat' ? '🐟' : '🦴'} Treat (${state.petTreats || 0})</button><button id="piPet">🐾 Pet ${petEsc(r.name)}</button><button id="piName">✏️ Rename</button></div>`);
+  const go = f => () => { closePanel(); if (state.sleeping) { say('zzz…', 1.4); return; } if (state.crashed || (mode !== 'free' && mode !== 'activity')) { say('busy right now!', 1.4); return; } f(); };
+  $('piFill').onclick = go(() => { const f = () => startActivity('fillbowls', true); state.room === 'kitchen' ? f() : goToRoom('kitchen', f); });
+  $('piPlay').onclick = go(() => petTogether('petplay')); $('piTreat').onclick = go(() => state.petTreats > 0 ? petTogether('pettreat') : toast('No treats left<small>Happy Paws in town sells them.</small>', 3000)); $('piPet').onclick = go(() => petTogether('petmine'));
+  $('piName').onclick = () => { openPanel(`<h2>✏️ New name</h2><div class="pName"><input id="pNm" maxlength="14" value="${petEsc(r.name)}"></div><div class="pBtns"><button class="primary" id="pYes">Save</button></div>`); $('pNm').addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') $('pYes').click(); }); $('pYes').onclick = () => { r.name = $('pNm').value.trim() || r.name; save(); refreshPetHud(); petInfo(); }; };
+}
+// calls the pet over first if it's in another room
+function petTogether(id) {
+  const P = petsLive[0]; if (!P) return; if (!HOUSE_ROOMS.includes(state.room) && !P.g.visible) { goToRoom('living', () => petTogether(id)); return; }
+  if (!P.g.visible) { say(`${P.rec.name}! come here!`, 1.8); P.arrive = 0; setTimeout(() => { if (mode === 'free' || mode === 'activity') startActivity(id, true); }, 900); return; }
+  startActivity(id, true);
+}
+
+// ----- eating and drinking on its own -----
+petThink = (old => function (P) {
+  const B = state.petBowls, t = clock.elapsedTime;
+  if (state.room === 'kitchen' && !state.sleeping && t > (P.ateAt || 0) && (B.food > 5 || B.water > 5) && Math.random() < 0.6) { petEat(P); return; }
+  old(P);
+})(petThink);
+function petEat(P) { P.does = 'eat'; P.ateAt = clock.elapsedTime + rand(70, 140); P.eating = 0; P.path = navPath(petFlat(P.g), BOWL_AT()); P.until = clock.elapsedTime + 16; }
+petFrame = (old => function (P, dt, t) {
+  old(P, dt, t); if (!P.g.visible) return;
+  if (P.does === 'eat' && !P.path.length) {
+    if (!P.eating) { P.eating = t; P.until = t + 5.5; P.apply('stand', 0.3); }
+    const w = t - P.eating > 3, b = v3(-5.15, 0, w ? 2.15 : 2.75); petTurn(P, b.x, b.z, dt, 8); P.pose = 'stand'; const k = Math.min(1, (t - P.eating) * 3); P.head.position.y = P.L + 0.37 - Math.min(0.17, P.L + 0.12) * k; P.head.position.z = 0.27 + 0.08 * k; P.head.rotation.x = (0.5 + Math.sin(t * 11) * 0.12) * k; // head down in the bowl
+    if (t > (P.eFx || 0)) { P.eFx = t + 0.55; if (w) noise(0.05, 0.05, 0, 'bandpass', 1900, 2300, 3); else noise(0.05, 0.07, 0, 'highpass', 2600, 1900); if (Math.random() < 0.4) popAt(P.g.position.clone().add(v3(0, 0.9, 0)), w ? '💧' : '🍖'); }
+  }
+  // the little heart above it, for a moment after some love
+  if (t < (P.heartUntil || 0)) { const p = screenOf(P.g.position.clone().add(v3(0, 1.25, 0))); $('pHeart').style.left = p.x + 'px'; $('pHeart').style.top = p.y + 'px'; $('pHeart').classList.add('show'); } else $('pHeart').classList.remove('show');
+})(petFrame);
+
+// ----- Claude refills the bowls -----
+const petBag = new THREE.Group(); petBag.visible = false; claude.add(petBag); petBag.add(mesh(new RoundedBoxGeometry(0.42, 0.6, 0.24, 2, 0.07), M(0xff9db8), { line: 1.05 })); petBag.add(mesh(new THREE.CircleGeometry(0.12, 16), M(0xfffaf2), { z: 0.125, shadow: false }));
+Object.assign(ACTIVITIES, {
+  fillbowls: {
+    ok: () => state.room === 'kitchen' && !!petRec(), noAuto: true, say: ['dinner time!', 'one bowl of yummies, coming up!'], spot: () => v3(-4.9, 0, 1.25), look: () => v3(-5.05, 0, 2.45), dur: [4.6, 4.6],
+    begin() { act.from = [state.petBowls.food, state.petBowls.water]; act.nextFx = 0; petBag.position.set(0, 1.25, 0.8); petBag.visible = true; const P = petsLive[0]; if (P && P.g.visible && P.does !== 'eat') { petDo(P, 'follow'); } },
+    update(dt, t) {
+      const k = (t - act.t0) / 4.4, B = state.petBowls; arms.forEach(a => { a.pivot.rotation.x = -1.35; a.pivot.rotation.z = -0.1 * a.s; }); head.rotation.x = 0.2; petBag.rotation.set(1.15 + Math.sin(t * 16) * 0.06, 0, 0);
+      B.food = Math.max(B.food, act.from[0] + (100 - act.from[0]) * clamp(k * 2, 0, 1)); B.water = Math.max(B.water, act.from[1] + (100 - act.from[1]) * clamp(k * 2 - 1, 0, 1)); petBag.visible = k < 0.5; bowlsLook();
+      if (t > act.nextFx) { act.nextFx = t + 0.22; if (k < 0.5) noise(0.06, 0.09, 0, 'highpass', 2400, 1800); else noise(0.14, 0.07, 0, 'bandpass', 900, 1500, 2); }
+    },
+    end() {
+      petBag.visible = false; head.rotation.x = 0; const B = state.petBowls, low = Math.min(...act.from) < 60; B.food = B.water = 100; B.at = Date.now(); bowlsLook(); if (low) petHeart(8); state.fun = clamp(state.fun + 3, 0, statMax()); save();
+      say(pick(['all full!', `enjoy, ${petRec().name}!`, 'bon appétit!']), 2); const P = petsLive[0]; if (P && P.g.visible) petEat(P);
+    },
+  },
+  petplay: { // dogs fetch a ball, cats chase a feather
+    ok: () => petsLive.some(P => P.g.visible), noAuto: true, say: null, dur: [17, 17],
+    spot: () => { const P = act.P = petsLive.find(x => x.g.visible); P.does = 'play'; P.path = []; P.until = clock.elapsedTime + 14; act.toy = P.cat ? petWand : petBall3; const G = freeSpot(); return state.room === 'outside' || state.room === 'petshop' ? petFlat(claude) : G; },
+    look: () => act.lookAt || act.P.g.position,
+    begin() { say(act.P.cat ? pick(['get the feather!', 'swish swish!']) : pick(['fetch!!', 'ready… set… go get it!']), 2); setTempExpr('happy', 18); act.step = 'hold'; act.st = act.t0 = clock.elapsedTime; act.n = 0; act.toy.visible = true; },
+    update(dt, t) { const P = act.P; P.until = t + 3; act.lookAt = petFlat(P.g); P.cat ? playFeather(P, dt, t) : playFetch(P, dt, t); },
+    end() { const P = act.P; petBall3.visible = petWand.visible = false; petHeart(18); P.heartUntil = clock.elapsedTime + 4; P.happy = clock.elapsedTime + 1.5; petDo(P, 'follow'); tempExpr = null; head.rotation.x = 0; bodyPivot.rotation.y = 0; state.fun = clamp(state.fun + 14, 0, statMax()); questEvent('toy'); gainXP(4); say(pick(['that was SO fun!', `good job, ${P.rec.name}!!`, 'again tomorrow!']), 2.4); save(); },
+  },
+});
+Object.assign(ACTIVITY_ROOM, { fillbowls: 'kitchen' }); Object.defineProperty(ACTIVITY_ROOM, 'petplay', { get: () => state.room, enumerable: true });
+
+// the ball flies in an arc, the dog runs after it, brings it back and drops it at his feet
+const petBall3 = mesh(new THREE.SphereGeometry(0.13, 18, 14), M(0xffffff, { map: canvasTex(64, 32, c => { c.fillStyle = '#d6ec4a'; c.fillRect(0, 0, 64, 32); c.strokeStyle = '#fffff0'; c.lineWidth = 3; c.beginPath(); for (let x = 0; x <= 64; x += 2) c.lineTo(x, 16 + Math.sin(x / 64 * Math.PI * 4) * 9); c.stroke(); }) }), { line: 1.08 }); petBall3.visible = false; scene.add(petBall3);
+const petMouth = P => { const a = P.g.rotation.y, s = P.g.scale.x * P.body.scale.x; return P.g.position.clone().add(v3(Math.sin(a) * 0.56 * s, (P.L + 0.27) * s, Math.cos(a) * 0.56 * s)); };
+const claudeHand = () => { const a = claude.rotation.y, s = claude.scale.x; return claude.position.clone().add(v3((Math.sin(a) * 0.7 + Math.cos(a) * 0.45) * s, 1.5 * s, (Math.cos(a) * 0.7 - Math.sin(a) * 0.45) * s)); };
+function petRun(P, to, sp, dt, t) { const p = P.path; if (!p.length) return false; const d = Math.hypot(p[0].x - P.g.position.x, p[0].z - P.g.position.z); if (d > 0.12) { const m = Math.min(d, sp * dt); P.g.position.x += (p[0].x - P.g.position.x) / d * m; P.g.position.z += (p[0].z - P.g.position.z) / d * m; petTurn(P, p[0].x, p[0].z, dt, 10); } return true; }
+function playFetch(P, dt, t) {
+  const B = petBall3, k = t - act.st, go = s => { act.step = s; act.st = t; };
+  if (act.step === 'hold') {
+    B.position.copy(claudeHand()); arms[1].pivot.rotation.x = -1.3 - Math.min(1, k) * 1.3; petTurn(P, claude.position.x, claude.position.z, dt, 8); if (P.pose !== 'sit' && !P.path.length) P.apply('sit', 0.1); P.tw.rotation.z = Math.sin(t * 20) * 0.6;
+    if (k > 1.1) { let to = null; for (let i = 0; i < 12; i++) { to = freeSpot(); if (to.distanceTo(petFlat(claude)) > 2.2) break; } act.a = B.position.clone(); act.b = to; act.lookAt = to; sfx.boing ? sfx.boing() : tone('sine', 420, 760, 0.14, 0.12); P.apply('stand'); P.path = navPath(petFlat(P.g), to); go('fly'); }
+  } else if (act.step === 'fly') {
+    arms[1].pivot.rotation.x += (-0.6 - arms[1].pivot.rotation.x) * Math.min(1, dt * 12); const f = Math.min(1, k / 0.85); B.position.lerpVectors(act.a, act.b, f); B.position.y = act.a.y * (1 - f) + 0.13 + Math.sin(f * Math.PI) * 1.0; if (f >= 1) { const j = Math.min(1, (k - 0.85) / 0.6); B.position.y = 0.13 + Math.abs(Math.sin(j * Math.PI * 2)) * 0.35 * (1 - j); } B.rotation.x += dt * 9;
+    petRun(P, act.b, 2.7, dt, t); if (Math.hypot(P.g.position.x - act.b.x, P.g.position.z - act.b.z) < 0.55 && f >= 1 || k > 6) { sfx.squeak(); popAt(P.g.position.clone().add(v3(0, 1.1, 0)), '❗'); P.path = navPath(petFlat(P.g), petNearClaude(P, 1.05) || petFlat(claude)); go('back'); }
+  } else if (act.step === 'back') {
+    petRun(P, null, 2.1, dt, t); B.position.copy(petMouth(P)); arms.forEach(a => { a.pivot.rotation.x = -0.9 + Math.sin(t * 12) * 0.25; }); // come on, come on!
+    if (!P.path.length || k > 7) { act.n++; P.happy = t + 0.9; petLove(P); const more = t < act.until - 5.5; go(more ? 'hold' : 'done'); }
+  } else { B.position.lerp(claudeHand(), Math.min(1, dt * 6)); act.until = Math.min(act.until, act.st + 1); }
+}
+// a feather on a stick: it swings around and the cat pounces at it
+const petWand = new THREE.Group(); petWand.visible = false; scene.add(petWand);
+const wandStick = mesh(new THREE.CylinderGeometry(0.022, 0.028, 1, 8), M(0xd9a06a), { line: 1.25 }), wandString = mesh(new THREE.CylinderGeometry(0.007, 0.007, 1, 5), M(0xfffaf2), { shadow: false }), wandToy = new THREE.Group(); petWand.add(wandStick, wandString, wandToy);
+[[0xff7fa3, -0.5], [0x7fd0ff, 0], [0xffd86b, 0.5]].forEach(([c, r]) => { const f = mesh(new THREE.SphereGeometry(1, 12, 8), M(c), { x: Math.sin(r) * 0.13, y: -Math.cos(r) * 0.13, line: 1.12 }); f.scale.set(0.045, 0.14, 0.018); f.rotation.z = r; wandToy.add(f); });
+const between = (m, a, b) => { m.position.copy(a).lerp(b, 0.5); m.scale.y = a.distanceTo(b); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), b.clone().sub(a).normalize()); };
+function playFeather(P, dt, t) {
+  const h = claudeHand(), a = claude.rotation.y, sw = Math.sin((t - act.t0) * 1.5) * 0.75, dir = v3(Math.sin(a + sw), 0, Math.cos(a + sw)), tip = h.clone().addScaledVector(dir, 0.75).add(v3(0, 0.45, 0)), low = petFlat(claude).addScaledVector(dir, 1.65); low.y = 0.55 + Math.sin(t * 3.1) * 0.22;
+  between(wandStick, h, tip); between(wandString, tip, low); wandToy.position.copy(low); wandToy.rotation.z = Math.sin(t * 7) * 0.4; arms[1].pivot.rotation.x = -1.45; arms[1].pivot.rotation.z = Math.sin(t * 1.5) * 0.25; act.lookAt = petFlat(claude).add(v3(Math.sin(act.yaw ??= yawTo(claude.position, camera.position)), 0, Math.cos(act.yaw)));
+  if (act.step === 'hold') { act.step = 'stalk'; act.st = t; }
+  const d = Math.hypot(low.x - P.g.position.x, low.z - P.g.position.z); petTurn(P, low.x, low.z, dt, 9);
+  if (act.step === 'stalk') { // wiggles, then jumps
+    if (d > 0.95) { if (P.pose !== 'stand') P.apply('stand'); const m = Math.min(d - 0.9, dt * 1.9), q = v3(P.g.position.x + (low.x - P.g.position.x) / d * m, 0, P.g.position.z + (low.z - P.g.position.z) / d * m); P.g.position.copy(q); act.st = t; P.legs.forEach((l, i) => { l.rotation.x = Math.sin(t * 13 + (i % 3 ? Math.PI : 0)) * 0.55; }); }
+    else { P.body.rotation.y = Math.sin(t * 16) * 0.09; P.body.position.y = -0.03; if (t - act.st > 0.8) { act.step = 'jump'; act.st = t; act.a = petFlat(P.g); act.b = act.a.clone().lerp(v3(low.x, 0, low.z), 0.6); P.apply('stand'); tone('sine', 620, 1150, 0.12, 0.09); } }
+  } else {
+    const k = (t - act.st) / 0.55; P.body.rotation.y = 0; if (k < 1) { P.g.position.lerpVectors(act.a, act.b, k); P.body.position.y = Math.sin(k * Math.PI) * 0.55; P.body.rotation.x = -0.5 * Math.cos(k * Math.PI); P.legs.slice(0, 2).forEach(l => l.rotation.x = -1.3); }
+    else { P.body.rotation.x = 0; act.step = 'stalk'; act.st = t; act.n++; popAt(P.g.position.clone().add(v3(0, 1, 0)), pick(['✨', '💗', '🪶'])); if (act.n % 2 === 0) sfx.purr(); }
+  }
+}
+
+// love fills the heart too (a lot at first, less if it was just petted)
+petLove = (old => function (P) { old(P); if (!P.rec) return; const t = clock.elapsedTime; if (t > (P.loveAt || 0)) { petHeart(P.loveAt && t < P.loveAt + 40 ? 1.5 : 4); P.loveAt = t + 1.2; } P.heartUntil = t + 3; })(petLove);
+petTakeHome = (old => function (P, n) { old(P, n); state.petBowls = { food: 100, water: 100, at: Date.now() }; petTime(); toastBowls = true; })(petTakeHome);
+let toastBowls = false;
+petWelcome = (old => function (P) { old(P); if (toastBowls) { toastBowls = false; setTimeout(() => toast(`🥣 ${petEsc(P.rec.name)}'s bowls are in the kitchen<small>Tap the name under his bars to play, fill the bowls and more.</small>`, 6000), 3800); } })(petWelcome);
+petAdopt = (old => function (...a) { old(...a); petTime(); petCardApply(); })(petAdopt);
+winterClick = (old => function () { if (state.room === 'kitchen' && petBowls.visible && ray.intersectObject(petBowls, true).length) return { id: 'home2', arg: () => { if (mode === 'free' || mode === 'activity') startActivity('fillbowls', true); } }; return old(); })(winterClick);
+
+// now and then he plays with the pet by himself, or notices an empty bowl
+pickActivity = (old => function () {
+  const P = petsLive[0]; if (P && P.g.visible && HOUSE_ROOMS.includes(state.room) && state.health >= 30 && state.energy >= 25) { const B = state.petBowls, k = Math.random(); if (state.room === 'kitchen' && Math.min(B.food, B.water) < 25 && k < 0.5) return 'fillbowls'; if (k < 0.13) return 'petmine'; if (k < 0.2) return 'petplay'; }
+  return old();
+})(pickActivity);
+let petAskAt = 40;
+setInterval(() => {
+  petTime(); const r = petRec(), P = petsLive[0], t = clock.elapsedTime; if (!r || !P || !P.g.visible || t < petAskAt || mode !== 'free' || state.sleeping) return; const B = state.petBowls;
+  if (B.food < 8 || B.water < 8) { petAskAt = t + rand(90, 150); popAt(P.g.position.clone().add(v3(0, 1.1, 0)), B.food < 8 ? '🍖' : '💧'); say(`${r.name}'s ${B.food < 8 ? 'food' : 'water'} bowl is empty!`, 2.8); }
+  else if (petHearts(r) < 35) { petAskAt = t + rand(90, 150); popAt(P.g.position.clone().add(v3(0, 1.1, 0)), '🥺'); petDo(P, 'follow'); say(`I think ${r.name} wants to play…`, 2.8); }
+}, 5000);
+const petAway = petRec() ? (Date.now() - (state.petBowls.at || Date.now())) / 3600000 : 0;
+petTime();
+if (petAway > 6) setTimeout(() => { // happy to see you again
+  const P = petsLive[0]; if (!P || !P.g.visible || state.sleeping) return; petDo(P, 'follow'); P.happy = clock.elapsedTime + 4; P.heartUntil = P.happy; for (let i = 0; i < 5; i++) setTimeout(() => popAt(P.g.position.clone().add(v3(rand(-0.4, 0.4), 1, 0)), pick(['💗', '💛', '🐾'])), i * 350); if (mode === 'free') say(`${P.rec.name} missed you!!`, 3);
+}, 6500);
+// ---------- little moments with the pet: naps on the bed, sits on the keyboard, waits at the door, stays close when he's sick ----------
+const petSick = () => !!(state.cold || state.virus || state.crashed);
+const petShown = P => P && P.g.visible;
+
+// ----- jumping up on things -----
+const PERCH = {
+  bed:   { room: 'bedroom', o: bed, x: () => bed.position.x + (state.sleeping ? 0.25 : 0), z: () => bed.position.z + 1.12, yaw: 0.5, ok: () => state.decor.bed !== 'crib' },
+  desk:  { room: 'bedroom', o: desk, x: () => -4.5, z: () => -2.4, yaw: Math.PI / 2, y: 1.19, ok: () => mode !== 'os' && mode !== 'work' && mode !== 'toDesk' },
+  couch: { room: 'living', o: couch, x: () => -0.25, z: () => -1.5, yaw: 0.35, ok: () => true },   // dogs sit on the seat and peek over the back
+  back:  { room: 'living', o: couch, x: () => -0.2, z: () => couch.position.z + 0.45, yaw: 0.35, ok: () => true }, // cats go on top of the backrest
+  tower: { room: 'living', o: couch, x: () => 3.2, z: () => -1.15, yaw: 0.6, y: 1.83, ok: () => DECOR.pt_tower.g.visible },
+  pbed:  { room: 'bedroom', o: bed, x: () => PET_BED[0], z: () => PET_BED[1], yaw: 0.75, y: 0.12, ok: () => petBedOn() },
+};
+const downRay = new THREE.Raycaster();
+function petTop(o, x, z) { // how high the top of a piece of furniture is at that point (only the parts you can see)
+  o.updateWorldMatrix(true, true); downRay.set(v3(x, 2.4, z), v3(0, -1, 0));
+  for (const h of downRay.intersectObject(o, true)) { let q = h.object, vis = true; while (q && q !== o) { if (!q.visible) vis = false; q = q.parent; } if (vis && h.object.material.side !== THREE.BackSide) return h.point.y; }
+  return 0.9;
+}
+function petFreeBy(x, z, max = 3) { // the closest open bit of floor
+  for (let r = 0.3; r < max; r += 0.25) { const L = []; for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2, p = v3(x + Math.sin(a) * r, 0, z + Math.cos(a) * r); if (petCellFree(p)) L.push(p); } if (L.length) { const c = petFlat(camera); return L.sort((a, b) => a.distanceTo(c) - b.distanceTo(c))[0]; } }
+  return null;
+}
+// moves it there at once, but shows it as a hop
+function petHop(P, to) { const f = P.g.position.clone().sub(to), a = -P.g.rotation.y; P.hop = { t: clock.elapsedTime, x: f.x * Math.cos(a) + f.z * Math.sin(a), y: f.y, z: -f.x * Math.sin(a) + f.z * Math.cos(a) }; P.g.position.copy(to); tone('sine', 420, 760, 0.1, 0.07); }
+function petPerch(P, id) {
+  if (id === 'couch' && P.cat) id = 'back';
+  const S = PERCH[id]; if (!S || S.room !== state.room || !S.ok() || !petShown(P)) return false; if (P.perch) petOff(P);
+  const fl = petFreeBy(S.x(), S.z()); if (!fl) return false;
+  P.does = 'toperch'; P.going = { id, fl }; P.path = navPath(petFlat(P.g), fl); P.until = clock.elapsedTime + 16; return true;
+}
+function petUp(P) {
+  const { id, fl } = P.going, S = PERCH[id], t = clock.elapsedTime; P.going = null; if (!S.ok() || S.room !== state.room) { petDo(P, 'sit'); return; }
+  const at = v3(S.x(), 0, S.z()); at.y = S.y || petTop(S.o, at.x, at.z); P.g.rotation.y = Math.atan2(at.x - P.g.position.x, at.z - P.g.position.z); petHop(P, at);
+  P.does = 'perch'; P.perch = { id, fl, sl: state.sleeping, nap: id === 'couch' ? false : id === 'pbed' ? true : id === 'desk' ? Math.random() < 0.35 : state.sleeping || Math.random() < 0.65, t0: t }; P.path = []; P.until = t + rand(24, 46); P.apply('sit', 0.2);
+  if (!state.sleeping && mode === 'free' && Math.random() < 0.6) say(pick(id === 'tower' ? ['king of the tower!', `what do you see up there, ${P.rec.name}?`] : id === 'pbed' ? ['sweet dreams…', 'so cozy in there'] : id === 'desk' ? [`${P.rec.name}, that's my keyboard!`, 'are you doing my homework?'] : id === 'bed' ? ['hey, that\'s my bed! …okay, you can stay', `${P.rec.name} looks so cozy`] : ['couch buddy!', `scoot over, ${P.rec.name}!`]), 2.6);
+}
+function petOff(P) { const K = P.perch; if (!K) return; P.perch = null; P.does = 'sit'; if (PERCH[K.id].room !== state.room) { P.g.position.y = 0; return; } const to = petCellFree(K.fl) ? K.fl : petFreeBy(K.fl.x, K.fl.z) || K.fl; P.g.rotation.y = Math.atan2(to.x - P.g.position.x, to.z - P.g.position.z); petHop(P, to.clone().setY(0)); P.apply('stand'); }
+function perchFrame(P, dt, t) {
+  const K = P.perch, S = PERCH[K.id]; if (!S.ok()) { petOff(P); return; }
+  if (K.sl !== state.sleeping && K.id === 'bed') { // the blanket changes shape when he gets in or out
+    K.sl = state.sleeping; const to = v3(S.x(), petTop(S.o, S.x(), S.z()), S.z()); petHop(P, to); K.nap = true; P.until = state.sleeping ? t + 60 : t + rand(3, 7); if (!state.sleeping && Math.random() < 0.6) setTimeout(() => { if (mode === 'free') say(pick([`good morning, ${P.rec.name}!`, `${P.rec.name} kept my feet warm`]), 2.4); }, 2600);
+  }
+  if (state.sleeping) P.until = t + 5; else if (t > P.until) { petDo(P, 'walk'); return; }
+  const want = K.nap && t > K.t0 + 1.4 && t > P.happy ? 'sleep' : 'sit'; if (P.pose !== want) P.apply(want, 0.01);
+  const yaw = S.yaw; let d = yaw - P.g.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d)); if (!P.hop) P.g.rotation.y += d * Math.min(1, dt * 5);
+  if (want === 'sleep' && t > (P.zAt || 0)) { P.zAt = t + 3.4; popAt(P.g.position.clone().add(v3(0, 0.8, 0)), '💤'); }
+  P.update(dt, t, false); if (t < P.happy) { P.body.position.y = Math.abs(Math.sin(t * 9)) * 0.07; P.head.rotation.z = Math.sin(t * 5) * 0.12; }
+}
+petDo = (old => function (P, what) { if (P.perch) petOff(P); P.going = null; old(P, what); })(petDo);
+petEat = (old => function (P) { if (P.perch) petOff(P); old(P); })(petEat);
+['petmine', 'petplay'].forEach(k => { const A = ACTIVITIES[k], old = A.spot; A.spot = () => { petsLive.forEach(P => { if (P.perch) petOff(P); P.going = null; }); return old(); }; });
+
+// ----- what it feels like doing next -----
+petThink = (old => function (P) {
+  const t = clock.elapsedTime, k = Math.random(), cat = P.cat, per = P.rec.per, h = new Date().getHours();
+  if (state.sleeping) { if (state.room === 'bedroom' && (petPerch(P, 'bed') || petPerch(P, 'pbed'))) return; old(P); return; }
+  if (petSick() && !P.trip) { // stays right next to him
+    if (P.g.position.distanceTo(petFlat(claude)) > 1.9) petDo(P, 'follow'); else { petDo(P, k < 0.6 ? 'sit' : 'sleep'); P.lookCam = false; } return;
+  }
+  if (HOUSE_ROOMS.includes(state.room)) {
+    if (state.fun < 28 && mode === 'free' && t > (P.giftAt || 0)) { petGift(P); return; }
+    if (k < (per === 'sleepy' ? 0.2 : 0.11)) { const w = state.room === 'living' ? 'couch' : state.room === 'bedroom' ? cat && Math.random() < 0.5 ? 'desk' : 'bed' : null; if (w && petPerch(P, w)) return; }
+    if (k > 0.965 - (h >= 20 || h < 3 ? 0.03 : 0) - (per === 'playful' || per === 'rascal' ? 0.03 : 0) && per !== 'sleepy') { petZoom(P); return; }
+  }
+  old(P);
+})(petThink);
+function petZoom(P) { // zoomies!
+  P.does = 'zoom'; P.path = []; let at = petFlat(P.g); for (let i = 0; i < 6; i++) { const to = freeSpot(); P.path.push(...navPath(at, to)); at = to; } P.until = clock.elapsedTime + 14;
+  if (mode === 'free') say(pick(['the zoomies!!', `${P.rec.name}?! where are you going?`, 'so fast!!']), 2.2);
+}
+function petGift(P) { P.does = 'gift'; P.giftAt = clock.elapsedTime + 240; P.path = navPath(petFlat(P.g), petNearClaude(P, 1.1) || petFlat(claude)); P.until = clock.elapsedTime + 16; petBall3.visible = true; }
+
+petFrame = (old => function (P, dt, t) {
+  // he's back from town: it was waiting at the door
+  if (P.waits && !HOUSE_ROOMS.includes(state.room)) P.away = true;
+  if (P.waits && P.away && HOUSE_ROOMS.includes(state.room)) {
+    const long = Date.now() - P.waits > 25000, a = claude.rotation.y; P.waits = 0; P.away = false; P.perch = P.going = null; P.path = []; P.room = P.seen = state.room; P.g.scale.setScalar(1);
+    P.g.position.copy(petFreeBy(claude.position.x + Math.sin(a) * 2.1, claude.position.z + Math.cos(a) * 2.1) || petFlat(claude)); P.g.rotation.y = a + Math.PI; P.does = 'sit'; P.apply('sit'); P.lookCam = false; P.until = t + 7; P.happy = t + 5; P.heartUntil = t + 5;
+    for (let i = 0; i < 4; i++) setTimeout(() => { if (petShown(P)) popAt(P.g.position.clone().add(v3(rand(-0.4, 0.4), 1.1, 0)), pick(['💗', '🐾', '💛'])); }, 500 + i * 420);
+    setTimeout(() => { if (P.cat) sfx.purr(); else { tone('triangle', 520, 380, 0.09, 0.16); tone('triangle', 560, 400, 0.09, 0.16, 0.15); } if (mode === 'free') say(pick([`${P.rec.name} waited for me!!`, `I'm home, ${P.rec.name}!`, 'did you miss me?']), 2.8); }, 900); if (long) petHeart(6);
+  }
+  old(P, dt, t);
+  const H = P.hop; if (H) { const k = (t - H.t) / 0.5; if (k >= 1) { P.hop = null; P.body.position.x = P.body.position.z = 0; } else { P.body.position.x = H.x * (1 - k); P.body.position.z = H.z * (1 - k); P.body.position.y = H.y * (1 - k) + Math.sin(k * Math.PI) * 0.45; } }
+  if (!petShown(P)) return;
+  if (P.does === 'toperch' && !P.path.length && P.going) petUp(P);
+  if (P.does === 'zoom' && !P.path.length) petDo(P, 'sit');
+  if (P.does === 'gift') {
+    petBall3.position.copy(petMouth(P));
+    if (!P.path.length) { P.does = 'sit'; P.apply('sit', 0.01); P.lookCam = false; P.until = t + 6; P.happy = t + 1.6; petBall3.position.set(P.g.position.x + Math.sin(P.g.rotation.y) * 0.55, 0.13, P.g.position.z + Math.cos(P.g.rotation.y) * 0.55); P.toyUntil = t + 8; state.fun = clamp(state.fun + 10, 0, statMax()); setTempExpr('happy', 3); say(pick(['for me?? aww…', `thank you, ${P.rec.name}…`, 'you always know when I\'m sad']), 3); popAt(claude.position.clone().add(v3(0, 2.6, 0)), '💗'); }
+  }
+  if (P.toyUntil && t > P.toyUntil) { P.toyUntil = 0; if (!(act && act.id === 'petplay')) petBall3.visible = false; }
+  // little nurse: being close helps a cold, just a bit
+  if (petSick() && t > (P.nurseAt || 0) && P.g.position.distanceTo(claude.position) < 2.6) {
+    P.nurseAt = t + rand(20, 34); P.happy = t + 0.9; popAt(P.g.position.clone().add(v3(0, 1, 0)), '💗'); if (P.cat) sfx.purr(); if (state.cold) coldCure(2, '💗');
+    if (mode === 'free' && !state.sleeping && !state.crashed && Math.random() < 0.5) say(pick([`thanks for staying, ${P.rec.name}…`, `${P.rec.name} is my nurse`, 'I feel a little better already']), 2.6);
+  }
+})(petFrame);
+travel = (old => function (dest, ...a) { const from = state.room, r = old(dest, ...a); if (dest === 'outside' && mode === 'traveling' && HOUSE_ROOMS.includes(from)) petsLive.forEach(P => { if (!P.trip) P.waits = Date.now(); }); return r; })(travel);
+
+// ----- the keyboard -----
+sitPose = (old => function () { petsLive.forEach(P => { if (P.perch && P.perch.id === 'desk') { petOff(P); P.until = clock.elapsedTime + 4; if (osOn) setTimeout(() => osSay(`shoo, ${P.rec.name}! I need that 😆`), 1200); } }); old(); })(sitPose);
+document.head.insertAdjacentHTML('beforeend', `<style>
+.pKey { position: absolute; left: 50%; bottom: -8px; width: 190px; height: 190px; margin-left: -95px; padding: 0; border: 0; background: none; cursor: pointer; transform: translateY(105%); transition: transform .45s cubic-bezier(.3,1.4,.5,1); z-index: 3; } .pKey.up { transform: none; } .pKey img { width: 100%; height: 100%; transform: scale(1.35); pointer-events: none; }
+.pKey span { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); white-space: nowrap; background: #fff; color: #8a2f55; font-weight: bold; font-size: 13px; padding: 4px 11px; border-radius: 99px; box-shadow: 0 2px 8px rgba(0,0,0,.3); }
+</style>`);
+let petKeyForce = false;
+{ // sometimes the pet walks over the keyboard while he writes his homework
+  const app = OS_APPS.find(a => a.id === 'homework'), old = app.open;
+  app.open = a => {
+    old(a); const win = document.querySelector('#os .osWin'), txt = win.querySelector('.txt'), tick = a.tick; let was = false, at = 9, K = null;
+    const leave = tapped => { if (!K) return; const { P, el } = K; K = null; el.classList.remove('up'); setTimeout(() => el.remove(), 500); if (tapped) { sfx.click(); petHeart(4); } osSay(tapped ? pick([`thank you! …and ${P.rec.name} says hi`, `okay okay, cuddles later, ${P.rec.name}!`]) : pick(['now, where was I…', 'backspace, backspace, backspace…'])); };
+    a.tick = () => {
+      const busy = mode === 'work', P = petsLive[0];
+      if (busy && !was) { const c = { clingy: 0.6, rascal: 0.65, sleepy: 0.2 }[P && P.rec.per] || 0.35; at = P && !P.trip && (petKeyForce || (P.room === 'bedroom' && Math.random() < c)) ? rand(0.3, 0.6) : 9; petKeyForce = false; } was = busy;
+      if (busy && !K && (clock.elapsedTime - workStart) / (workEnd - workStart) > at) {
+        at = 9; const el = document.createElement('button'); el.className = 'pKey'; el.innerHTML = `<img src="${petIcon(P.rec.id)}" alt=""><span>tap to move ${petEsc(P.rec.name)}</span>`; win.appendChild(el); K = { P, el, s: '', t: clock.elapsedTime, end: clock.elapsedTime + 7 }; el.onclick = () => leave(true); setTimeout(() => el.classList.add('up'), 30);
+        if (P.cat) sfx.purr(); else sfx.squeak(); osSay(pick([`${P.rec.name}!! that's my keyboard!`, `nooo, ${P.rec.name}, my homework!`]));
+      }
+      if (K && (!busy || clock.elapsedTime > K.end)) leave(false);
+      if (K) { const d = clock.elapsedTime - K.t; K.t += d; workStart += d; workEnd += d; K.s += pick(['asdf', 'jjjj', ';;;', 'mmmmm', 'ghjkl', '7777', '///', 'pppp', 'woof'.slice(P.cat ? 4 : 0) || 'meow']); } // the homework waits
+      tick(); if (K) txt.textContent = txt.textContent.replace('▌', '') + K.s.slice(-70) + '▌';
+    };
+  };
+}
+function petMoment(v) { // admin buttons
+  const P = petsLive[0]; if (!P) { toast('Pick a pet first', 1500); return; }
+  if (v === 'homework') { petKeyForce = true; toast('📖 Start homework on the PC', 2000); return; }
+  const need = PERCH[v] && PERCH[v].room, go = () => { if (!petShown(P)) { P.arrive = 0; } setTimeout(() => { if (v === 'gift') petGift(P); else if (v === 'zoom') petZoom(P); else if (!petPerch(P, v)) toast(v === 'bed' && state.decor.bed === 'crib' ? 'He has a crib, so it sleeps next to it' : 'Can\'t get up there right now', 2000); }, petShown(P) ? 0 : 900); };
+  need && need !== state.room ? goToRoom(need, go) : go();
+}
+// ---------- treats, beds and toys from the shelf at Happy Paws ----------
+var PET_BED = [-2.75, -4.85], PET_GOODS = ['pt_bed1', 'pt_bed2', 'pt_bed3', 'pt_yarn', 'pt_bone', 'pt_tower'];
+var petBedOn = () => ['pt_bed1', 'pt_bed2', 'pt_bed3'].some(k => DECOR[k].g.visible);
+[['pt_bed1', 'Pink pet bed', 0xff9db8, 0xfff0f4], ['pt_bed2', 'Blue pet bed', 0x7fb4e8, 0xf0f7ff], ['pt_bed3', 'Mint pet bed', 0x8fd8bf, 0xf3fff9]].forEach(([id, name, c, soft]) => xdecor('pets', id, 'bedroom', name, '🛏️', 60, 'a round, squishy bed of its own', id === 'pt_bed1' ? null : 'pt_bed1', g => {
+  g.position.set(PET_BED[0], 0, PET_BED[1]); g.rotation.y = 0.75; const ring = mesh(new THREE.TorusGeometry(0.62, 0.19, 14, 34, Math.PI * 1.72), M(c), { y: 0.19, line: 1.03 }); ring.rotation.set(-Math.PI / 2, 0, -Math.PI / 2 + Math.PI * 0.14); g.add(ring);
+  g.add(mesh(new THREE.CylinderGeometry(0.6, 0.64, 0.12, 32), M(soft), { y: 0.06, line: 1.02 })); const paw = mesh(new THREE.CircleGeometry(0.13, 18), M(c), { y: 0.125, z: 0.0, shadow: false }); paw.rotation.x = -Math.PI / 2; g.add(paw); [-0.16, -0.055, 0.055, 0.16].forEach((x, i) => { const t = mesh(new THREE.CircleGeometry(0.05, 12), M(c), { x, y: 0.125, z: i % 3 ? -0.2 : -0.13, shadow: false }); t.rotation.x = -Math.PI / 2; g.add(t); }); squash(g);
+}));
+xdecor('pets', 'pt_yarn', 'living', 'Yarn ball', '🧶', 40, 'it rolls away and the pet chases it. Cats go crazy for it', null, g => {
+  g.position.set(-2.4, 0, 3.2); const b = new THREE.Group(); b.position.y = 0.22; g.add(b); g.userData.ball = b; b.add(mesh(new THREE.SphereGeometry(0.22, 20, 16), M(0xff7fa3), { line: 1.06 }));
+  for (let i = 0; i < 7; i++) { const r = mesh(new THREE.TorusGeometry(0.217, 0.013, 6, 26), M(i % 2 ? 0xffb3c8 : 0xe8608a), { shadow: false }); r.rotation.set(i * 0.9, i * 1.4, i * 0.5); b.add(r); } squash(b);
+});
+xdecor('pets', 'pt_bone', 'living', 'Squeaky bone', '🦴', 40, 'squeak squeak squeak. Dogs can\'t resist it', null, g => {
+  g.position.set(2.5, 0, 1.0); const b = new THREE.Group(); b.position.y = 0.1; g.add(b); g.userData.ball = b; const m = M(0xffd86b), c = mesh(new THREE.CapsuleGeometry(0.07, 0.3, 6, 14), m, { line: 1.1 }); c.rotation.z = Math.PI / 2; b.add(c); [[-0.2, 0.07], [-0.2, -0.07], [0.2, 0.07], [0.2, -0.07]].forEach(([x, z]) => b.add(mesh(new THREE.SphereGeometry(0.095, 14, 12), m, { x, z, line: 1.09 }))); squash(b);
+});
+xdecor('pets', 'pt_tower', 'living', 'Cat tower', '🐈', 90, 'cats climb up and watch over the whole living room', null, g => {
+  g.position.set(3.2, 0, -1.15); const wood = M(0xe8c79a), pink = M(0xff9db8), mint = M(0x8fd8bf), add = (geo, mat, o) => { const m = mesh(geo, mat, o); g.add(m); return m; };
+  add(new RoundedBoxGeometry(1.05, 0.12, 1.05, 2, 0.04), mint, { y: 0.06, line: 1.03 }); add(new THREE.CylinderGeometry(0.1, 0.1, 1.66, 14), wood, { y: 0.93, line: 1.09 }); add(new THREE.CylinderGeometry(0.09, 0.09, 0.8, 14), wood, { x: 0.28, y: 0.5, z: 0.28, line: 1.09 }); add(new THREE.CylinderGeometry(0.33, 0.33, 0.1, 24), mint, { x: 0.28, y: 0.92, z: 0.28, line: 1.04 });
+  for (let y = 0.25; y < 1.7; y += 0.1) { const r = add(new THREE.TorusGeometry(0.105, 0.012, 5, 18), M(0xcfa671), { y, shadow: false }); r.rotation.x = Math.PI / 2; }
+  add(new THREE.CylinderGeometry(0.5, 0.5, 0.12, 28), pink, { y: 1.77, line: 1.03 }); add(new THREE.CylinderGeometry(0.006, 0.006, 0.34, 5), M(0xfffaf2), { x: 0.4, y: 1.54, shadow: false }); add(new THREE.SphereGeometry(0.07, 12, 10), M(0xffd86b), { x: 0.4, y: 1.33, line: 1.1 }); squash(g);
+});
+extraBlockers = (old => function () { const o = old(); if (state.room === 'bedroom' && petBedOn()) o.push([-3.35, -2.15, -5.5, -4.25]); if (state.room === 'living' && DECOR.pt_tower.g.visible) o.push([2.68, 3.72, -1.67, -0.63]); return o; })(extraBlockers);
+
+// ----- buying -----
+function petGoods() {
+  const r = petRec(), dog = r && PET_BREEDS[r.id].kind === 'dog', T = state.petTreats || 0, broke = c => state.coins < c;
+  const card = id => { const o = DECOR[id], have = state.owned.includes('f_' + id); return `<div class="card">${icoImg('decor', id, null, o.emoji)}<div class="name">${o.name}</div><div class="desc">${o.desc}</div>${have ? '<button disabled>✓ Yours</button>' : `<button data-pg="${id}" ${broke(o.cost) ? 'disabled' : ''}>🪙 ${o.cost}</button>`}</div>`; };
+  openPanel(`<h2>🦴 Treats & toys</h2><p class="sub">${r ? `Something nice for ${petEsc(r.name)}?` : 'You can shop now and adopt later. Everything waits at home.'} You have 🪙 ${Math.floor(state.coins)}.</p><div class="grid">
+    <div class="card"><div class="big" style="font-size:40px;line-height:70px;height:70px">${dog ? '🦴' : '🐟'}</div><div class="name">${dog ? 'Bone biscuit' : r ? 'Fish cookie' : 'Pet treat'}</div><div class="desc">fills the heart a lot · you have ${T}</div><button data-pg="treat" ${broke(8) ? 'disabled' : ''}>🪙 8</button></div>${PET_GOODS.map(card).join('')}</div>`);
+  $('panel').querySelectorAll('[data-pg]').forEach(b => b.onclick = () => petBuy(b.dataset.pg));
+}
+function petBuy(id) {
+  const cost = id === 'treat' ? 8 : DECOR[id].cost; if (state.coins < cost) { sfx.error(); return; } if (id !== 'treat' && state.owned.includes('f_' + id)) return;
+  state.coins -= cost; sfx.coin(); questEvent('buy');
+  if (id === 'treat') { state.petTreats = (state.petTreats || 0) + 1; toast(`Yum! You have ${state.petTreats} treat${state.petTreats === 1 ? '' : 's'}<small>Tap the pet's name under his bars to give one.</small>`, 2600); }
+  else {
+    const o = DECOR[id]; state.owned.push('f_' + id); const room = decorCount(o.room) < DECOR_LIMIT || DECOR_SPOTS.some(g => g.includes(id) && g.some(k => state.decor.items[k]));
+    if (room) { decorSwap(id); state.decor.items[id] = true; } applyDecor(); toast(`${o.emoji} ${o.name}!<small>${room ? `It's in the ${ROOM_NAMES[o.room].toLowerCase()} now.` : `The ${ROOM_NAMES[o.room].toLowerCase()} is full. Make some space in Decorate, then switch it on.`}</small>`, 3600);
+  }
+  save(); refreshUI(); petGoods(); keeperSay(pick(['great pick! 💛', 'someone is going to be so happy!', 'ooh, that one is a favorite']), 2.6);
+}
+
+// ----- treats -----
+const petCookie = new THREE.Group(); petCookie.visible = false; scene.add(petCookie);
+const cookieFish = new THREE.Group(), cookieBone = new THREE.Group(); petCookie.add(cookieFish, cookieBone);
+{ const m = M(0xd99a55), f = mesh(new THREE.SphereGeometry(1, 16, 12), m, { line: 1.12 }); f.scale.set(0.15, 0.09, 0.04); cookieFish.add(f); const t = mesh(new THREE.ConeGeometry(0.085, 0.12, 3), m, { x: 0.17, line: 1.14 }); t.rotation.z = Math.PI / 2; t.scale.z = 0.4; cookieFish.add(t); cookieFish.add(mesh(new THREE.SphereGeometry(0.014, 8, 6), M(0x3a2622), { x: -0.08, y: 0.02, z: 0.036, shadow: false }));
+  const c = mesh(new THREE.CapsuleGeometry(0.04, 0.16, 5, 10), m, { line: 1.14 }); c.rotation.z = Math.PI / 2; cookieBone.add(c); [[-0.11, 0.04], [-0.11, -0.04], [0.11, 0.04], [0.11, -0.04]].forEach(([x, y]) => cookieBone.add(mesh(new THREE.SphereGeometry(0.052, 10, 8), m, { x, y, line: 1.12 }))); }
+ACTIVITIES.pettreat = {
+  ok: () => petsLive.some(P => P.g.visible) && state.petTreats > 0, noAuto: true, say: ['who wants a treat?!', 'I have something for you…'], dur: [5.6, 5.6], spot: () => ACTIVITIES.petmine.spot(), look: () => act.P.g.position,
+  begin() { setTempExpr('happy', 7); act.t0 = clock.elapsedTime; act.step = 0; cookieFish.visible = act.P.cat; cookieBone.visible = !act.P.cat; petCookie.visible = true; },
+  update(dt, t) {
+    const P = act.P, k = t - act.t0; P.until = t + 2; if (k < 3.6) petTurn(P, claude.position.x, claude.position.z, dt, 7);
+    if (k < 1.6) { arms[1].pivot.rotation.x = -1.5; head.rotation.x = 0.2; petCookie.position.copy(claudeHand()); petCookie.rotation.y = t * 2; P.tw.rotation.z = Math.sin(t * 22) * 0.6; P.body.position.y = Math.abs(Math.sin(t * 7)) * 0.05; }
+    else if (k < 2.05) { const j = (k - 1.6) / 0.45; petCookie.position.lerpVectors(claudeHand(), petMouth(P), j); P.body.position.y = Math.sin(j * Math.PI) * 0.3; }
+    else if (k < 3.6) { if (!act.step) { act.step = 1; state.petTreats--; } petCookie.visible = k < 2.7; petCookie.position.copy(petMouth(P)); P.head.rotation.x = Math.sin(t * 16) * 0.12; if (t > (act.fx || 0)) { act.fx = t + 0.35; noise(0.05, 0.08, 0, 'highpass', 2600, 1900); popAt(petMouth(P), pick(['✨', P.cat ? '🐟' : '🦴'])); } }
+    else { if (act.step === 1) { act.step = 2; P.apply('stand'); P.heartUntil = t + 4; act.r0 = P.g.rotation.y; if (P.cat) sfx.purr(); else sfx.squeak(); } const j = Math.min(1, (k - 3.6) / 1.1); P.g.rotation.y = act.r0 + j * Math.PI * 4; P.body.position.y = Math.abs(Math.sin(j * Math.PI * 3)) * 0.16; } // happy spin
+  },
+  end() {
+    const P = act.P, R = P.rec, day = dayKey(); petCookie.visible = false; head.rotation.x = 0; tempExpr = null; if (act.step) { if (R.treatDay !== day) { R.treatDay = day; R.treatN = 0; } R.treatN++; petHeart(R.treatN > 3 ? 3 : 16); state.fun = clamp(state.fun + 4, 0, statMax()); say(R.treatN > 3 ? `${R.name}'s tummy is so full!` : pick(['crunch crunch!', 'good taste!', `${R.name} loved it!`]), 2.4); } petDo(P, 'sit'); save();
+  },
+};
+Object.defineProperty(ACTIVITY_ROOM, 'pettreat', { get: () => state.room, enumerable: true });
+
+// ----- playing with its own toys -----
+function petToy(P, id) {
+  const T = DECOR[id]; if (!T.g.visible || state.room !== 'living' || !petShown(P)) return false; if (P.perch) petOff(P);
+  const b = T.g.position, at = petFreeBy(b.x, b.z, 2) || petFlat(P.g); P.does = 'toy'; P.toy = { id, t0: 0, vx: 0, vz: 0 }; P.path = navPath(petFlat(P.g), at); P.until = clock.elapsedTime + 26; return true;
+}
+petFrame = (old => function (P, dt, t) {
+  old(P, dt, t); const Y = P.toy; if (!Y) return; const G = DECOR[Y.id].g, b = G.userData.ball;
+  if (P.does !== 'toy' || !petShown(P) || !G.visible) { P.toy = null; b.position.set(0, Y.id === 'pt_yarn' ? 0.22 : 0.1, 0); return; }
+  if (P.path.length && !Y.t0) return; if (!Y.t0) { Y.t0 = t; Y.kick = t + 0.3; } const k = t - Y.t0, wx = G.position.x + b.position.x, wz = G.position.z + b.position.z;
+  if (k > 9) { P.toy = null; b.position.set(0, b.position.y, 0); P.happy = t + 1; petHeart(2); petDo(P, 'sit'); return; }
+  if (Y.id === 'pt_yarn') { // bat, roll, chase
+    const d = Math.hypot(wx - P.g.position.x, wz - P.g.position.z); petTurn(P, wx, wz, dt, 9);
+    if (d < 0.72 && t > Y.kick) { Y.kick = t + 1.1; let a = Math.atan2(wx - P.g.position.x, wz - P.g.position.z) + rand(-0.7, 0.7); if (Math.hypot(b.position.x, b.position.z) > 0.7) a = Math.atan2(-b.position.x, -b.position.z) + rand(-0.5, 0.5); Y.vx = Math.sin(a) * 2.1; Y.vz = Math.cos(a) * 2.1; P.legs[0].rotation.x = -1.3; sfx.plop(); if (Math.random() < 0.4) popAt(v3(wx, 0.8, wz), '✨'); }
+    const nx = b.position.x + Y.vx * dt, nz = b.position.z + Y.vz * dt, free = petCellFree(v3(G.position.x + nx, 0, G.position.z + nz)); if (free) { b.position.x = nx; b.position.z = nz; } else { Y.vx *= -0.6; Y.vz *= -0.6; } b.rotation.x += Y.vz * dt / 0.22; b.rotation.z -= Y.vx * dt / 0.22; const f = Math.exp(-dt * 1.9); Y.vx *= f; Y.vz *= f;
+    if (d > 0.62) { if (P.pose !== 'stand') P.apply('stand'); const m = Math.min(d - 0.6, dt * 1.7), q = v3(P.g.position.x + (wx - P.g.position.x) / d * m, 0, P.g.position.z + (wz - P.g.position.z) / d * m); if (petCellFree(q)) P.g.position.copy(q); P.legs.forEach((l, i) => l.rotation.x = Math.sin(t * 13 + (i % 3 ? Math.PI : 0)) * 0.55); }
+  } else { // chews it: squeak squeak squeak
+    P.pose = 'stand'; const c = Math.min(1, k * 3), s = P.g.scale.x * P.body.scale.x, a = P.g.rotation.y; petTurn(P, camera.position.x, camera.position.z, dt, 3); P.head.position.y = P.L + 0.37 - Math.min(0.17, P.L + 0.12) * c; P.head.position.z = 0.27 + 0.08 * c; P.head.rotation.x = 0.3 * c; P.head.rotation.z = Math.sin(t * 9) * 0.16;
+    b.position.set(P.g.position.x + Math.sin(a) * 0.66 * s - G.position.x, 0.12 + Math.abs(Math.sin(t * 9)) * 0.05, P.g.position.z + Math.cos(a) * 0.66 * s - G.position.z); b.rotation.y = a + Math.sin(t * 9) * 0.3; if (t > (Y.sq || 0)) { Y.sq = t + rand(0.5, 0.9); tone('square', 900, 1500, 0.07, 0.035); tone('square', 1500, 1000, 0.06, 0.03, 0.08); if (Math.random() < 0.5) popAt(v3(P.g.position.x, 1.1, P.g.position.z), '♪'); }
+  }
+})(petFrame);
+petDo = (old => function (P, what) { if (P.toy) { const b = DECOR[P.toy.id].g.userData.ball; b.position.set(0, P.toy.id === 'pt_yarn' ? 0.22 : 0.1, 0); P.toy = null; } old(P, what); })(petDo);
+petThink = (old => function (P) {
+  if (!state.sleeping && !petSick() && Math.random() < 0.24) {
+    if (state.room === 'bedroom' && petPerch(P, 'pbed')) return;
+    if (state.room === 'living') { const L = ['pt_yarn', 'pt_bone', ...(P.cat ? ['tower', 'pt_yarn'] : ['pt_bone'])].filter(k => k === 'tower' ? PERCH.tower.ok() : DECOR[k].g.visible); if (L.length) { const w = pick(L); if (w === 'tower' ? petPerch(P, w) : petToy(P, w)) return; } }
+  }
+  old(P);
+})(petThink);
+winterClick = (old => function () { // tapping its things sends the pet there
+  const rm = state.room; if (rm === 'bedroom' || rm === 'living') for (const id of PET_GOODS) { const o = DECOR[id]; if (o.room !== rm || !o.g.visible || !ray.intersectObject(o.g, true).length) continue;
+    return { id: 'home2', arg: () => { const P = petsLive[0]; if (!petShown(P)) { say(P ? `${P.rec.name}, come here!` : 'we need a pet for this!', 2); return; } if (id === 'pt_tower' && !P.cat) { say(`${P.rec.name} is a dog, silly!`, 2); return; } if (state.sleeping) return; id === 'pt_tower' ? petPerch(P, 'tower') : id.startsWith('pt_bed') ? petPerch(P, 'pbed') : petToy(P, id); } }; }
+  return old();
+})(winterClick);
+applyDecor();
+// ---------- what's new in 1.12 ----------
+CHANGELOG.unshift({ v: '1.12', title: 'New Friends 🐾', items: [
+  ['🐾', 'Happy Paws, the pet shop', 'There\'s a new shop in town with cats and dogs waiting for a home. Look for the invitation in the bedroom, and go meet them!'],
+  ['💛', 'Adopt a pet', 'Eight breeds, each pet with its own personality. Pick one, give it a name and walk home together.'],
+  ['🏡', 'Everyone finds a home', 'New pets move in and others get adopted, sometimes right in front of him. Look for their photos on the wall, and for familiar faces in town.'],
+  ['🥣', 'Life with a pet', 'Fill its bowls in the kitchen, pet it, and play fetch or chase the feather. Tap its name under his bars to see how it\'s doing. It never gets sick or runs away.'],
+  ['🛏️', 'Little moments', 'It naps on his bed, waits at the door, stays close when he\'s sick, and maybe helps with the homework. Sort of.'],
+  ['🧶', 'Treats, beds and toys', 'Tap the shelf at Happy Paws for treats, a pet bed, a yarn ball, a squeaky bone and a cat tower.'],
+  ['🐕', 'The old cat decoration', 'The kitty that sat in the bedroom has moved out, so a real pet can move in.'],
+] });
+window.MC = { petGoods, petToy, squash, petMoment, petPerch, petTime, petInfo, petBowls, makePet, PET_BREEDS, petsLive, petAdopt, petShop, petShopGo, petShopAdoptNow, petShopSync, petCard, petCardApply, catPose, setHomeTheme, renderDecor, catchCold, coldCure, DECOR, navPath, walkHere: (x, z) => { stopActivity(); mode = 'free'; target = v3(x, 0, z); waitUntil = 0; }, wxNow, weatherOf, seasonOf, Box3: THREE.Box3, leaveForSanta, openSantaNote, winterApply, winter: on => { state.forceWinter = on; applyDecor(); }, W: () => state.winter, collectOrnament, startBath, startChore, startVacuum, spawnDust, refreshChoreVisuals, addDirt, homeState: () => ({ bathS, chore, vac, scrub }), endBath, checkCollectionReward, DECOR, enterPhoto, exitPhoto, takePhoto, startPreview, endPreview, openNews, iconFor, arms, legs, bodyPivot, renderer, gainXP, sendToTimeout, startCooking, openCookbook, openStorage, RECIPES, drawCRT, crtTheme, STEPS, MECH, getCook: () => cook, cookNextStep, finishCooking, goToRoom, scene, room, living, house, resetPose, head, thumbMode: () => { mode = 'traveling'; target = null; }, openShells, feedFish, travel, setRoom, setTV, goThroughDoor, startActivity, getAct: () => act, hurt, startCare, getMode: () => mode, startGame, endGame, getGame: () => game, claude, camera, controls, state, applyOutfit, applyDecor, goToSleep, wakeUp, startWork, startHolding, giveFood, FOOD, heldPoint, freeze: () => { mode = 'work'; workEnd = 1e9; }, openStore, npcs, greetNPC, refreshLeftovers, eatMeal, foodModel, questEvent, openDaily, dailyState, say, setTempExpr, CAFE, hold: s => { mode = 'free'; target = null; waitUntil = clock.elapsedTime + s; }, crash, leaveHome, trust, forgive, refreshGuide };
 </script>
 <!-- visitor-count: public build only. patch_admin.py and patch_personal.py cut this block out. -->
 <script>
