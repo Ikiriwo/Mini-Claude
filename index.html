@@ -355,7 +355,9 @@
   .pop { position: absolute; font-size: 26px; pointer-events: none; transform: translate(-50%, -50%); animation: rise 1.1s ease-out forwards; }
   @keyframes rise { from { opacity: 1; margin-top: 0; } to { opacity: 0; margin-top: -70px; } }
 
-  #loading { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #fff7ec; font-size: 18px; }
+  #loading { position: absolute; inset: 0; z-index: 9999; background: #2a1e1c; display: flex; flex-direction: column; gap: 10px; align-items: center; justify-content: center; text-align: center; padding: 24px; color: #fff7ec; font-size: 18px; }
+  #loading .ldMsg { font-size: 14px; opacity: .85; max-width: 320px; line-height: 1.45; }
+  #ldRetry { margin-top: 6px; padding: 10px 22px; border: 3px solid #fff; border-radius: 18px; background: #ee7fb4; color: #fff; font: inherit; font-size: 16px; cursor: pointer; }
 
   /* ---------- one look for the whole UI: white glossy boxes with pink accents (same family as the Daily menu) ---------- */
   .box { color: #5a2340; border: 2px solid rgba(255,255,255,.95); border-radius: 22px;
@@ -385,11 +387,19 @@
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
-<script type="importmap">
-{ "imports": {
-  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
-  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
-} }
+<script>
+  // The live site keeps its own copy of three.js in lib/, so the game only needs one address to load.
+  // Everywhere else (previews, the file on its own) it comes from the CDN. "Try again" swaps to the other one.
+  (function () {
+    var cdn = 'https://cdn.jsdelivr.net/npm/three@0.160.0/', own = new URL('lib/three-0.160.0/', location.href).href;
+    var useOwn = location.hostname === 'ikiriwo.github.io';
+    try { if (sessionStorage.getItem('mcOtherLib')) useOwn = false; } catch (e) {}
+    var m = document.createElement('script'); m.type = 'importmap';
+    m.textContent = JSON.stringify({ imports: useOwn
+      ? { 'three': own + 'three.module.min.js', 'three/addons/': own + 'addons/' }
+      : { 'three': cdn + 'build/three.module.js', 'three/addons/': cdn + 'examples/jsm/' } });
+    document.head.appendChild(m);
+  })();
 </script>
 </head>
 <body>
@@ -403,11 +413,25 @@
   <div id="loading" style="flex-direction: column; gap: 10px; text-align: center;">Loading Mini Claude's house…<small style="font-size: 12px; opacity: .7;">unofficial fan game · not affiliated with Anthropic</small></div>
   <script>
     (function () {
-      function show(msg) { var l = document.getElementById('loading'); if (l) { l.style.flexDirection = 'column'; l.style.gap = '8px'; l.style.textAlign = 'center'; l.style.padding = '20px';
-        l.innerHTML = ''; var a = document.createElement('div'); a.textContent = 'Something went wrong while loading 😢'; var b = document.createElement('div'); b.style.fontSize = '13px'; b.style.opacity = '.8'; b.textContent = msg; l.appendChild(a); l.appendChild(b); } }
-      window.addEventListener('error', function (e) { show(String(e.message || e.error || 'unknown error')); });
-      window.addEventListener('unhandledrejection', function (e) { show(String(e.reason && e.reason.message || e.reason || 'unknown error')); });
-      setTimeout(function () { if (document.getElementById('loading')) show('It is taking very long. If the 3D library could not be downloaded, check the internet connection and reload.'); }, 20000);
+      function show(title, msg) {
+        var l = document.getElementById('loading'); if (!l) return;
+        l.innerHTML = '';
+        var a = document.createElement('div'); a.textContent = title;
+        var b = document.createElement('div'); b.className = 'ldMsg'; b.textContent = msg;
+        var r = document.createElement('button'); r.id = 'ldRetry'; r.textContent = 'Try again';
+        r.onclick = function () {
+          try { if (sessionStorage.getItem('mcOtherLib')) sessionStorage.removeItem('mcOtherLib'); else sessionStorage.setItem('mcOtherLib', '1'); } catch (e) {}
+          location.reload();
+        };
+        l.appendChild(a); l.appendChild(b); l.appendChild(r);
+      }
+      var NET = 'Part of the game could not be downloaded. If you use a VPN or an ad blocker, try turning it off for this page.';
+      window.addEventListener('error', function (e) {
+        if (e.target && e.target.tagName) { if (e.target.type === 'module') show("The game couldn't load 😢", NET); return; }
+        show('Something went wrong while loading 😢', String(e.message || e.error || 'unknown error'));
+      }, true);
+      window.addEventListener('unhandledrejection', function (e) { show('Something went wrong while loading 😢', String(e.reason && e.reason.message || e.reason || 'unknown error')); });
+      setTimeout(function () { if (document.getElementById('loading') && !document.getElementById('ldRetry')) show('Still loading… 🐢', 'The connection looks slow. You can keep waiting. If you use a VPN or an ad blocker, try turning it off for this page.'); }, 20000);
     })();
   </script>
   <canvas id="c"></canvas>
@@ -12892,6 +12916,9 @@ CHANGELOG.unshift({ v: '1.12.1', title: 'Bug fixes 🔧', items: [
   ['🌌', 'Star projector', 'Its stars no longer catch your taps, so the calendar, the curtains and the seashells work again.'],
   ['🧸', 'Missing decorations', 'Astronaut, Prince, pet and Christmas gift decorations now show up in Decorate.'],
   ['🐱', 'Tilted cats', 'Cats walk straight again after the feather game.'],
+] });
+CHANGELOG.unshift({ v: '1.12.2', title: 'Bug fixes 🔧', items: [
+  ['📶', 'Loading problems', 'The game now loads on more networks, and if something goes wrong there\'s a "Try again" button.'],
 ] });
 window.MC = { petGoods, petToy, squash, petMoment, petPerch, petTime, petInfo, petBowls, makePet, PET_BREEDS, petsLive, petAdopt, petShop, petShopGo, petShopAdoptNow, petShopSync, petCard, petCardApply, catPose, setHomeTheme, renderDecor, catchCold, coldCure, DECOR, navPath, walkHere: (x, z) => { stopActivity(); mode = 'free'; target = v3(x, 0, z); waitUntil = 0; }, wxNow, weatherOf, seasonOf, Box3: THREE.Box3, leaveForSanta, openSantaNote, winterApply, winter: on => { state.forceWinter = on; applyDecor(); }, W: () => state.winter, collectOrnament, startBath, startChore, startVacuum, spawnDust, refreshChoreVisuals, addDirt, homeState: () => ({ bathS, chore, vac, scrub }), endBath, checkCollectionReward, DECOR, enterPhoto, exitPhoto, takePhoto, startPreview, endPreview, openNews, iconFor, arms, legs, bodyPivot, renderer, gainXP, sendToTimeout, startCooking, openCookbook, openStorage, RECIPES, drawCRT, crtTheme, STEPS, MECH, getCook: () => cook, cookNextStep, finishCooking, goToRoom, scene, room, living, house, resetPose, head, thumbMode: () => { mode = 'traveling'; target = null; }, openShells, feedFish, travel, setRoom, setTV, goThroughDoor, startActivity, getAct: () => act, hurt, startCare, getMode: () => mode, startGame, endGame, getGame: () => game, claude, camera, controls, state, applyOutfit, applyDecor, goToSleep, wakeUp, startWork, startHolding, giveFood, FOOD, heldPoint, freeze: () => { mode = 'work'; workEnd = 1e9; }, openStore, npcs, greetNPC, refreshLeftovers, eatMeal, foodModel, questEvent, openDaily, dailyState, say, setTempExpr, CAFE, hold: s => { mode = 'free'; target = null; waitUntil = clock.elapsedTime + s; }, crash, leaveHome, trust, forgive, refreshGuide };
 </script>
