@@ -3359,7 +3359,8 @@ const crumbs = new THREE.Group(); ktable.add(crumbs);
 for (let i = 0; i < 10; i++) crumbs.add(mesh(new THREE.SphereGeometry(rand(0.02, 0.035), 6, 4), M(pick([0xc58b57, 0xe0a42a])), { x: rand(-0.6, 0.6), y: 1.05, z: rand(-0.6, 0.6), shadow: false }));
 
 // ---------- December winter event (models) ----------
-const isWinter = () => !!state.forceWinter || new Date().getMonth() === 11;
+const winterDate = d => d.getMonth() === 11 || (d.getMonth() === 0 && d.getDate() <= 6); // December, and on to Jan 6 so the snow doesn't vanish at midnight on New Year
+const isWinter = () => !!state.forceWinter || winterDate(new Date());
 const knitTex = (a, b, motif) => canvasTex(256, 256, (g, w, h) => {
   g.fillStyle = a; g.fillRect(0, 0, w, h);
   g.fillStyle = b; for (let y = 0; y < h; y += 64) { for (let x = 0; x < w; x += 16) { g.beginPath(); g.moveTo(x, y + 8); g.lineTo(x + 8, y); g.lineTo(x + 16, y + 8); g.lineTo(x + 8, y + 16); g.fill(); } }
@@ -3477,7 +3478,7 @@ function drawAdvent() {
   const c = adventTex.image.getContext('2d'), W = 256, H = 300, opened = (state.winter && state.winter.advent) || [];
   c.fillStyle = '#2f6e45'; c.fillRect(0, 0, W, H);
   c.fillStyle = '#fff6ea'; c.font = 'bold 22px sans-serif'; c.textAlign = 'center'; c.fillText('Advent ❄', W / 2, 26);
-  const today = new Date().getDate();
+  const today = new Date().getMonth() === 11 ? new Date().getDate() : 0;
   for (let d = 1; d <= 25; d++) { const i = d - 1, x = 12 + (i % 5) * 47, y = 38 + Math.floor(i / 5) * 52, open = opened.includes(d);
     c.fillStyle = open ? '#fff6ea' : (d === today && isWinter() ? '#f2c14e' : ['#c9362f', '#e0603f', '#d94a6a'][d % 3]); c.fillRect(x, y, 41, 46);
     c.fillStyle = open ? '#c9362f' : '#ffffff'; c.font = open ? '22px sans-serif' : 'bold 18px sans-serif'; c.fillText(open ? pick(['⭐', '🍬', '🎁', '❄', '💛']) : String(d), x + 20.5, y + 30); }
@@ -7334,8 +7335,8 @@ W.advent ||= []; W.orn ||= { found: [], hang: [], active: null, day: '' };
 state.acc ||= {};
 const WINTER_IDS = () => Object.values(DECOR).filter(o => o.coll === 'winter').map(o => 'f_' + o.id).concat(['w_snowflakes', 'fl_cabin', 'crib_xmas']);
 const winterOwned = () => WINTER_IDS().filter(k => state.owned.includes(k)).length;
-const decDay = () => new Date().getDate();
-const daysLeft = () => 32 - decDay();
+const decDay = () => { const d = new Date(); return d.getMonth() === 0 ? 31 + d.getDate() : d.getDate(); }; // Jan 1-6 count as 32-37
+const daysLeft = () => 38 - decDay();
 const outfitWarm = k => !!(OUTFIT_TAGS[k] || []).includes('warm');
 const OUTFIT_TAGS = { default: [], jammies: ['cozy'], suit: [], onesie: ['warm', 'cozy'], xmaspj: ['warm', 'cozy'], sundress: ['summer'], chef: [], sweater: ['warm'], crabhoodie: ['warm', 'cozy'], puffer: ['warm'], ugly: ['warm', 'cozy'] };
 const TAG_LABEL = { warm: '🧣 warm', cozy: '☁️ cozy', summer: '☀️ summer' };
@@ -7862,7 +7863,7 @@ function seasonOf(d = new Date()) {
 function weatherOf(d = new Date()) {
   if (state.forceWeather) return state.forceWeather;
   if (wxPeek && d.toDateString() === new Date().toDateString()) return wxPeek;
-  if (d.getMonth() === 11 || state.forceWinter) return 'snow'; // the December event: snow for everyone
+  if (winterDate(d) || state.forceWinter) return 'snow'; // the winter event: snow for everyone
   // same weather for everyone on the same day: a tiny seeded random from the date
   let h = 2166136261; for (const ch of `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}-${state.hemi}`) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); }
   let r = ((h >>> 0) % 10000) / 10000, w = SEASON_W[seasonOf(d)];
@@ -8417,7 +8418,7 @@ function coldFrame(dt, t) {
   const cold = isWinter() || w === 'snow' || seasonOf() === 'winter', wet = wxRainy(w);
   const warmFit = outfitWarm(state.outfit), warmAcc = Object.values(state.acc).some(a => a && ACC[a] && ACC[a].warm), bundled = warmFit && warmAcc;
   const coldUnder = cold && !bundled, wetUnder = wet && !dressedFor('rain');
-  const under = out && !state.sleeping && (coldUnder || wetUnder);
+  const under = out && !nyShow && !state.sleeping && (coldUnder || wetUnder);
   if (under) state.chill = Math.min(100, state.chill + dt * (wetUnder ? (w === 'storm' ? 2.2 : 1.6) : (warmFit || warmAcc) ? 0.6 : 1.2));
   else state.chill = Math.max(0, state.chill - dt * (out ? 0.4 : 1.2));
   if (under && state.chill > 40 && t > chillSaid) { chillSaid = t + 25; say(coldUnder && warmFit && !warmAcc ? pick(['brr… I wish I had a scarf', 'my ears are cold… a beanie would help', 'my hands are freezing… mittens?']) : coldUnder && warmAcc && !warmFit ? pick(['brr… this scarf isn\'t enough', 'I need a warmer coat…', 'my tummy is cold!']) : pick(['brr… I\'m getting chilly', 'my hands are freezing…', 'can we go home soon? it\'s cold']), 2.4); claude.rotation.z = 0.05; setTimeout(() => claude.rotation.z = 0, 500); }
@@ -11458,7 +11459,7 @@ function xmasBtnTick() {
   const n = $('b-news'), cs = getComputedStyle(n); // sit right under "New", wherever it moved to
   b.style.top = (parseFloat(n.style.top || cs.top) + 86) + 'px'; b.style.left = cs.left; b.style.zoom = cs.zoom;
 }
-setInterval(xmasBtnTick, 1000); xmasBtnTick();
+setInterval(() => xmasBtnTick(), 1000); xmasBtnTick();
 function openXmas() { // just a countdown, what happens stays a surprise
   const d = xmasDay(), after = d >= 25, eve = christmasEve(), days = 24 - d, hrs = Math.max(1, Math.ceil(xmasLeft() / 3600000));
   const big = after ? '🎄' : eve ? '🎅' : days >= 1 ? days : hrs + 'h';
@@ -12920,7 +12921,291 @@ CHANGELOG.unshift({ v: '1.12.1', title: 'Bug fixes 🔧', items: [
 CHANGELOG.unshift({ v: '1.12.2', title: 'Bug fixes 🔧', items: [
   ['📶', 'Loading problems', 'The game now loads on more networks, and if something goes wrong there\'s a "Try again" button.'],
 ] });
-window.MC = { petGoods, petToy, squash, petMoment, petPerch, petTime, petInfo, petBowls, makePet, PET_BREEDS, petsLive, petAdopt, petShop, petShopGo, petShopAdoptNow, petShopSync, petCard, petCardApply, catPose, setHomeTheme, renderDecor, catchCold, coldCure, DECOR, navPath, walkHere: (x, z) => { stopActivity(); mode = 'free'; target = v3(x, 0, z); waitUntil = 0; }, wxNow, weatherOf, seasonOf, Box3: THREE.Box3, leaveForSanta, openSantaNote, winterApply, winter: on => { state.forceWinter = on; applyDecor(); }, W: () => state.winter, collectOrnament, startBath, startChore, startVacuum, spawnDust, refreshChoreVisuals, addDirt, homeState: () => ({ bathS, chore, vac, scrub }), endBath, checkCollectionReward, DECOR, enterPhoto, exitPhoto, takePhoto, startPreview, endPreview, openNews, iconFor, arms, legs, bodyPivot, renderer, gainXP, sendToTimeout, startCooking, openCookbook, openStorage, RECIPES, drawCRT, crtTheme, STEPS, MECH, getCook: () => cook, cookNextStep, finishCooking, goToRoom, scene, room, living, house, resetPose, head, thumbMode: () => { mode = 'traveling'; target = null; }, openShells, feedFish, travel, setRoom, setTV, goThroughDoor, startActivity, getAct: () => act, hurt, startCare, getMode: () => mode, startGame, endGame, getGame: () => game, claude, camera, controls, state, applyOutfit, applyDecor, goToSleep, wakeUp, startWork, startHolding, giveFood, FOOD, heldPoint, freeze: () => { mode = 'work'; workEnd = 1e9; }, openStore, npcs, greetNPC, refreshLeftovers, eatMeal, foodModel, questEvent, openDaily, dailyState, say, setTempExpr, CAFE, hold: s => { mode = 'free'; target = null; waitUntil = clock.elapsedTime + s; }, crash, leaveHome, trust, forgive, refreshGuide };
+
+// ===== NEW YEAR: the midnight countdown and the fireworks over town =====
+// It follows the player's own clock. Dec 31 counts down, Jan 1 to 6 keeps a button to watch it (again).
+W.ny ||= { seen: 0, woke: 0 };
+const nyDay = () => { const d = new Date(), m = d.getMonth(); return m === 11 && d.getDate() === 31 ? 'eve' : m === 0 && d.getDate() <= 6 ? 'new' : null; };
+const nyYear = () => { const d = new Date(); return d.getMonth() === 0 ? d.getFullYear() : d.getFullYear() + 1; };
+let nyTest = 0; // the admin build can move midnight closer
+const nyTarget = () => nyTest || (nyDay() === 'new' ? +new Date(nyYear(), 0, 1) : +new Date(new Date().getFullYear() + 1, 0, 1));
+const nyLeft = () => (nyTarget() - Date.now()) / 1000; // seconds, negative after midnight
+const nyEve = () => nyDay() === 'eve' || (nyTest && nyLeft() > 0);
+
+// ----- the party hat -----
+ACC.partyhat = { slot: 'head', name: 'Party hat', e: '🥳', cost: 0, from: 'newyear', desc: 'from the New Year party' };
+{
+  const h = new THREE.Group(); h.position.set(0.1, 0.52, 0); h.rotation.z = -0.14; head.add(h); h.visible = false; accMeshes.partyhat = h;
+  const tex = canvasTex(256, 128, c => {
+    c.fillStyle = '#8a5ad6'; c.fillRect(0, 0, 256, 128);
+    ['#ffd84a', '#ff7fb4', '#7fe0ff', '#ffffff'].forEach((k, i) => { c.fillStyle = k; for (let j = 0; j < 9; j++) { c.beginPath(); c.arc((j * 61 + i * 37) % 256, (j * 47 + i * 29) % 128, 7, 0, 7); c.fill(); } });
+  });
+  h.add(mesh(new THREE.ConeGeometry(0.36, 0.78, 28), M(0xffffff, { map: tex }), { y: 0.36, line: 1.04 }));
+  for (let i = 0; i < 14; i++) { const a = i / 14 * Math.PI * 2; h.add(mesh(new THREE.SphereGeometry(0.075, 8, 6), M(i % 2 ? 0xffd84a : 0xffffff), { x: Math.cos(a) * 0.36, y: 0.0, z: Math.sin(a) * 0.36, shadow: false })); }
+  h.add(mesh(new THREE.IcosahedronGeometry(0.14, 1), M(0xffd84a), { y: 0.8, line: 1.08 }));
+}
+const nyHatOn = () => !state.sleeping && !['bath', 'preview', 'gone', 'leaving'].includes(mode) && (nyShow || (nyDay() === 'eve' && new Date().getHours() >= 21));
+let nyHatWas = false;
+applyAcc = (old => function () {
+  old(); if (!nyHatOn()) return;
+  const o = OUTFITS[wearing] || OUTFITS.default; if (o.show.some(s => HAT_SHOWS.includes(s)) || wearing === 'swim') return;
+  for (const k in accMeshes) if (ACC[k] && ACC[k].slot === 'head' && !ACC[k].face) accMeshes[k].visible = false;
+  accMeshes.partyhat.visible = true;
+  if (nyShow && !o.show.includes('scarf') && !(state.acc.neck && accMeshes[state.acc.neck])) accMeshes.wscarf.visible = true; // out in the snow at midnight: a borrowed scarf
+})(applyAcc);
+
+// ----- fireworks: one cloud of sparks, so it stays light on phones -----
+const FW_N = 5200, fwP = new Float32Array(FW_N * 3), fwC = new Float32Array(FW_N * 3), fwS = []; let fwNext = 0;
+for (let i = 0; i < FW_N; i++) { fwS.push({ on: 0 }); fwP[i * 3 + 1] = -99; }
+const fwGeo = new THREE.BufferGeometry();
+fwGeo.setAttribute('position', new THREE.BufferAttribute(fwP, 3)); fwGeo.setAttribute('color', new THREE.BufferAttribute(fwC, 3));
+const fwDot = canvasTex(64, 64, c => { const g = c.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.3, 'rgba(255,255,255,.75)'); g.addColorStop(1, 'rgba(255,255,255,0)'); c.clearRect(0, 0, 64, 64); c.fillStyle = g; c.fillRect(0, 0, 64, 64); });
+const fwCloud = new THREE.Points(fwGeo, new THREE.PointsMaterial({ size: 0.5, map: fwDot, vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
+fwCloud.frustumCulled = false; fwCloud.visible = false; fwCloud.raycast = () => {}; scene.add(fwCloud);
+const FW_COL = [0xff5f8f, 0xffd84a, 0x7fe0ff, 0x9be37a, 0xc79bff, 0xff9a4a, 0xffffff].map(c => new THREE.Color(c));
+// turns a drawing into a list of dots from -1 to 1
+function fwDots(w, h, n, draw) {
+  const cv = document.createElement('canvas'); cv.width = w; cv.height = h; const c = cv.getContext('2d', { willReadFrequently: true }); c.fillStyle = c.strokeStyle = '#fff'; c.lineCap = c.lineJoin = 'round'; draw(c);
+  const d = c.getImageData(0, 0, w, h).data, all = []; for (let y = 0; y < h; y += 2) for (let x = 0; x < w; x += 2) if (d[(y * w + x) * 4 + 3] > 128) all.push([(x - w / 2) / (h / 2), -(y - h / 2) / (h / 2)]);
+  const out = []; for (let i = 0; i < n && all.length; i++) out.push(all[Math.floor((i + Math.random()) / n * all.length)]); return out;
+}
+const FW_SHAPES = {
+  heart: fwDots(200, 200, 210, c => { c.lineWidth = 11; c.beginPath(); for (let i = 0; i <= 60; i++) { const a = i / 60 * Math.PI * 2; c.lineTo(100 + 5.4 * 16 * Math.sin(a) ** 3, 92 - 5.4 * (13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a))); } c.stroke(); }),
+  star: fwDots(200, 200, 210, c => { c.lineWidth = 10; c.beginPath(); for (let i = 0; i <= 10; i++) { const a = i / 10 * Math.PI * 2 - Math.PI / 2, r = i % 2 ? 40 : 92; c.lineTo(100 + Math.cos(a) * r, 104 + Math.sin(a) * r); } c.closePath(); c.stroke(); }),
+  crab: fwDots(280, 200, 330, c => {
+    c.lineWidth = 9; c.beginPath(); c.ellipse(140, 118, 62, 42, 0, 0, 7); c.stroke();
+    [-1, 1].forEach(s => {
+      const x = v => 140 + v * s; c.beginPath(); c.moveTo(x(24), 78); c.lineTo(x(26), 52); c.stroke(); c.beginPath(); c.arc(x(26), 44, 7, 0, 7); c.fill();
+      c.beginPath(); c.moveTo(x(56), 98); c.lineTo(x(90), 78); c.stroke();
+      c.beginPath(); c.arc(x(102), 50, 25, s > 0 ? -1.0 : Math.PI + 1.0 - 5.0, s > 0 ? -1.0 + 5.0 : Math.PI + 1.0); c.stroke();
+      [[52, 142, 84, 158], [42, 150, 68, 178], [28, 156, 44, 190]].forEach(([a, b, d, e]) => { c.beginPath(); c.moveTo(x(a), b); c.lineTo(x(d), e); c.stroke(); });
+    });
+  }),
+};
+const fwYear = {}; const fwYearDots = () => fwYear[nyYear()] ||= fwDots(560, 200, 620, c => { c.font = 'bold 190px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineWidth = 9; c.strokeText(String(nyYear()), 280, 108); });
+function fwSpark(x, y, z, dx, dy, dz, col, life, o = {}) {
+  const s = fwS[fwNext]; fwNext = (fwNext + 1) % FW_N;
+  s.on = 1; s.x = x; s.y = y; s.z = z; s.dx = dx; s.dy = dy; s.dz = dz; s.r = col.r; s.g = col.g; s.b = col.b; s.age = 0; s.life = life; s.fall = o.fall ?? 0.55; s.ease = o.ease ?? 2.6; s.tw = o.tw ? 1 : 0;
+}
+let fwRockets = [];
+const FW_KINDS = ['ball', 'ball', 'two', 'ring', 'willow', 'heart', 'star', 'crab'];
+function fwLaunch(p, kind = pick(FW_KINDS), size = 1) {
+  if (nySpace() && kind !== 'year') size *= 0.72;
+  fwRockets.push({ p, kind, size, from: v3(p.x + rand(-1.5, 1.5), 0.5, p.z), age: 0, up: rand(0.8, 1.1), col: pick(FW_COL) });
+  tone('sine', 420, 880, 0.7, 0.012, 0, 0.2); // a soft whistle
+}
+function fwBurst(R) {
+  const { p, size } = R, k = R.kind, col = R.col, col2 = pick(FW_COL), s = 3.1 * size;
+  const flat = (dots, r, c, life) => { const rt = v3(1, 0, 0).applyQuaternion(camera.quaternion), up = v3(0, 1, 0); dots.forEach(([a, b]) => { const j = 0.03; fwSpark(p.x, p.y, p.z, (rt.x * a + rand(-j, j)) * r, (up.y * b + rand(-j, j)) * r, rt.z * a * r, c, life * rand(0.9, 1.1), { fall: 0.16, ease: 3.4, tw: 1 }); }); };
+  if (k === 'year') flat(fwYearDots(), 3.6 * size, FW_COL[1], 4.6);
+  else if (FW_SHAPES[k]) flat(FW_SHAPES[k], s * 0.95, k === 'heart' ? FW_COL[0] : k === 'star' ? FW_COL[1] : FW_COL[5], 2.9);
+  else {
+    const n = k === 'ring' ? 90 : 170, tilt = rand(-0.7, 0.7);
+    for (let i = 0; i < n; i++) {
+      let a = Math.random() * Math.PI * 2, u = rand(-1, 1), q = Math.sqrt(1 - u * u), d = [q * Math.cos(a), u, q * Math.sin(a)];
+      if (k === 'ring') { a = i / n * Math.PI * 2; d = [Math.cos(a), Math.sin(a) * 0.45 + Math.cos(a) * tilt * 0.5, Math.sin(a)]; }
+      const inner = k === 'two' && i % 3 === 0, r = s * (inner ? 0.5 : rand(0.9, 1.05));
+      fwSpark(p.x, p.y, p.z, d[0] * r, d[1] * r, d[2] * r, inner ? col2 : k === 'willow' ? FW_COL[1] : col, k === 'willow' ? rand(2.6, 3.4) : rand(1.7, 2.4), { fall: k === 'willow' ? 1.0 : 0.5, tw: k === 'willow' });
+    }
+    if (k === 'ring') for (let i = 0; i < 50; i++) fwSpark(p.x, p.y, p.z, rand(-1, 1) * s * 0.35, rand(-1, 1) * s * 0.35, rand(-1, 1) * s * 0.35, col2, rand(1.4, 2));
+  }
+  // quiet fireworks: a soft, low pop and a little fizz, so nobody at home gets scared
+  tone('sine', 150, 55, 0.35, 0.09); noise(0.4, 0.035, 0.02, 'lowpass', 700, 120); if (k === 'willow' || k === 'two') noise(0.9, 0.01, 0.25, 'highpass', 5000, 7000);
+}
+function fwFrame(dt) {
+  for (let i = fwRockets.length - 1; i >= 0; i--) {
+    const R = fwRockets[i]; R.age += dt; const k = Math.min(1, R.age / R.up), e = 1 - (1 - k) * (1 - k), q = R.from.clone().lerp(R.p, e);
+    for (let j = 0; j < 2; j++) fwSpark(q.x, q.y, q.z, rand(-0.12, 0.12), rand(-0.5, -0.1), 0, FW_COL[1], rand(0.25, 0.5));
+    if (k >= 1) { fwRockets.splice(i, 1); fwBurst(R); }
+  }
+  let any = fwRockets.length > 0;
+  for (let i = 0; i < FW_N; i++) {
+    const s = fwS[i]; if (!s.on) continue;
+    s.age += dt; const j = i * 3;
+    if (s.age >= s.life) { s.on = 0; fwP[j + 1] = -99; fwC[j] = fwC[j + 1] = fwC[j + 2] = 0; continue; }
+    any = true; const e = 1 - Math.exp(-s.ease * s.age), k = s.age / s.life, f = (k < 0.55 ? 1 : 1 - (k - 0.55) / 0.45) * (s.tw && k > 0.4 ? 0.6 + 0.4 * Math.sin(s.age * 26 + i) : 1), hot = Math.max(0, 1 - s.age * 5) * 0.7;
+    fwP[j] = s.x + s.dx * e; fwP[j + 1] = s.y + s.dy * e - s.fall * s.age * s.age * 0.5; fwP[j + 2] = s.z + s.dz * e;
+    fwC[j] = (s.r + hot) * f; fwC[j + 1] = (s.g + hot) * f; fwC[j + 2] = (s.b + hot) * f;
+  }
+  fwCloud.visible = any; if (any) { fwGeo.attributes.position.needsUpdate = true; fwGeo.attributes.color.needsUpdate = true; }
+}
+
+// ----- the show -----
+document.head.insertAdjacentHTML('beforeend', `<style>
+#nyOv { position: absolute; inset: 0; z-index: 24; display: none; cursor: pointer; touch-action: none; overflow: hidden; user-select: none; -webkit-user-select: none; } #nyOv.on { display: block; }
+#nyBig { position: absolute; inset: 0; z-index: 26; pointer-events: none; display: flex; align-items: center; justify-content: center; padding-bottom: 34vh; }
+#nyBig b { font: 700 min(38vw, 34vh) Fredoka, sans-serif; color: #fff; -webkit-text-stroke: 10px #ee6f98; paint-order: stroke fill; text-shadow: 0 10px 30px rgba(60,10,60,.6); animation: nyPop 1s ease-out both; }
+#nyBig b.yr { font-size: min(15vw, 17vh); line-height: 1.05; text-align: center; -webkit-text-stroke-width: 8px; animation: nyYr 5.5s ease-out both; }
+@keyframes nyPop { 0% { transform: scale(2.1); opacity: 0; } 18% { transform: scale(.94); opacity: 1; } 30% { transform: scale(1); } 80% { opacity: 1; } 100% { transform: scale(.8); opacity: 0; } }
+@keyframes nyYr { 0% { transform: scale(.2) rotate(-8deg); opacity: 0; } 8% { transform: scale(1.12) rotate(2deg); opacity: 1; } 14% { transform: none; } 84% { opacity: 1; } 100% { opacity: 0; transform: translateY(-24px); } }
+.nyConf { position: absolute; top: -20px; width: 10px; height: 14px; border-radius: 3px; animation: nyFall linear both; } @keyframes nyFall { to { transform: translate(var(--dx), 108vh) rotate(var(--r)); } }
+#nyHint { position: absolute; left: 0; right: 0; bottom: 26px; text-align: center; color: #fff; font: 600 16px Fredoka, sans-serif; text-shadow: 0 2px 6px #000; pointer-events: none; opacity: 0; transition: opacity .6s; } #nyHint.on { opacity: 1; }
+#nyClose { position: absolute; top: 16px; right: 16px; padding: 10px 18px; border-radius: 18px; border: 2px solid rgba(255,255,255,.9); background: rgba(40,20,60,.55); color: #fff; font: 600 15px Fredoka, sans-serif; cursor: pointer; }
+#nyClock { position: absolute; top: 18px; left: 18px; padding: 8px 16px; border-radius: 18px; background: rgba(40,20,60,.55); color: #ffe9a8; font: 700 20px Fredoka, sans-serif; }
+body.nyShow #bar, body.nyShow #hud, body.nyShow #b-daily, body.nyShow #b-news, body.nyShow #b-xmas, body.nyShow #hint, body.nyShow #sound, body.nyShow #wxChip, body.nyShow #coins { visibility: hidden !important; }
+</style>`);
+$('app').insertAdjacentHTML('beforeend', '<div id="nyOv"><div id="nyClock"></div><div id="nyHint">✨ Tap the sky to launch your own fireworks!</div><button id="nyClose">✕ Skip</button></div><div id="nyBig"></div>');
+function nyConfetti() {
+  for (let i = 0; i < 70; i++) { const e = document.createElement('i'); e.className = 'nyConf'; const s = rand(2.8, 5.5); e.style.cssText = `left:${rand(-5, 105)}%;background:${pick(['#ff5f8f', '#ffd84a', '#7fe0ff', '#9be37a', '#c79bff', '#fff'])};animation-duration:${s}s;animation-delay:${rand(0, 1.4)}s;--dx:${rand(-90, 90)}px;--r:${rand(-900, 900)}deg`; $('nyBig').appendChild(e); setTimeout(() => e.remove(), (s + 1.6) * 1000); }
+}
+// Auld Lang Syne (an old traditional tune), on a soft music box
+function nyTune() {
+  const N = { C: 523.25, D: 587.33, F: 698.46, G: 783.99, A: 880, c: 1046.5, d: 1174.66 }; let at = 0.9;
+  'C1 F1.5 F.5 F1 A1 G1.5 F.5 G1 A1 F1.5 F.5 A1 c1 d3 d1 c1.5 A.5 A1 F1 G1.5 F.5 G1 A1 F1.5 D.5 D1 C1 F3'.split(' ').forEach(s => { const f = N[s[0]], d = +s.slice(1) * 0.52; tone('triangle', f, f, Math.max(0.5, d * 1.3), 0.075, at); tone('sine', f / 2, f / 2, d * 1.2, 0.045, at); at += d; });
+}
+let nyShow = null;
+const nySpace = () => OUT() === STATION; // the station has a tall wall, so there they go off in front of it
+const nySky = () => nySpace() ? v3(rand(-6.5, 8.5), rand(8.5, 13), rand(-9, -7)) : v3(rand(-9.5, 11), rand(9.5, 16), rand(-22, -17));
+const NY_FREE = () => mode === 'free' || mode === 'activity' || state.sleeping;
+ACTIVITY_ROOM.newyear = 'outside';
+ACTIVITIES.newyear = { ok: () => !!nyShow, noAuto: true, say: null, spot: () => claude.position.clone(), dur: [99999, 99999], begin() {}, update(dt, t) { if (nyShow) nyPose(dt, t); }, end() { head.rotation.x = 0; claude.rotation.x = 0; } };
+function nyStart(live) {
+  if (nyShow || state.gone || state.crashed || !NY_FREE()) return false;
+  closePanel(); $('dailyOv').classList.remove('show'); if (held) dropHeld(true);
+  if (state.sleeping) wakeUp(); stopActivity(); if (mode !== 'free') return false;
+  mode = 'traveling'; target = null; $('fade').classList.add('on');
+  setTimeout(() => {
+    const S = nyShow = { live, at: live ? nyTarget() : Date.now() + 11500, back: state.room === 'outside' || state.room === 'petshop' ? 'living' : state.room, n: 99, t0: clock.elapsedTime, hug: 0, next: 0, lastTap: 0, said: {},
+      cam: { min: controls.minDistance, max: controls.maxDistance, minP: controls.minPolarAngle, maxP: controls.maxPolarAngle, minA: controls.minAzimuthAngle, maxA: controls.maxAzimuthAngle } };
+    setRoom('outside'); resetPose(); mode = 'free'; claude.position.copy(NY_SPOT); claude.rotation.set(0, 0, 0);
+    controls.enabled = false; controls.minDistance = 1; controls.maxDistance = 60; controls.minPolarAngle = 0.1; controls.maxPolarAngle = 3; controls.minAzimuthAngle = -Infinity; controls.maxAzimuthAngle = Infinity;
+    const rec = state.pets && state.pets[0];
+    if (rec && PET_BREEDS[rec.id]) { S.pet = makePet(rec.id); S.pet.apply('sit'); S.pet.g.position.copy(NY_SPOT).add(v3(1.05, 0, 0.25)); S.pet.g.rotation.y = -0.15; S.pet.g.scale.multiplyScalar(0.85); scene.add(S.pet.g); }
+    document.body.classList.add('nyShow'); $('nyOv').classList.add('on'); $('nyClose').textContent = '✕ Skip'; $('nyHint').classList.remove('on');
+    startActivity('newyear', false); applyAcc(); updateSky(); resize(); nyCam(1, true);
+    setTimeout(() => $('fade').classList.remove('on'), 250);
+  }, 330);
+  return true;
+}
+const NY_SPOT = v3(1, 0, 7.4);
+function nyEnd() {
+  const S = nyShow; if (!S || S.over) return; S.over = true;
+  const done = Date.now() >= S.at; if (S.live && !done) W.ny.skip = nyYear(); $('fade').classList.add('on');
+  setTimeout(() => {
+    nyShow = null; if (S.pet) scene.remove(S.pet.g);
+    document.body.classList.remove('nyShow'); $('nyOv').classList.remove('on');
+    Object.assign(controls, { enabled: true, minDistance: S.cam.min, maxDistance: S.cam.max, minPolarAngle: S.cam.minP, maxPolarAngle: S.cam.maxP, minAzimuthAngle: S.cam.minA, maxAzimuthAngle: S.cam.maxA });
+    if (mode === 'activity') stopActivity(); mode = 'free'; setRoom(S.back); resetPose(); claude.position.copy(freeSpot()); claude.rotation.set(0, 0, 0); target = null; waitUntil = clock.elapsedTime + 3;
+    fwRockets = []; fwS.forEach(s => s.age = 1e9); applyOutfit(state.outfit); updateSky(); resize(); refreshUI();
+    setTimeout(() => {
+      $('fade').classList.remove('on'); if (!done) return save();
+      state.fun = clamp(state.fun + 30, 0, statMax()); say(pick(['best night EVER!', 'that was so pretty…', `hello, ${nyYear()}!`]), 2.6); setTempExpr('happy', 2.6);
+      if (!state.owned.includes('a_partyhat')) { state.owned.push('a_partyhat'); setTimeout(() => toast('🥳 He kept the party hat!<small>Find it in the Wardrobe, under Accessories.</small>', 5000), 1500); }
+      save();
+    }, 250);
+  }, 330);
+}
+function nyCam(k, snap) {
+  const S = nyShow, a = S.after || 0, tall = camera.aspect < 0.8; // [camera, looking at]
+  const V = a > 3 && a < 8 ? [v3(1, 1.7, 13.4), v3(1, 1.5, 7)] : a >= 8 || (a > 0 && a <= 3) ? [v3(1.3, 1.6, tall ? 16.6 : 18.2), v3(1, tall ? 5.6 : 4.75, 0)] : [v3(1.6, 2.0, 14.6), v3(1, tall ? 2.6 : 2.3, 5)];
+  if (snap) { camera.position.copy(V[0]); controls.target.copy(V[1]); } else { camera.position.lerp(V[0], k); controls.target.lerp(V[1], k); }
+}
+function nyPose(dt, t) {
+  const S = nyShow, a = S.after || 0, left = (S.at - Date.now()) / 1000;
+  legs.forEach(l => l.pivot.rotation.x = 0); bodyPivot.position.y = Math.sin(t * 2) * 0.02; head.rotation.x = 0; head.rotation.z = Math.sin(t * 1.3) * 0.04;
+  let yaw = 0.05, hop = 0;
+  if (a <= 0) {
+    if (left < 10.5) { hop = Math.abs(Math.sin(t * Math.PI * 1.5)) * 0.16; arms.forEach((x, i) => { x.pivot.rotation.x = -1.3 + Math.sin(t * 9 + i * 3) * 0.35; x.pivot.rotation.z = 0.5 * x.s; }); }
+    else arms.forEach(x => { x.pivot.rotation.x = 0; x.pivot.rotation.z = 0.28 * x.s; });
+  } else if (a < 3) { hop = Math.abs(Math.sin(a * 8)) * 0.45; arms.forEach((x, i) => { x.pivot.rotation.x = -2.8 + Math.sin(t * 14 + i) * 0.2; x.pivot.rotation.z = 0.5 * x.s; }); }
+  else if (a < 8) { const c = clamp((a - 4) / 0.9, 0, 1); arms.forEach(x => { x.pivot.rotation.x = -1.45; x.pivot.rotation.z = (0.95 - c * 1.25) * x.s; }); head.rotation.z = Math.sin(t * 2.5) * 0.1; bodyPivot.rotation.z = Math.sin(t * 2.5) * 0.04; } // arms open wide, then a big hug
+  else { bodyPivot.rotation.z = 0; const look = Math.sin(t * 0.22) > 0.55; yaw = look ? 0.1 : 2.55; head.rotation.x = look ? 0 : -0.35; const p = Math.sin(t * 0.7) > 0.3; arms[0].pivot.rotation.x = p ? -2.5 + Math.sin(t * 5) * 0.12 : 0; arms[1].pivot.rotation.x = 0; arms.forEach(x => x.pivot.rotation.z = 0.28 * x.s); if (S.cheer > t) hop = Math.abs(Math.sin(t * 9)) * 0.22; }
+  let d = yaw - claude.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d)); claude.rotation.y += d * Math.min(1, dt * 5); claude.position.set(NY_SPOT.x, hop, NY_SPOT.z);
+  if (S.pet) { const pd = (a > 8 ? 2.7 : -0.15) - S.pet.g.rotation.y; S.pet.g.rotation.y += pd * Math.min(1, dt * 4); S.pet.g.position.y = a > 0 && a < 3 ? Math.abs(Math.sin(a * 9 + 1)) * 0.2 : 0; if (S.pet.tail) S.pet.tail.rotation.z = Math.sin(t * 9) * 0.3; }
+}
+const NY_WAIT = [[38, ['we made it! everyone\'s here!', 'happy']], [28, ['*yaaawn*… I\'m not sleepy!', 'sleep']], [19, ['ooh, it\'s almost time…', 'wow']], [13, ['ready? READY?!', 'happy']]];
+function nyFrame(dt, t) {
+  fwFrame(dt);
+  const S = nyShow; if (!S || S.over) return;
+  if (!act || act.id !== 'newyear') { if (mode === 'free' && !state.sleeping) startActivity('newyear', false); else if (t - S.t0 > 1.5) return nyEnd(); }
+  const left = (S.at - Date.now()) / 1000, a = S.after = Math.max(0, -left);
+  $('nyClock').style.display = left > 10 ? '' : 'none'; $('nyClock').textContent = '🕛 0:' + String(Math.max(0, Math.ceil(left))).padStart(2, '0');
+  if (left > 10) NY_WAIT.forEach(([s, [line, ex]]) => { if (left < s && left > s - 4 && !S.said[s]) { S.said[s] = 1; say(line, 2.6); setTempExpr(ex, 2.2); } });
+  if (a > 0 && !S.mid) {
+    S.mid = true; S.next = t + 0.2; nyTune(); W.ny.seen = nyYear(); save(); // the numbers and the year itself come from nyTick, so they show even outside the show
+    npcs.forEach(n => { if (n.scene3.visible && !n.dog && !n.cat) n.greetUntil = t + 7; });
+    if (!S.live) nyMidnight(); setTempExpr('happy', 3); say('HAPPY NEW YEAR!!', 2.8);
+    for (let i = 0; i < 6; i++) setTimeout(() => nyShow && fwLaunch(nySky(), ['ball', 'two', 'willow', 'heart', 'ball', 'ring'][i], 1.15), i * 170);
+  }
+  if (a > 3.4 && !S.hugged) { S.hugged = true; say(pick(['big hug!!', 'come here!! *hug*', 'I\'m glad you\'re here with me']), 3); setTempExpr('happy', 4.4); for (let i = 0; i < 9; i++) setTimeout(() => nyShow && popAt(claude.position.clone().add(v3(rand(-0.9, 0.9), rand(1, 2.1), 0.3)), pick(['💛', '💖', '🎉'])), 500 + i * 330); }
+  if (a > 9 && !S.hint) { S.hint = true; $('nyHint').classList.add('on'); $('nyClose').textContent = '🏠 Go home'; setTimeout(() => $('nyHint').classList.remove('on'), 9000); }
+  if (a > 11 && !S.year) { S.year = true; fwLaunch(nySpace() ? v3(1, 10.5, -8) : v3(1, tallSky() ? 12.5 : 12, -19), 'year', (tallSky() ? 0.72 : 1.05) * (nySpace() ? 0.75 : 1)); S.next = t + 4.6; setTimeout(() => nyShow && say(`${nyYear()}!! look, look!`, 2.6), 1300); }
+  if (a > 0.5 && t > S.next) {
+    const big = a > 40 && a < 46; S.next = t + (big ? 0.22 : a < 8 ? rand(0.5, 0.9) : t - S.lastTap < 6 ? rand(1.8, 3) : a > 60 ? rand(1.6, 3.2) : rand(0.6, 1.4)); if (fwRockets.length < 8) fwLaunch(nySky(), undefined, big ? 1.15 : rand(0.85, 1.1));
+    if (a > 8 && t > (S.talk || 0)) { S.talk = t + rand(9, 14); say(pick(['ooooh!', 'that one\'s my favorite!', 'so sparkly!', 'aaah! so pretty!', 'did you see THAT?', 'make a wish!']), 2.2); setTempExpr('wow', 2); S.cheer = t + 1.4; }
+  }
+  nyCam(Math.min(1, dt * 2.2));
+  if (a > 100 && t - S.lastTap > 45) nyEnd();
+}
+const tallSky = () => camera.aspect < 0.8;
+$('nyOv').addEventListener('pointerdown', e => {
+  const S = nyShow; e.stopPropagation(); if (!S || S.over || e.target.id === 'nyClose' || !(S.after > 0.5) || fwRockets.length > 9) return;
+  const r = canvas.getBoundingClientRect(), v = v3((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1, 0.5).unproject(camera).sub(camera.position).normalize();
+  if (v.z > -0.05) return; const p = camera.position.clone().addScaledVector(v, ((nySpace() ? -8 : -19) - camera.position.z) / v.z); p.y = clamp(p.y, 6.5, 24);
+  S.lastTap = clock.elapsedTime; fwLaunch(p, pick(['ball', 'two', 'ring', 'willow', 'heart', 'heart', 'star', 'star', 'crab', 'crab']));
+});
+$('nyClose').onclick = e => { e.stopPropagation(); nyEnd(); };
+winterFrame = (old => function (dt, t) { old(dt, t); nyFrame(dt, t); })(winterFrame);
+// the fireworks need a dark sky, even when you watch them in the morning
+updateSky = (old => function () {
+  if (!nyShow) return old();
+  const real = Date.prototype.getHours; Date.prototype.getHours = () => 23; try { old(); } finally { Date.prototype.getHours = real; }
+})(updateSky);
+winterBlock = (old => function () { return nyShow ? false : old(); })(winterBlock);
+
+// ----- midnight itself: numbers over everything, even in the middle of a minigame -----
+let nyN = 0, nyMidFor = 0;
+function nyNumber(n) { $('nyBig').innerHTML = `<b>${n}</b>`; tone('triangle', n <= 3 ? 880 : 660, n <= 3 ? 880 : 660, 0.18, 0.12); if (nyShow) say(n + '!', 0.9); }
+function nyMidnight() { $('nyBig').innerHTML = `<b class="yr">Happy<br>${nyYearShown()}!</b>`; nyConfetti(); sfx.fanfare(); setTimeout(() => { const b = $('nyBig').querySelector('.yr'); if (b) b.remove(); }, 5600); }
+const nyYearShown = () => nyYear();
+let nyLine = 0;
+function nyTick() {
+  const t = clock.elapsedTime;
+  if (nyHatOn() !== nyHatWas) { nyHatWas = nyHatOn(); applyAcc(); }
+  if (state.gone) return;
+  const S = nyShow, L = S ? (S.at - Date.now()) / 1000 : nyEve() || nyTest ? nyLeft() : (Date.now() - nyTarget() < 4000 ? nyLeft() : 1e9);
+  const n = Math.ceil(L); if (n >= 1 && n <= 10 && n !== nyN) { nyN = n; nyNumber(n); } if (n > 10) nyN = 0;
+  const T = S && !S.live ? 0 : nyTarget();
+  if (T && Date.now() >= T && Date.now() - T < 4000 && nyMidFor !== T) { nyMidFor = T; nyMidnight(); if (!S) setTimeout(() => toast('🎆 Happy New Year!<small>Tap the 🎆 button to watch the fireworks with him.</small>', 7000), 4500); }
+  if (nyTest && Date.now() - nyTest > 6000 && !S) nyTest = 0;
+  if (S || !nyEve()) return;
+  // half an hour of staying up, then off to the square
+  if (L < 600 && L > 60 && state.sleeping && W.ny.woke !== nyYear() && !nyTest) { W.ny.woke = nyYear(); wakeUp(); setTimeout(() => { say('is it midnight?! did I miss it?!', 2.8); setTempExpr('wow', 2.5); }, 900); }
+  if (L < 120 && L > 60 && !nyTick.told) { nyTick.told = 1; toast('🎆 Almost midnight!<small>He\'ll go out to the town square to watch the fireworks.</small>', 6000); }
+  if (L < 45 && L > 0 && W.ny.skip !== nyYear() && NY_FREE() && (L < 20 || !$('overlay').classList.contains('show'))) return nyStart(true);
+  if (t > nyLine && mode === 'free' && !state.sleeping && new Date().getHours() >= 21) {
+    nyLine = t + rand(40, 70); if (nyLine < 80) return; const y = nyYear();
+    if (Math.random() < 0.4) { say(pick(['*yaaawn*… I\'m not sleepy…', 'just resting my eyes… zzz…']), 2.4); setTempExpr('sleep', 2.6); setTimeout(() => { if (mode === 'free' && !state.sleeping && !nyShow) { say(pick(['I\'M AWAKE!', 'huh?! is it time?!']), 2); setTempExpr('wow', 1.6); hopT = 0.35; } }, 3000); }
+    else say(pick([`is it ${y} yet?`, 'I\'m staying up ALL night!', 'how do you like my hat?', 'fireworks tonight!!', `what should we do in ${y}?`]), 2.6);
+  }
+}
+setInterval(nyTick, 200);
+// opened the game after midnight and hasn't seen it yet
+setTimeout(() => { if (nyDay() === 'new' && W.ny.seen !== nyYear() && !state.gone && !nyShow) { toast(`🎆 Happy ${nyYear()}!<small>Tap the 🎆 button to watch the fireworks with him.</small>`, 7000); if (!state.sleeping) setTimeout(() => say('Happy New Year!!', 2.6), 1200); } }, 7000);
+
+// ----- the Christmas button turns into the New Year one -----
+const nyClockText = s => { s = Math.max(0, Math.ceil(s)); const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60; return h ? `${h}h ${String(m).padStart(2, '0')}m` : `${m}:${String(s % 60).padStart(2, '0')}`; };
+xmasBtnTick = (old => function () {
+  old(); const b = $('b-xmas'), eve = nyEve(), neu = nyDay() === 'new'; if ((!eve && !neu) || state.forceXmasDay) return;
+  b.classList.add('on'); b.title = 'New Year'; b.querySelector('.dEmo').textContent = '🎆'; b.querySelector('.dLbl').textContent = eve ? nyClockText(nyLeft()) : W.ny.seen === nyYear() ? `Hi ${nyYear()}!` : 'Fireworks!';
+  b.classList.toggle('ready', (neu && W.ny.seen !== nyYear()) || (eve && nyLeft() < 600)); b.style.background = 'radial-gradient(circle at 30% 110%, rgba(255,190,240,.8), transparent 55%), linear-gradient(180deg, #8f8cf0 0%, #5a48b8 55%, #35246f 100%)';
+  const x = document.querySelector('#nyIn .xBig'); if (x && eve) x.textContent = nyClockText(nyLeft());
+})(xmasBtnTick);
+openXmas = (old => function () {
+  const eve = nyEve(), neu = nyDay() === 'new'; if ((!eve && !neu) || state.forceXmasDay) return old();
+  const gifts = W.gifts.opened.length < GIFTS.length ? '<div class="xSub">🎁 There are still presents under the Christmas tree!</div>' : '';
+  openPanel(`<div id="nyIn"><h2>🎆 New Year</h2><div class="xBig">${eve ? nyClockText(nyLeft()) : nyYear()}</div><div class="xSub">${eve ? `until ${nyYear()}` : 'Happy New Year!'}</div><div class="xMsg">${eve ? 'Stay up until midnight with him…!' : 'The sky over town is ready 🎇'}</div>${neu ? '<div style="text-align:center;margin-bottom:10px"><button id="nyGo">🎆 Watch the fireworks</button></div>' : ''}${gifts}</div>`);
+  if ($('nyGo')) $('nyGo').onclick = () => { closePanel(); if (state.crashed || !nyStart(false)) toast('He\'s busy right now. Try again in a moment!', 2500); };
+})(openXmas);
+xmasBtnTick();
+
+CHANGELOG.unshift({ v: '1.13', title: 'Happy New Year 🎆', items: [
+  ['🕛', 'The midnight countdown', 'Stay up with him on December 31. At midnight, on your own clock, there are fireworks over the town.'],
+  ['🎇', 'Your own fireworks', 'Tap the sky to launch them. They\'re the quiet kind, so the pets don\'t get scared.'],
+  ['🎆', 'Missed it?', 'The 🎆 button plays the whole thing until January 6. He keeps the party hat, too.'],
+  ['❄️', 'More snow', 'The snow and the decorations in town now stay until January 6.'],
+] });
+window.MC = { nyStart, nyEnd, fwLaunch, nyShowNow: () => nyShow, petGoods, petToy, squash, petMoment, petPerch, petTime, petInfo, petBowls, makePet, PET_BREEDS, petsLive, petAdopt, petShop, petShopGo, petShopAdoptNow, petShopSync, petCard, petCardApply, catPose, setHomeTheme, renderDecor, catchCold, coldCure, DECOR, navPath, walkHere: (x, z) => { stopActivity(); mode = 'free'; target = v3(x, 0, z); waitUntil = 0; }, wxNow, weatherOf, seasonOf, Box3: THREE.Box3, leaveForSanta, openSantaNote, winterApply, winter: on => { state.forceWinter = on; applyDecor(); }, W: () => state.winter, collectOrnament, startBath, startChore, startVacuum, spawnDust, refreshChoreVisuals, addDirt, homeState: () => ({ bathS, chore, vac, scrub }), endBath, checkCollectionReward, DECOR, enterPhoto, exitPhoto, takePhoto, startPreview, endPreview, openNews, iconFor, arms, legs, bodyPivot, renderer, gainXP, sendToTimeout, startCooking, openCookbook, openStorage, RECIPES, drawCRT, crtTheme, STEPS, MECH, getCook: () => cook, cookNextStep, finishCooking, goToRoom, scene, room, living, house, resetPose, head, thumbMode: () => { mode = 'traveling'; target = null; }, openShells, feedFish, travel, setRoom, setTV, goThroughDoor, startActivity, getAct: () => act, hurt, startCare, getMode: () => mode, startGame, endGame, getGame: () => game, claude, camera, controls, state, applyOutfit, applyDecor, goToSleep, wakeUp, startWork, startHolding, giveFood, FOOD, heldPoint, freeze: () => { mode = 'work'; workEnd = 1e9; }, openStore, npcs, greetNPC, refreshLeftovers, eatMeal, foodModel, questEvent, openDaily, dailyState, say, setTempExpr, CAFE, hold: s => { mode = 'free'; target = null; waitUntil = clock.elapsedTime + s; }, crash, leaveHome, trust, forgive, refreshGuide };
 </script>
 <!-- visitor-count: public build only. patch_admin.py and patch_personal.py cut this block out. -->
 <script>
