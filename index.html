@@ -13186,13 +13186,13 @@ setTimeout(() => { if (nyDay() === 'new' && W.ny.seen !== nyYear() && !state.gon
 // ----- the Christmas button turns into the New Year one -----
 const nyClockText = s => { s = Math.max(0, Math.ceil(s)); const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60; return h ? `${h}h ${String(m).padStart(2, '0')}m` : `${m}:${String(s % 60).padStart(2, '0')}`; };
 xmasBtnTick = (old => function () {
-  old(); const b = $('b-xmas'), eve = nyEve(), neu = nyDay() === 'new'; if ((!eve && !neu) || state.forceXmasDay) return;
+  old(); const b = $('b-xmas'), eve = nyEve(), neu = nyDay() === 'new'; if (!eve && !neu) return;
   b.classList.add('on'); b.title = 'New Year'; b.querySelector('.dEmo').textContent = '🎆'; b.querySelector('.dLbl').textContent = eve ? nyClockText(nyLeft()) : W.ny.seen === nyYear() ? `Hi ${nyYear()}!` : 'Fireworks!';
   b.classList.toggle('ready', (neu && W.ny.seen !== nyYear()) || (eve && nyLeft() < 600)); b.style.background = 'radial-gradient(circle at 30% 110%, rgba(255,190,240,.8), transparent 55%), linear-gradient(180deg, #8f8cf0 0%, #5a48b8 55%, #35246f 100%)';
   const x = document.querySelector('#nyIn .xBig'); if (x && eve) x.textContent = nyClockText(nyLeft());
 })(xmasBtnTick);
 openXmas = (old => function () {
-  const eve = nyEve(), neu = nyDay() === 'new'; if ((!eve && !neu) || state.forceXmasDay) return old();
+  const eve = nyEve(), neu = nyDay() === 'new'; if (!eve && !neu) return old();
   const gifts = W.gifts.opened.length < GIFTS.length ? '<div class="xSub">🎁 There are still presents under the Christmas tree!</div>' : '';
   openPanel(`<div id="nyIn"><h2>🎆 New Year</h2><div class="xBig">${eve ? nyClockText(nyLeft()) : nyYear()}</div><div class="xSub">${eve ? `until ${nyYear()}` : 'Happy New Year!'}</div><div class="xMsg">${eve ? 'Stay up until midnight with him…!' : 'The sky over town is ready 🎇'}</div>${neu ? '<div style="text-align:center;margin-bottom:10px"><button id="nyGo">🎆 Watch the fireworks</button></div>' : ''}${gifts}</div>`);
   if ($('nyGo')) $('nyGo').onclick = () => { closePanel(); if (state.crashed || !nyStart(false)) toast('He\'s busy right now. Try again in a moment!', 2500); };
@@ -13204,6 +13204,106 @@ CHANGELOG.unshift({ v: '1.13', title: 'Happy New Year 🎆', items: [
   ['🎇', 'Your own fireworks', 'Tap the sky to launch them. They\'re the quiet kind, so the pets don\'t get scared.'],
   ['🎆', 'Missed it?', 'The 🎆 button plays the whole thing until January 6. He keeps the party hat, too.'],
   ['❄️', 'More snow', 'The snow and the decorations in town now stay until January 6.'],
+] });
+
+// ---------- the little New Year collection: 2027 glasses, gold balloons and lucky grapes, sold from the 🎆 button ----------
+// each digit as a line to bend a tube along, about 1 tall and centred on 0
+const NY_DIGITS = {
+  2: [[-0.28, 0.24], [-0.16, 0.44], [0.08, 0.47], [0.26, 0.3], [0.2, 0.06], [-0.02, -0.2], [-0.27, -0.44], [-0.27, -0.46], [0, -0.46], [0.3, -0.46]],
+  0: [[0, 0.48], [0.22, 0.36], [0.3, 0], [0.22, -0.36], [0, -0.48], [-0.22, -0.36], [-0.3, 0], [-0.22, 0.36]],
+  7: [[-0.28, 0.46], [0, 0.46], [0.26, 0.46], [0.27, 0.44], [0.14, 0.14], [0.02, -0.16], [-0.06, -0.47]],
+};
+function nyDigit(d, r, mat, line = 1.0) {
+  const ring = d === '0', pts = NY_DIGITS[d].map(([x, y]) => v3(x, y, 0)), c = new THREE.CatmullRomCurve3(pts, ring, 'catmullrom', 0.5), g = new THREE.Group();
+  g.add(mesh(new THREE.TubeGeometry(c, 44, r, 10, ring), mat, { line })); if (!ring) [pts[0], pts[pts.length - 1]].forEach(p => g.add(mesh(new THREE.SphereGeometry(r, 12, 10), mat, { x: p.x, y: p.y, line }))); return g;
+}
+// the glasses get a spot of their own, so he can wear them with the party hat
+ACC.ny27 = { slot: 'face', name: '2027 glasses', e: '🕶️', cost: 27, from: 'newyear', desc: 'he looks at the new year through the 0 and the 2', face: true };
+{
+  const s = new THREE.Group(); s.position.set(0, 0.07, 0.66); head.add(s); s.visible = false; accMeshes.ny27 = s;
+  const gold = M(0xffcf3a), pink = M(0xff5f8f);
+  '2027'.split('').forEach((d, i) => { const g = nyDigit(d, 0.062, i % 2 ? pink : gold, 1.0); g.scale.set(0.52, 0.52, 0.45); g.position.x = (i - 1.5) * 0.385; s.add(g); });
+  s.add(mesh(new THREE.BoxGeometry(0.08, 0.05, 0.04), gold, {}));
+  [-1, 1].forEach(k => s.add(mesh(new THREE.BoxGeometry(0.03, 0.05, 0.5), gold, { x: 0.79 * k, z: -0.24 })));
+}
+applyAcc = (old => function () {
+  old(); const a = state.acc || {}; if (a.face && accMeshes[a.face]) accMeshes[a.face].visible = !state.sleeping && wearing !== 'swim' && !(a.head && ACC[a.head] && ACC[a.head].face);
+})(applyAcc);
+
+xdecor('newyear', 'ny_balloons', 'living', '2027 balloons', '🎈', 40, 'big, shiny and gold. They wobble when he boops them', null, g => {
+  g.position.set(0.5, 0, -2.45); const gold = M(0xffcf3a, { emissive: 0x6a4a00, emissiveIntensity: 0.35 }), shine = new THREE.MeshBasicMaterial({ color: 0xfff6cf }); g.userData.b = [];
+  '2027'.split('').forEach((d, i) => {
+    const b = new THREE.Group(); b.position.set((i - 1.5) * 0.98, 3.6, 0); g.add(b); g.userData.b.push(b); b.userData = { y: 3.6 + (i % 2 ? 0.1 : -0.05), boop: 0 };
+    const n = nyDigit(d, 0.17, gold, 1.02); n.scale.setScalar(1.12); b.add(n);
+    const h = mesh(new THREE.SphereGeometry(0.05, 8, 6), shine, { x: d === '0' ? -0.24 : -0.1, y: d === '0' ? 0.3 : 0.5, z: 0.17, shadow: false }); h.scale.set(1.8, 0.8, 0.5); h.rotation.z = 0.6; b.add(h);
+    b.add(mesh(new THREE.CylinderGeometry(0.008, 0.008, 2.9, 4), M(0xfffaf2), { y: -2.1, shadow: false }));
+  });
+});
+xdecor('newyear', 'ny_grapes', 'kitchen', 'Lucky grapes', '🍇', 20, 'twelve grapes at midnight, twelve wishes', null, g => {
+  g.position.set(0.06, 1.03, -5.3);
+  g.add(mesh(new THREE.CylinderGeometry(0.3, 0.16, 0.16, 24), M(0xfff6ea), { y: 0.1, line: 1.05 })); g.add(mesh(new THREE.TorusGeometry(0.3, 0.02, 6, 28), M(0xffcf3a), { y: 0.18 }));
+  g.children[1].rotation.x = Math.PI / 2; const a = M(0x8a4fc0), b = M(0x9fd35a); g.userData.grapes = [];
+  [[0, 0.2, 0], [0.15, 0.2, 0.04], [-0.15, 0.2, 0.03], [0.07, 0.2, 0.15], [-0.08, 0.2, 0.15], [0.08, 0.2, -0.13], [-0.08, 0.2, -0.13], [0.06, 0.31, 0.05], [-0.07, 0.31, 0.05], [0, 0.31, -0.06], [0.01, 0.41, 0.01], [0.17, 0.22, -0.08]].forEach(([x, y, z], i) => { const m = mesh(new THREE.SphereGeometry(0.083, 12, 10), i % 4 === 3 ? b : a, { x, y, z, line: 1.08 }); g.add(m); g.userData.grapes.push(m); });
+  g.add(mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.13, 6), M(0x6b8a3a), { y: 0.53 }));
+});
+winterFrame = (old => function (dt, t) {
+  old(dt, t); const G = DECOR.ny_balloons.g; if (!living.visible || !G.visible) return;
+  G.userData.b.forEach((b, i) => { const u = b.userData; u.boop = Math.max(0, u.boop - dt * 0.55); b.position.y = u.y + Math.sin(t * 1.3 + i) * 0.06 + Math.sin(u.boop * 14) * 0.16 * u.boop; b.rotation.z = Math.sin(t * 0.9 + i * 1.4) * 0.05 + Math.sin(u.boop * 18) * 0.3 * u.boop; b.rotation.y = Math.sin(t * 0.7 + i) * 0.12; });
+})(winterFrame);
+const NY_WISHES = ['I wish for lots of snacks', 'I wish for more hugs', 'I wish for zero bugs this year', 'I wish you have the BEST year', 'I wish every pet finds a home', 'I wish we stay friends all year'];
+Object.assign(ACTIVITIES, {
+  nyboop: {
+    ok: () => DECOR.ny_balloons.g.visible, say: ['boop!', 'balloons!!'], spot: () => v3(pick([-0.9, 0.3, 1.5]), 0, -3.25), look: () => v3(claude.position.x, 0, 0), dur: [4.5, 5.5],
+    begin() { act.i = 0; }, update(dt, t) {
+      arms.forEach((a, i) => { a.pivot.rotation.x = -2.5 + Math.sin(t * 7 + i * 3) * 0.3; a.pivot.rotation.z = 0.25 * a.s; }); head.rotation.x = -0.25; claude.position.y = Math.abs(Math.sin(t * 5)) * 0.16;
+      fxEvery(0.75, () => { const L = DECOR.ny_balloons.g.userData.b, b = L[act.i++ % 4]; b.userData.boop = 1; tone('sine', 300, 520, 0.12, 0.1); noise(0.05, 0.03, 0, 'highpass', 2500, 1800); popAt(b.getWorldPosition(v3(0, 0, 0)).add(v3(0, 0.6, 0)), pick(['✨', '🎉', '💛'])); });
+    },
+    end() { head.rotation.x = 0; claude.position.y = 0; state.fun = clamp(state.fun + 6, 0, statMax()); say(pick(['2… 0… 2… 7! I got them all!', 'they\'re so shiny!', 'Happy New Year, balloons!']), 2.4); },
+  },
+  nygrapes: {
+    ok: () => DECOR.ny_grapes.g.visible, say: ['twelve grapes, twelve wishes!', 'lucky grapes!'], spot: () => v3(0.06, 0, -4.15), look: () => v3(0.06, 0, -6), dur: [7.4, 7.4],
+    begin() { act.n = 0; }, update(dt, t) {
+      const k = t - act.t0, n = Math.min(12, Math.floor((k - 0.6) / 0.48) + 1); if (k > 0.6) lookCam(); arms[1].pivot.rotation.x = -1.7 + Math.sin(t * 13) * 0.35; if (n >= 1 && n <= 12) setTempExpr('eat', 0.3);
+      if (n > act.n) { act.n = n; DECOR.ny_grapes.g.userData.grapes[12 - n].visible = false; sfx.munch(); popAt(claude.position.clone().add(v3(rand(-0.3, 0.3), 2.6, 0)), n === 12 ? '12 ✨' : String(n)); }
+    },
+    end() { DECOR.ny_grapes.g.userData.grapes.forEach(m => m.visible = true); tempExpr = null; if (act.n < 6) return; state.hunger = clamp(state.hunger + 8, 0, statMax()); state.fun = clamp(state.fun + 4, 0, statMax()); setTempExpr('happy', 2.6); say(pick(NY_WISHES), 3); },
+  },
+});
+Object.assign(ACTIVITY_ROOM, { nyboop: 'living', nygrapes: 'kitchen' }); Object.assign(XCLICK, { ny_balloons: 'nyboop', ny_grapes: 'nygrapes' });
+DCOLL.push(['newyear', '🎆 New Year']);
+
+// ----- the shop inside the 🎆 button -----
+const NY_SET = [['a_ny27', () => ACC.ny27], ['f_ny_balloons', () => DECOR.ny_balloons], ['f_ny_grapes', () => DECOR.ny_grapes], ['a_partyhat', () => ACC.partyhat]];
+const nyHave = () => NY_SET.filter(([k]) => state.owned.includes(k)).length;
+function nyShopHtml() {
+  return `<div class="section">✨ New Year collection <span style="font-weight:500;font-size:12px;opacity:.7">${nyHave()} / ${NY_SET.length} · until January 6 · you have 🪙 ${Math.floor(state.coins)}</span></div><div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(112px,1fr))">` + NY_SET.map(([k, get]) => {
+    const o = get(), have = state.owned.includes(k), pic = k[0] === 'a' ? `<img src="${accIcon(k.slice(2))}" alt="">` : icoImg('decor', o.id, null, o.emoji);
+    return `<div class="card">${pic}<div class="name">${o.name}</div><div class="desc">${k === 'a_partyhat' ? 'a gift from the midnight party' : o.desc}</div>${have ? '<button disabled>✓ Yours</button>' : o.cost ? `<button data-ny="${k}" ${state.coins < o.cost ? 'disabled' : ''}>🪙 ${o.cost}</button>` : '<button disabled>🎆 At midnight</button>'}</div>`;
+  }).join('') + '</div>';
+}
+function nyDone() {
+  if (W.ny.set || nyHave() < NY_SET.length) return; W.ny.set = 1; state.coins += 27; save(); refreshUI();
+  setTimeout(() => { sfx.fanfare(); toast('🎆 New Year collection complete!<small>+27 coins. Have a great 2027!</small>', 5000); }, 3800);
+}
+function nyBuy(k) {
+  const o = NY_SET.find(s => s[0] === k)[1](); if (state.owned.includes(k) || state.coins < o.cost) { sfx.error(); return; }
+  state.coins -= o.cost; state.owned.push(k); sfx.coin(); questEvent('buy');
+  if (k === 'a_ny27') { state.acc.face = 'ny27'; if (!state.sleeping) applyOutfit(state.outfit); toast('🕶️ 2027 glasses!<small>He\'s wearing them now. Change it in the Wardrobe.</small>', 3600); if (!state.sleeping) say(pick(['I can see the future!', 'how do I look?']), 2.2); }
+  else { const room = decorCount(o.room) < DECOR_LIMIT; if (room) state.decor.items[o.id] = true; applyDecor(); toast(`${o.emoji} ${o.name}!<small>${room ? `It's in the ${ROOM_NAMES[o.room].toLowerCase()} now. Tap it!` : `The ${ROOM_NAMES[o.room].toLowerCase()} is full. Make some space in Decorate, then switch it on.`}</small>`, 3600); }
+  save(); refreshUI(); nyDone(); openXmas();
+}
+openXmas = (old => function () {
+  old(); const box = $('nyIn'); if (!box) return; box.insertAdjacentHTML('beforeend', nyShopHtml()); box.querySelectorAll('[data-ny]').forEach(b => b.onclick = () => nyBuy(b.dataset.ny));
+})(openXmas);
+nyEnd = (old => function () { old(); setTimeout(nyDone, 2500); })(nyEnd);
+for (const k of ['nyboop', 'nygrapes']) { const A = ACTIVITIES[k]; A.begin ||= () => {}; }
+applyAcc(); applyDecor();
+
+CHANGELOG.unshift({ v: '1.13.1', title: 'Little New Year collection ✨', items: [
+  ['🕶️', '2027 glasses', 'He can wear them together with the party hat.'],
+  ['🎈', '2027 balloons', 'Shiny gold ones for the living room. Tap them!'],
+  ['🍇', 'Lucky grapes', 'Twelve grapes, twelve wishes, in the kitchen.'],
+  ['🎆', 'Where to find them', 'Tap the 🎆 button under New. They\'re there until January 6, and what you get is yours to keep.'],
 ] });
 window.MC = { nyStart, nyEnd, fwLaunch, nyShowNow: () => nyShow, petGoods, petToy, squash, petMoment, petPerch, petTime, petInfo, petBowls, makePet, PET_BREEDS, petsLive, petAdopt, petShop, petShopGo, petShopAdoptNow, petShopSync, petCard, petCardApply, catPose, setHomeTheme, renderDecor, catchCold, coldCure, DECOR, navPath, walkHere: (x, z) => { stopActivity(); mode = 'free'; target = v3(x, 0, z); waitUntil = 0; }, wxNow, weatherOf, seasonOf, Box3: THREE.Box3, leaveForSanta, openSantaNote, winterApply, winter: on => { state.forceWinter = on; applyDecor(); }, W: () => state.winter, collectOrnament, startBath, startChore, startVacuum, spawnDust, refreshChoreVisuals, addDirt, homeState: () => ({ bathS, chore, vac, scrub }), endBath, checkCollectionReward, DECOR, enterPhoto, exitPhoto, takePhoto, startPreview, endPreview, openNews, iconFor, arms, legs, bodyPivot, renderer, gainXP, sendToTimeout, startCooking, openCookbook, openStorage, RECIPES, drawCRT, crtTheme, STEPS, MECH, getCook: () => cook, cookNextStep, finishCooking, goToRoom, scene, room, living, house, resetPose, head, thumbMode: () => { mode = 'traveling'; target = null; }, openShells, feedFish, travel, setRoom, setTV, goThroughDoor, startActivity, getAct: () => act, hurt, startCare, getMode: () => mode, startGame, endGame, getGame: () => game, claude, camera, controls, state, applyOutfit, applyDecor, goToSleep, wakeUp, startWork, startHolding, giveFood, FOOD, heldPoint, freeze: () => { mode = 'work'; workEnd = 1e9; }, openStore, npcs, greetNPC, refreshLeftovers, eatMeal, foodModel, questEvent, openDaily, dailyState, say, setTempExpr, CAFE, hold: s => { mode = 'free'; target = null; waitUntil = clock.elapsedTime + s; }, crash, leaveHome, trust, forgive, refreshGuide };
 </script>
