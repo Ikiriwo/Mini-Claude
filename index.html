@@ -7387,8 +7387,8 @@ const townBulbs = [];
   [[-2.4, 3.9, 0.3], [4.6, 3.9, Math.PI - 0.3]].forEach(([x, z, r]) => { const cc = new THREE.Group(); cc.position.set(x + 0.8 * Math.sign(x), 0, z - 1.0); cc.rotation.y = r; townFest.add(cc);
     cc.add(mesh(new THREE.CylinderGeometry(0.1, 0.1, 1.9, 10), M(0xffffff, { map: stripe }), { y: 0.95, line: 1.06 }));
     cc.add(mesh(new THREE.TorusGeometry(0.28, 0.1, 8, 14, Math.PI), M(0xffffff, { map: stripe }), { x: 0.28, y: 1.9, line: 1.06 })); });
-  // snow caps on the round trees
-  town.children.filter(c => c.isGroup && c.children.length === 4 && c.children[1].geometry && c.children[1].geometry.type === 'SphereGeometry').forEach(tr => {
+  // snow caps on the round trees (the clouds are built the same way, so leave them out)
+  town.children.filter(c => c.isGroup && !TOWN.clouds.includes(c) && c.children.length === 4 && c.children[1].geometry && c.children[1].geometry.type === 'SphereGeometry').forEach(tr => {
     tr.children.slice(1).forEach(sp => { const cap = mesh(new THREE.SphereGeometry(sp.geometry.parameters.radius * 0.9, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2.6), white, { line: 1.04 }); cap.position.copy(sp.position).add(tr.position); cap.position.y += sp.geometry.parameters.radius * 0.25; townFest.add(cap); });
   });
   // more snowmen and snow angels
@@ -13305,6 +13305,7 @@ CHANGELOG.unshift({ v: '1.13.1', title: 'Little New Year collection ✨', items:
   ['🍇', 'Lucky grapes', 'Twelve grapes, twelve wishes, in the kitchen.'],
   ['🎆', 'Where to find them', 'Tap the 🎆 button under New. They\'re there until January 6, and what you get is yours to keep.'],
 ] });
+CHANGELOG[0].items.push(['🔧', 'Snow in the sky', 'The clouds over town lost their floating snow caps.']);
 window.MC = { nyStart, nyEnd, fwLaunch, nyShowNow: () => nyShow, petGoods, petToy, squash, petMoment, petPerch, petTime, petInfo, petBowls, makePet, PET_BREEDS, petsLive, petAdopt, petShop, petShopGo, petShopAdoptNow, petShopSync, petCard, petCardApply, catPose, setHomeTheme, renderDecor, catchCold, coldCure, DECOR, navPath, walkHere: (x, z) => { stopActivity(); mode = 'free'; target = v3(x, 0, z); waitUntil = 0; }, wxNow, weatherOf, seasonOf, Box3: THREE.Box3, leaveForSanta, openSantaNote, winterApply, winter: on => { state.forceWinter = on; applyDecor(); }, W: () => state.winter, collectOrnament, startBath, startChore, startVacuum, spawnDust, refreshChoreVisuals, addDirt, homeState: () => ({ bathS, chore, vac, scrub }), endBath, checkCollectionReward, DECOR, enterPhoto, exitPhoto, takePhoto, startPreview, endPreview, openNews, iconFor, arms, legs, bodyPivot, renderer, gainXP, sendToTimeout, startCooking, openCookbook, openStorage, RECIPES, drawCRT, crtTheme, STEPS, MECH, getCook: () => cook, cookNextStep, finishCooking, goToRoom, scene, room, living, house, resetPose, head, thumbMode: () => { mode = 'traveling'; target = null; }, openShells, feedFish, travel, setRoom, setTV, goThroughDoor, startActivity, getAct: () => act, hurt, startCare, getMode: () => mode, startGame, endGame, getGame: () => game, claude, camera, controls, state, applyOutfit, applyDecor, goToSleep, wakeUp, startWork, startHolding, giveFood, FOOD, heldPoint, freeze: () => { mode = 'work'; workEnd = 1e9; }, openStore, npcs, greetNPC, refreshLeftovers, eatMeal, foodModel, questEvent, openDaily, dailyState, say, setTempExpr, CAFE, hold: s => { mode = 'free'; target = null; waitUntil = clock.elapsedTime + s; }, crash, leaveHome, trust, forgive, refreshGuide };
 </script>
 <!-- visitor-count: public build only. patch_admin.py and patch_personal.py cut this block out. -->
